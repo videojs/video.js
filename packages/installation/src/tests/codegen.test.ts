@@ -287,6 +287,12 @@ describe('generateHTMLUsageCode', () => {
     expect(result.imports).toContain("import '@videojs/html/media/mux-video'");
   });
 
+  it.each(['npm', 'cdn'] as const)('enables Mux storyboard loading in %s markup', (installMethod) => {
+    const result = generateHTMLUsageCode({ ...baseHTML, media: 'mux-video', installMethod });
+
+    expect(result.html).toMatch(/<mux-video\b[^>]*\bcrossorigin="anonymous"/);
+  });
+
   it('adds the Mux Data component and import alongside Mux video by default', () => {
     const result = generateHTMLUsageCode({ ...baseHTML, media: 'mux-video' });
 
@@ -627,12 +633,13 @@ describe('generateReactCreateCode', () => {
     expect(code).toContain('<Video src={"https://example.com/video.mp4"} playsInline />');
   });
 
-  it('uses separate media import for Mux video', () => {
+  it('uses the Mux video import and enables storyboard loading', () => {
     const result = generateReactCreateCode({ ...baseReact, media: 'mux-video' });
     const code = result['app/page.tsx'];
 
     expect(code).toContain("import { MuxVideo } from '@videojs/react/media/mux-video'");
     expect(code).toContain('<MuxVideo source={{ playbackId: "');
+    expect(code).toMatch(/<MuxVideo\b[^>]*\bcrossOrigin="anonymous"/);
     expect(code).toContain('playsInline />');
   });
 
@@ -644,7 +651,7 @@ describe('generateReactCreateCode', () => {
     })['app/page.tsx'];
 
     expect(code).toContain(
-      '<MuxVideo source={{ playbackId: "abc123", customDomain: "media.example.com", playback: { maxResolution: "1080p", redundantStreams: true } }} playsInline />'
+      '<MuxVideo source={{ playbackId: "abc123", customDomain: "media.example.com", playback: { maxResolution: "1080p", redundantStreams: true } }}'
     );
   });
 
@@ -655,7 +662,7 @@ describe('generateReactCreateCode', () => {
       sourceUrl: 'https://example.com/video.m3u8',
     })['app/page.tsx'];
 
-    expect(code).toContain('<MuxVideo src={"https://example.com/video.m3u8"} playsInline />');
+    expect(code).toContain('<MuxVideo src={"https://example.com/video.m3u8"}');
   });
 
   it('passes a Mux stream URL to Mux audio as a structured source', () => {
@@ -932,7 +939,7 @@ describe('source installation code', () => {
       sourceUrl: 'https://stream.mux.com/abc123.m3u8',
     })['app/page.tsx'];
 
-    expect(code).toContain('<MuxVideo source={{ playbackId: "abc123" }} playsInline />');
+    expect(code).toContain('<MuxVideo source={{ playbackId: "abc123" }}');
   });
 
   it('keeps the local component name stable when the Neutral catalog is selected', () => {
