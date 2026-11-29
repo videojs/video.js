@@ -50,8 +50,9 @@ export function useSyncProps<Props extends object, Rest extends Record<string, u
   };
 
   // Until the first commit the target is owned by this render alone (a discarded mount discards it too), so configure
-  // it now, before the ref callbacks attach it.
-  if (!committedRef.current) apply();
+  // it now, before the ref callbacks attach it. A server render never commits and nothing ever attaches or destroys
+  // the target there, so writing `src` would start a load (e.g. an SPF manifest fetch) that nothing can cancel.
+  if (!committedRef.current && typeof document !== 'undefined') apply();
 
   useLayoutEffect(() => {
     if (committedRef.current) apply();
