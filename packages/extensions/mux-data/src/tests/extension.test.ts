@@ -588,6 +588,115 @@ describe('MuxDataExtension', () => {
     expect(emit).toHaveBeenCalledWith('videochange', expect.objectContaining({ video_title: 'Video B' }));
   });
 
+  it('reports the player title as the video title', async () => {
+    const { sdk, monitor } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });
+    const adapter = new FakeEngineAdapter();
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect({ initTime: 1_000, title: 'Player Title' });
+    attach(data, adapter);
+    await settle();
+
+    expect(monitor.mock.calls[0]![1].data).toMatchObject({ video_title: 'Player Title' });
+  });
+
+  it('prefers a metadata video title over the player title', async () => {
+    const { sdk, monitor } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key', metadata: { video_title: 'Metadata Title' } });
+    const adapter = new FakeEngineAdapter();
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect({ initTime: 1_000, title: 'Player Title' });
+    attach(data, adapter);
+    await settle();
+
+    expect(monitor.mock.calls[0]![1].data).toMatchObject({ video_title: 'Metadata Title' });
+  });
+
+  it('leaves the video title unset without a player title', async () => {
+    const { sdk, monitor } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });
+    const adapter = new FakeEngineAdapter();
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect({ initTime: 1_000, title: '' });
+    attach(data, adapter);
+    await settle();
+
+    expect(monitor.mock.calls[0]![1].data).not.toHaveProperty('video_title');
+  });
+
+  it('applies a player title change to the live view', async () => {
+    const { sdk, emit, updateData } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key', metadata: { viewer_user_id: 'user-007' } });
+    const adapter = new FakeEngineAdapter();
+    const player = { initTime: 1_000, title: 'Title A' };
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect(player);
+    attach(data, adapter);
+    await settle();
+    updateData.mockClear();
+
+    player.title = 'Title B';
+    data.playerChange();
+    await settle();
+
+    expect(updateData).toHaveBeenCalledExactlyOnceWith({ viewer_user_id: 'user-007', video_title: 'Title B' });
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the live view when the player title changes under a metadata video title', async () => {
+    const { sdk, updateData } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key', metadata: { video_title: 'Metadata Title' } });
+    const adapter = new FakeEngineAdapter();
+    const player = { initTime: 1_000, title: 'Title A' };
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect(player);
+    attach(data, adapter);
+    await settle();
+    updateData.mockClear();
+
+    player.title = 'Title B';
+    data.playerChange();
+    await settle();
+
+    expect(updateData).not.toHaveBeenCalledWith(expect.objectContaining({ video_title: 'Title B' }));
+  });
+
+  it('starts the new view with the player title current at the source change', async () => {
+    const { sdk, emit, updateData } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });
+    const adapter = new FakeEngineAdapter();
+    const player = { initTime: 1_000, title: 'Title A' };
+
+    adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+    data.connect(player);
+    attach(data, adapter);
+    await settle();
+    updateData.mockClear();
+
+    player.title = 'Title B';
+    data.playerChange();
+    adapter.src = 'https://stream.mux.com/def456.m3u8';
+    adapter.dispatchEvent(new Event('loadstart'));
+    await settle();
+
+    expect(updateData).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledExactlyOnceWith(
+      'videochange',
+      expect.objectContaining({ video_id: 'def456', video_title: 'Title B' })
+    );
+  });
+
   it('hooks a new engine into the live monitor instead of re-monitoring', async () => {
     const { sdk, monitor, addHLSJS, removeHLSJS, destroy } = createSdk();
     const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });
