@@ -9,7 +9,7 @@ Generates API reference JSON from TypeScript sources for Video.js 10 components 
 ## Architecture
 
 ```
-TypeScript Sources (core/html/media/react/store packages)
+TypeScript Sources (core/html/media/react/react-native/store packages)
          ↓
        api-docs-builder (Oxc parser + project resolver)
          ↓

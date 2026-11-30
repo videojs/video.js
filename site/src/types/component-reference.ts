@@ -12,7 +12,8 @@ export const PropDefSchema = z.object({
   description: z.string().optional(),
   default: z.string().optional(),
   required: z.boolean().optional(),
-  frameworks: z.array(z.enum(['html', 'react'])).optional(),
+  /** Frameworks that accept the prop. Left out when every framework the component is built for accepts it. */
+  frameworks: z.array(z.enum(['html', 'react', 'react-native'])).optional(),
 });
 
 export const StateDefSchema = z.object({
@@ -53,6 +54,14 @@ export const PartReferenceSchema = z.object({
       })
       .optional(),
     react: z.object({}).optional(),
+    'react-native': z
+      .object({
+        /** The component's export name, when one React Native component stands for a part of a compound web one. */
+        name: z.string().optional(),
+        /** The opening paragraph of the React Native component's own description. */
+        description: z.string().optional(),
+      })
+      .optional(),
   }),
 });
 
