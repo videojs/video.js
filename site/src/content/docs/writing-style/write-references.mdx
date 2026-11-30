@@ -44,10 +44,13 @@ The builder relies on file naming conventions to discover components:
 | HTML element | `element.ts` | `packages/html/src/ui/play-button/element.ts` |
 | React component | `packages/react/src/ui/{name}/` | `packages/react/src/ui/play-button/` |
 | Multi-part detection | `index.parts.ts` | `packages/react/src/ui/slider/index.parts.ts` |
+| React Native component | `{name}.tsx`, or `{name}/index.parts.ts` | `packages/react-native/src/ui/play-button.tsx` |
 
 Every file in a component directory uses a simple role name; helpers drop the folder prefix, such as
 `slider/segments.ts`. Additional part-scoped data attribute files also use a simple name, such as `menu/item.ts`, and
 are discovered by the `@parts` JSDoc tag on an exported const whose name ends in `DataAttrs`.
+
+A React Native component is optional. When one exists, the builder records it as a platform and scopes the props table to the core props its `{Name}Props` interface declares or inherits. Data attributes, CSS custom properties, and events stay with the web frameworks. To show the page for React Native, list `react-native` on its sidebar entry and every section above it, wrap everything that only holds on the web in `<FrameworkCase frameworks={["react", "html"]}>`, and add `react-native` branches. There is no live demo for React Native, so show code only.
 
 If the builder output is missing or incomplete, check that your files match these conventions. See `.agents/skills/write-api-reference/references/builder-conventions.md` for the full list.
 

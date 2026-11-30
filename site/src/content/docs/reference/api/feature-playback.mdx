@@ -10,7 +10,13 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Controls play/pause state and tracks whether playback has started or is stalled.
 
+<FrameworkCase frameworks={["react", "html"]}>
 When the media has `autoplay`, `autoplaying` is true from the moment a source loads until playback starts. It also turns false when the autoplay is refused: browsers don't announce that, so it shows as the media being able to play through but staying paused, and embeds report it with a `pause` or `error` event. Treat it as playback about to begin: the play button shows pause and the buffering indicator shows while it's true, and `pause()` cancels it.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The React Native media has no `autoplay` setting, so `autoplay` and `autoplaying` are always `false`. Call `play()` to start playback.
+</FrameworkCase>
 
 ## Import
 
@@ -26,6 +32,27 @@ Pass `selectPlayback` to <DocsLink slug="reference/api/use-player">`usePlayer`</
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectPlayback` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to playback state. Returns `undefined` if the playback feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectPlayback` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to playback state. Returns `undefined` if the playback feature is not configured.
+
+```tsx title="PlayToggle.tsx"
+import { Pressable, Text } from 'react-native';
+import { selectPlayback, usePlayer } from '@videojs/react-native';
+
+function PlayToggle() {
+  const playback = usePlayer(selectPlayback);
+  if (!playback) return null;
+  const toggle = () => (playback.paused ? playback.play() : playback.pause());
+
+  return (
+    <Pressable onPress={toggle}>
+      <Text>{playback.paused ? 'Play' : 'Pause'}</Text>
+    </Pressable>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

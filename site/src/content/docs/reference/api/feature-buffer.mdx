@@ -10,7 +10,13 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Tracks buffered and seekable time ranges. Each range is a `[start, end]` pair rather than a browser `TimeRanges` object.
 
+<FrameworkCase frameworks={["react", "html"]}>
 During live playback, `seekable` tells you which times remain available. The first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video. See <DocsLink slug="reference/api/feature-live">live state</DocsLink> for the live-edge values.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+During live playback, `seekable` tells you which times remain available. The first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video.
+</FrameworkCase>
 
 ## Import
 
@@ -26,6 +32,30 @@ Pass `selectBuffer` to <DocsLink slug="reference/api/use-player">`usePlayer`</Do
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectBuffer` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to buffer state. Returns `undefined` if the buffer feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectBuffer` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to buffer state. Returns `undefined` if the buffer feature is not configured.
+
+```tsx title="BufferedRanges.tsx"
+import { Text, View } from 'react-native';
+import { selectBuffer, usePlayer } from '@videojs/react-native';
+
+function BufferedRanges() {
+  const buffer = usePlayer(selectBuffer);
+  if (!buffer) return null;
+
+  return (
+    <View>
+      {buffer.buffered.map(([start, end]) => (
+        <Text key={`${start}-${end}`}>
+          {start.toFixed(1)}–{end.toFixed(1)} seconds
+        </Text>
+      ))}
+    </View>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

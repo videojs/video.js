@@ -2,11 +2,12 @@
 title: PlayButton
 frameworkTitle:
   html: media-play-button
-description: Accessible play/pause button with keyboard support and customizable rendering
+description: Accessible button that plays and pauses media
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -40,15 +41,49 @@ import basicUsageHtmlTs from "@/components/docs/demos/play-button/html/css/Basic
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<PlayButton />
+```
+
+`PlayButton` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-playback">playback feature</DocsLink>.
+</FrameworkCase>
+
 ## Behavior
 
+<FrameworkCase frameworks={["react", "html"]}>
 The play button is a three-state button: **play**, **pause**, and **replay**. When media reaches the end (`ended` state), clicking restarts playback from the beginning.
 
 While media with `autoplay` is trying to start, the button shows **pause**, and clicking it cancels the autoplay. If the browser refuses the autoplay, the button returns to **play**.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The play button is a two-state button: **play** and **pause**. It shows the text "Play" while the media is paused and "Pause" while it plays. Pressing it toggles playback.
+
+There is no replay state. When media reaches the end, the button shows "Play", and pressing it restarts playback from the beginning.
+
+A disabled button ignores presses.
+</FrameworkCase>
 
 ## Styling
 
+<FrameworkCase frameworks={["react-native"]}>
+`PlayButton` renders a `Pressable` with a `Text` label inside. It has no data attributes, CSS custom properties, or class names.
+
+By default the button sits at the bottom left of its parent with `position: 'absolute'`, a translucent black background, and a white label. Pass `style` to change the button. Your styles apply after the defaults, so they override them:
+
+```tsx
+<PlayButton style={{ bottom: 24, left: 24, backgroundColor: '#1f2937' }} />
+```
+
+Pass a style object or array. `PlayButton` does not call the function form of `Pressable`'s `style`, so `style` can't depend on the pressed state. The label's text and text style are fixed, and the button takes no `children`.
+
+Other `Pressable` props pass through, except `onPress`.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 Style with the `[data-paused]` and `[data-ended]` attributes to show/hide play/pause/replay icons based on state. While autoplay is pending, the button omits `data-paused` and adds `data-started`, so the pause icon shows. For example:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -78,7 +113,9 @@ React renders a `<button>` element. Add a `className` to style it:
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 The `data-started` attribute is present while the media tries to autoplay, and from first play until a new source is loaded. Use this to hide the play button when media hasn't started yet:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -96,7 +133,15 @@ media-play-button:not([data-started]) .play-icon { display: none; }
 
 ## Accessibility
 
+<FrameworkCase frameworks={["react", "html"]}>
 Renders a `<button>` element with an automatic `aria-label` that updates based on state: "Play", "Pause", or "Replay". Override with the `label` prop, which accepts a text descriptor, literal string, or function returning either. A text descriptor contains an opaque translation key and English fallback, for example `{ key: 'buttons.play', text: 'Play video' }`. Keyboard activation: <kbd>Enter</kbd> / <kbd>Space</kbd>.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Sets `accessibilityRole="button"` and an `accessibilityLabel` that updates based on state: "Play" or "Pause". The label is English only. `disabled` is also reported through `accessibilityState`.
+
+There is no `label` prop. Passing `accessibilityLabel` replaces the automatic label with a fixed one that no longer follows the state.
+</FrameworkCase>
 
 ## Examples
 
@@ -123,6 +168,26 @@ Renders a `<button>` element with an automatic `aria-label` that updates based o
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`PlayButton` positions itself absolutely, so place it beside `Video` inside `Container`, which is its positioning parent. `VideoSkin` already includes a play button; use `Container` when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <PlayButton />
+      </Container>
+    </VideoPlayer>
+  );
+}
+```
 </FrameworkCase>
 
 <ComponentReference component="PlayButton" />
