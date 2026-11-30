@@ -153,11 +153,11 @@ By default, Video.js sends the current source to Google's Default Media Receiver
 The Default Media Receiver can't license DRM-protected content, so the Cast button stays disabled for a protected source until `receiver` is set. See [Cast DRM-protected content](#cast-drm-protected-content).
 
 <FrameworkCase frameworks={["react"]}>
-Use `src` and `contentType` when the receiver should load a different source than the browser. A YouTube or Vimeo embed needs `src`: the receiver can't play the embed itself, so without it nothing is sent to the receiver. `streamType` and `customData` let you describe that source and attach application-specific data. See the <DocsLink slug="reference/components/google-cast">GoogleCast reference</DocsLink> for the exact option types.
+Use `src` and `contentType` when the receiver should load a different source than the browser. A YouTube or Vimeo embed needs `src`: the receiver can't play the embed itself, so without it nothing is sent to the receiver. `streamType` and `customData` let you describe that source and attach application-specific data. See the <DocsLink slug="reference/components/google-cast">GoogleCast reference</DocsLink> for the exact option types. For Mux sources, `customData` defaults to the payload a Mux custom receiver reads, and setting it replaces that payload.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-Use `src` and `contentType` when the receiver should load a different source than the browser. A YouTube or Vimeo embed needs `src`: the receiver can't play the embed itself, so without it nothing is sent to the receiver. `streamType` and `customData` let you describe that source and attach application-specific data. See the <DocsLink slug="reference/components/google-cast">`<google-cast>` reference</DocsLink> for the exact option types and attribute-to-property mapping.
+Use `src` and `contentType` when the receiver should load a different source than the browser. A YouTube or Vimeo embed needs `src`: the receiver can't play the embed itself, so without it nothing is sent to the receiver. `streamType` and `customData` let you describe that source and attach application-specific data. See the <DocsLink slug="reference/components/google-cast">`<google-cast>` reference</DocsLink> for the exact option types and attribute-to-property mapping. For Mux sources, `customData` defaults to the payload a Mux custom receiver reads, and setting it replaces that payload.
 </FrameworkCase>
 
 ### Cast DRM-protected content
@@ -218,7 +218,7 @@ context.start();
 
 Video.js doesn't send the media's `source.drm` to the receiver, so `customData` is the only way the license server gets there. Update `customData` whenever the source or its license server changes. Serve the receiver over HTTPS: DRM playback needs a secure context.
 
-For Mux sources, see <DocsLink slug="reference/components/mux-video" anchor="cast-drm-protected-content">Mux video</DocsLink>.
+Mux sources don't need this: Video.js sends Mux's custom receiver the DRM token in a default `customData.mux` payload. See <DocsLink slug="reference/components/mux-video" anchor="cast-drm-protected-content">Mux video</DocsLink>.
 
 ### Read connection state
 

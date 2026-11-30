@@ -640,6 +640,19 @@ describe('GoogleCastProvider', () => {
       expect(request.media.hlsSegmentFormat).toBe(segmentFormat);
       expect(request.media.hlsVideoSegmentFormat).toBe(videoSegmentFormat);
     });
+
+    it('sends the custom data the extension resolved for the request', async () => {
+      const requestCustomData = { mux: { playbackId: 'abc' } };
+      const config: GoogleCastExtensionProps & { requestCustomData?: Record<string, unknown> } = { requestCustomData };
+      const { provider, session } = await createCastingProvider(config);
+
+      config.src = 'https://stream.mux.com/abc.m3u8';
+      await provider.load();
+
+      const [request] = session.loadMedia.mock.calls.at(-1) as unknown as [chrome.cast.media.LoadRequest];
+
+      expect(request.media.customData).toEqual(requestCustomData);
+    });
   });
 
   describe('text tracks', () => {
