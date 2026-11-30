@@ -17,7 +17,7 @@ import DocsLayout from '@/layouts/Docs.astro';
 import type { SupportedFramework } from '@/types/docs';
 import { DOC_TYPE_LABELS, FRAMEWORK_LABELS, FRAMEWORK_STABILITY } from '@/types/docs';
 import { filterSidebar, getAdjacentGuides, getSectionsForGuide } from '@/utils/docs/sidebar';
-import { getDocTitle, isCodeIdentifier } from '@/utils/docs/title';
+import { getDocDescription, getDocTitle, isCodeIdentifier } from '@/utils/docs/title';
 import { createTechArticleSchema } from '@/utils/jsonLd/schemas';
 
 interface Props {
@@ -33,7 +33,6 @@ interface Props {
 
 const {
   doc,
-  description = doc.data.description,
   framework,
   frameworks = [framework],
   slug,
@@ -41,6 +40,7 @@ const {
   registryFrameworkSelection = false,
   conciseMetadata = false,
 } = Astro.props;
+const description = Astro.props.description ?? getDocDescription(doc, framework);
 const { Content, headings, remarkPluginFrontmatter } = await render(doc);
 const conditionalHeadings = remarkPluginFrontmatter?.conditionalHeadings;
 const filteredHeadings = conditionalHeadings
