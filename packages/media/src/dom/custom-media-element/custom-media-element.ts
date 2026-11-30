@@ -258,9 +258,10 @@ export function CustomMediaElement<T extends Constructor<PlaybackAdapter>>(
                   // An unchanged attribute runs no callback, yet the adapter may have moved on from it.
                   if (!canDiverge || this.getAttribute(attr) !== previous) return;
 
-                  const value = propertyValueFor(previous, this.#mediaHost[prop], properties[prop]);
+                  const current = this.#mediaHost[prop];
+                  const value = propertyValueFor(previous, current, properties[prop]);
 
-                  if (this.#mediaHost[prop] !== value) this.#mediaHost[prop] = value;
+                  if (current !== value) this.#mediaHost[prop] = value;
                 };
               } else {
                 config.set = function (this: CustomMedia, val: any) {
