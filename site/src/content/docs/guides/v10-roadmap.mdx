@@ -4,6 +4,7 @@ description: Where Video.js v10 stands, what comes after 10.0, and the support p
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
+import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 
 Video.js v10 is a complete rebuild from the ground up, designed to be more modular, framework-flexible, and aligned with modern web development practices.
 
@@ -11,10 +12,17 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 
 ### Version 10
 
+<FrameworkCase frameworks={["react", "html"]}>
 - Stable and recommended for new projects. Start with the <DocsLink slug="guides/installation">installation guide</DocsLink>
 - Follows semantic versioning: breaking changes wait for a new major version
 - Covers the fundamentals of Video.js 8
 - Migration guides for <DocsLink slug="guides/migrate-from-video-js-8">Video.js 8</DocsLink>, <DocsLink slug="guides/migrate-from-mux-player">Mux Player</DocsLink>, <DocsLink slug="guides/migrate-from-plyr">Plyr</DocsLink>, <DocsLink slug="guides/migrate-from-media-chrome">Media Chrome</DocsLink>, <DocsLink slug="guides/migrate-from-vidstack">Vidstack</DocsLink>, and <DocsLink slug="guides/migrate-from-video-react">Video-React</DocsLink>, each listing its known gaps
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+- Stable for React and HTML
+- In alpha for React Native: `@videojs/react-native` is not published to npm, and play and pause are its only controls. Start with the <DocsLink slug="guides/installation-react-native">installation guide</DocsLink>
+</FrameworkCase>
 
 ### Version 8
 
@@ -27,6 +35,7 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 
 - Reserved only for urgent API-breaking changes that cannot be avoided
 
+<FrameworkCase frameworks={["react", "html"]}>
 ## After 10.0
 
 These land in 10.x minor releases as they're ready.
@@ -41,6 +50,7 @@ These land in 10.x minor releases as they're ready.
 
 - Lightweight adaptive streaming
 - MoQ (Media over QUIC) support
+</FrameworkCase>
 
 ## Support plan for Video.js 8
 
@@ -54,5 +64,7 @@ These land in 10.x minor releases as they're ready.
 
 ## Related guides
 
-- <DocsLink slug="guides/why-videojs">Why Video.js?</DocsLink>
-- <DocsLink slug="guides/installation">Installation</DocsLink>
+- <DocsLink slug="guides/why-videojs" frameworks="react,html">Why Video.js?</DocsLink>
+- <DocsLink slug="guides/installation" frameworks="react,html">Installation</DocsLink>
+- <DocsLink slug="guides/installation-react-native" frameworks="react-native">Installation</DocsLink>
+- <DocsLink slug="guides/architecture" frameworks="react-native">Architecture</DocsLink>

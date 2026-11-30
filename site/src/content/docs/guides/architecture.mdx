@@ -10,7 +10,13 @@ import DocsLinkCard from '@/components/docs/DocsLinkCard.astro';
 
 Video.js v10 separates player responsibilities into parts that work independently or together, so you can use as much or as little of Video.js as you need.
 
+<FrameworkCase frameworks={["react", "html"]}>
 For the reasoning behind this design, see <DocsLink slug="guides/why-videojs">Why Video.js?</DocsLink>.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` shares its logic with the web packages: the same store, the same features, and the same component logic. What it renders is its own. React Native views take the place of DOM elements, and a native player view takes the place of the `<video>` element. The package is in alpha, so it covers a small part of what the web packages offer.
+</FrameworkCase>
 
 ## State management
 <FrameworkCase frameworks={["react"]}>
@@ -42,6 +48,20 @@ State is handled by a `video-player` element, which creates a central state stor
 
 You can access state and actions from anywhere within `<video-player>` with <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink>.
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+State is handled by `VideoPlayer`, which creates a central state store that all components can access. It is the same store the web players use, built from features that the shared core defines once and React Native runs unchanged. When you wrap your player in `VideoPlayer`, the components automatically connect to the state.
+
+```tsx
+{/* All components inside automatically connect to state */} {/* [!code focus] */}
+<VideoPlayer> {/* [!code focus] */}
+  <VideoSkin style={{ width: 320, height: 180 }}>
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+  </VideoSkin>
+</VideoPlayer> {/* [!code focus] */}
+```
+
+You can access state and actions from anywhere within `VideoPlayer` with the `usePlayer` hook.
+</FrameworkCase>
 
 <DocsLinkCard slug="guides/features">Learn more about state and actions</DocsLinkCard>
 
@@ -50,7 +70,21 @@ You can access state and actions from anywhere within `<video-player>` with <Doc
 Use a prebuilt **skin** or build your own from the individual **UI components**.
 
 ### Skins
+<FrameworkCase frameworks={["react", "html"]}>
 Skins are complete, pre-designed player UIs that package components and styles together. They give you a polished starting point, with a small set of CSS custom properties for common visual changes. They don't try to cover every player with options.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+A skin packages UI components and their styles into one component. React Native has one skin, `VideoSkin`, which lays out the video with a play button over it.
+
+```tsx
+<VideoPlayer>
+  <VideoSkin style={{ width: 320, height: 180 }}> {/* [!code focus] */}
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+  </VideoSkin> {/* [!code focus] */}
+</VideoPlayer>
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -107,17 +141,45 @@ If you want more control than a packaged skin offers, build your own UI from our
 </video-player>
 ```
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer>
+  <Container style={{ width: 320, height: 180 }}> {/* [!code focus] */}
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+    <PlayButton /> {/* [!code focus] */}
+  </Container> {/* [!code focus] */}
+</VideoPlayer>
+```
 
+`PlayButton` is the only UI component so far. It runs the same `PlayButtonCore` logic as the web play button and renders a React Native `Pressable` in place of a `<button>`.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 Skin source is a practical foundation for custom UI because it provides the same styled components as the packaged version. See <DocsLink slug="guides/customize-skins" anchor="style-skin-source">Customize skins</DocsLink> to add it to your project.
 
 <DocsLinkCard slug="guides/ui-components">Learn more about UI components</DocsLinkCard>
 <DocsLinkCard slug="guides/build-your-own-component">Build your own component</DocsLinkCard>
+</FrameworkCase>
 
 ## Media
 
 Media components are the components that actually display your media. They're essentially "players with no UI". They handle the video/audio rendering and expose a consistent API.
 
+<FrameworkCase frameworks={["react", "html"]}>
 Media components can be format specific (HLS, DASH), service specific (YouTube, Vimeo, Mux), or use case specific (background video).
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+React Native has one media component, `Video`. It renders a single native video surface, so it cannot have children. Controls sit beside it in the container.
+
+```tsx
+<VideoPlayer>
+  <VideoSkin style={{ width: 320, height: 180 }}>
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} /> {/* [!code focus] */}
+  </VideoSkin>
+</VideoPlayer>
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 Media components are discovered automatically. Plain `<video>` and `<audio>` elements are found via a `querySelector`. Media components like `<hlsjs-video>` register themselves after you import their registration entry point.
@@ -142,11 +204,13 @@ Media components are discovered automatically. Plain `<video>` and `<audio>` ele
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 <DocsLinkCard slug="guides/media-sources">Learn more about media</DocsLinkCard>
 
 ## Extensions
 
 Extensions add behavior to a player without rendering UI or playing media themselves.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -181,7 +245,13 @@ An extension can provide behavior that a UI component controls: `<google-cast>` 
 
 ## Presets
 
+<FrameworkCase frameworks={["react", "html"]}>
 **Presets** preconfigure the state, UI, and media for a specific use case. Extensions stay opt-in, so add them to a preset player when you need them.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+**Presets** preconfigure the state, UI, and media for a specific use case. React Native has one, exported from the root of `@videojs/react-native`: `VideoPlayer`, its typed `usePlayer` and `useMedia` hooks, the `nativeVideoFeatures` feature bundle, `VideoSkin`, and `Video`.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 The default presets are `@videojs/react/video` and `@videojs/react/audio`, covering the baseline set of controls you'd expect from the HTML `<video>` and `<audio>` tags. 
@@ -191,7 +261,9 @@ The default presets are `@videojs/react/video` and `@videojs/react/audio`, cover
 The default presets are `@videojs/html/video` and `@videojs/html/audio`, covering the baseline set of controls you'd expect from the HTML `<video>` and `<audio>` tags. 
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 Beyond the defaults, presets target more specific use cases. The `/background` preset combines a media component with autoplay, mute, and loop built in, a skin with no controls, and only the features needed to power it.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 You can use it from `@videojs/react/background`.
@@ -204,7 +276,8 @@ You can use it from the `@videojs/html/background/*` registration entry points.
 
 ## Related guides
 
-- <DocsLink slug="guides/installation">Installation</DocsLink>
+- <DocsLink slug="guides/installation" frameworks="react,html">Installation</DocsLink>
+- <DocsLink slug="guides/installation-react-native" frameworks="react-native">Installation</DocsLink>
 - <DocsLink slug="guides/features">Features</DocsLink>
 - <DocsLink slug="guides/skins">Skins</DocsLink>
 - <DocsLink slug="guides/presets">Presets</DocsLink>
