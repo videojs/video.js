@@ -63,6 +63,19 @@ pnpm -F site astro check
 - React context does not cross Astro islands.
 - Never expose `context.locals.accessToken` to client code. Auth and Mux integration are only for the installation uploader; trace the middleware and server actions before changing that flow.
 
+## React Native (alpha scaffold)
+
+`react-native` is a docs framework in alpha (`FRAMEWORK_STABILITY` in `src/types/docs.ts`). Its docs are a starting point, and its installation guide is a deliberate exception to how installation works for every other framework.
+
+What the exception covers:
+
+- The guide is hand-written (`src/content/docs/guides/installation-react-native.mdx`) and registered in `STATIC_INSTALLATION_ROUTES` (`src/utils/installation/routes.ts`), not in `INSTALLATION_ROUTES`. It shares the `/docs/guides/installation/<route>` URL and the framework cards, and nothing else.
+- React Native is not in `@videojs/installation`. It has no pickers, generated code, query-parameter Markdown, "AI Quickstart" block, or entry in the installation index for agents, and `@videojs/cli` does not accept it.
+- `generateDocsIndex` in `integrations/llms-markdown.ts` leaves the package, migration, and CLI notes out of the React Native `llms.txt`, because none of them are true for it yet.
+- Code that only has data for React and HTML is typed `WebFramework` or guarded by `isWebFramework`. Search for both to find every place React Native is excluded.
+
+To take React Native out of alpha: add it to `@videojs/installation` (frameworks, templates, code generation, CLI), move its route from `STATIC_INSTALLATION_ROUTES` to `INSTALLATION_ROUTES`, replace the hand-written guide with the picker flow, restore the `llms.txt` notes, and remove its `FRAMEWORK_STABILITY` entry, which also removes the selector badge and the page notice. Until then, do not add React Native to the CLI or the agent installation tooling.
+
 ## Analytics
 
 PostHog loads only in production builds for videojs.org and the pre-release site (main.videojs.org), not deploy previews, from `src/components/Posthog.astro`; its config lives in `src/utils/analytics.ts`. It runs cookieless, so there is no durable person: never call `identify`, `alias`, or a person-property API. Add page context in `withPageContext`, which stamps each event as it is sent; registered super properties go stale across view transitions.

@@ -82,10 +82,12 @@ export interface StaticInstallationRouteConfig {
 }
 
 /**
- * Installation guides written by hand. They share the installation URL and the framework cards with the routes above,
- * but none of the pickers, generated code, or query state from `@videojs/installation`, so
- * `getInstallationRouteSegment` does not match them. A framework moves from here to `INSTALLATION_ROUTES` when it joins
- * that package.
+ * Installation guides written by hand, for frameworks that are not in `@videojs/installation` yet. They share the
+ * installation URL and the framework cards with the routes above and nothing else: no pickers, generated code, query
+ * state, agent prompt, or CLI support, so `getInstallationRouteSegment` does not match them.
+ *
+ * This is a temporary exception. A framework moves from here to `INSTALLATION_ROUTES` when it joins that package, which
+ * is also the requirement for it to leave alpha. `site/AGENTS.md` lists everything the exception covers.
  */
 export const STATIC_INSTALLATION_ROUTES = {
   'react-native': {
