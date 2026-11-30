@@ -32,10 +32,16 @@ export class PlayerExtensionCoordinator {
   readonly #extensions = new Map<PlayerExtensionConstructor, PlayerExtension>();
   // One facade per media, so `store.target.media` stays the same object across store re-attaches.
   readonly #facades = new WeakMap<Media, Media>();
+  readonly #playerListeners = new Set<() => void>();
   // Handed to extensions as a read-only `ExtensionPlayer`; only the coordinator writes it.
   readonly #player: { -readonly [Key in keyof ExtensionPlayer]: ExtensionPlayer[Key] } = {
     initTime: Date.now(),
     title: '',
+    subscribe: (callback) => {
+      this.#playerListeners.add(callback);
+
+      return () => this.#playerListeners.delete(callback);
+    },
   };
   readonly #onChange: () => void;
   #target: PlayerTarget | null = null;
@@ -115,7 +121,7 @@ export class PlayerExtensionCoordinator {
   }
 
   /**
-   * Keep the player's `title` in step with `store`'s resolved title, telling connected extensions when it changes.
+   * Keep the player's `title` in step with `store`'s resolved title, telling the player's subscribers when it changes.
    * Returns a callback that stops following; the last title stays until another store is followed.
    */
   followStore(store: FollowedStore): () => void {
@@ -150,8 +156,8 @@ export class PlayerExtensionCoordinator {
 
     this.#player.title = title;
 
-    for (const extension of this.#extensions.values()) {
-      extension.playerChange?.();
+    for (const listener of this.#playerListeners) {
+      listener();
     }
   }
 
