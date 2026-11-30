@@ -6,22 +6,38 @@ import H3 from '@/components/typography/H3Markdown.astro';
 import H4 from '@/components/typography/H4Markdown.astro';
 import MarkdownCode from '@/components/typography/MarkdownCode.astro';
 import P from '@/components/typography/P.astro';
+import { resolveDocsFramework } from '@/types/docs';
 import type { UtilReference } from '@/types/util-reference';
 import { createUtilReferenceModel } from '@/utils/utilReferenceModel';
-import { utilReferenceSlug } from '@/utils/utilReferenceSlug';
+import { utilReferenceApplies, utilReferenceSlugCandidates } from '@/utils/utilReferenceSlug';
 import InlineMarkdown from './InlineMarkdown.astro';
 import UtilParamsTable from './UtilParamsTable.astro';
 import UtilReturnTable from './UtilReturnTable.astro';
 
 interface Props {
   util: string;
+  /** Pins one generated file. Without it, the page's framework picks its own variant of a same-named util. */
   slug?: string;
 }
 
 const { util, slug } = Astro.props;
+const framework = resolveDocsFramework(Astro.params.framework);
 
-const entry = await getEntry('utilReference', slug ?? utilReferenceSlug(util));
-const ref: UtilReference | null = entry?.data ?? null;
+let ref: UtilReference | null = null;
+
+if (slug) {
+  ref = (await getEntry('utilReference', slug))?.data ?? null;
+} else {
+  // `createPlayer` exists in more than one package. Each framework reads the reference generated from its own.
+  for (const candidate of utilReferenceSlugCandidates(util, framework)) {
+    const data = (await getEntry('utilReference', candidate))?.data;
+    if (!data || !utilReferenceApplies(data, framework)) continue;
+
+    ref = data;
+    break;
+  }
+}
+
 if (!ref) return;
 
 const model = createUtilReferenceModel(util, ref);
