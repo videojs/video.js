@@ -201,7 +201,6 @@ describe('createPlayer', () => {
       disconnect = vi.fn();
       attach = vi.fn<(target: PlayerTarget) => void>();
       detach = vi.fn();
-      playerChange = vi.fn();
     }
 
     class ObserverExtensionElement extends PlayerExtensionElement<ObserverExtension> {
@@ -292,7 +291,7 @@ describe('createPlayer', () => {
       expect(attach).not.toHaveBeenCalled();
     });
 
-    it("gives extensions the player's resolved title and tells them when it changes", async () => {
+    it("gives extensions the player's resolved title and notifies them when it changes", async () => {
       const { PlayerElement } = createPlayer({ features: [metadataFeature] });
       const player = document.createElement(defineTestElement(PlayerElement)) as InstanceType<typeof PlayerElement>;
       const extension = document.createElement(observerTag) as ObserverExtensionElement;
@@ -305,11 +304,13 @@ describe('createPlayer', () => {
 
       await vi.waitFor(() => expect(extensionPlayer.title).toBe('Title A'));
 
-      extension.instance.playerChange.mockClear();
+      const onChange = vi.fn();
+
+      extensionPlayer.subscribe(onChange);
       player.setAttribute('content-title', 'Title B');
 
       await vi.waitFor(() => expect(extensionPlayer.title).toBe('Title B'));
-      expect(extension.instance.playerChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledTimes(1);
     });
 
     it('keeps extensions attached when only the container changes', async () => {

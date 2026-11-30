@@ -160,7 +160,7 @@ describe('GoogleAnalyticsExtension', () => {
     const media = createEmbedLikeMedia();
     const extension = new GoogleAnalyticsExtension();
 
-    extension.connect({ initTime: 1000, title: 'Player Title' });
+    extension.connect({ initTime: 1000, title: 'Player Title', subscribe: () => () => {} });
     extension.attach({ media, container: mockContainer });
     media.dispatchEvent(new Event('play'));
 
@@ -171,7 +171,7 @@ describe('GoogleAnalyticsExtension', () => {
     const media = createEmbedLikeMedia();
     const extension = new GoogleAnalyticsExtension({ metadata: { video_title: 'Metadata Title' } });
 
-    extension.connect({ initTime: 1000, title: 'Player Title' });
+    extension.connect({ initTime: 1000, title: 'Player Title', subscribe: () => () => {} });
     extension.attach({ media, container: mockContainer });
     media.dispatchEvent(new Event('play'));
 
@@ -210,7 +210,7 @@ describe('GoogleAnalyticsExtension', () => {
   it('tracks play and video_start on first play', () => {
     const extension = new GoogleAnalyticsExtension();
 
-    extension.connect({ initTime: 1000, title: '' });
+    extension.connect({ initTime: 1000, title: '', subscribe: () => () => {} });
     extension.attach({ media: video, container: mockContainer });
 
     video.dispatchEvent(new Event('play'));

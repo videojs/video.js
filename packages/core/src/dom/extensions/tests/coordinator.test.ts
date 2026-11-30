@@ -11,7 +11,6 @@ class TrackingExtension implements PlayerExtension {
   disconnect = vi.fn();
   attach = vi.fn<(target: PlayerTarget) => void>();
   detach = vi.fn();
-  playerChange = vi.fn();
   destroy = vi.fn();
 }
 
@@ -250,34 +249,55 @@ describe('PlayerExtensionCoordinator', () => {
   it('gives extensions the title of the store it follows', () => {
     const coordinator = new PlayerExtensionCoordinator(() => {});
     const extension = new TrackingExtension();
+    const onChange = vi.fn();
 
     coordinator.register(extension);
 
     const player = extension.connect.mock.calls[0]![0];
+
+    player.subscribe(onChange);
 
     expect(player.title).toBe('');
 
     coordinator.followStore(createTitleStore('Title A'));
 
     expect(player.title).toBe('Title A');
-    expect(extension.playerChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  it('notifies extensions only when the followed title changes', () => {
+  it('notifies subscribers only when the followed title changes', () => {
     const coordinator = new PlayerExtensionCoordinator(() => {});
     const extension = new TrackingExtension();
     const store = createTitleStore('Title A');
+    const onChange = vi.fn();
 
     coordinator.register(extension);
     coordinator.followStore(store);
-    extension.playerChange.mockClear();
+
+    const player = extension.connect.mock.calls[0]![0];
+
+    player.subscribe(onChange);
 
     store.setTitle('Title A');
-    expect(extension.playerChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
 
     store.setTitle('Title B');
-    expect(extension.connect.mock.calls[0]![0].title).toBe('Title B');
-    expect(extension.playerChange).toHaveBeenCalledTimes(1);
+    expect(player.title).toBe('Title B');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops notifying a subscriber once it unsubscribes', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const store = createTitleStore('Title A');
+    const onChange = vi.fn();
+
+    coordinator.register(extension);
+    coordinator.followStore(store);
+    extension.connect.mock.calls[0]![0].subscribe(onChange)();
+    store.setTitle('Title B');
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('stops following a store once unfollowed', () => {
@@ -295,12 +315,14 @@ describe('PlayerExtensionCoordinator', () => {
   it('reports an empty title for a store without one', () => {
     const coordinator = new PlayerExtensionCoordinator(() => {});
     const extension = new TrackingExtension();
+    const onChange = vi.fn();
 
     coordinator.register(extension);
+    extension.connect.mock.calls[0]![0].subscribe(onChange);
     coordinator.followStore(createTitleStore());
 
     expect(extension.connect.mock.calls[0]![0].title).toBe('');
-    expect(extension.playerChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('returns the media itself while no extension is registered', () => {

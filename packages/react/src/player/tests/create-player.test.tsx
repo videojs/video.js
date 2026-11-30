@@ -181,7 +181,6 @@ describe('createPlayer', () => {
         disconnect = vi.fn();
         attach = vi.fn<(target: PlayerTarget) => void>();
         detach = vi.fn();
-        playerChange = vi.fn();
         destroy = vi.fn();
 
         constructor() {
@@ -309,7 +308,7 @@ describe('createPlayer', () => {
         expect(attach).not.toHaveBeenCalled();
       });
 
-      it("gives extensions the player's resolved title and tells them when it changes", async () => {
+      it("gives extensions the player's resolved title and notifies them when it changes", async () => {
         const { Player } = createPlayer({ features: [metadataFeature] });
 
         function App({ title }: { title: string }) {
@@ -327,11 +326,13 @@ describe('createPlayer', () => {
 
         await waitFor(() => expect(extensionPlayer.title).toBe('Title A'));
 
-        extension!.playerChange.mockClear();
+        const onChange = vi.fn();
+
+        extensionPlayer.subscribe(onChange);
         rerender(<App title="Title B" />);
 
         await waitFor(() => expect(extensionPlayer.title).toBe('Title B'));
-        expect(extension!.playerChange).toHaveBeenCalledTimes(1);
+        expect(onChange).toHaveBeenCalledTimes(1);
       });
 
       it('keeps extensions attached when only the container changes', () => {

@@ -110,6 +110,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   // extension happened to load. The construction time only stands in when no player has connected this extension.
   #playerCreatedAt: number | undefined;
   #player: ExtensionPlayer | null = null;
+  #unsubscribePlayer: (() => void) | null = null;
   readonly #constructedAt: number | undefined = this.#generatePlayerInitTime();
   #media: Media | null = null;
   #stopListening: (() => void) | null = null;
@@ -130,19 +131,19 @@ export class MuxDataExtension implements MuxDataExtensionProps {
 
   /** @internal Player lifecycle; the player calls it. */
   connect(player: ExtensionPlayer) {
+    this.#unsubscribePlayer?.();
     this.#player = player;
     this.#playerCreatedAt = player.initTime;
+    // The player's title feeds `video_title`, so a change syncs like a metadata change.
+    this.#unsubscribePlayer = player.subscribe(this.#syncMonitor);
   }
 
   /** @internal Player lifecycle; the player calls it. */
   disconnect() {
+    this.#unsubscribePlayer?.();
+    this.#unsubscribePlayer = null;
     this.#player = null;
     this.#playerCreatedAt = undefined;
-  }
-
-  /** @internal Player lifecycle; the player calls it. The player's title feeds `video_title`, like metadata does. */
-  playerChange() {
-    this.#syncMonitor();
   }
 
   /** @internal Player lifecycle; the player calls it. */
