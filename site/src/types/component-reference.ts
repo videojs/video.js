@@ -60,6 +60,11 @@ export const PartReferenceSchema = z.object({
         name: z.string().optional(),
         /** The opening paragraph of the React Native component's own description. */
         description: z.string().optional(),
+        /**
+         * Set when the component's namespace exports `State`, which is how a React Native component declares that it
+         * hands its state to consumers. Without it the State table is hidden for React Native.
+         */
+        exposesState: z.literal(true).optional(),
       })
       .optional(),
   }),

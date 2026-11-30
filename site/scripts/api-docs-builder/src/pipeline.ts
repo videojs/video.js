@@ -191,7 +191,38 @@ function buildReactNativePlatform(
 
   if (description) platform.description = description;
 
+  if (exportsNamespaceState(native, program)) platform.exposesState = true;
+
   return platform;
+}
+
+/**
+ * A React Native component hands its state to consumers only when it says so in its types, by exporting `State` from
+ * the namespace merged with the component: `export namespace PlayButton { export type State = PlayButtonState }`. One
+ * that binds the core internally and exposes nothing declares `Props` alone.
+ */
+function exportsNamespaceState(native: ReactNativeSource, program: OxcProject): boolean {
+  const file = program.source(native.path);
+  if (!file) return false;
+
+  for (const statement of file.program.body) {
+    if (statement.type !== 'ExportNamedDeclaration') continue;
+
+    const namespace = statement.declaration;
+    if (namespace?.type !== 'TSModuleDeclaration' || staticName(namespace.id) !== native.localName) continue;
+
+    if (namespace.body?.type !== 'TSModuleBlock') continue;
+
+    for (const member of namespace.body.body) {
+      if (member.type !== 'ExportNamedDeclaration') continue;
+
+      const declaration = member.declaration;
+      const isType = declaration?.type === 'TSTypeAliasDeclaration' || declaration?.type === 'TSInterfaceDeclaration';
+      if (isType && declaration.id.name === 'State') return true;
+    }
+  }
+
+  return false;
 }
 
 function buildHtmlPlatform(

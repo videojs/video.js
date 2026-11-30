@@ -102,6 +102,29 @@ function propFrameworks(source: PartReference | ComponentReference): SupportedFr
   return available.filter((framework) => used.has(framework));
 }
 
+/**
+ * Frameworks a State table applies to. The web frameworks always expose the core state, through render props and data
+ * attributes. A React Native component exposes it only when the builder found `State` in its namespace.
+ */
+function stateFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
+  const available = availableFrameworks(source);
+
+  return source.platforms['react-native']?.exposesState
+    ? available
+    : available.filter((framework) => framework !== 'react-native');
+}
+
+function sectionFrameworks(
+  definition: SubsectionDef,
+  source: PartReference | ComponentReference
+): readonly SupportedFramework[] | undefined {
+  if (definition.key === 'props') return propFrameworks(source);
+
+  if (definition.key === 'state') return stateFrameworks(source);
+
+  return definition.frameworks;
+}
+
 function createSections(
   source: PartReference | ComponentReference,
   options: { forPart: true; partId: string } | { forPart: false }
@@ -111,7 +134,7 @@ function createSections(
       return [];
     }
 
-    const frameworks = definition.key === 'props' ? propFrameworks(source) : definition.frameworks;
+    const frameworks = sectionFrameworks(definition, source);
     // A section every available framework has needs no restriction.
     const restricts = frameworks && frameworks.length < availableFrameworks(source).length;
     const frameworkRestriction = restricts ? { frameworks: [...frameworks] } : {};
