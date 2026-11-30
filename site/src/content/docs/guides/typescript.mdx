@@ -4,6 +4,7 @@ description: TypeScript version and module resolution requirements for Video.js 
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
+import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 
 Video.js packages require **TypeScript 5.0 or newer**. TypeScript must also follow the import paths that each package publishes.
 
@@ -13,6 +14,7 @@ Video.js type files use syntax introduced in TypeScript 5.0. Older versions cann
 
 ## Module resolution
 
+<FrameworkCase frameworks={["react", "html"]}>
 Video.js packages define their supported import paths using <DocsLink slug="guides/bundlers">package exports</DocsLink>. Most web applications should use the following configuration. It makes TypeScript follow the same package rules as the bundler that builds the application:
 
 ```json title="tsconfig.json"
@@ -25,6 +27,17 @@ Video.js packages define their supported import paths using <DocsLink slug="guid
 ```
 
 If Node.js runs files emitted directly by TypeScript, use `node16` for both `module` and `moduleResolution`, or use `nodenext` for both.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` and the Video.js packages it depends on define their supported import paths using package exports. `@react-native/typescript-config`, the configuration a React Native project extends, sets `moduleResolution` to `bundler`, which follows them:
+
+```json title="tsconfig.json"
+{
+  "extends": "@react-native/typescript-config"
+}
+```
+</FrameworkCase>
 
 Do not use the older `node` setting, now called `node10`. It does not understand package exports and can report valid Video.js imports or types as missing.
 
@@ -36,5 +49,6 @@ If the error names a package outside `@videojs/*`, update that dependency or use
 
 ## Related guides
 
-- <DocsLink slug="guides/installation">Installation</DocsLink>
-- <DocsLink slug="guides/bundlers">Bundlers</DocsLink>
+- <DocsLink slug="guides/installation" frameworks="react,html">Installation</DocsLink>
+- <DocsLink slug="guides/installation-react-native" frameworks="react-native">Installation</DocsLink>
+- <DocsLink slug="guides/bundlers" frameworks="react,html">Bundlers</DocsLink>
