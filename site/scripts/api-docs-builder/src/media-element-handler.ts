@@ -817,7 +817,7 @@ function collectFileDefaults(filePath: string, project: OxcProject): Map<string,
   return defaults;
 }
 
-function objectEntries(
+export function objectEntries(
   object: ObjectExpression,
   file: SourceFile,
   project: OxcProject,
@@ -902,7 +902,7 @@ function resolveConstObject(
  * Resolve the object literal behind a defaults expression: an adapter's `static defaultProps`, which may itself alias a
  * const or spread a parent adapter's defaults.
  */
-function resolveDefaultsObject(
+export function resolveDefaultsObject(
   file: SourceFile,
   expression: Expression,
   project: OxcProject,

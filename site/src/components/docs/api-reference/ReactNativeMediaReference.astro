@@ -1,0 +1,34 @@
+---
+/**
+ * Renders the generated props of a `@videojs/react-native` media component. The page writes its own heading, so the
+ * table of contents needs no generated entry.
+ */
+import { getCollection } from 'astro:content';
+import A from '@/components/typography/A.astro';
+import MarkdownCode from '@/components/typography/MarkdownCode.astro';
+import P from '@/components/typography/P.astro';
+import ApiPropsTable from './ApiPropsTable.astro';
+
+interface Props {
+  /** Export name from `@videojs/react-native`, e.g. "Video". */
+  media: string;
+}
+
+const { media } = Astro.props;
+
+const entry = (await getCollection('reactNativeMediaReference')).find((candidate) => candidate.data.name === media);
+if (!entry) throw new Error(`No generated React Native media reference named "${media}"`);
+
+const { props, acceptsViewProps, acceptsChildren } = entry.data;
+const hasProps = Object.keys(props).length > 0;
+---
+
+{
+  acceptsViewProps && (
+    <P>
+      Accepts React Native's <A href="https://reactnative.dev/docs/view#props"><MarkdownCode>View</MarkdownCode> props</A>{!acceptsChildren && <>, except <MarkdownCode>children</MarkdownCode></>}{hasProps ? ', plus these Video.js-specific props:' : '.'}
+    </P>
+  )
+}
+{!acceptsViewProps && hasProps && <P>Accepts these Video.js-specific props:</P>}
+{hasProps && <ApiPropsTable props={props} componentName={media} framework="react-native" />}

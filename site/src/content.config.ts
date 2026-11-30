@@ -9,6 +9,7 @@ import { DOC_STABILITIES, DOC_TYPES, getDocTypeFromId, SUPPORTED_FRAMEWORKS } fr
 import { FeatureReferenceSchema } from './types/feature-reference';
 import { MediaReferenceSchema } from './types/media-reference';
 import { PresetReferenceSchema } from './types/preset-reference';
+import { ReactNativeMediaReferenceSchema } from './types/react-native-media-reference';
 import { UtilReferenceSchema } from './types/util-reference';
 import { createGitService } from './utils/gitService';
 import { globWithParser } from './utils/globWithParser';
@@ -187,6 +188,14 @@ const presetReference = defineCollection({
   schema: PresetReferenceSchema,
 });
 
+const reactNativeMediaReference = defineCollection({
+  loader: glob({
+    pattern: '*.json',
+    base: './src/content/generated-react-native-media-reference',
+  }),
+  schema: ReactNativeMediaReferenceSchema,
+});
+
 export const collections = {
   blog,
   docs,
@@ -197,4 +206,5 @@ export const collections = {
   featureReference,
   mediaReference,
   presetReference,
+  reactNativeMediaReference,
 };

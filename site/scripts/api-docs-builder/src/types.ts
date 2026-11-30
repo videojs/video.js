@@ -35,6 +35,8 @@ export type {
 export { MediaReferenceSchema } from '../../../src/types/media-reference.js';
 export type { PresetFeatureRef, PresetReference, PresetSkinDef } from '../../../src/types/preset-reference.js';
 export { PresetReferenceSchema } from '../../../src/types/preset-reference.js';
+export type { ReactNativeMediaReference } from '../../../src/types/react-native-media-reference.js';
+export { ReactNativeMediaReferenceSchema } from '../../../src/types/react-native-media-reference.js';
 
 export type { UtilReference } from '../../../src/types/util-reference.js';
 export { UtilReferenceSchema } from '../../../src/types/util-reference.js';

@@ -58,6 +58,11 @@
  *     video/     — Exercises: feature bundle, React skins (_Skin naming),
  *                  media component export, tailwind skin exclusion.
  *     audio/     — Exercises: single skin, different media component.
+ *   React Native (packages/react-native/src/):
+ *     index.tsx  — Root entry, the package's only export path. Exercises:
+ *                  bundle discovery by `native<Name>Features` naming with
+ *                  no preset subpath, attachment to the web preset of the
+ *                  same name, and a bundle no web preset matches.
  *
  * Media components (packages/html/src/define/media/ + packages/media/src/dom/):
  *   simple-video  — Simple media component. Exercises: discovery via static
@@ -80,6 +85,13 @@
  *                   so it is outside media-element discovery.
  *   background-video.ts — Exclusion case. Uses MediaAttachMixin(HTMLElement)
  *                   without CustomMediaElement. API reference manually maintained.
+ *
+ * React Native media components (packages/react-native/src/):
+ *   media/video.tsx — Exercises: discovery from the root entry through the
+ *                   forwardRef + useSyncProps convention, adapter props and
+ *                   defaults from the synced defaults object, JSDoc from the
+ *                   props interface, ViewProps passthrough, `children?: never`.
+ *   ui/play-button.tsx — Exclusion case. Forwards a ref without syncing props.
  */
 import * as path from 'node:path';
 
@@ -89,6 +101,7 @@ import { type FeatureResult, generateFeatureReferences } from '../feature-handle
 import { generateMediaElementReferences, type MediaElementResult } from '../media-element-handler';
 import { generateComponentReferences } from '../pipeline';
 import { generatePresetReferences, type PresetResult } from '../preset-handler';
+import { generateReactNativeMediaReferences } from '../react-native-media-handler';
 import { getUtilEntries, type UtilEntry } from '../util-handler';
 
 const FIXTURE_ROOT = path.resolve(import.meta.dirname, 'fixtures/monorepo');
@@ -1685,6 +1698,45 @@ describe('Preset pipeline (end-to-end)', () => {
   });
 
   // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE (root-entry bundles attached to the same-named preset)
+  // ─────────────────────────────────────────────────────────────────
+
+  describe('React Native bundles', () => {
+    it('adds no preset of its own', () => {
+      expect(results.map((r) => r.name)).not.toContain('live');
+    });
+
+    it('attaches the bundle to the web preset its name matches', () => {
+      const ref = findPreset('video')!.reference;
+
+      expect(ref.reactNative?.featureBundle).toBe('nativeVideoFeatures');
+    });
+
+    it('resolves features from the bundle array, not from the web preset', () => {
+      const ref = findPreset('video')!.reference;
+
+      expect(ref.reactNative?.features).toEqual([
+        { name: 'playback', slug: 'reference/api/feature-playback', hasReference: true },
+      ]);
+      expect(ref.features.map((f) => f.name)).toContain('volume');
+    });
+
+    it('leaves presets without a React Native bundle unchanged', () => {
+      expect(findPreset('audio')!.reference.reactNative).toBeUndefined();
+      expect(findPreset('background')!.reference.reactNative).toBeUndefined();
+    });
+
+    it('warns about a bundle no web preset matches', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      generatePresetReferences(FIXTURE_ROOT);
+
+      expect(warn.mock.calls.flat().join(' ')).toContain('nativeLiveFeatures matches no "live" preset');
+      warn.mockRestore();
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
   // CROSS-CUTTING: feature links
   // ─────────────────────────────────────────────────────────────────
 
@@ -2492,5 +2544,56 @@ describe('Media component pipeline (end-to-end)', () => {
       expect(ref.platforms.html.properties.native).not.toContain('videoWidth');
       expect(ref.platforms.html.properties.native).not.toContain('src');
     });
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// REACT NATIVE MEDIA COMPONENT PIPELINE
+// ═══════════════════════════════════════════════════════════════════════
+//
+// React Native media components render a native view, so they have no tag
+// name, attributes, DOM events, or CSS custom properties, and they are kept
+// out of the media component references above. They are discovered from the
+// package's root entry by the same authoring convention the React media
+// components follow: a `forwardRef` export whose body calls
+// `useSyncProps(media, props, defaults)`.
+//
+// The builder extracts:
+//   - Adapter props and their defaults from the synced defaults object
+//   - Types and JSDoc descriptions from the component's props interface
+//   - Whether the remaining props are ViewProps
+//   - Whether `children` is declared as `never`
+
+describe('React Native media component pipeline (end-to-end)', () => {
+  const results = generateReactNativeMediaReferences(FIXTURE_ROOT);
+
+  it('discovers only root exports that sync props to a media adapter', () => {
+    expect(results.map((r) => r.name)).toEqual(['Video']);
+  });
+
+  it('names the output file after the export', () => {
+    expect(results[0]!.slug).toBe('video');
+  });
+
+  it('extracts adapter props with types, defaults, and descriptions', () => {
+    expect(results[0]!.reference.props).toEqual({
+      muted: { type: 'boolean', default: 'false' },
+      src: { type: 'string', default: "''", description: 'URL of the media to play.' },
+    });
+  });
+
+  it('reports ViewProps passthrough and the children restriction', () => {
+    const ref = results[0]!.reference;
+
+    expect(ref.acceptsViewProps).toBe(true);
+    expect(ref.acceptsChildren).toBe(false);
+  });
+
+  it('carries no web-only data', () => {
+    expect(Object.keys(results[0]!.reference).sort()).toEqual(['acceptsChildren', 'acceptsViewProps', 'name', 'props']);
+  });
+
+  it('returns nothing when the package is absent', () => {
+    expect(generateReactNativeMediaReferences(path.join(FIXTURE_ROOT, 'packages'))).toEqual([]);
   });
 });
