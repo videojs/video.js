@@ -93,8 +93,9 @@ export function getDefaultStyle<F extends SupportedFramework>(framework: F): Sup
 }
 
 /**
- * The frameworks that render in a browser. The generated API reference, the installation picker, and the Shadcn
- * registry only have data for these.
+ * The frameworks that render in a browser. The installation picker and the Shadcn registry only have data for these,
+ * and so do the generated util, media, and preset references. The component and feature references also cover React
+ * Native where it has a counterpart.
  */
 export const WEB_FRAMEWORKS = ['react', 'html'] as const satisfies readonly SupportedFramework[];
 

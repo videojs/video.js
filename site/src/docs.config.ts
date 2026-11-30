@@ -212,7 +212,11 @@ export const sidebar: Sidebar = [
   {
     sidebarLabel: 'Components',
     frameworks: ALL,
-    llmsDescription: 'API reference for skins, media components, extensions, and interface components.',
+    llmsDescription: {
+      react: 'API reference for skins, media components, extensions, and interface components.',
+      html: 'API reference for skins, media components, extensions, and interface components.',
+      'react-native': 'API reference for the alpha React Native components.',
+    },
     contents: [
       {
         sidebarLabel: 'Layout',
@@ -293,10 +297,10 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Buttons',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for the button components that trigger playback actions.',
         contents: [
-          { slug: 'reference/components/play-button', frameworks: WEB },
+          { slug: 'reference/components/play-button', frameworks: ALL },
           { slug: 'reference/components/mute-button', frameworks: WEB },
           { slug: 'reference/components/seek-button', frameworks: WEB },
           { slug: 'reference/components/fullscreen-button', frameworks: WEB },
@@ -385,7 +389,8 @@ export const sidebar: Sidebar = [
       react:
         'API reference for the player factory, presets, store, features, text tracks, menus, gestures, translation tools, and utilities.',
       html: 'API reference for the player factory, presets, store controllers, features, text tracks, translation tools, and utilities.',
-      'react-native': 'API reference for the player factory and the hooks that read the player from your own code.',
+      'react-native':
+        'API reference for the player factory, hooks, video preset, and features of the alpha React Native player.',
     },
     contents: [
       {
@@ -444,20 +449,20 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Features',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription:
           'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
         contents: [
-          { slug: 'reference/api/feature-buffer', frameworks: WEB },
+          { slug: 'reference/api/feature-buffer', frameworks: ALL },
           { slug: 'reference/api/feature-controls', frameworks: WEB },
-          { slug: 'reference/api/feature-error', frameworks: WEB },
+          { slug: 'reference/api/feature-error', frameworks: ALL },
           { slug: 'reference/api/feature-fullscreen', frameworks: WEB },
           { slug: 'reference/api/feature-live', frameworks: WEB },
-          { slug: 'reference/api/feature-metadata', frameworks: WEB },
+          { slug: 'reference/api/feature-metadata', frameworks: ALL },
           { slug: 'reference/api/feature-orientation-lock', frameworks: WEB },
           { slug: 'reference/api/feature-pip', sidebarLabel: 'Picture-in-picture', frameworks: WEB },
-          { slug: 'reference/api/feature-playback', frameworks: WEB },
-          { slug: 'reference/api/feature-playback-rate', frameworks: WEB },
+          { slug: 'reference/api/feature-playback', frameworks: ALL },
+          { slug: 'reference/api/feature-playback-rate', frameworks: ALL },
           { slug: 'reference/api/feature-quality', frameworks: WEB },
           { slug: 'reference/api/feature-audio-track', frameworks: WEB },
           { slug: 'reference/api/feature-remote-playback', frameworks: WEB },
@@ -465,7 +470,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/api/feature-stream-type', frameworks: WEB },
           { slug: 'reference/api/feature-text-cues', frameworks: WEB },
           { slug: 'reference/api/feature-text-tracks', frameworks: WEB },
-          { slug: 'reference/api/feature-time', frameworks: WEB },
+          { slug: 'reference/api/feature-time', frameworks: ALL },
           { slug: 'reference/api/feature-volume', frameworks: WEB },
         ],
       },

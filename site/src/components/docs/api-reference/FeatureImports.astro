@@ -6,6 +6,7 @@ import ServerCode from '@/components/Code/ServerCode.astro';
 import CodeFrame from '@/components/typography/CodeFrame.astro';
 import MarkdownCode from '@/components/typography/MarkdownCode.astro';
 import P from '@/components/typography/P.astro';
+import type { SupportedFramework } from '@/types/docs';
 import DocsLink from '../DocsLink.astro';
 import FrameworkCase from '../FrameworkCase.astro';
 
@@ -17,6 +18,17 @@ interface Props {
 const { feature } = Astro.props;
 const exportName = `${feature}Feature`;
 
+// `@videojs/react-native` exports its features only as this bundle, and no generated reference lists what is in it.
+// Keep the list in step with `nativeVideoFeatures` in `packages/react-native/src/player/video-player.tsx`.
+const REACT_NATIVE_BUNDLE = 'nativeVideoFeatures';
+const REACT_NATIVE_FEATURES = ['playback', 'time', 'buffer', 'error', 'metadata', 'playbackRate'];
+
+const isReactNative = Astro.params.framework === 'react-native';
+
+if (isReactNative && !REACT_NATIVE_FEATURES.includes(feature)) {
+  throw new Error(`The "${feature}" feature is not in ${REACT_NATIVE_BUNDLE}, so it has no React Native import.`);
+}
+
 // Each framework documents createPlayer on its own reference page.
 const createPlayerSlug =
   Astro.params.framework === 'react' ? 'reference/api/create-player' : 'reference/api/html-create-player';
@@ -27,7 +39,7 @@ const bundles = (await getCollection('presetReference'))
   .map((entry) => entry.data.featureBundle)
   .sort();
 
-const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledLanguage }> = [
+const imports: Array<{ code: string; framework: SupportedFramework; lang: BundledLanguage }> = [
   {
     code: `import { ${exportName} } from '@videojs/react';`,
     framework: 'react',
@@ -37,6 +49,11 @@ const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledL
     code: `import { ${exportName} } from '@videojs/html';`,
     framework: 'html',
     lang: 'ts',
+  },
+  {
+    code: `import { ${REACT_NATIVE_BUNDLE} } from '@videojs/react-native';`,
+    framework: 'react-native',
+    lang: 'tsx',
   },
 ];
 ---
@@ -53,7 +70,12 @@ const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledL
 
 <P>
   {
-    bundles.length > 0 ? (
+    isReactNative ? (
+      <>
+        React Native exports its features together as <MarkdownCode>{REACT_NATIVE_BUNDLE}</MarkdownCode>, which
+        includes this one. <MarkdownCode>{exportName}</MarkdownCode> has no export of its own.
+      </>
+    ) : bundles.length > 0 ? (
       <>
         The{' '}
         {bundles.map((bundle, index) => (

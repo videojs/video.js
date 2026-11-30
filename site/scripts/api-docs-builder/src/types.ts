@@ -63,6 +63,14 @@ export interface PartSource {
   dataAttrsComponentName?: string;
 }
 
+/** A React Native component that renders a core component or one of its parts. */
+export interface ReactNativeSource {
+  /** Path to the component file. */
+  path: string;
+  /** Local symbol name in that file; its props interface is `{localName}Props`. */
+  localName: string;
+}
+
 /** Source file locations for a component across packages. */
 export interface ComponentSource {
   /** PascalCase component name (e.g., PlayButton) */
@@ -79,6 +87,10 @@ export interface ComponentSource {
   htmlPath?: string;
   /** Path to index.parts.ts (if multi-part) */
   partsIndexPath?: string;
+  /** Path to the React Native component file (e.g., packages/react-native/src/ui/play-button.tsx) */
+  reactNativePath?: string;
+  /** Path to the React Native index.parts.ts (e.g., packages/react-native/src/ui/time/index.parts.ts) */
+  reactNativePartsIndexPath?: string;
   /** Extra part-scoped data-attrs files (an exported `*DataAttrs` const with a `@parts` tag) */
   extraDataAttrs?: ExtraDataAttrsSource[];
 }

@@ -18,6 +18,12 @@
  * by domain variants. volume-slider/ — Domain variant. Exercises: re-exported parts from slider, origin-based element +
  * data-attr resolution, re-exported parts are never primary, always multi-part (no fallback).
  *
+ * React Native components (packages/react-native/src/ui/): toggle-button.tsx — Flat layout. Exercises: discovery by
+ * kebab name, core props scoped to the ones the native props interface declares, a native-only prop. gauge/ — Folder
+ * layout. Exercises: parts matched by export name, core props inherited by extending the core props type, sub-part
+ * props shared by name and type. volume-slider.tsx — Flat component standing for the primary part of a multi-part web
+ * component.
+ *
  * Utils (already existing fixtures for hooks, controllers, selectors, etc.): Exercises: hook discovery, controller
  * discovery, @public context, create* factory, mixin display name stripping, selector discovery,
  *
@@ -191,10 +197,11 @@ describe('Component pipeline (end-to-end)', () => {
       });
       expect(ref.props.onPressedChange!.detailedType).toBe('((pressed: boolean) => void)');
 
-      // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so only React documents it.
+      // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so HTML does not document it.
+      // The React Native section below covers how its own props interface scopes these further.
       expect(ref.props.disabled!.frameworks).toBeUndefined();
-      expect(ref.props.label!.frameworks).toBeUndefined();
-      expect(ref.props.onPressedChange!.frameworks).toEqual(['react']);
+      expect(ref.props.label!.frameworks).toContain('html');
+      expect(ref.props.onPressedChange!.frameworks).not.toContain('html');
 
       // ── State ──
       expect(ref.state.pressed).toEqual({
@@ -363,7 +370,7 @@ describe('Component pipeline (end-to-end)', () => {
       expect(fill.props.color).toEqual({
         type: 'string',
         description: 'The color of the fill bar.',
-        frameworks: ['html', 'react'],
+        frameworks: ['html', 'react', 'react-native'],
       });
       // Documented `children` is included because it is an explicit React contract.
       expect(fill.props.children).toEqual({
@@ -660,6 +667,106 @@ describe('Component pipeline (end-to-end)', () => {
   });
 
   // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE
+  // ─────────────────────────────────────────────────────────────────
+  //
+  // React Native components live in packages/react-native/src/ui and are
+  // matched to a core component by kebab name, in one of two layouts:
+  //   - FLAT: `ui/toggle-button.tsx`, one component.
+  //   - FOLDER: `ui/gauge/index.parts.ts`, whose exports are matched to
+  //     the web parts by export name.
+  //
+  // A match records `platforms['react-native']`. Props stay one table
+  // built from the core props, scoped through each prop's `frameworks`:
+  //   - React Native accepts a prop when its `{Name}Props` interface
+  //     declares it or inherits it from project source, such as by
+  //     extending the core props. Types from `react-native` itself are
+  //     outside the project and contribute nothing.
+  //   - A prop it does not accept is scoped to `['html', 'react']`.
+  //   - A documented project-local prop only it declares is added for
+  //     `['react-native']` alone.
+  // State is the core state, shared as is.
+
+  describe('React Native', () => {
+    it('flat component: scopes core props to the ones its props interface declares', () => {
+      const ref = findComponent('ToggleButton')!.reference;
+
+      // Declared by the native interface and exposed by the HTML element: every framework, so no restriction.
+      expect(ref.props.disabled!.frameworks).toBeUndefined();
+      // Not declared by the native interface.
+      expect(ref.props.label!.frameworks).toEqual(['html', 'react']);
+      // Declared by the native interface; the HTML element has no such property.
+      expect(ref.props.onPressedChange!.frameworks).toEqual(['react', 'react-native']);
+      // Declared and documented by the native interface alone.
+      expect(ref.props.hitSlop).toEqual({
+        type: 'number',
+        description: 'Extra touch area around the button, in points.',
+        frameworks: ['react-native'],
+      });
+
+      // Only the opening paragraph of the component's JSDoc is kept.
+      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.' });
+      expect(ref.state.pressed).toBeDefined();
+    });
+
+    it('folder component: matches parts by export name', () => {
+      const parts = findComponent('Gauge')!.reference.parts!;
+
+      expect(parts.indicator!.platforms['react-native']).toEqual({
+        description: 'A visual indicator for the current value.',
+      });
+      expect(parts.fill!.platforms['react-native']).toBeDefined();
+      expect(parts.label!.platforms['react-native']).toBeDefined();
+      // No native file exports these parts.
+      expect(parts.track!.platforms['react-native']).toBeUndefined();
+      expect(parts.marker!.platforms['react-native']).toBeUndefined();
+    });
+
+    it('primary part: inherits every core prop by extending the core props type', () => {
+      const indicator = findComponent('Gauge')!.reference.parts!.indicator!;
+
+      // The HTML element exposes none of them, so the list names React and React Native.
+      expect(indicator.props.min!.frameworks).toEqual(['react', 'react-native']);
+      expect(indicator.props.max!.frameworks).toEqual(['react', 'react-native']);
+      expect(indicator.props.label!.frameworks).toEqual(['react', 'react-native']);
+      // Inherited from a project-local interface the native props also extend.
+      expect(indicator.props.children).toMatchObject({
+        description: 'Replaces the default content with content derived from the state.',
+        frameworks: ['react-native'],
+      });
+    });
+
+    it('sub-part: shares a React prop only when the name and type both match', () => {
+      const parts = findComponent('Gauge')!.reference.parts!;
+
+      expect(parts.fill!.props.color!.frameworks).toEqual(['html', 'react', 'react-native']);
+      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only.
+      expect(parts.fill!.props.children).toMatchObject({ type: 'unknown', frameworks: ['react'] });
+      expect(parts.label!.props.accessibilityLabel).toMatchObject({ frameworks: ['react-native'] });
+    });
+
+    it('flat component beside a multi-part web component: stands for the primary part', () => {
+      const parts = findComponent('VolumeSlider')!.reference.parts!;
+
+      // The part is `Root` on the web; React Native exports it under the component name.
+      expect(parts.root!.platforms['react-native']).toEqual({
+        name: 'VolumeSlider',
+        description: 'Sets the volume by dragging.',
+      });
+      expect(parts.root!.props.step!.frameworks).toEqual(['react', 'react-native']);
+      expect(parts.root!.props.orientation!.frameworks).toEqual(['react']);
+      expect(parts.thumb!.platforms['react-native']).toBeUndefined();
+    });
+
+    it('leaves a component with no React Native counterpart untouched', () => {
+      const root = findComponent('Slider')!.reference.parts!.root!;
+
+      expect(root.platforms['react-native']).toBeUndefined();
+      expect(Object.values(root.props).some((prop) => prop.frameworks?.includes('react-native'))).toBe(false);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
   // CROSS-CUTTING CONVENTIONS
   // ─────────────────────────────────────────────────────────────────
 
@@ -698,7 +805,7 @@ describe('Component pipeline (end-to-end)', () => {
     it('props are sorted: required first, then alphabetical', () => {
       const toggleProps = Object.keys(findComponent('ToggleButton')!.reference.props);
 
-      expect(toggleProps).toEqual(['disabled', 'label', 'onPressedChange', 'zzzRequired', 'aaaOptional']);
+      expect(toggleProps).toEqual(['disabled', 'label', 'onPressedChange', 'zzzRequired', 'aaaOptional', 'hitSlop']);
     });
 
     it('optional fields are omitted from JSON when undefined', () => {

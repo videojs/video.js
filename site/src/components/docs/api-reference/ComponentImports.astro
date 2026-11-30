@@ -3,6 +3,7 @@ import type { BundledLanguage } from 'shiki';
 
 import ServerCode from '@/components/Code/ServerCode.astro';
 import CodeFrame from '@/components/typography/CodeFrame.astro';
+import type { SupportedFramework } from '@/types/docs';
 import FrameworkCase from '../FrameworkCase.astro';
 
 interface Props {
@@ -20,7 +21,7 @@ const { component, html, reactFrom = '@videojs/react' } = Astro.props;
 
 const htmlEntries = Array.isArray(html) ? html : [html];
 
-const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledLanguage }> = [
+const imports: Array<{ code: string; framework: SupportedFramework; lang: BundledLanguage }> = [
   {
     code: `import { ${component} } from '${reactFrom}';`,
     framework: 'react',
@@ -30,6 +31,12 @@ const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledL
     code: htmlEntries.map((entry) => `import '@videojs/html/ui/${entry}';`).join('\n'),
     framework: 'html',
     lang: 'ts',
+  },
+  // Rendered only where the page lists React Native. The package has one entry point.
+  {
+    code: `import { ${component} } from '@videojs/react-native';`,
+    framework: 'react-native',
+    lang: 'tsx',
   },
 ];
 ---

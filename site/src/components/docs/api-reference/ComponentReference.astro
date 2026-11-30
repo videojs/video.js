@@ -9,7 +9,7 @@ import P from '@/components/typography/P.astro';
 import type { ComponentReference } from '@/types/component-reference';
 import { isValidFramework, isWebFramework } from '@/types/docs';
 import { resolveReferenceSlug } from '@/utils/api-reference-overrides';
-import { createComponentReferenceModel } from '@/utils/componentReferenceModel';
+import { type ApiReferenceSection, createComponentReferenceModel } from '@/utils/componentReferenceModel';
 import FrameworkCase from '../FrameworkCase.astro';
 import ApiCSSVarsTable from './ApiCSSVarsTable.astro';
 import ApiDataAttrsTable from './ApiDataAttrsTable.astro';
@@ -27,9 +27,6 @@ const { component, partOrder } = Astro.props;
 const { framework } = Astro.params;
 if (!framework || !isValidFramework(framework)) throw new Error(`Invalid or missing framework param.`);
 
-// The API docs builder only reads the React and HTML packages.
-if (!isWebFramework(framework)) throw new Error(`No generated component reference exists for "${framework}".`);
-
 const entry = await getEntry('componentReference', resolveReferenceSlug(component));
 const apiRef: ComponentReference | null = entry?.data ?? null;
 if (!apiRef) return;
@@ -37,23 +34,28 @@ if (!apiRef) return;
 const apiReferenceModel = createComponentReferenceModel(component, apiRef, partOrder);
 if (!apiReferenceModel) return;
 
+// A page that lists React Native needs a component the builder found in `packages/react-native/src/ui`.
+const hasReactNative = apiReferenceModel.hasParts
+  ? apiReferenceModel.parts.some((part) => part.frameworks.includes('react-native'))
+  : Boolean(apiRef.platforms['react-native']);
+
+if (framework === 'react-native' && !hasReactNative) {
+  throw new Error(`No React Native component reference exists for "${component}".`);
+}
+
+// The state lead describes how the DOM exposes state, so React Native has none.
+const showStateLead = isWebFramework(framework);
+
+const findSection = (sections: ApiReferenceSection[], key: string): ApiReferenceSection | undefined =>
+  sections.find((section) => section.key === key && (!section.frameworks || section.frameworks.includes(framework)));
+
 const showAttributeName = framework === 'html';
 
-const singlePropsSection = !apiReferenceModel.hasParts
-  ? apiReferenceModel.sections.find((section) => section.key === 'props')
-  : null;
-const singleStateSection = !apiReferenceModel.hasParts
-  ? apiReferenceModel.sections.find((section) => section.key === 'state')
-  : null;
-const singleDataAttributesSection = !apiReferenceModel.hasParts
-  ? apiReferenceModel.sections.find((section) => section.key === 'dataAttributes')
-  : null;
-const singleCssCustomPropertiesSection = !apiReferenceModel.hasParts
-  ? apiReferenceModel.sections.find((section) => section.key === 'cssCustomProperties')
-  : null;
-const singleEventsSection = !apiReferenceModel.hasParts
-  ? apiReferenceModel.sections.find((section) => section.key === 'events')
-  : null;
+const singlePropsSection = !apiReferenceModel.hasParts ? findSection(apiReferenceModel.sections, 'props') : null;
+const singleStateSection = !apiReferenceModel.hasParts ? findSection(apiReferenceModel.sections, 'state') : null;
+const singleDataAttributesSection = !apiReferenceModel.hasParts ? findSection(apiReferenceModel.sections, 'dataAttributes') : null;
+const singleCssCustomPropertiesSection = !apiReferenceModel.hasParts ? findSection(apiReferenceModel.sections, 'cssCustomProperties') : null;
+const singleEventsSection = !apiReferenceModel.hasParts ? findSection(apiReferenceModel.sections, 'events') : null;
 ---
 
 <ContentWidth>
@@ -62,21 +64,11 @@ const singleEventsSection = !apiReferenceModel.hasParts
   {
     apiReferenceModel.hasParts ? (
       apiReferenceModel.parts.map((part) => {
-        const partPropsSection = part.sections.find(
-          (section) => section.key === "props",
-        );
-        const partStateSection = part.sections.find(
-          (section) => section.key === "state",
-        );
-        const partDataAttributesSection = part.sections.find(
-          (section) => section.key === "dataAttributes",
-        );
-        const partCssCustomPropertiesSection = part.sections.find(
-          (section) => section.key === "cssCustomProperties",
-        );
-        const partEventsSection = part.sections.find(
-          (section) => section.key === "events",
-        );
+        const partPropsSection = findSection(part.sections, "props");
+        const partStateSection = findSection(part.sections, "state");
+        const partDataAttributesSection = findSection(part.sections, "dataAttributes");
+        const partCssCustomPropertiesSection = findSection(part.sections, "cssCustomProperties");
+        const partEventsSection = findSection(part.sections, "events");
 
         return (
           <FrameworkCase frameworks={part.frameworks}>
@@ -89,31 +81,31 @@ const singleEventsSection = !apiReferenceModel.hasParts
               </P>
             )}
 
-            {partPropsSection &&
-              (!partPropsSection.frameworks ||
-                partPropsSection.frameworks.includes(framework)) && (
-                <>
-                  <H4 id={partPropsSection.id}>{partPropsSection.title}</H4>
-                  <ApiPropsTable
-                    props={part.data.props}
-                    componentName={part.componentName}
-                    framework={framework}
-                    showAttributeName={showAttributeName}
-                  />
-                </>
-              )}
+            {partPropsSection && (
+              <>
+                <H4 id={partPropsSection.id}>{partPropsSection.title}</H4>
+                <ApiPropsTable
+                  props={part.data.props}
+                  componentName={part.componentName}
+                  framework={framework}
+                  showAttributeName={showAttributeName}
+                />
+              </>
+            )}
 
             {partStateSection && (
               <>
                 <H4 id={partStateSection.id}>{partStateSection.title}</H4>
-                <P>
-                  <FrameworkCase frameworks={["react"]}>
-                    State is accessible via the <MarkdownCode>render</MarkdownCode>, <MarkdownCode>className</MarkdownCode>, and <MarkdownCode>style</MarkdownCode> props.
-                  </FrameworkCase>
-                  <FrameworkCase frameworks={["html"]}>
-                    State is reflected as data attributes for CSS styling.
-                  </FrameworkCase>
-                </P>
+                {showStateLead && (
+                  <P>
+                    <FrameworkCase frameworks={["react"]}>
+                      State is accessible via the <MarkdownCode>render</MarkdownCode>, <MarkdownCode>className</MarkdownCode>, and <MarkdownCode>style</MarkdownCode> props.
+                    </FrameworkCase>
+                    <FrameworkCase frameworks={["html"]}>
+                      State is reflected as data attributes for CSS styling.
+                    </FrameworkCase>
+                  </P>
+                )}
                 <ApiStateTable
                   state={part.data.state}
                   componentName={part.componentName}
@@ -156,31 +148,31 @@ const singleEventsSection = !apiReferenceModel.hasParts
       })
     ) : (
       <>
-        {singlePropsSection &&
-          (!singlePropsSection.frameworks ||
-            singlePropsSection.frameworks.includes(framework)) && (
-            <>
-              <H3 id={singlePropsSection.id}>{singlePropsSection.title}</H3>
-              <ApiPropsTable
-                props={apiReferenceModel.data.props}
-                componentName={component}
-                framework={framework}
-                showAttributeName={showAttributeName}
-              />
-            </>
-          )}
+        {singlePropsSection && (
+          <>
+            <H3 id={singlePropsSection.id}>{singlePropsSection.title}</H3>
+            <ApiPropsTable
+              props={apiReferenceModel.data.props}
+              componentName={component}
+              framework={framework}
+              showAttributeName={showAttributeName}
+            />
+          </>
+        )}
 
         {singleStateSection && (
           <>
             <H3 id={singleStateSection.id}>{singleStateSection.title}</H3>
-            <P>
-              <FrameworkCase frameworks={["react"]}>
-                State is accessible via the <MarkdownCode>render</MarkdownCode>, <MarkdownCode>className</MarkdownCode>, and <MarkdownCode>style</MarkdownCode> props.
-              </FrameworkCase>
-              <FrameworkCase frameworks={["html"]}>
-                State is reflected as data attributes for CSS styling.
-              </FrameworkCase>
-            </P>
+            {showStateLead && (
+              <P>
+                <FrameworkCase frameworks={["react"]}>
+                  State is accessible via the <MarkdownCode>render</MarkdownCode>, <MarkdownCode>className</MarkdownCode>, and <MarkdownCode>style</MarkdownCode> props.
+                </FrameworkCase>
+                <FrameworkCase frameworks={["html"]}>
+                  State is reflected as data attributes for CSS styling.
+                </FrameworkCase>
+              </P>
+            )}
             <ApiStateTable
               state={apiReferenceModel.data.state}
               componentName={component}
