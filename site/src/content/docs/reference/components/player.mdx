@@ -16,6 +16,9 @@ The `Player` is the state boundary of your player. It creates a store and makes 
 <FrameworkCase frameworks={["html"]}>
 The `<video-player>` element is the state boundary of your player. It creates a store and makes it available to every element inside it via context. Every player needs exactly one.
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+`VideoPlayer` is the state boundary of your player. It creates a store and the media adapter that drives the native player, and makes both available to every component inside it via context. Every player needs exactly one.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx title="App.tsx"
@@ -44,6 +47,23 @@ function App() {
     <video src="video.mp4"></video>
   </media-container>
 </video-player>
+```
+</FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="App.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, Video, VideoPlayer } from '@videojs/react-native';
+
+function App() {
+  return (
+    <VideoPlayer>
+      {/* Everything inside can access the player store */}
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+    </VideoPlayer>
+  );
+}
 ```
 </FrameworkCase>
 
@@ -97,6 +117,26 @@ customElements.define('my-container', MyContainer);
 <DocsLinkCard slug="reference/api/html-create-player">`createPlayer` reference</DocsLinkCard>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+Import `VideoPlayer` from the package root, along with the `usePlayer` and `useMedia` hooks typed to it:
+
+```tsx
+import { useMedia, usePlayer, VideoPlayer } from '@videojs/react-native';
+```
+
+`VideoPlayer` is a player created by `createPlayer()` with `nativeVideoFeatures`, the feature bundle of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>. The features determine what state is available in the store.
+
+For a different feature set, call `createPlayer()` with your own `features` array. It returns `Player`, `usePlayer`, and `useMedia`:
+
+```tsx
+import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
+
+const { Player, usePlayer, useMedia } = createPlayer({
+  features: nativeVideoFeatures,
+});
+```
+</FrameworkCase>
+
 ## What lives inside it
 
 <FrameworkCase frameworks={["react"]}>
@@ -105,6 +145,10 @@ Everything that needs player state goes inside `Player`: skins, containers, UI c
 
 <FrameworkCase frameworks={["html"]}>
 Everything that needs player state goes inside `<video-player>`: skins, containers, UI components, and your own custom components. Anything inside can access the store.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Everything that needs player state goes inside `VideoPlayer`: the skin or container, the video, and your own components. Anything inside can access the store and the media adapter.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -127,6 +171,16 @@ Everything that needs player state goes inside `<video-player>`: skins, containe
 </video-player>
 ```
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer>
+  <VideoSkin style={{ width: 320, height: 180 }}> {/* skin — includes container + play button */}
+    <Video src="..." style={StyleSheet.absoluteFill} /> {/* media component */}
+  </VideoSkin>
+  <MyCustomOverlay /> {/* your own component — can use usePlayer() */}
+</VideoPlayer>
+```
+</FrameworkCase>
 
 ## No visual presence
 
@@ -139,6 +193,12 @@ Everything that needs player state goes inside `<video-player>`: skins, containe
 Packaged skins make `<video-player>` boxless with `display: contents`. Width, height, positioning, transforms, and `getBoundingClientRect()` do not describe a visible player box there. Put layout and measurements on the <DocsLink slug="reference/components/player-container">`<media-container>`</DocsLink> instead.
 
 If you omit `<video-skin>` and import only the player and media components, those skin styles are not loaded. The player element still owns state, not layout, so add and style a `<media-container>` instead of using the player itself as the layout surface.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`VideoPlayer` renders no view of its own. It is a context provider, so it takes no `style` and has no size. Put layout on <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> or <DocsLink slug="reference/components/player-container">`Container`</DocsLink> instead.
+
+Because it renders nothing, you can lift `VideoPlayer` above any component that needs player state, the way you'd lift any provider.
 </FrameworkCase>
 
 ## Accessing state
@@ -196,6 +256,27 @@ customElements.define('play-pause-button', PlayPauseButton);
 
 <DocsLinkCard slug="reference/api/player-controller">PlayerController reference</DocsLinkCard>
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+Use `usePlayer` to read state or call actions from any component inside `VideoPlayer`. Pass one of the selectors the package exports, such as `selectPlayback`:
+
+```tsx title="PlayPauseButton.tsx"
+import { Pressable, Text } from 'react-native';
+import { selectPlayback, usePlayer } from '@videojs/react-native';
+
+function PlayPauseButton() {
+  const playback = usePlayer(selectPlayback);
+  if (!playback) return null;
+
+  return (
+    <Pressable onPress={() => (playback.paused ? playback.play() : playback.pause())}>
+      <Text>{playback.paused ? 'Play' : 'Pause'}</Text>
+    </Pressable>
+  );
+}
+```
+
+`useMedia` returns the player's media adapter, the same object a `ref` on <DocsLink slug="reference/components/video" anchor="media-adapter">`Video`</DocsLink> receives. Both hooks throw outside a player.
+</FrameworkCase>
 
 ## Extended player layouts
 
@@ -205,6 +286,10 @@ The player's scope can extend beyond the fullscreen target. Playlists, transcrip
 
 <FrameworkCase frameworks={["html"]}>
 The player's scope can extend beyond the fullscreen target. Playlists, transcripts, sidebars, and other supplementary UI can live inside `<video-player>` but outside `<media-container>`. They still have full access to the store, but they won't go fullscreen with the video.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The player's scope can extend beyond the video's layout box. Playlists, transcripts, and other supplementary UI can live inside `VideoPlayer` but outside `Container`. They still have full access to the store.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -233,6 +318,19 @@ The player's scope can extend beyond the fullscreen target. Playlists, transcrip
   <media-transcript></media-transcript>     <!-- outside container — still has store access -->
   <playlist-sidebar></playlist-sidebar>     <!-- outside container — still has store access -->
 </video-player>
+```
+</FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer>
+  <Container style={{ width: 320, height: 180 }}>
+    <Video src="..." style={StyleSheet.absoluteFill} />
+    <PlayPauseButton />
+  </Container>
+
+  <Transcript /> {/* outside container — still has store access */}
+  <Playlist /> {/* outside container — still has store access */}
+</VideoPlayer>
 ```
 </FrameworkCase>
 

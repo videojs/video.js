@@ -7,6 +7,7 @@ description: Native video playback that can provide media to a Video.js player
 
 import DocsLink from "@/components/docs/DocsLink.astro";
 import CodeChip from "@/components/docs/api-reference/CodeChip.astro";
+import ReactNativeMediaReference from "@/components/docs/api-reference/ReactNativeMediaReference.astro";
 import MarkdownCode from "@/components/typography/MarkdownCode.astro";
 import Table from "@/components/typography/Table.astro";
 import Tbody from "@/components/typography/Tbody.astro";
@@ -47,6 +48,14 @@ import '@videojs/html/video/player';
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+Import `Video` from the package root:
+
+```tsx
+import { Video } from '@videojs/react-native';
+```
+</FrameworkCase>
+
 ## Anatomy
 
 <FrameworkCase frameworks={["react"]}>
@@ -67,6 +76,14 @@ import '@videojs/html/video/player';
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Video />
+```
+
+`Video` is a single native view and takes no children.
+</FrameworkCase>
+
 ## Use with a player
 
 <FrameworkCase frameworks={["react"]}>
@@ -76,6 +93,26 @@ Place `Video` anywhere inside a `VideoPlayer`, or inside another Video.js `Playe
 <FrameworkCase frameworks={["html"]}>
 Place a native `<video>` anywhere inside `<video-player>`. It becomes that player's media provider automatically.
 </FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Place `Video` inside a `VideoPlayer`, or inside another `Player` that `createPlayer()` returns. The player creates the media adapter, and `Video` renders the surface for it. Outside a player, `Video` creates and owns its own adapter and plays on its own.
+
+`Video` sizes like any `View`. Inside a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> or <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink>, `StyleSheet.absoluteFill` makes it fill the box.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+## Source
+
+Set `src` to the URL of the media. The platform's native player loads it: AVPlayer on iOS and Media3 ExoPlayer on Android.
+
+- Changing `src` loads the new source and resets the playback rate to the adapter's `defaultPlaybackRate`.
+- An empty or omitted `src` loads nothing.
+- Clearing `src` after a source has loaded does not unload that source.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 ## Native behavior
 
@@ -93,11 +130,32 @@ Add native [`<track>` elements](https://developer.mozilla.org/en-US/docs/Web/HTM
 
 See MDN for the complete [`<video>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video), [`HTMLVideoElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement), and shared [`HTMLMediaElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement) APIs.
 
+</FrameworkCase>
+
 ## Examples
 
 ### Basic Usage
 
+<FrameworkCase frameworks={["react", "html"]}>
 This native video uses a child source, captions track, and browser controls while also providing media to the surrounding Video.js player.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+    </VideoPlayer>
+  );
+}
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
   <StyleCase styles={["css"]}>
@@ -194,7 +252,43 @@ const mediaRef = useRef<HTMLVideoElement>(null);
 
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+
+### Props
+
+<ReactNativeMediaReference media="Video" />
+
+See [Source](#source) for how `src` behaves.
+
+### Media adapter
+
+`ref` receives the media adapter that drives the native player, not the native view. Inside a player it is the same object `useMedia()` returns.
+
+```tsx
+import { type ComponentRef, useRef } from 'react';
+import { Video } from '@videojs/react-native';
+
+const ref = useRef<ComponentRef<typeof Video>>(null);
+
+<Video ref={ref} src="..." />
+
+// In an event handler
+ref.current?.play();
+```
+
+The adapter has these methods: <span class="code-list">{['addEventListener', 'load', 'pause', 'play', 'removeEventListener'].map((name) => <CodeChip value={name} />)}</span>
+
+And these properties: <span class="code-list">{['buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src'].map((name) => <CodeChip value={name} />)}</span>
+
+</FrameworkCase>
+
 ### Events
+
+<FrameworkCase frameworks={["react-native"]}>
+`Video` has no event props. Listen on the media adapter with `addEventListener`, from the [ref](#media-adapter) or from `useMedia()`. It emits: <span class="code-list">{['canplay', 'canplaythrough', 'contentdatachange', 'durationchange', 'emptied', 'ended', 'error', 'loadedmetadata', 'loadstart', 'pause', 'play', 'playing', 'progress', 'ratechange', 'seeked', 'seeking', 'timeupdate', 'waiting'].map((name) => <CodeChip value={name} />)}</span>
+
+Each event carries only its `type` and a `timeStamp`. Read the current values from the adapter.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 Fires the standard media events: <span class="code-list">{['abort', 'canplay', 'canplaythrough', 'durationchange', 'emptied', 'encrypted', 'ended', 'enterpictureinpicture', 'error', 'leavepictureinpicture', 'loadeddata', 'loadedmetadata', 'loadstart', 'pause', 'play', 'playing', 'progress', 'ratechange', 'resize', 'seeked', 'seeking', 'stalled', 'suspend', 'timeupdate', 'volumechange', 'waiting', 'waitingforkey'].map((name) => <CodeChip value={name} />)}</span>

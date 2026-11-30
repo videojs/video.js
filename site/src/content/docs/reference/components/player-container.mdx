@@ -15,6 +15,9 @@ The `Container` is the player's physical surface. It defines the visual boundary
 <FrameworkCase frameworks={["html"]}>
 The `<media-container>` is the player's physical surface. It defines the visual boundary, registers the fullscreen and activity target, and gives gesture and hotkey elements a shared interaction surface. It lives inside a <DocsLink slug="reference/components/player">`<video-player>`</DocsLink>.
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+`Container` is the player's layout root: a `View` that holds the video surface and the controls as siblings. It lives inside a <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink>.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -36,6 +39,16 @@ The `<media-container>` is the player's physical surface. It defines the visual 
     <media-controls><media-controls-content>...</media-controls-content></media-controls>
   </media-container> <!-- [!code focus] -->
 </video-player>
+```
+</FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer>
+  <Container style={{ width: 320, height: 180 }}> {/* [!code focus] */}
+    <Video src="..." style={StyleSheet.absoluteFill} />
+    <PlayButton />
+  </Container> {/* [!code focus] */}
+</VideoPlayer>
 ```
 </FrameworkCase>
 
@@ -84,9 +97,40 @@ Extending `ContainerElement` automatically registers the element with the neares
 Import `@videojs/html/ui/container` when you only need to register the standard `<media-container>` element.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+Import `Container` from the package root:
+
+```tsx
+import { Container } from '@videojs/react-native';
+```
+
+It reads nothing from the player, so it works with `VideoPlayer` and with any player `createPlayer()` returns.
+</FrameworkCase>
+
 ## What it does
 
+<FrameworkCase frameworks={["react-native"]}>
+
+### Layout
+
+The container is the visual box around your video and controls. Put size and position here, on `Container`, not on `VideoPlayer`, which renders no view. `Video` cannot have children, so controls go beside it inside the container and are positioned over it.
+
+```tsx
+<Container style={{ width: '100%', aspectRatio: 16 / 9 }}>
+  <Video src="..." style={StyleSheet.absoluteFill} />
+  <PlayButton />
+</Container>
+```
+
+`Container` sets `position: 'relative'` and `overflow: 'hidden'`. Your `style` is applied after them and can override either.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
+
 ### Layout and fullscreen
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 The container is the visual box around your media and controls. Put sizing, aspect ratio, positioning, and visual boundaries here — on `Container`, not `Player`. Place overlays inside it, use it as their positioning context, and measure it when your app needs the rendered player size.
@@ -124,7 +168,9 @@ The container is the visual box around your media and controls. Put sizing, aspe
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 When the user goes fullscreen, the **container** goes fullscreen — not the video element. This keeps controls and other UI visible on top of the video, since they're children of the container.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 Custom video elements such as `<mux-video>` and `<hlsjs-video>` do not create their own layout boxes: their inner `<video>` fills the parent. Size and measure `<media-container>`, not `<mux-video>` or `<hlsjs-video>`. Native `<video>` and `<audio>` elements still render their own boxes.
@@ -141,10 +187,25 @@ Media discovery is handled by `Player`, not `Container`. When a media component 
 <FrameworkCase frameworks={["html"]}>
 Media discovery is handled by the player provider, not the container. Media components like `<hlsjs-video>` register themselves via context when they connect. Plain `<video>` and `<audio>` elements are tracked automatically, including when they are added, removed, or replaced after connection. No `slot="media"` attribute is needed.
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+`Container` plays no part in connecting media. `VideoPlayer` creates the media adapter, and <DocsLink slug="reference/components/video">`Video`</DocsLink> renders the surface for it wherever it sits inside the player.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+### Differences from the web
+
+On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store, so components behave the same inside and outside it.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 ### Interaction surface
 
 The container is where user intent enters the player. It listens for physical interaction on its surface and translates that into player behavior:
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 - **User activity** — Mouse movement, touch, and keyboard activity within the container drive idle detection. This is how controls know when to show and hide.
@@ -158,9 +219,13 @@ The container is where user intent enters the player. It listens for physical in
 - **Keyboard controls** — Spacebar to play/pause, arrow keys to seek, and other keyboard shortcuts scoped to the container. Configured via the `<media-hotkey>` element.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 ### Popup coordination
 
 Each container owns one popup group. Opening a root <DocsLink slug="reference/components/menu">menu</DocsLink> or <DocsLink slug="reference/components/popover">popover</DocsLink> closes the previously open popup in that container. A popup rendered outside the container still manages its own open state, but it does not participate in the container's group.
+
+</FrameworkCase>
 
 ## Relationship to skins
 
@@ -176,8 +241,25 @@ Style `<video-skin>` for the player's outer size and aspect ratio. Importing the
 
 If you omit `<video-skin>` to build custom UI, render and style `<media-container>` yourself. See [Layout and fullscreen](#layout-and-fullscreen) for the complete layout example.
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> renders a `Container` and passes its props to it, so style `VideoSkin` the way you would style the container.
+
+If you omit `VideoSkin` to build custom UI, render and style `Container` yourself. See [Layout](#layout) for an example.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+## Props
+
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 ## Inside vs. outside the container
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 <DocsLink slug="reference/components/player">`Player`</DocsLink> gives components access to state and actions. `Container` layers on physical behaviors — fullscreen, activity detection, and gesture handling. Components work in both places; the container just adds those extras.
@@ -216,4 +298,6 @@ If you omit `<video-skin>` to build custom UI, render and style `<media-containe
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 A play button outside the container still reads playback state and can toggle play/pause — it just won't go fullscreen with the player or respond to the container's idle state.
+</FrameworkCase>

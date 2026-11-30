@@ -208,25 +208,25 @@ export const sidebar: Sidebar = [
   },
   {
     sidebarLabel: 'Components',
-    frameworks: WEB,
+    frameworks: ALL,
     llmsDescription: 'API reference for skins, media components, extensions, and interface components.',
     contents: [
       {
         sidebarLabel: 'Layout',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for the components that establish a player and lay out its interface.',
         contents: [
-          { slug: 'reference/components/player', frameworks: WEB },
-          { slug: 'reference/components/player-container', frameworks: WEB },
+          { slug: 'reference/components/player', frameworks: ALL },
+          { slug: 'reference/components/player-container', frameworks: ALL },
           { slug: 'reference/components/controls', frameworks: WEB },
         ],
       },
       {
         sidebarLabel: 'Skins',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for the packaged skins each preset ships.',
         contents: [
-          { slug: 'reference/components/video-skin', frameworks: WEB },
+          { slug: 'reference/components/video-skin', frameworks: ALL },
           { slug: 'reference/components/video-neutral-skin', frameworks: WEB },
           { slug: 'reference/components/video-compat-skin', frameworks: WEB },
           { slug: 'reference/components/video-scaffold-skin', frameworks: WEB },
@@ -247,7 +247,7 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Media',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for media components that handle streaming protocols and playback.',
         contents: [
           { slug: 'reference/components/audio', frameworks: WEB },
@@ -272,7 +272,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/spotify-audio', frameworks: WEB },
           { slug: 'reference/components/tiktok-video', frameworks: WEB },
           { slug: 'reference/components/twitch-video', frameworks: WEB },
-          { slug: 'reference/components/video', frameworks: WEB },
+          { slug: 'reference/components/video', frameworks: ALL },
           { slug: 'reference/components/vimeo-video', frameworks: WEB },
           { slug: 'reference/components/wistia-video', frameworks: WEB },
           { slug: 'reference/components/youtube-video', frameworks: WEB },
@@ -377,7 +377,7 @@ export const sidebar: Sidebar = [
   },
   {
     sidebarLabel: 'API',
-    frameworks: WEB,
+    frameworks: ALL,
     llmsDescription: {
       react:
         'API reference for the player factory, presets, store, features, text tracks, menus, gestures, translation tools, and utilities.',
@@ -404,11 +404,11 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Presets',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription:
           'API reference for the presets: each bundles a player, feature bundle, skins, and media for one use case.',
         contents: [
-          { slug: 'reference/api/preset-video', sidebarLabel: 'Video', frameworks: WEB },
+          { slug: 'reference/api/preset-video', sidebarLabel: 'Video', frameworks: ALL },
           { slug: 'reference/api/preset-audio', sidebarLabel: 'Audio', frameworks: WEB },
           { slug: 'reference/api/preset-live-video', sidebarLabel: 'Live video', frameworks: WEB },
           { slug: 'reference/api/preset-live-audio', sidebarLabel: 'Live audio', frameworks: WEB },
