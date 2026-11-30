@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 /**
  * One player's state as an `HTMLMediaElement` would report it, property for
