@@ -23,13 +23,21 @@ export class PlayerExtensionCoordinator {
   readonly #extensions = new Map<PlayerExtensionConstructor, PlayerExtension>();
   // One facade per media, so `store.target.media` stays the same object across store re-attaches.
   readonly #facades = new WeakMap<Media, Media>();
-  readonly #player: ExtensionPlayer = { initTime: Date.now() };
+  readonly #player: ExtensionPlayer;
   readonly #onChange: () => void;
   #target: PlayerTarget | null = null;
 
   /** @param onChange - Called after an extension that overrides media members is registered or released. */
   constructor(onChange: () => void) {
+    const extensions = this.#extensions;
+
     this.#onChange = onChange;
+    this.#player = {
+      initTime: Date.now(),
+      get extensions() {
+        return [...extensions.values()];
+      },
+    };
   }
 
   get size(): number {

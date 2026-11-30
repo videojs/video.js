@@ -83,7 +83,29 @@ describe('PlayerExtensionCoordinator', () => {
     vi.setSystemTime(5_000);
     coordinator.register(extension);
 
-    expect(extension.connect).toHaveBeenCalledWith({ initTime: 1_000 });
+    expect(extension.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 1_000 }));
+  });
+
+  it('lets extensions read the extensions registered with the player', () => {
+    class OtherExtension implements PlayerExtension {}
+
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const other = new OtherExtension();
+
+    coordinator.register(extension);
+
+    const player = extension.connect.mock.calls[0]![0];
+
+    expect(player.extensions).toEqual([extension]);
+
+    const release = coordinator.register(other);
+
+    expect(player.extensions).toEqual([extension, other]);
+
+    release();
+
+    expect(player.extensions).toEqual([extension]);
   });
 
   it('keeps extensions connected across media changes', () => {
