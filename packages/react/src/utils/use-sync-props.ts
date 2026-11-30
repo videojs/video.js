@@ -6,10 +6,12 @@ import { useLayoutEffect, useRef } from 'react';
 /**
  * Writes the props a target understands (the keys of `defaults`) onto it and returns the rest.
  *
- * The first render writes immediately so a new target is fully configured before it is attached and starts loading.
- * After that, props are written in a layout effect, when React commits the render that holds them: a concurrent render
- * can pause (or be discarded) between components, and writing during render would let the target change to values React
- * never commits, or change before siblings that apply their own props on commit.
+ * The first render writes immediately so a new target is fully configured before it is attached and starts loading. A
+ * server render writes nothing: it never commits or destroys the target, so a `src` written there would start loading
+ * (e.g. an SPF manifest fetch) that nothing attaches or cleans up. After that, props are written in a layout effect,
+ * when React commits the render that holds them: a concurrent render can pause (or be discarded) between components,
+ * and writing during render would let the target change to values React never commits, or change before siblings that
+ * apply their own props on commit.
  */
 export function useSyncProps<Props extends object, Rest extends Record<string, unknown>>(
   target: Props,
@@ -51,7 +53,7 @@ export function useSyncProps<Props extends object, Rest extends Record<string, u
 
   // Until the first commit the target is owned by this render alone (a discarded mount discards it too), so configure
   // it now, before the ref callbacks attach it.
-  if (!committedRef.current) apply();
+  if (!committedRef.current && typeof document !== 'undefined') apply();
 
   useLayoutEffect(() => {
     if (committedRef.current) apply();
