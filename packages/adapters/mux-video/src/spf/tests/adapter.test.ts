@@ -149,6 +149,20 @@ describe('MuxVideoAdapter', () => {
     expect(media.engineName).toBe('browser');
   });
 
+  it('offers its source to a Mux Cast receiver', () => {
+    const media = new MuxVideoAdapter();
+
+    expect(media.castCustomData).toBeUndefined();
+
+    media.source = { playbackId: 'abc123', playback: { maxResolution: '720p' } };
+
+    expect(media.castCustomData?.mux).toMatchObject({ playbackId: 'abc123', maxResolution: '720p' });
+
+    media.src = 'https://example.com/video.m3u8';
+
+    expect(media.castCustomData).toBeUndefined();
+  });
+
   it('derives src from source.playbackId', () => {
     const media = new MuxVideoAdapter();
 

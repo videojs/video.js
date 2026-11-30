@@ -1,7 +1,9 @@
 import {
+  createMuxCastCustomData,
   createMuxPosterURL,
   createMuxStoryboardURL,
   createMuxVideoURL,
+  type MuxCastCustomData,
   type MuxContentData,
   MuxMetadataLoader,
   type MuxSourceBase,
@@ -20,6 +22,7 @@ export interface MuxAdapterProps<Source extends MuxSourceBase = MuxSourceBase> {
 
 export interface MuxAdapterAPI<Source extends MuxSourceBase = MuxSourceBase> extends MuxAdapterProps<Source> {
   readonly contentData: MuxContentData;
+  readonly castCustomData: MuxCastCustomData | undefined;
 }
 
 /**
@@ -164,6 +167,15 @@ export function MuxMixin<Base extends Constructor<any>, Source extends MuxSource
      */
     get contentData(): MuxContentData {
       return this.#contentData;
+    }
+
+    /**
+     * What a Mux custom Cast receiver reads from the load request: the playback ID, resolution bounds, rendition order,
+     * custom domain, and DRM token from `source`. The Google Cast extension sends it when its own `customData` is
+     * unset; Google's default receiver ignores it. `undefined` when `source` has no playback ID.
+     */
+    get castCustomData(): MuxCastCustomData | undefined {
+      return createMuxCastCustomData(this.#source);
     }
 
     /** Rebuild the bag from `source` and the metadata, reporting whether anything about it changed. */
