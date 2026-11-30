@@ -290,12 +290,13 @@ Registration entry points are side-effect-only:
 <FrameworkCase frameworks={["react-native"]}>
 `@videojs/react-native` exports the preset from its root:
 
-| Export | Description |
-| --- | --- |
-| `VideoPlayer` | The preconfigured [player](#player). |
-| `usePlayer` | The player-store hook, typed to `nativeVideoFeatures`. |
-| `useMedia` | The hook that returns the player's media adapter. |
-| `nativeVideoFeatures` | The [feature bundle](#feature-bundle). |
-| `VideoSkin` | The [skin](#skins). |
-| `Video` | The [media](#media) component. |
+{/* A list, not a table: check:api-stability reads Exports tables as names exported by the published web packages. */}
+
+- `VideoPlayer` — the preconfigured [player](#player).
+- `usePlayer` — the player-store hook, typed to `nativeVideoFeatures`.
+- `useMedia` — the hook that returns the player's media adapter.
+- `nativeVideoFeatures` — the [feature bundle](#feature-bundle).
+- `VideoSkin` — the [skin](#skins).
+- `Video` — the [media](#media) component.
+
 </FrameworkCase>
