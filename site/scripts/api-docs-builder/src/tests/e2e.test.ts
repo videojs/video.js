@@ -23,6 +23,10 @@
  *
  * @label overloads, slug collision (react vs html create-player),
  *   framework assignment.
+ *   packages/react-native/ — Native entry point, scanned last. Exercises:
+ *   `react-native-` slugs for names the web packages already hold, hooks
+ *   destructured from a factory call (`export const { usePlayer } =
+ *   createPlayer(...)`), and a class return type read as its public members.
  *   ui/rate-options/ — Hook re-exported through a directory index
  *   (entry index → ./ui/rate-options → ./use-rate-options), with a
  *   namespace merged onto the function (Props/Result pattern).
@@ -719,7 +723,7 @@ describe('Component pipeline (end-to-end)', () => {
 describe('Util pipeline (end-to-end)', () => {
   const entries = getUtilEntries(FIXTURE_ROOT);
 
-  function findByName(name: string, framework?: 'react' | 'html' | null): UtilEntry | undefined {
+  function findByName(name: string, framework?: UtilEntry['framework']): UtilEntry | undefined {
     return entries.find((e) => e.data.name === name && (framework === undefined || e.framework === framework));
   }
 
@@ -1065,6 +1069,101 @@ describe('Util pipeline (end-to-end)', () => {
 
       expect(Object.keys(overload.parameters).length).toBeGreaterThan(0);
       expect(overload.returnValue.type).toBeDefined();
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE
+  // ─────────────────────────────────────────────────────────────────
+  //
+  // `@videojs/react-native` repeats names the web packages export
+  // (`createPlayer`, `usePlayer`, `selectPlayback`). Its entry point is
+  // scanned last, so the web util keeps the bare slug and the native
+  // one is written to `react-native-{slug}`; `<UtilReference>` picks the
+  // file for the page's framework. A name only the native package
+  // exports keeps the bare slug and is tagged `react-native`.
+  //
+  // The package exports `usePlayer` and `useMedia` by destructuring a
+  // `createPlayer(...)` call. Those are read from the factory's declared
+  // return type.
+
+  describe('React Native entry point', () => {
+    it('prefixes the slug of a name another framework already holds', () => {
+      expect(findByName('createPlayer', 'react-native')!.slug).toBe('react-native-create-player');
+      expect(findByName('usePlayer', 'react-native')!.slug).toBe('react-native-use-player');
+      expect(findByName('createPlayer', 'react')!.slug).toBe('create-player');
+      expect(findByName('usePlayer', 'react')!.slug).toBe('use-player');
+    });
+
+    it('leaves a framework-agnostic util its bare slug', () => {
+      expect(findByName('selectPlayback', null)!.slug).toBe('select-playback');
+      expect(findByName('selectPlayback', 'react-native')!.slug).toBe('react-native-select-playback');
+    });
+
+    it('keeps the bare slug for a name no other entry point exports', () => {
+      expect(findByName('useMedia', 'react-native')!.slug).toBe('use-media');
+    });
+
+    it('discovers hooks destructured from a factory call', () => {
+      expect(findByName('usePlayer', 'react-native')).toBeDefined();
+      expect(findByName('useMedia', 'react-native')).toBeDefined();
+    });
+
+    // `Player: NativePlayer` is callable but matches no util naming convention, and `useUntyped` matches the
+    // convention but its member is a string.
+    it('skips destructured names that are not utils', () => {
+      expect(findByName('NativePlayer', 'react-native')).toBeUndefined();
+      expect(findByName('useUntyped', 'react-native')).toBeUndefined();
+    });
+
+    it('describes a destructured name from the JSDoc on its binding, else from the result member', () => {
+      expect(findByName('usePlayer', 'react-native')!.data.description).toBe('Access the native player store.');
+      expect(findByName('useMedia', 'react-native')!.data.description).toBe('Returns the media adapter.');
+    });
+
+    it('reads one overload per call signature of a callable member', () => {
+      const [store, selected] = findByName('usePlayer', 'react-native')!.data.overloads;
+
+      expect(store).toMatchObject({
+        description: 'Returns the store without subscribing.',
+        parameters: {},
+      });
+      expect(store!.label).toBeUndefined();
+      expect(selected).toMatchObject({
+        label: 'With Selector',
+        description: 'Subscribes to a selected value.',
+        typeParameters: [{ name: 'R' }],
+        returnType: 'R',
+      });
+      expect(selected!.parameters.selector).toMatchObject({ required: true, description: 'Derives the value.' });
+    });
+
+    // `UsePlayerHook<PlayerStore>` is written `UsePlayerHook<NativeStore<Features>>` in the factory's result, so
+    // `PlayerStore` prints as that argument. It is not expanded into fields: `Features` belongs to the factory.
+    it('prints a substituted type argument by name', () => {
+      const [store] = findByName('usePlayer', 'react-native')!.data.overloads;
+
+      expect(store!.returnType).toBe('NativeStore<Features>');
+      expect(store!.returnValue).toEqual({ type: 'NativeStore<Features>' });
+    });
+
+    it('reads a function-typed member as a single overload', () => {
+      const { overloads } = findByName('useMedia', 'react-native')!.data;
+
+      expect(overloads).toHaveLength(1);
+      expect(overloads[0]).toMatchObject({ parameters: {}, returnType: 'NativeMedia' });
+    });
+
+    // A class used as a type is its public instance surface: fields, accessors (once per get/set pair, typed by
+    // the getter), and methods with a written return type. `#handle`, `private`, `protected`, and `static` members
+    // are not part of it.
+    it('lists the public instance members of a class return type', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(Object.keys(fields!)).toEqual(['src', 'duration', 'play', 'seek']);
+      expect(fields!.src).toEqual({ type: 'string', description: 'The source URL.' });
+      expect(fields!.play).toMatchObject({ detailedType: '(() => Promise<void>)', description: 'Starts playback.' });
+      expect(fields!.seek).toMatchObject({ detailedType: '((_time: number, _exact?: boolean) => void)' });
     });
   });
 });

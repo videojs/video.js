@@ -9,7 +9,7 @@ Generates API reference JSON from TypeScript sources for Video.js 10 components 
 ## Architecture
 
 ```
-TypeScript Sources (core/html/media/react/store packages)
+TypeScript Sources (core/html/media/react/react-native/store packages)
          ↓
        api-docs-builder (Oxc parser + project resolver)
          ↓
@@ -70,7 +70,7 @@ site/scripts/api-docs-builder/
     ├── media-element-handler.ts # Extracts media component APIs
     ├── parts-handler.ts       # Parses index.parts.ts for multi-part components
     ├── preset-handler.ts      # Extracts preset composition
-    ├── util-handler.ts        # Extracts util params/return from store/react packages
+    ├── util-handler.ts        # Extracts util params/return from store, react, html, and react-native
     └── tests/
         ├── e2e.test.ts        # ★ E2E spec — the living specification
         ├── formatter.test.ts  # Type abbreviation/formatting edge cases

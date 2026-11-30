@@ -33,6 +33,26 @@ export type NamedDeclaration = Declaration | VariableDeclarator;
 export interface ResolvedDeclaration {
   readonly file: SourceFile;
   readonly declaration: NamedDeclaration;
+
+  /**
+   * Set when the name is bound by object destructuring, such as `usePlayer` in `export const { usePlayer } =
+   * createPlayer(...)`. `declaration` is then the whole destructuring declarator.
+   */
+  readonly binding?: DestructuredBinding;
+}
+
+/** One name bound by an object-destructuring declarator. */
+export interface DestructuredBinding {
+  /** The bound local name. */
+  readonly name: string;
+
+  /** The property of the declarator's initializer the name reads. */
+  readonly property: string;
+
+  /** The binding's node inside the pattern, which is where its JSDoc sits. */
+  readonly node: { readonly start: number };
+
+  readonly declarator: VariableDeclarator;
 }
 
 export interface ResolvedType {
@@ -57,6 +77,7 @@ export interface JSDoc {
 
 interface ModuleIndex {
   readonly declarations: ReadonlyMap<string, readonly NamedDeclaration[]>;
+  readonly destructured: ReadonlyMap<string, DestructuredBinding>;
   readonly imports: ReadonlyMap<string, { readonly imported: string; readonly source: string }>;
   readonly namespaceImports: ReadonlyMap<string, string>;
   readonly namedExports: ReadonlyMap<string, { readonly local: string; readonly source?: string }>;
@@ -178,6 +199,9 @@ export class OxcProject {
     const local = index.declarations.get(name)?.[0];
     if (local) return { file, declaration: local };
 
+    const binding = index.destructured.get(name);
+    if (binding) return { file, declaration: binding.declarator, binding };
+
     const imported = index.imports.get(name);
 
     if (imported) {
@@ -214,6 +238,9 @@ export class OxcProject {
       } else {
         const local = index.declarations.get(exported.local)?.[0];
         if (local) return { file, declaration: local };
+
+        const binding = index.destructured.get(exported.local);
+        if (binding) return { file, declaration: binding.declarator, binding };
 
         const imported = index.imports.get(exported.local);
 
@@ -488,6 +515,7 @@ export class OxcProject {
     if (cached) return cached;
 
     const declarations = new Map<string, NamedDeclaration[]>();
+    const destructured = new Map<string, DestructuredBinding>();
     const imports = new Map<string, { imported: string; source: string }>();
     const namespaceImports = new Map<string, string>();
     const namedExports = new Map<string, { local: string; source?: string }>();
@@ -506,7 +534,14 @@ export class OxcProject {
       }
 
       if (statement.type === 'ExportNamedDeclaration') {
-        if (statement.declaration) addDeclaration(declarations, statement.declaration);
+        if (statement.declaration) {
+          addDeclaration(declarations, statement.declaration);
+
+          for (const binding of destructuredBindings(statement.declaration)) {
+            destructured.set(binding.name, binding);
+            namedExports.set(binding.name, { local: binding.name });
+          }
+        }
 
         for (const specifier of statement.specifiers) {
           namedExports.set(moduleName(specifier.exported), {
@@ -522,10 +557,14 @@ export class OxcProject {
         continue;
       }
 
-      if (isDeclaration(statement)) addDeclaration(declarations, statement);
+      if (isDeclaration(statement)) {
+        addDeclaration(declarations, statement);
+
+        for (const binding of destructuredBindings(statement)) destructured.set(binding.name, binding);
+      }
     }
 
-    const index: ModuleIndex = { declarations, imports, namespaceImports, namedExports, exportAll };
+    const index: ModuleIndex = { declarations, destructured, imports, namespaceImports, namedExports, exportAll };
 
     this.#indexes.set(file.filePath, index);
     return index;
@@ -603,6 +642,30 @@ export function staticName(
   if (key.type === 'TSQualifiedName') return typeNameText(key);
 
   return undefined;
+}
+
+/**
+ * The names a declaration binds by object destructuring. Only plain `{ key }` and `{ key: name }` bindings are read;
+ * nested patterns, defaults, computed keys, and rest elements are not names the docs conventions follow.
+ */
+export function destructuredBindings(declaration: Declaration): DestructuredBinding[] {
+  if (declaration.type !== 'VariableDeclaration') return [];
+
+  const bindings: DestructuredBinding[] = [];
+
+  for (const declarator of declaration.declarations) {
+    if (declarator.id.type !== 'ObjectPattern') continue;
+
+    for (const node of declarator.id.properties) {
+      if (node.type !== 'Property' || node.computed || node.value.type !== 'Identifier') continue;
+
+      const property = staticName(node.key);
+
+      if (property) bindings.push({ name: node.value.name, property, node, declarator });
+    }
+  }
+
+  return bindings;
 }
 
 export function unwrapExpression(expression: Expression): Expression {
@@ -1083,28 +1146,62 @@ function declarationName(declaration: NamedDeclaration): string | undefined {
   return undefined;
 }
 
+/**
+ * A class read as the type of its instances: public fields, accessors, and methods. Private (`#name`, `private`),
+ * protected, and static members are not part of that type. An accessor pair counts once, typed by its getter, and a
+ * member without a written type is left out because nothing here infers one.
+ */
 function classTypeMembers(
   file: SourceFile,
   declaration: Class,
   substitutions?: ReadonlyMap<string, ResolvedType>
 ): ResolvedMember[] {
-  return declaration.body.body.flatMap((member) => {
-    if (member.type !== 'PropertyDefinition' || !member.typeAnnotation || member.static) return [];
+  return declaration.body.body.flatMap((member): ResolvedMember[] => {
+    if (member.type !== 'PropertyDefinition' && member.type !== 'MethodDefinition') return [];
 
-    const signature: import('oxc-parser').TSPropertySignature = {
-      type: 'TSPropertySignature',
-      key: member.key,
-      computed: member.computed,
-      optional: !!member.optional,
-      readonly: !!member.readonly,
-      typeAnnotation: member.typeAnnotation,
-      accessibility: null,
-      static: false,
-      start: member.start,
-      end: member.end,
-    };
+    if (member.static || member.key.type === 'PrivateIdentifier') return [];
 
-    return [{ file, member: signature, ...(substitutions ? { substitutions } : {}) }];
+    if (member.accessibility === 'private' || member.accessibility === 'protected') return [];
+
+    const base = { key: member.key, computed: member.computed, start: member.start, end: member.end };
+    let signature: TSSignature | undefined;
+
+    if (member.type === 'PropertyDefinition' && member.typeAnnotation) {
+      signature = {
+        ...base,
+        type: 'TSPropertySignature',
+        optional: !!member.optional,
+        readonly: !!member.readonly,
+        typeAnnotation: member.typeAnnotation,
+        accessibility: null,
+        static: false,
+      };
+    } else if (member.type === 'MethodDefinition' && member.kind === 'get' && member.value.returnType) {
+      signature = {
+        ...base,
+        type: 'TSPropertySignature',
+        optional: false,
+        readonly: false,
+        typeAnnotation: member.value.returnType,
+        accessibility: null,
+        static: false,
+      };
+    } else if (member.type === 'MethodDefinition' && member.kind === 'method' && member.value.returnType) {
+      signature = {
+        ...base,
+        type: 'TSMethodSignature',
+        optional: !!member.optional,
+        kind: 'method',
+        typeParameters: member.value.typeParameters ?? null,
+        params: member.value.params,
+        returnType: member.value.returnType,
+        accessibility: null,
+        readonly: false,
+        static: false,
+      };
+    }
+
+    return signature ? [{ file, member: signature, ...(substitutions ? { substitutions } : {}) }] : [];
   });
 }
 
