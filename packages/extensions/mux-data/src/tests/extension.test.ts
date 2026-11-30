@@ -278,7 +278,7 @@ describe('MuxDataExtension', () => {
     const data = new MuxDataExtension({ MuxDataSdk: sdk });
     const video = document.createElement('video');
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, title: '' });
     data.attach({ media: video, container: null });
 
     await settle();
@@ -295,7 +295,7 @@ describe('MuxDataExtension', () => {
     const data = new MuxDataExtension({ MuxDataSdk: sdk, playerInitTime: 500 });
     const video = document.createElement('video');
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, title: '' });
     data.attach({ media: video, container: null });
 
     await settle();
@@ -313,7 +313,7 @@ describe('MuxDataExtension', () => {
   it('stops using the player creation time once released from the player', () => {
     const data = new MuxDataExtension();
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, title: '' });
     data.disconnect();
 
     expect(data.playerInitTime).not.toBe(1_000);

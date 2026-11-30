@@ -181,6 +181,7 @@ describe('createPlayer', () => {
         disconnect = vi.fn();
         attach = vi.fn<(target: PlayerTarget) => void>();
         detach = vi.fn();
+        playerChange = vi.fn();
         destroy = vi.fn();
 
         constructor() {
@@ -297,7 +298,7 @@ describe('createPlayer', () => {
 
         const [extension] = ObserverExtension.instances;
 
-        expect(extension!.connect).toHaveBeenCalledWith({ initTime: expect.any(Number) });
+        expect(extension!.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: expect.any(Number) }));
         expect(extension!.attach).toHaveBeenCalledWith(expect.objectContaining({ media: video }));
         expect(store.target?.media).toBe(video);
 
@@ -306,6 +307,31 @@ describe('createPlayer', () => {
         expect(extension!.detach).toHaveBeenCalledTimes(1);
         expect(extension!.disconnect).toHaveBeenCalledTimes(1);
         expect(attach).not.toHaveBeenCalled();
+      });
+
+      it("gives extensions the player's resolved title and tells them when it changes", async () => {
+        const { Player } = createPlayer({ features: [metadataFeature] });
+
+        function App({ title }: { title: string }) {
+          return (
+            <Player title={title}>
+              <Video />
+              <Observer />
+            </Player>
+          );
+        }
+
+        const { rerender } = render(<App title="Title A" />);
+        const [extension] = ObserverExtension.instances;
+        const extensionPlayer = extension!.connect.mock.calls[0]![0];
+
+        await waitFor(() => expect(extensionPlayer.title).toBe('Title A'));
+
+        extension!.playerChange.mockClear();
+        rerender(<App title="Title B" />);
+
+        await waitFor(() => expect(extensionPlayer.title).toBe('Title B'));
+        expect(extension!.playerChange).toHaveBeenCalledTimes(1);
       });
 
       it('keeps extensions attached when only the container changes', () => {

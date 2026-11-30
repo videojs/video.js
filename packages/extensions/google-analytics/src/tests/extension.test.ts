@@ -188,7 +188,7 @@ describe('GoogleAnalyticsExtension', () => {
   it('tracks play and video_start on first play', () => {
     const extension = new GoogleAnalyticsExtension();
 
-    extension.connect({ initTime: 1000 });
+    extension.connect({ initTime: 1000, title: '' });
     extension.attach({ media: video, container: mockContainer });
 
     video.dispatchEvent(new Event('play'));

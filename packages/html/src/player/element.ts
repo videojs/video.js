@@ -249,7 +249,7 @@ export function createPlayerElement<Store extends PlayerStore>(
     /**
      * Extensions attach before the store so their overrides are in place when features first read the media; the store
      * then sees the media through the extensions' facade. Extensions follow the media only, so a container change
-     * re-attaches the store but leaves them attached.
+     * re-attaches the store but leaves them attached. Extensions read the player's title from the store it attaches.
      */
     #attach(target: PlayerTarget): void {
       const store = this.#store;
@@ -258,7 +258,17 @@ export function createPlayerElement<Store extends PlayerStore>(
       this.#detach?.();
       this.#attached = target;
       this.#extensions.attach(target);
-      this.#detach = store.attach({ media: this.#extensions.getStoreMedia(target.media), container: target.container });
+
+      const detachStore = store.attach({
+        media: this.#extensions.getStoreMedia(target.media),
+        container: target.container,
+      });
+      const unfollowStore = this.#extensions.followStore(store);
+
+      this.#detach = () => {
+        unfollowStore();
+        detachStore();
+      };
     }
 
     /**
