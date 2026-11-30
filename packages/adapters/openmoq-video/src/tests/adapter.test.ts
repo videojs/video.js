@@ -58,6 +58,21 @@ class FakeAudioContext {
   }
 }
 
+/** An `AudioContext` whose `resume()` settles only when the test calls `start()`. */
+class DeferredAudioContext extends FakeAudioContext {
+  start = () => {};
+
+  override resume = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        this.start = () => {
+          this.state = 'running';
+          resolve();
+        };
+      })
+  );
+}
+
 /** An `AudioContext` the browser refuses to start, as without a user gesture. */
 class RejectingAudioContext extends FakeAudioContext {
   override resume = vi.fn(async () => {
@@ -344,6 +359,30 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.engine?.muted).toBe(false);
       expect(onVolumeChange).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the unmute while it is pending, through a level change and a later mute', async () => {
+      const media = setup();
+      const onVolumeChange = vi.fn();
+
+      vi.stubGlobal('AudioContext', DeferredAudioContext);
+      media.muted = true;
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+      media.addEventListener('volumechange', onVolumeChange);
+      media.muted = false;
+      media.volume = 0.5;
+      await flush();
+
+      expect(media.muted).toBe(false);
+      expect(onVolumeChange).toHaveBeenCalledOnce();
+
+      const mute = vi.spyOn(media.engine!, 'mute');
+
+      media.muted = true;
+
+      expect(mute).toHaveBeenCalledOnce();
+      expect(media.muted).toBe(true);
     });
 
     it('reports the mute playa settles on when an unmute overtakes a later mute', async () => {

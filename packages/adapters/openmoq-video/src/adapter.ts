@@ -195,7 +195,15 @@ export class OpenMoqAdapter extends EventTarget implements Partial<Video> {
       player.mute();
     } else {
       // Playa activates LOC audio inside `unmute()`, which must run within the user gesture.
-      player.unmute().catch((cause) => this.#onUnmuteFailed(player, cause));
+      player.unmute().then(
+        () => this.#syncMuted(player),
+        (cause) => {
+          if (__DEV__ && player === this.#player)
+            console.warn('[openmoq-video] Failed to start audio on unmute.', cause);
+
+          this.#syncMuted(player);
+        }
+      );
     }
   }
 
@@ -256,7 +264,7 @@ export class OpenMoqAdapter extends EventTarget implements Partial<Video> {
       player.on('playing', () => this.#onPlaying()),
       player.on('timeupdate', () => this.dispatchEvent(new Event('timeupdate'))),
       player.on('durationchange', () => this.dispatchEvent(new Event('durationchange'))),
-      player.on('volumechange', ({ volume, muted }) => this.#onVolumeChange(volume, muted)),
+      player.on('volumechange', ({ volume }) => this.#onVolumeChange(volume)),
       player.on('statechange', ({ state }) => this.#onStateChange(state)),
       player.on('ended', () => this.dispatchEvent(new Event('ended'))),
       player.on('error', ({ severity, code, message }) => this.#onError(severity, code, message)),
@@ -327,17 +335,15 @@ export class OpenMoqAdapter extends EventTarget implements Partial<Video> {
     this.#fail(error);
   }
 
-  // Playa settles `unmute()` asynchronously, so its report is the state that holds.
-  #onVolumeChange(volume: number, muted: boolean): void {
+  // Playa keeps reporting `muted: true` until `unmute()` settles, so only the level is taken from here.
+  #onVolumeChange(volume: number): void {
     this.#volume = volume;
-    this.#muted = muted;
     this.dispatchEvent(new Event('volumechange'));
   }
 
-  #onUnmuteFailed(player: Player, cause: unknown): void {
-    if (player !== this.#player) return;
-
-    if (__DEV__) console.warn('[openmoq-video] Failed to start audio on unmute.', cause);
+  // Only the adapter mutes and unmutes Playa, so its mute is read back once an unmute settles.
+  #syncMuted(player: Player): void {
+    if (player !== this.#player || player.muted === this.#muted) return;
 
     this.#muted = player.muted;
     this.dispatchEvent(new Event('volumechange'));
