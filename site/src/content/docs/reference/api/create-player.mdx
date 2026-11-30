@@ -5,6 +5,7 @@ description: Factory function that creates a typed Player component and hooks
 
 import UtilReference from "@/components/docs/api-reference/UtilReference.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import BasicUsageDemoReact from "@/components/docs/demos/create-player/react/css/BasicUsage";
@@ -13,15 +14,26 @@ import basicUsageReactCss from "@/components/docs/demos/create-player/react/css/
 
 ## Import
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx
 import { createPlayer } from "@videojs/react";
 import { videoFeatures } from "@videojs/react/video";
 ```
 
 `createPlayer` is the entry point for setting up a Video.js player in React. It accepts a configuration object with a `features` array and returns hooks and components for building a player.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { createPlayer, nativeVideoFeatures } from "@videojs/react-native";
+```
+
+`createPlayer` accepts a configuration object with a `features` array and returns a `Player` component and the hooks that read it.
+</FrameworkCase>
 
 The hook is typed according to the provided features, giving you full type safety for state selectors and actions.
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx
 import { Container, createPlayer } from '@videojs/react';
 import { videoFeatures } from '@videojs/react/video';
@@ -32,6 +44,37 @@ const { Player, usePlayer, useMedia } = createPlayer({
 
 // Container is imported independently from createPlayer.
 ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { Container, createPlayer, nativeVideoFeatures } from '@videojs/react-native';
+
+const { Player, usePlayer, useMedia } = createPlayer({
+  features: nativeVideoFeatures,
+});
+
+// Container is imported independently from createPlayer.
+```
+
+## Features
+
+`nativeVideoFeatures` is the only feature bundle `@videojs/react-native` exports. It holds the playback, time, buffer, error, metadata, and playback rate features, and comes from the package root. The package does not export the individual features.
+
+## Player
+
+`Player` creates the store and the <DocsLink slug="reference/api/use-media">media adapter</DocsLink> the first time it renders, attaches the store to that adapter when it mounts, and destroys both when it unmounts. It renders no view of its own, only its children.
+
+Its props are `children` and the configuration inputs the features declare. With `nativeVideoFeatures` those are `title`, `poster`, and `defaultPlaybackRates`.
+
+## VideoPlayer
+
+`@videojs/react-native` also exports the result of calling `createPlayer` with `nativeVideoFeatures`: `VideoPlayer` is its `Player`, and the package's own <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> and <DocsLink slug="reference/api/use-media">`useMedia`</DocsLink> exports are its hooks.
+
+```tsx
+import { usePlayer, useMedia, VideoPlayer } from '@videojs/react-native';
+```
+</FrameworkCase>
 
 ## Examples
 
@@ -48,6 +91,39 @@ const { Player, usePlayer, useMedia } = createPlayer({
       <BasicUsageDemoReact client:idle />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="App.tsx"
+import { Button, StyleSheet } from 'react-native';
+import { Container, createPlayer, nativeVideoFeatures, Video } from '@videojs/react-native';
+
+const { Player, usePlayer } = createPlayer({
+  features: nativeVideoFeatures,
+});
+
+function Controls() {
+  const store = usePlayer();
+  const paused = usePlayer((s) => s.paused);
+
+  return <Button title={paused ? 'Play' : 'Pause'} onPress={() => (paused ? store.play() : store.pause())} />;
+}
+
+export default function BasicUsage() {
+  return (
+    <Player>
+      <Container style={styles.container}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+      <Controls />
+    </Player>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+});
+```
 </FrameworkCase>
 
 <UtilReference util="createPlayer" />

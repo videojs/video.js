@@ -380,25 +380,30 @@ export const sidebar: Sidebar = [
   },
   {
     sidebarLabel: 'API',
-    frameworks: WEB,
+    frameworks: ALL,
     llmsDescription: {
       react:
         'API reference for the player factory, presets, store, features, text tracks, menus, gestures, translation tools, and utilities.',
       html: 'API reference for the player factory, presets, store controllers, features, text tracks, translation tools, and utilities.',
+      'react-native': 'API reference for the player factory and the hooks that read the player from your own code.',
     },
     contents: [
       {
         sidebarLabel: 'Player',
-        frameworks: WEB,
-        llmsDescription: 'API reference for creating a player and reaching it and its container from your own code.',
+        frameworks: ALL,
+        llmsDescription: {
+          react: 'API reference for creating a player and reaching it and its container from your own code.',
+          html: 'API reference for creating a player and reaching it and its container from your own code.',
+          'react-native': 'API reference for creating a player and reaching its store and media from your own code.',
+        },
         contents: [
-          { slug: 'reference/api/create-player', frameworks: ['react'] },
+          { slug: 'reference/api/create-player', frameworks: ['react', 'react-native'] },
           { slug: 'reference/api/html-create-player', sidebarLabel: 'createPlayer', frameworks: ['html'] },
           { slug: 'reference/api/player-controller', frameworks: ['html'] },
           { slug: 'reference/api/ui-element', sidebarLabel: 'UIElement', frameworks: ['html'] },
-          { slug: 'reference/api/use-player', frameworks: ['react'] },
+          { slug: 'reference/api/use-player', frameworks: ['react', 'react-native'] },
           { slug: 'reference/api/use-optional-player', frameworks: ['react'] },
-          { slug: 'reference/api/use-media', frameworks: ['react'] },
+          { slug: 'reference/api/use-media', frameworks: ['react', 'react-native'] },
           { slug: 'reference/api/use-container', frameworks: ['react'] },
           { slug: 'reference/api/use-optional-container', frameworks: ['react'] },
           { slug: 'reference/api/use-container-attach', frameworks: ['react'] },

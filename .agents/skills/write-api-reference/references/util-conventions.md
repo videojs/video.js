@@ -1,6 +1,6 @@
 # Util Reference Conventions
 
-Conventions for the util reference system that documents React hooks/utilities and HTML controllers/mixins.
+Conventions for the util reference system that documents React and React Native hooks/utilities and HTML controllers/mixins.
 
 ## Architecture
 
@@ -17,9 +17,12 @@ packages/html/src/index.ts               → framework: 'html'
 packages/store/src/html/controllers/index.ts → framework: 'html'
 packages/core/src/dom/store/selectors.ts → framework: null (agnostic)
 packages/store/src/core/selector.ts      → framework: null (agnostic)
+packages/react-native/src/index.tsx      → framework: 'react-native' (last)
 ```
 
-Framework-agnostic entries (`framework: null`) produce JSON without a `frameworks` field, meaning they apply to all frameworks. Framework-specific entries get `frameworks: ['react']` or `frameworks: ['html']` in the JSON.
+Framework-agnostic entries (`framework: null`) produce JSON without a `frameworks` field, meaning they apply to all frameworks. Framework-specific entries get `frameworks: ['react']`, `['html']`, or `['react-native']` in the JSON.
+
+A name exported by destructuring a factory call, such as `export const { usePlayer } = createPlayer(...)`, is read from the factory's declared return type: a function-typed member is one overload, and a callable type gives one overload per call signature. Its description is the JSDoc on the binding, or else on the member.
 
 **Phase 1 — Resolve source modules.** The cached Oxc project reads exports from each entry point and follows local and workspace-package re-exports back to authored source files. Framework-specific scans retain exports owned by that package.
 
@@ -141,8 +144,9 @@ Exports that don't match any convention are excluded (UI components, types, inte
 ## Slug Conventions
 
 - Slugs are kebab-case: `use-player`, `player-controller`, `merge-props`
-- All slugs must be unique across both frameworks
-- When the same name exists in both React and HTML (e.g., `createPlayer`), prefix the HTML slug: `html-create-player`
+- All slugs must be unique across frameworks
+- The first entry point to produce a slug keeps it bare. A later framework's same-named util is prefixed: `createPlayer` is `create-player` for React, `html-create-player` for HTML, and `react-native-create-player` for React Native
+- `<UtilReference util="createPlayer" />` reads the page's framework: it tries `{framework}-{slug}`, then the bare slug, and skips a file whose `frameworks` leaves that framework out. One shared page therefore shows each framework its own data. Pass `slug` only to pin one file
 
 ## Frameworks
 
@@ -150,6 +154,7 @@ Exports that don't match any convention are excluded (UI components, types, inte
 |-----------|----------------|-----------------|
 | `react` | Hooks & Utilities | `@videojs/react`, `@videojs/store/react` |
 | `html` | Controllers & Mixins | `@videojs/html`, `@videojs/store/html` |
+| `react-native` | Player | `@videojs/react-native` |
 | `null` (agnostic) | Selectors | `@videojs/core/dom`, `@videojs/store` |
 
 Agnostic utils omit the `frameworks` field in JSON, meaning they're available to all frameworks.

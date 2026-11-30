@@ -6,6 +6,7 @@ import GithubSlugger from 'github-slugger';
 import type { MdastPluginInput, MdxJsxFlowElement } from 'satteri';
 import { defineMdastPlugin } from 'satteri';
 
+import { SUPPORTED_FRAMEWORKS } from '../types/docs';
 // Astro evaluates this module while Vite+ is still loading the task graph, so
 // the built workspace package is not available yet.
 import { resolveReferenceSlug } from './api-reference-overrides';
@@ -15,7 +16,7 @@ import { buildMediaReferenceTocHeadings, createMediaReferenceModel } from './med
 import { buildPlayerStoreReferenceTocHeadings, createPlayerStoreReferenceModel } from './playerStoreReferenceModel';
 import { getAstroFrontmatter, type MdastVisitorContext } from './satteriAstroData';
 import { buildUtilReferenceTocHeadings, createUtilReferenceModel } from './utilReferenceModel';
-import { utilReferenceSlug } from './utilReferenceSlug';
+import { utilReferenceApplies, utilReferenceSlugCandidates } from './utilReferenceSlug';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENT_REF_DIR = path.resolve(__dirname, '../content/generated-component-reference');
@@ -98,7 +99,7 @@ export function satteriConditionalHeadings(): MdastPluginInput {
             break;
           case 'UtilReference':
             publish(ctx);
-            injectUtilReferenceHeadings(node, headings);
+            injectUtilReferenceHeadings(node, headings, resolveCaseContext(node, ctx).frameworks);
             break;
           case 'MediaReference':
             publish(ctx);
@@ -224,17 +225,47 @@ function injectFeatureReferenceHeadings(node: MdxJsxFlowElement, headings: Condi
   headings.push(...buildFeatureReferenceTocHeadings(model));
 }
 
-function injectUtilReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[]) {
+/**
+ * `<UtilReference>` picks the reference generated for the page's framework when same-named utils exist, so its headings
+ * can differ by framework. Frameworks that resolve to the same file share one set of headings.
+ */
+function injectUtilReferenceHeadings(
+  node: MdxJsxFlowElement,
+  headings: ConditionalHeading[],
+  caseFrameworks: string[] | null
+) {
   const utilName = getStringAttr(node, 'util');
   if (!utilName) return;
 
+  type UtilJson = Parameters<typeof createUtilReferenceModel>[1] & {};
+
   const slug = getStringAttr(node, 'slug');
-  const json = readRefJson(UTIL_REF_DIR, slug ?? utilReferenceSlug(utilName));
-  if (!json) return;
+  const frameworks: readonly string[] = caseFrameworks ?? SUPPORTED_FRAMEWORKS;
+  const variants = new Map<string, { json: UtilJson; frameworks: string[] }>();
 
-  const model = createUtilReferenceModel(utilName, json as Parameters<typeof createUtilReferenceModel>[1]);
+  for (const framework of frameworks) {
+    for (const candidate of slug ? [slug] : utilReferenceSlugCandidates(utilName, framework)) {
+      // SAFETY: This JSON is emitted by the util-reference builder with the same schema consumed by the site.
+      const json = variants.get(candidate)?.json ?? (readRefJson(UTIL_REF_DIR, candidate) as UtilJson | null);
+      if (!json || (!slug && !utilReferenceApplies(json, framework))) continue;
 
-  headings.push(...buildUtilReferenceTocHeadings(model));
+      const variant = variants.get(candidate) ?? { json, frameworks: [] };
+
+      variant.frameworks.push(framework);
+      variants.set(candidate, variant);
+      break;
+    }
+  }
+
+  for (const variant of variants.values()) {
+    const model = createUtilReferenceModel(utilName, variant.json);
+    // One reference for the whole element needs no condition of its own beyond the enclosing case.
+    const scope = variants.size > 1 ? variant.frameworks : caseFrameworks;
+
+    for (const heading of buildUtilReferenceTocHeadings(model)) {
+      headings.push(scope ? { ...heading, frameworks: scope } : heading);
+    }
+  }
 }
 
 function injectPlayerStoreReferenceHeadings(headings: ConditionalHeading[]) {

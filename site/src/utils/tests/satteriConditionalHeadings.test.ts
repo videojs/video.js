@@ -97,6 +97,61 @@ describe('satteriConditionalHeadings', () => {
     }
   });
 
+  describe('same-named utils', () => {
+    const dir = new URL('../../content/generated-util-reference/', import.meta.url);
+    const single = { parameters: { value: { type: 'string', required: true } }, returnValue: { type: 'void' } };
+    const files = {
+      // The names are test-only, so a real generated reference is never overwritten.
+      'use-heading-fixture.json': { name: 'useHeadingFixture', frameworks: ['react'], overloads: [single] },
+      'react-native-use-heading-fixture.json': {
+        name: 'useHeadingFixture',
+        frameworks: ['react-native'],
+        overloads: [{ parameters: {}, returnValue: { type: 'void' } }],
+      },
+    };
+
+    function withFixtures(run: () => void) {
+      const dirExisted = fs.existsSync(dir);
+
+      fs.mkdirSync(dir, { recursive: true });
+
+      try {
+        for (const [name, json] of Object.entries(files)) fs.writeFileSync(new URL(name, dir), JSON.stringify(json));
+
+        run();
+      } finally {
+        for (const name of Object.keys(files)) fs.rmSync(new URL(name, dir), { force: true });
+
+        if (!dirExisted) fs.rmdirSync(dir);
+      }
+    }
+
+    it("conditions each framework's reference headings on that framework", () => {
+      withFixtures(() => {
+        expect(collect('<UtilReference util="useHeadingFixture" />')).toEqual([
+          { depth: 2, text: 'API Reference', slug: 'api-reference', frameworks: ['react'] },
+          { depth: 3, text: 'Parameters', slug: 'parameters', frameworks: ['react'] },
+          { depth: 3, text: 'Return Value', slug: 'return-value', frameworks: ['react'] },
+          { depth: 2, text: 'API Reference', slug: 'api-reference', frameworks: ['react-native'] },
+          { depth: 3, text: 'Return Value', slug: 'return-value', frameworks: ['react-native'] },
+        ]);
+      });
+    });
+
+    it('conditions a pinned reference on its enclosing FrameworkCase', () => {
+      withFixtures(() => {
+        const headings = collect(
+          '<FrameworkCase frameworks={["react-native"]}>\n\n<UtilReference util="useHeadingFixture" slug="react-native-use-heading-fixture" />\n\n</FrameworkCase>'
+        );
+
+        expect(headings).toEqual([
+          { depth: 2, text: 'API Reference', slug: 'api-reference', frameworks: ['react-native'] },
+          { depth: 3, text: 'Return Value', slug: 'return-value', frameworks: ['react-native'] },
+        ]);
+      });
+    });
+  });
+
   it('injects headings rendered by installation components', () => {
     const headings = collect('<SkinPickerSection />\n\n<SourceMediaInstall client:idle />');
 

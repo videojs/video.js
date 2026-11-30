@@ -17,12 +17,21 @@ import selectorReactCss from "@/components/docs/demos/use-player/react/css/Selec
 
 ## Import
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx
 import { usePlayer } from "@videojs/react";
 ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { usePlayer } from "@videojs/react-native";
+```
+</FrameworkCase>
 
 The `usePlayer` hook returned by <DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> gives you access to the player store from any component within its `Player`. It's typed to the features you passed to `createPlayer`, and has two overloads — without arguments for direct store access, or with a selector for reactive state subscriptions.
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx
 const { Player, usePlayer } = createPlayer({ features: videoFeatures });
 ```
@@ -37,14 +46,44 @@ import { usePlayer, selectPlayback } from '@videojs/react';
 usePlayer();               // UnknownStore (state: unknown)
 usePlayer(selectPlayback); // MediaPlaybackState | undefined
 ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+const { Player, usePlayer } = createPlayer({ features: nativeVideoFeatures });
+```
+
+The pair works exactly like React Context: `Player` is the Provider, and `usePlayer` is its `useContext`-style consumer, so the calling component must render inside `Player`. Calling it anywhere else throws. `Player` renders no view of its own, so it can sit above every component that reads player state.
+
+The `usePlayer` that `@videojs/react-native` exports is the hook `createPlayer` returned for `VideoPlayer`, so it is typed to `nativeVideoFeatures`. Every player shares one context, so this export also reads the store of a `Player` made by your own `createPlayer` call, still typed to `nativeVideoFeatures`.
+
+## Selectors
+
+The package exports one selector for each feature in `nativeVideoFeatures`. A selector returns its feature's state and actions, or `undefined` when the player's store doesn't include that feature.
+
+| Selector | Feature |
+| --- | --- |
+| `selectPlayback` | <DocsLink slug="reference/api/feature-playback">Playback</DocsLink> |
+| `selectTime` | <DocsLink slug="reference/api/feature-time">Time</DocsLink> |
+| `selectBuffer` | <DocsLink slug="reference/api/feature-buffer">Buffer</DocsLink> |
+| `selectError` | <DocsLink slug="reference/api/feature-error">Error</DocsLink> |
+| `selectMetadata` | <DocsLink slug="reference/api/feature-metadata">Metadata</DocsLink> |
+| `selectPlaybackRate` | <DocsLink slug="reference/api/feature-playback-rate">Playback rate</DocsLink> |
+
+```tsx
+import { selectPlayback, usePlayer } from '@videojs/react-native';
+
+const playback = usePlayer(selectPlayback);
+```
+</FrameworkCase>
 
 ## Examples
 
 ### Store Access
 
+<FrameworkCase frameworks={["react"]}>
 Call `usePlayer()` without arguments to get the store instance. Use this for imperative actions like play, pause, and volume changes. The component does not re-render on state changes.
 
-<FrameworkCase frameworks={["react"]}>
   <StyleCase styles={["css"]}>
     <Demo
       files={[
@@ -55,6 +94,42 @@ Call `usePlayer()` without arguments to get the store instance. Use this for imp
       <StoreAccessDemoReact client:idle />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Call `usePlayer()` without arguments to get the store instance. Use this for imperative actions like play, pause, and playback rate changes. The component does not re-render on state changes.
+
+```tsx title="App.tsx"
+import { Button, StyleSheet, View } from 'react-native';
+import { Container, usePlayer, Video, VideoPlayer } from '@videojs/react-native';
+
+function Controls() {
+  const store = usePlayer();
+
+  return (
+    <View style={styles.controls}>
+      <Button title="Play" onPress={() => store.play()} />
+      <Button title="Pause" onPress={() => store.pause()} />
+    </View>
+  );
+}
+
+export default function StoreAccess() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.container}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+      <Controls />
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+  controls: { flexDirection: 'row', gap: 16 },
+});
+```
 </FrameworkCase>
 
 ### Selector Subscription
@@ -72,6 +147,42 @@ Pass a selector function to subscribe to specific state. The component re-render
       <SelectorDemoReact client:idle />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="App.tsx"
+import { StyleSheet, Text } from 'react-native';
+import { Container, usePlayer, Video, VideoPlayer } from '@videojs/react-native';
+
+function StateDisplay() {
+  const state = usePlayer((s) => ({
+    paused: s.paused,
+    currentTime: s.currentTime,
+    duration: s.duration,
+  }));
+
+  return (
+    <Text>
+      {state.paused ? 'Paused' : 'Playing'} at {state.currentTime.toFixed(1)}s of {state.duration.toFixed(1)}s
+    </Text>
+  );
+}
+
+export default function Selector() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.container}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+      <StateDisplay />
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+});
+```
 </FrameworkCase>
 
 <UtilReference util="usePlayer" />
