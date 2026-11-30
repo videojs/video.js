@@ -2,7 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-## [@videojs/core@10.7.0] - 2026-11-24
+## [@videojs/core@10.7.1] - 2026-11-30
+
+### 🐛 Bug Fixes
+- *(react)* Stop menu option-state update loop under React 18 StrictMode ([#9845](https://github.com/videojs/video.js/pull/9845)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- Prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/pull/9792)) by [@KemalG-u](https://github.com/KemalG-u)
+- *(skin)* Stretch iframe embeds in registry skins ([#9858](https://github.com/videojs/video.js/pull/9858)) by [@javierarams](https://github.com/javierarams)
+- *(react)* Skip media prop writes during server render ([#9872](https://github.com/videojs/video.js/pull/9872)) by [@luwes](https://github.com/luwes)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.7.0 ([#9849](https://github.com/videojs/video.js/pull/9849)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+
+### New Contributors
+* @KemalG-u made their first contribution in [#9792](https://github.com/videojs/video.js/pull/9792)
+
+## [@videojs/core@10.7.0] - 2026-11-25
 
 ### 🚀 Features
 - *(core)* Add auto orientation lock type ([#9806](https://github.com/videojs/video.js/pull/9806)) by [@Codinplus31](https://github.com/Codinplus31)
@@ -2588,6 +2602,7 @@ All notable changes to this project will be documented in this file.
 * @decepulis made their first contribution in [#118](https://github.com/videojs/v10/pull/118)
 * @heff made their first contribution
 
+[@videojs/core@10.7.1]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1
 [@videojs/core@10.7.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.6.0...@videojs/core@10.7.0
 [@videojs/core@10.6.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.5.0...@videojs/core@10.6.0
 [@videojs/core@10.5.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.4.0...@videojs/core@10.5.0
@@ -4086,10 +4101,7 @@ Earlier releases predate conventional commits and keep their hand-written notes.
 - *(dom)* Vertical getPointerPosition value ([#6864](https://github.com/videojs/video.js/pull/6864)) by [@gkatsev](https://github.com/gkatsev)
 
 ### 📚 Documentation
-- Fix simple typo, intial -> initial ([#6851](https://github.com/videojs/video.js/pull/6851)) by [@timgates42](https://github.com/timgates42)
-
-### New Contributors
-* @timgates42 made their first contribution in [#6851](https://github.com/videojs/video.js/pull/6851)
+- Fix simple typo, intial -> initial ([#6851](https://github.com/videojs/video.js/pull/6851))
 
 ## [7.9.5] - 2020-09-10
 
