@@ -2,6 +2,7 @@ import { MuxVideo } from '../../../media/mux-video/hls-js';
 import { safeDefine } from '../../../registration/safe-define';
 
 export type {
+  MuxCastCustomData,
   MuxDrmParams,
   MuxPosterFitMode,
   MuxSource,
