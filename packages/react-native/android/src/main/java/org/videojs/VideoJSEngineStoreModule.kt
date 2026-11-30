@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactApplicationContext
