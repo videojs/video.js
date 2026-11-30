@@ -19,7 +19,7 @@ const WORKSPACE_ROOT = resolve(SITE_ROOT, '..');
 const PREPARE_FLAG = '--prepare';
 
 /** Collections written by the `api-docs:generate` task; keep in sync with its `output` in `vite.config.ts`. */
-const GENERATED_REFERENCE_DIRS = ['component', 'util', 'feature', 'media', 'preset'].map(
+const GENERATED_REFERENCE_DIRS = ['component', 'util', 'feature', 'media', 'preset', 'react-native-media'].map(
   (kind) => `src/content/generated-${kind}-reference`
 );
 

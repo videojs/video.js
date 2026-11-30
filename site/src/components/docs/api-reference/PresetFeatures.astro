@@ -8,6 +8,7 @@ import Td from '@/components/typography/Td.astro';
 import Th from '@/components/typography/Th.astro';
 import Thead from '@/components/typography/Thead.astro';
 import Tr from '@/components/typography/Tr.astro';
+import { resolveDocsFramework } from '@/types/docs';
 import DocsLink from '../DocsLink.astro';
 
 interface Props {
@@ -21,8 +22,12 @@ const { preset } = Astro.props;
 const entry = (await getCollection('presetReference')).find((candidate) => candidate.data.name === preset);
 if (!entry) throw new Error(`No generated preset reference named "${preset}"`);
 
+// React Native has its own bundle under the preset's name, with fewer features than the web one.
+const bundle = resolveDocsFramework(Astro.params.framework) === 'react-native' ? entry.data.reactNative : entry.data;
+if (!bundle) throw new Error(`Preset "${preset}" has no React Native feature bundle`);
+
 const docs = await getCollection('docs');
-const features = entry.data.features.map((feature) => ({
+const features = bundle.features.map((feature) => ({
   ...feature,
   exportName: `${feature.name}Feature`,
   description: docs.find((doc) => doc.id === feature.slug)?.data.description,
@@ -57,7 +62,7 @@ const features = entry.data.features.map((feature) => ({
     </Table>
   ) : (
     <P>
-      <MarkdownCode>{entry.data.featureBundle}</MarkdownCode> is currently empty, so the player's store holds no feature
+      <MarkdownCode>{bundle.featureBundle}</MarkdownCode> is currently empty, so the player's store holds no feature
       state or actions.
     </P>
   )

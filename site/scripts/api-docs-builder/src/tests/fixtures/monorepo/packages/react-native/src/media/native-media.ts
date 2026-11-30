@@ -1,3 +1,15 @@
+/** Mock React Native media adapter props: the schema `useSyncProps` writes to the adapter. */
+export interface NativeMediaProps {
+  /** URL of the media to play. */
+  src: string;
+  muted: boolean;
+}
+
+export const nativeMediaDefaultProps: NativeMediaProps = {
+  src: '',
+  muted: false,
+};
+
 /** Media adapter over a native player. Exercises a class read as the type of its instances. */
 export class NativeMedia {
   static count = 0;

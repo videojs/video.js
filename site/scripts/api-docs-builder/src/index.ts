@@ -5,11 +5,13 @@ import { generateMediaElementReferences } from './media-element-handler.js';
 import { type ReferenceGroup, validateReferenceGroup, writeReferenceGroup } from './output.js';
 import { generateComponentReferences } from './pipeline.js';
 import { generatePresetReferences } from './preset-handler.js';
+import { generateReactNativeMediaReferences } from './react-native-media-handler.js';
 import {
   ComponentReferenceSchema,
   FeatureReferenceSchema,
   MediaReferenceSchema,
   PresetReferenceSchema,
+  ReactNativeMediaReferenceSchema,
   UtilReferenceSchema,
 } from './types.js';
 import { getUtilEntries } from './util-handler.js';
@@ -41,6 +43,7 @@ function createReferenceGroups(): {
   const featureResults = generateFeatureReferences(MONOREPO_ROOT);
   const mediaResults = generateMediaElementReferences(MONOREPO_ROOT);
   const presetResults = generatePresetReferences(MONOREPO_ROOT);
+  const reactNativeMediaResults = generateReactNativeMediaReferences(MONOREPO_ROOT);
 
   const groups: ReferenceGroup[] = [
     {
@@ -95,6 +98,17 @@ function createReferenceGroups(): {
       minimumDocs: 1,
       docs: presetResults.map((result) => ({
         fileName: `${result.name}.json`,
+        label: result.name,
+        data: result.reference,
+      })),
+    },
+    {
+      name: 'React Native media component',
+      outputPath: path.join(CONTENT_ROOT, 'generated-react-native-media-reference'),
+      schema: ReactNativeMediaReferenceSchema,
+      minimumDocs: 1,
+      docs: reactNativeMediaResults.map((result) => ({
+        fileName: `${result.slug}.json`,
         label: result.name,
         data: result.reference,
       })),

@@ -69,7 +69,8 @@ site/scripts/api-docs-builder/
     ├── html-handler.ts        # Extracts Lit element info
     ├── media-element-handler.ts # Extracts media component APIs
     ├── parts-handler.ts       # Parses index.parts.ts for multi-part components
-    ├── preset-handler.ts      # Extracts preset composition
+    ├── preset-handler.ts      # Extracts preset composition, including the React Native bundle
+    ├── react-native-media-handler.ts # Extracts React Native media component props
     ├── util-handler.ts        # Extracts util params/return from store, react, html, and react-native
     └── tests/
         ├── e2e.test.ts        # ★ E2E spec — the living specification
@@ -82,6 +83,7 @@ site/src/
 ├── content/generated-feature-reference/    # Generated player feature JSON (gitignored)
 ├── content/generated-media-reference/      # Generated media component JSON (gitignored)
 ├── content/generated-preset-reference/     # Generated preset JSON (gitignored)
+├── content/generated-react-native-media-reference/ # Generated React Native media JSON (gitignored)
 ├── content/generated-util-reference/       # Generated util JSON (gitignored)
 └── components/docs/api-reference/
     ├── ComponentReference.astro  # Renders full component API reference
@@ -97,6 +99,17 @@ site/src/
     ├── DetailRow.astro           # Shared disclosure row
     └── InlineMarkdown.astro      # Renders inline markdown (backticks → <code>)
 ```
+
+## React Native
+
+`@videojs/react-native` exports everything from its root entry, `packages/react-native/src/index.tsx`, and has no
+subpath exports, tag names, attributes, DOM events, or CSS custom properties. Two handlers read it:
+
+- `preset-handler.ts` attaches each `native<Name>Features` bundle to the web preset of the same name as `reactNative`,
+  so `<PresetFeatures>` renders the bundle that matches the page's framework.
+- `react-native-media-handler.ts` writes one file per media component to its own collection, rendered by
+  `<ReactNativeMediaReference media="Video" />`. Keeping it out of the media collection leaves that schema's required
+  HTML platform data intact.
 
 ## Dependencies
 
