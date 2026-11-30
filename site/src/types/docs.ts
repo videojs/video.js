@@ -92,22 +92,6 @@ export function getDefaultStyle<F extends SupportedFramework>(framework: F): Sup
   return FRAMEWORK_STYLES[framework][0];
 }
 
-/** Whether a framework only shows the sidebar entries that name it. See `FRAMEWORK_STABILITY`. */
-export function isOptInFramework(framework: SupportedFramework): boolean {
-  return FRAMEWORK_STABILITY[framework] !== undefined;
-}
-
-/**
- * Whether a sidebar page or link with this `frameworks` restriction belongs to a framework. An unrestricted entry
- * belongs to every stable framework, and to an opt-in framework only when it is listed.
- */
-export function isListedForFramework(
-  frameworks: readonly SupportedFramework[] | undefined,
-  framework: SupportedFramework
-): boolean {
-  return frameworks ? frameworks.includes(framework) : !isOptInFramework(framework);
-}
-
 /**
  * The frameworks that render in a browser. The generated API reference, the installation picker, and the Shadcn
  * registry only have data for these.
@@ -149,7 +133,8 @@ export function isValidStyleForFramework(
 export interface Guide {
   slug: string;
   sidebarLabel?: string; // defaults to guide title
-  frameworks?: SupportedFramework[];
+  /** Every framework this page is built for. Required so that the choice is always made by the author. */
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
   /** Build the page and keep it in breadcrumbs and llms.txt, but leave it out of the sidebar list and prev/next. */
   hidden?: boolean;
@@ -164,7 +149,7 @@ export interface Guide {
 export interface SidebarLink {
   href: string;
   sidebarLabel: string;
-  frameworks?: SupportedFramework[];
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
 }
 
@@ -172,7 +157,8 @@ export interface Section {
   sidebarLabel: string;
   /** One-line summary for the llms.txt indexes; give each framework its own when the section's pages differ. */
   llmsDescription?: string | Partial<Record<SupportedFramework, string>>;
-  frameworks?: SupportedFramework[];
+  /** Every framework this section appears for. A page inside it appears only for frameworks both list. */
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
   contents: Array<Guide | Section | SidebarLink>;
 }

@@ -52,6 +52,7 @@ describe('sidebar utilities', () => {
 
   const mockGuide3: Guide = {
     slug: 'guide-3',
+    frameworks: ['html', 'react'],
     // No restrictions - visible to all
   };
 
@@ -70,7 +71,7 @@ describe('sidebar utilities', () => {
       expect(result).toHaveLength(2);
       expect(result[0]).toMatchObject({
         sidebarLabel: 'Section 1',
-        contents: [mockGuide1], // guide-2 filtered out (react only)
+        contents: [mockGuide1], // guide-2 filtered out (react only), frameworks: ['html', 'react']
       });
       expect(result[1]).toEqual(mockGuide3);
     });
@@ -113,8 +114,10 @@ describe('sidebar utilities', () => {
           {
             sidebarLabel: 'Child',
             contents: [mockGuide1, mockGuide2],
+            frameworks: ['html', 'react'],
           },
         ],
+        frameworks: ['html', 'react'],
       };
 
       const result = filterSidebar('html', [nestedSection]);
@@ -149,6 +152,7 @@ describe('sidebar utilities', () => {
         {
           sidebarLabel: 'Section',
           contents: [mockGuide1],
+          frameworks: ['html', 'react'],
         },
       ];
       const result = findFirstGuide('html', nestedSidebar);
@@ -184,9 +188,11 @@ describe('sidebar utilities', () => {
             {
               sidebarLabel: 'Child',
               contents: [mockGuide1],
+              frameworks: ['html', 'react'],
             },
             mockGuide2,
           ],
+          frameworks: ['html', 'react'],
         },
         mockGuide3,
       ];
@@ -232,10 +238,13 @@ describe('sidebar utilities', () => {
                 {
                   sidebarLabel: 'Level 3',
                   contents: [mockGuide1],
+                  frameworks: ['html', 'react'],
                 },
               ],
+              frameworks: ['html', 'react'],
             },
           ],
+          frameworks: ['html', 'react'],
         },
       ];
       const result = findGuideBySlug('guide-1', nestedSidebar);
@@ -265,9 +274,11 @@ describe('sidebar utilities', () => {
             {
               sidebarLabel: 'Child',
               contents: [mockGuide1],
+              frameworks: ['html', 'react'],
             },
             mockGuide2,
           ],
+          frameworks: ['html', 'react'],
         },
       ];
 
@@ -297,10 +308,13 @@ describe('sidebar utilities', () => {
                 {
                   sidebarLabel: 'Level 3',
                   contents: [mockGuide1],
+                  frameworks: ['html', 'react'],
                 },
               ],
+              frameworks: ['html', 'react'],
             },
           ],
+          frameworks: ['html', 'react'],
         },
       ];
 
@@ -325,8 +339,10 @@ describe('sidebar utilities', () => {
             {
               sidebarLabel: 'Advanced',
               contents: [mockGuide2],
+              frameworks: ['html', 'react'],
             },
           ],
+          frameworks: ['html', 'react'],
         },
       ];
 
@@ -350,7 +366,7 @@ describe('sidebar utilities', () => {
     });
 
     it('should inherit framework restrictions from parent section', () => {
-      const unrestricted: Guide = { slug: 'child-guide' };
+      const unrestricted: Guide = { slug: 'child-guide', frameworks: ['html', 'react'] };
       const sidebar: Sidebar = [
         {
           sidebarLabel: 'React Only Section',
@@ -383,7 +399,7 @@ describe('sidebar utilities', () => {
     });
 
     it('should inherit restrictions through deeply nested sections', () => {
-      const deepGuide: Guide = { slug: 'deep-guide' };
+      const deepGuide: Guide = { slug: 'deep-guide', frameworks: ['html', 'react'] };
       const sidebar: Sidebar = [
         {
           sidebarLabel: 'Level 1',
@@ -392,6 +408,7 @@ describe('sidebar utilities', () => {
             {
               sidebarLabel: 'Level 2',
               contents: [deepGuide],
+              frameworks: ['html', 'react'],
             },
           ],
         },
@@ -403,38 +420,11 @@ describe('sidebar utilities', () => {
     });
 
     it('should return all frameworks when guide is not found in sidebar', () => {
-      const orphan: Guide = { slug: 'not-in-sidebar' };
+      const orphan: Guide = { slug: 'not-in-sidebar', frameworks: ['html', 'react'] };
 
       const result = getValidFrameworksForGuide(orphan, mockSidebar);
 
       expect(result).toEqual(expect.arrayContaining(['html', 'react']));
-    });
-  });
-
-  describe('opt-in frameworks', () => {
-    const sidebar: Sidebar = [
-      {
-        sidebarLabel: 'Getting started',
-        contents: [
-          { slug: 'shared' },
-          { slug: 'native-only', frameworks: ['react-native'] },
-          { slug: 'everywhere', frameworks: ['html', 'react', 'react-native'] },
-          { href: '/changelog', sidebarLabel: 'Changelog' },
-        ],
-      },
-      { sidebarLabel: 'Web only', contents: [{ slug: 'web' }] },
-    ];
-
-    it('should only give an alpha framework the entries that list it', () => {
-      const filtered = filterSidebar('react-native', sidebar, false);
-
-      expect(filtered).toHaveLength(1);
-      expect(getAllGuideSlugs(filtered)).toEqual(['native-only', 'everywhere']);
-      expect((filtered[0] as Section).contents).toHaveLength(2);
-    });
-
-    it('should keep unrestricted entries on stable frameworks', () => {
-      expect(getAllGuideSlugs(filterSidebar('react', sidebar, false))).toEqual(['shared', 'everywhere', 'web']);
     });
   });
 
@@ -458,10 +448,13 @@ describe('sidebar utilities', () => {
     const mockLink: SidebarLink = {
       href: '/changelog',
       sidebarLabel: 'Changelog',
+      frameworks: ['html', 'react'],
     };
 
     it('should pass links through filterSidebar', () => {
-      const sidebar: Sidebar = [{ sidebarLabel: 'Section', contents: [mockGuide1, mockLink] }];
+      const sidebar: Sidebar = [
+        { sidebarLabel: 'Section', contents: [mockGuide1, mockLink], frameworks: ['html', 'react'] },
+      ];
       const result = filterSidebar('html', sidebar);
 
       expect((result[0] as Section).contents).toContainEqual(mockLink);
@@ -469,7 +462,9 @@ describe('sidebar utilities', () => {
 
     it('should filter out devOnly links in production', () => {
       const devLink: SidebarLink = { ...mockLink, devOnly: true };
-      const sidebar: Sidebar = [{ sidebarLabel: 'Section', contents: [mockGuide1, devLink] }];
+      const sidebar: Sidebar = [
+        { sidebarLabel: 'Section', contents: [mockGuide1, devLink], frameworks: ['html', 'react'] },
+      ];
       const result = filterSidebar('html', sidebar, false);
 
       expect((result[0] as Section).contents).toEqual([mockGuide1]);
@@ -483,7 +478,10 @@ describe('sidebar utilities', () => {
     });
 
     it('should exclude links from getAllGuideSlugs', () => {
-      const sidebar: Sidebar = [{ sidebarLabel: 'Section', contents: [mockGuide1, mockLink] }, mockGuide3];
+      const sidebar: Sidebar = [
+        { sidebarLabel: 'Section', contents: [mockGuide1, mockLink], frameworks: ['html', 'react'] },
+        mockGuide3,
+      ];
       const result = getAllGuideSlugs(sidebar);
 
       expect(result).toEqual(['guide-1', 'guide-3']);

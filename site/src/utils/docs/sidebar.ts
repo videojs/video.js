@@ -1,12 +1,10 @@
 import type { Guide, Sidebar, SidebarItem, SupportedFramework } from '@/types/docs';
-import { FRAMEWORK_STYLES, isLink, isListedForFramework, isSection } from '@/types/docs';
+import { FRAMEWORK_STYLES, isLink, isSection } from '@/types/docs';
 
 import { sidebar } from '../../docs.config';
 
 /**
- * Check if an item (Guide or Section) should be shown based on framework. A section with no frameworks specified is
- * visible to all frameworks and is dropped later if nothing in it is. A guide or link with none is visible to every
- * stable framework; an opt-in framework such as React Native only gets the ones that list it.
+ * Check if an item (Guide, Link, or Section) should be shown based on framework. Every item lists its frameworks.
  *
  * @param item - The guide or section to check
  * @param framework - The currently selected framework
@@ -23,9 +21,7 @@ export function isItemVisible(
     return false;
   }
 
-  if (isSection(item)) return !item.frameworks || item.frameworks.includes(framework);
-
-  return isListedForFramework(item.frameworks, framework);
+  return item.frameworks.includes(framework);
 }
 
 /**
@@ -191,11 +187,11 @@ export function getValidFrameworksForGuide(guide: Guide, sidebarToSearch: Sideba
   function findWithRestrictions(items: Sidebar, inherited: SupportedFramework[]): SupportedFramework[] | null {
     for (const item of items) {
       if (isSection(item)) {
-        const sectionFrameworks = item.frameworks ? inherited.filter((f) => item.frameworks!.includes(f)) : inherited;
+        const sectionFrameworks = inherited.filter((f) => item.frameworks.includes(f));
         const result = findWithRestrictions(item.contents, sectionFrameworks);
         if (result) return result;
       } else if (!isLink(item) && item.slug === guide.slug) {
-        return inherited.filter((f) => isListedForFramework(item.frameworks, f));
+        return inherited.filter((f) => item.frameworks.includes(f));
       }
     }
 
