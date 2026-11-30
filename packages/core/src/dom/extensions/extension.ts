@@ -10,6 +10,11 @@ import type { MediaOverrideSource } from './media';
 export interface ExtensionPlayer {
   /** Epoch milliseconds at which the player was created, before any extension or media existed. */
   readonly initTime: number;
+  /**
+   * Every extension registered with the player right now, this one included. Read it when needed rather than keeping
+   * it: registrations change over the player's life.
+   */
+  readonly extensions: readonly PlayerExtension[];
 }
 
 /**

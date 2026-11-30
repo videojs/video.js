@@ -278,7 +278,9 @@ describe('createPlayer', () => {
 
       player.append(extension);
 
-      expect(extension.instance.connect).toHaveBeenCalledWith({ initTime: expect.any(Number) });
+      expect(extension.instance.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ initTime: expect.any(Number) })
+      );
       expect(extension.instance.attach).toHaveBeenCalledWith(expect.objectContaining({ media: video }));
       expect(player.store.target?.media).toBe(video);
 
