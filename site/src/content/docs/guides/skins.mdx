@@ -1,6 +1,8 @@
 ---
 title: Skins
 description: Packaged player designs that include both UI components and their styles.
+frameworkDescription:
+  react-native: 'The packaged player design — a container and a play/pause button with their styles.'
 ---
 
 import PresetReference from '@/components/docs/api-reference/PresetReference.astro';
@@ -16,7 +18,13 @@ In prior versions of Video.js, skins were CSS-only themes applied to the same se
 </Aside>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 A skin wraps the media component and provides the player's complete interface. It combines a specific set of UI components with the styles that arrange and present them.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+A skin wraps the media component and provides the player's interface. It combines UI components with the styles that arrange and present them.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
 React Native has one skin, `VideoSkin`. It is a container that renders the `Video` you pass it with a play button over it. Play and pause are the only controls so far.

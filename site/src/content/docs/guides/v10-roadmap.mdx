@@ -1,12 +1,20 @@
 ---
 title: v10 Roadmap
 description: Where Video.js v10 stands, what comes after 10.0, and the support plan for Video.js 8
+frameworkDescription:
+  react-native: 'Where Video.js v10 stands for React, HTML, and React Native'
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 
+<FrameworkCase frameworks={["react", "html"]}>
 Video.js v10 is a complete rebuild from the ground up, designed to be more modular, framework-flexible, and aligned with modern web development practices.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Video.js v10 is a complete rebuild from the ground up, designed to be more modular and framework-flexible.
+</FrameworkCase>
 
 ## Current versions
 
@@ -24,6 +32,7 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 - In alpha for React Native: `@videojs/react-native` is not published to npm, and play and pause are its only controls. Start with the <DocsLink slug="guides/installation-react-native">installation guide</DocsLink>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ### Version 8
 
 - Maintained with bug fixes and critical security patches only
@@ -34,6 +43,7 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 ### Version 9
 
 - Reserved only for urgent API-breaking changes that cannot be avoided
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
 ## After 10.0
@@ -52,11 +62,13 @@ These land in 10.x minor releases as they're ready.
 - MoQ (Media over QUIC) support
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ## Support plan for Video.js 8
 
 - Documentation stays at [legacy.videojs.org](https://legacy.videojs.org)
 - Hosted CDN copies remain available
 - From 2027, security patches only, and community contributions are de-prioritized
+</FrameworkCase>
 
 ---
 

@@ -1,16 +1,30 @@
 ---
 title: TypeScript
 description: TypeScript version and module resolution requirements for Video.js packages
+frameworkDescription:
+  react-native: 'TypeScript version and configuration for the alpha React Native package'
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 
+<FrameworkCase frameworks={["react", "html"]}>
 Video.js packages require **TypeScript 5.0 or newer**. TypeScript must also follow the import paths that each package publishes.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` and its example app are built with **TypeScript 6**. TypeScript must also follow the import paths that each package publishes.
+</FrameworkCase>
 
 ## TypeScript version
 
+<FrameworkCase frameworks={["react", "html"]}>
 Video.js type files use syntax introduced in TypeScript 5.0. Older versions cannot read that syntax. The `skipLibCheck` option does not help because TypeScript must read a type file before it can skip checking it.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` and its example app use TypeScript 6. Other versions are untested.
+</FrameworkCase>
 
 ## Module resolution
 
@@ -30,11 +44,20 @@ If Node.js runs files emitted directly by TypeScript, use `node16` for both `mod
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` and the Video.js packages it depends on define their supported import paths using package exports. `@react-native/typescript-config`, the configuration a React Native project extends, sets `moduleResolution` to `bundler`, which follows them:
+`@videojs/react-native` and the Video.js packages it depends on define their supported import paths using package exports. `@react-native/typescript-config`, the configuration a React Native project extends, sets `moduleResolution` to `bundler`, which follows them.
+
+The package is not published yet, so the example app in `apps/react-native` type-checks against its source. The `react-native-source` condition selects the package's source export, and the `paths` entry points TypeScript at that source in the repository:
 
 ```json title="tsconfig.json"
 {
-  "extends": "@react-native/typescript-config"
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "customConditions": ["react-native-source", "react-native-strict-api"],
+    "types": [],
+    "paths": {
+      "@videojs/react-native": ["../../packages/react-native/src/index"]
+    }
+  }
 }
 ```
 </FrameworkCase>
