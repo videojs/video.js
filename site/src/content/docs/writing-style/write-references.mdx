@@ -252,7 +252,7 @@ The component automatically handles single-part and multi-part layouts.
 
 ## Create a util reference page
 
-Util reference pages document React hooks/utilities and HTML controllers/mixins. Unlike component pages, they don't have demos or anatomy sections.
+Util reference pages document React and React Native hooks/utilities and HTML controllers/mixins. Unlike component pages, they don't have demos or anatomy sections.
 
 ### Structure
 
@@ -279,7 +279,7 @@ Explain usage patterns, overloads, and code examples.
 
 ### Key differences from component pages
 
-- No `frameworkTitle` — util pages are framework-specific (React-only or HTML-only)
+- No `frameworkTitle` — a util has the same name in every framework that exports it. A page React and React Native share branches its imports, prose, and examples with `<FrameworkCase>`; React Native examples are code blocks, not live demos
 - No demos or anatomy — focus on import, usage examples, and the generated reference tables
 - Use `<UtilReference util="..." />` instead of `<ComponentReference component="..." />`
 - The `util` prop takes the PascalCase or camelCase name (e.g., `"usePlayer"`, `"PlayerController"`)
@@ -302,7 +302,15 @@ If your export matches a naming convention, skip the `@public` tag.
 
 ### The slug prop
 
-The `util` prop takes the export name (`"usePlayer"`, `"PlayerController"`). The default slug uses kebab case while preserving the `i18n` abbreviation, so `registerI18n` resolves to `register-i18n`. If the generated JSON uses a framework-specific slug, like the HTML `createPlayer` whose slug is `html-create-player`, pass `slug` explicitly:
+The `util` prop takes the export name (`"usePlayer"`, `"PlayerController"`). The default slug uses kebab case while preserving the `i18n` abbreviation, so `registerI18n` resolves to `register-i18n`.
+
+When several packages export the same name, the first one the builder scans keeps the bare slug and the others get a framework prefix: `createPlayer` is `create-player` for React, `html-create-player` for HTML, and `react-native-create-player` for React Native. `<UtilReference>` reads the page's framework and picks that framework's file, so a page React and React Native share needs one unwrapped element:
+
+```mdx
+<UtilReference util="createPlayer" />
+```
+
+It renders nothing for a framework the util has no reference for. Pass `slug` to pin one file regardless of the page's framework, as the HTML `createPlayer` page does:
 
 ```mdx
 <UtilReference util="createPlayer" slug="html-create-player" />

@@ -12,10 +12,17 @@ import BasicUsageDemoReact from "@/components/docs/demos/use-media/react/css/Bas
 import basicUsageReactTsx from "@/components/docs/demos/use-media/react/css/BasicUsage.tsx?raw";
 import basicUsageReactCss from "@/components/docs/demos/use-media/react/css/BasicUsage.css?raw";
 
+<FrameworkCase frameworks={["react"]}>
 `useMedia` returns the media attached to the nearest `Player`, or `null` until a media component mounts inside it.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`useMedia` returns the media adapter of the nearest `Player`: the `ReactNativeMedia` object that drives the native player. It is never `null`.
+</FrameworkCase>
 
 ## Import
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx
 import { useMedia } from "@videojs/react";
 ```
@@ -27,11 +34,27 @@ const { Player, usePlayer, useMedia } = createPlayer({ features: videoFeatures }
 ```
 
 Both forms are the same hook and return the same `Media | null` type. Unlike <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink>, the `createPlayer` form doesn't add typing from your features.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { useMedia } from "@videojs/react-native";
+```
+
+<DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> also returns `useMedia` alongside `Player` and `usePlayer`:
+
+```tsx
+const { Player, usePlayer, useMedia } = createPlayer({ features: nativeVideoFeatures });
+```
+
+Both forms are the same hook and return the same `ReactNativeMedia` type. Unlike <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink>, the `createPlayer` form doesn't add typing from your features.
+</FrameworkCase>
 
 ## Usage
 
 Call `useMedia` from a component rendered inside `Player`. Calling it outside `Player` throws, because it reads the nearest `Player`'s context.
 
+<FrameworkCase frameworks={["react"]}>
 ```tsx title="PlayFromStart.tsx"
 import { isMediaSeekCapable, useMedia } from "@videojs/react";
 
@@ -57,14 +80,43 @@ The component re-renders when a different media attaches or the current one deta
 - Components that front a playback engine or an embed, such as `HlsVideo`, `DashVideo`, or `YouTubeVideo`, attach an object that implements the media contract on top of that engine.
 
 Because media vary this much, the `Media` type guarantees only a `play()` method and the `addEventListener`, `removeEventListener`, and `dispatchEvent` event methods. Everything else, like pausing, seeking, volume, or text tracks, is a capability that a given media may or may not have. Narrow `Media` with the <DocsLink slug="reference/api/media-capabilities">media capability guards</DocsLink> before using those members.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="PlayFromStart.tsx"
+import { Button } from 'react-native';
+import { useMedia } from '@videojs/react-native';
+
+export function PlayFromStart() {
+  const media = useMedia();
+
+  function playFromStart() {
+    media.currentTime = 0;
+    media.play();
+  }
+
+  return <Button title="Play from start" onPress={playFromStart} />;
+}
+```
+
+`useMedia` returns the same object for as long as the `Player` is mounted, so it never re-renders the component, and neither do changes to the adapter's own properties. To render from playback state, such as `paused` or `currentTime`, select it with <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink>.
+
+## The `ReactNativeMedia` object
+
+`Player` creates one `ReactNativeMedia` the first time it renders and destroys it when it unmounts. Creating it creates a native player. A `Video` inside the `Player` renders the surface for that adapter and doesn't create one of its own.
+
+The adapter's properties read the native player's state synchronously, and `play()`, `pause()`, and `load()` and the `currentTime`, `playbackRate`, `src`, and `loop` setters send commands to it. `ReactNativeMedia` always has these members, so there are no capability guards to narrow it with.
+
+It also has the `addEventListener`, `removeEventListener`, and `dispatchEvent` event methods. The adapter emits `loadstart`, `emptied`, `loadedmetadata`, `durationchange`, `progress`, `canplay`, `canplaythrough`, `error`, `play`, `pause`, `playing`, `waiting`, `ended`, `seeking`, `seeked`, `timeupdate`, `ratechange`, and `contentdatachange`.
+</FrameworkCase>
 
 ## Examples
 
 ### Basic usage
 
+<FrameworkCase frameworks={["react"]}>
 Read the attached media's source and video dimensions, narrowing with `isMediaSourceCapable` and `isMediaVideoDimensionsCapable` first.
 
-<FrameworkCase frameworks={["react"]}>
   <StyleCase styles={["css"]}>
     <Demo
       files={[
@@ -75,6 +127,45 @@ Read the attached media's source and video dimensions, narrowing with `isMediaSo
       <BasicUsageDemoReact client:idle />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Read the adapter's duration, and read it again each time the adapter emits `durationchange`.
+
+```tsx title="App.tsx"
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import { Container, useMedia, Video, VideoPlayer } from '@videojs/react-native';
+
+function MediaInfo() {
+  const media = useMedia();
+  const [duration, setDuration] = useState(media.duration);
+
+  useEffect(() => {
+    const update = () => setDuration(media.duration);
+
+    media.addEventListener('durationchange', update);
+    return () => media.removeEventListener('durationchange', update);
+  }, [media]);
+
+  return <Text>{Number.isNaN(duration) ? 'Duration unknown' : `${duration.toFixed(1)}s`}</Text>;
+}
+
+export default function BasicUsage() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.container}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </Container>
+      <MediaInfo />
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+});
+```
 </FrameworkCase>
 
 <UtilReference util="useMedia" />
