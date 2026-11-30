@@ -21,7 +21,10 @@ import {
 
 type RemotePlayerListener = (event?: cast.framework.RemotePlayerChangedEvent) => void;
 
-type GoogleCastConfig = GoogleCastExtensionProps;
+/** What the provider reads from the extension: its props, plus the custom data resolved for a load request. */
+type GoogleCastConfig = GoogleCastExtensionProps & {
+  readonly requestCustomData?: Record<string, unknown> | null;
+};
 
 /**
  * Cast provider + lifecycle. Created by the {@link GoogleCastExtension} and installed as the player's media override
@@ -234,7 +237,7 @@ export class GoogleCastProvider {
   async #createLoadRequest(src: string) {
     const mediaInfo = new chrome.cast.media.MediaInfo(src, this.#googleCast.contentType ?? '');
 
-    mediaInfo.customData = this.#googleCast.customData ?? null;
+    mediaInfo.customData = this.#googleCast.requestCustomData ?? this.#googleCast.customData ?? null;
 
     const { target } = this;
     const subtitles = this.#getSidecarTracks();

@@ -525,4 +525,83 @@ describe('GoogleCastExtension', () => {
       expect(googleCast.src).toBe('https://example.com/cast.m3u8');
     });
   });
+
+  describe('requestCustomData', () => {
+    const MUX_MEDIA_DATA = { mux: { playbackId: 'abc', tokens: { drm: 'drm-token' }, disableTracking: true } };
+    const MUX_DATA_DATA = { mux: { envKey: 'env', disableTracking: false } };
+
+    /** A player whose media offers `mediaData` and whose other extensions offer `extensionData`, in order. */
+    function setupPlayer(mediaData: unknown, ...extensionData: unknown[]) {
+      const media = Object.assign(createHost(document.createElement('video')), { castCustomData: mediaData });
+      const googleCast = new GoogleCastExtension();
+      const coordinator = new PlayerExtensionCoordinator(() => {});
+
+      coordinator.register(googleCast);
+
+      for (const castCustomData of extensionData) {
+        // A distinct class each, since the coordinator keeps one extension per class.
+        coordinator.register(
+          new (class {
+            castCustomData = castCustomData;
+            destroy() {}
+          })()
+        );
+      }
+
+      coordinator.attach({ media: media as unknown as Media, container: null });
+
+      return { googleCast, coordinator };
+    }
+
+    it('sends nothing when neither the media nor an extension offers data', () => {
+      expect(setup().googleCast.requestCustomData).toBeNull();
+    });
+
+    it("sends the media's data", () => {
+      expect(setupPlayer(MUX_MEDIA_DATA).googleCast.requestCustomData).toEqual(MUX_MEDIA_DATA);
+    });
+
+    it("merges each extension's data into the media's, key by key", () => {
+      const { googleCast } = setupPlayer(MUX_MEDIA_DATA, MUX_DATA_DATA, { app: { id: 1 } });
+
+      expect(googleCast.requestCustomData).toEqual({
+        mux: { playbackId: 'abc', tokens: { drm: 'drm-token' }, envKey: 'env', disableTracking: false },
+        app: { id: 1 },
+      });
+    });
+
+    it("stops sending an extension's data once it is released", () => {
+      const media = Object.assign(createHost(document.createElement('video')), { castCustomData: MUX_MEDIA_DATA });
+      const googleCast = new GoogleCastExtension();
+      const coordinator = new PlayerExtensionCoordinator(() => {});
+      const release = coordinator.register(
+        new (class {
+          castCustomData = MUX_DATA_DATA;
+          destroy() {}
+        })()
+      );
+
+      coordinator.register(googleCast);
+      coordinator.attach({ media: media as unknown as Media, container: null });
+      release();
+
+      expect(googleCast.requestCustomData).toEqual(MUX_MEDIA_DATA);
+    });
+
+    it('sends an explicit customData in place of the offered data', () => {
+      const { googleCast } = setupPlayer(MUX_MEDIA_DATA, MUX_DATA_DATA);
+
+      googleCast.customData = { drm: { 'com.widevine.alpha': { licenseUrl: 'https://license.example.com' } } };
+
+      expect(googleCast.requestCustomData).toEqual(googleCast.customData);
+    });
+
+    it('sends nothing when customData is null', () => {
+      const { googleCast } = setupPlayer(MUX_MEDIA_DATA, MUX_DATA_DATA);
+
+      googleCast.customData = null;
+
+      expect(googleCast.requestCustomData).toBeNull();
+    });
+  });
 });

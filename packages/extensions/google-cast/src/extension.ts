@@ -1,4 +1,4 @@
-import type { MediaOverride, PlayerTarget } from '@videojs/core/dom';
+import type { ExtensionPlayer, MediaOverride, PlayerTarget } from '@videojs/core/dom';
 import type { MediaStreamType } from '@videojs/media';
 import { getMediaElement, type HTMLMediaTargetLike } from '@videojs/media/dom';
 import { isNil, isPlainObject, isUndefined } from '@videojs/utils/predicate';
@@ -18,7 +18,11 @@ export interface GoogleCastExtensionProps {
    * button stays disabled for DRM-protected sources until this is set.
    */
   receiver?: string | undefined;
-  /** Custom data sent to the Cast receiver with the load request. */
+  /**
+   * Custom data sent to the Cast receiver with the load request. When unset, the media and the player's other
+   * extensions supply it, such as a Mux source's `customData.mux`. Set it to replace that payload, or to `null` to send
+   * none.
+   */
   customData?: Record<string, unknown> | null | undefined;
 }
 
@@ -44,6 +48,7 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
   #streamType: MediaStreamType | undefined;
   #receiver: string | undefined;
   #customData: Record<string, unknown> | null | undefined;
+  #player: ExtensionPlayer | null = null;
   #media: HTMLMediaTargetLike | null = null;
   #provider: GoogleCastProvider | null = null;
   #override: MediaOverride | null = null;
@@ -51,6 +56,16 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
 
   constructor(props: GoogleCastExtensionProps = {}) {
     Object.assign(this, props);
+  }
+
+  /** @internal Player lifecycle; the player calls it. */
+  connect(player: ExtensionPlayer) {
+    this.#player = player;
+  }
+
+  /** @internal Player lifecycle; the player calls it. */
+  disconnect() {
+    this.#player = null;
   }
 
   /** @internal Player lifecycle; the player calls it. */
@@ -241,7 +256,11 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
     this.#load();
   }
 
-  /** Custom data sent to the Cast receiver with the load request. */
+  /**
+   * Custom data sent to the Cast receiver with the load request. When unset, the media and the player's other
+   * extensions supply it, such as a Mux source's `customData.mux`. Set it to replace that payload, or to `null` to send
+   * none.
+   */
   get customData() {
     return this.#customData;
   }
@@ -253,11 +272,52 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
     this.#load();
   }
 
+  /**
+   * The custom data the load request carries: `customData` when set, else what the media and the player's other
+   * extensions offer through their `castCustomData`, merged one level deep so several of them can fill in the same
+   * receiver key (`mux`, for example). The media is asked first, so an extension's values win.
+   *
+   * @internal Read by the provider when it builds a load request.
+   */
+  get requestCustomData(): Record<string, unknown> | null {
+    if (!isUndefined(this.#customData)) return this.#customData;
+
+    const contributors: unknown[] = [this.#media, ...(this.#player?.extensions ?? [])];
+
+    return mergeCastCustomData(contributors.filter((contributor) => contributor !== this));
+  }
+
   #load() {
     if (this.#provider?.remote.state === 'connected') {
       void this.#provider.load();
     }
   }
+}
+
+/** Something that offers Cast `customData`: a Mux media, or the Mux Data extension. */
+interface CastCustomDataSource {
+  readonly castCustomData?: unknown;
+}
+
+/** Merge each contributor's `castCustomData`, one level deep. `null` when none offers any. */
+function mergeCastCustomData(contributors: unknown[]): Record<string, unknown> | null {
+  let merged: Record<string, unknown> | null = null;
+
+  for (const contributor of contributors) {
+    // SAFETY: optional chaining reads `castCustomData` off anything; a contributor without one gives `undefined`.
+    const data = (contributor as CastCustomDataSource | null)?.castCustomData;
+    if (!isPlainObject(data)) continue;
+
+    merged ??= {};
+
+    for (const [key, value] of Object.entries(data)) {
+      const current = merged[key];
+
+      merged[key] = isPlainObject(current) && isPlainObject(value) ? { ...current, ...value } : value;
+    }
+  }
+
+  return merged;
 }
 
 /** The parts of a media's `source` that carry DRM config, across the adapters that expose one. */
