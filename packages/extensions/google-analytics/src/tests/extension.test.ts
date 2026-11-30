@@ -156,6 +156,28 @@ describe('GoogleAnalyticsExtension', () => {
     );
   });
 
+  it('reports the player title over the content data title', () => {
+    const media = createEmbedLikeMedia();
+    const extension = new GoogleAnalyticsExtension();
+
+    extension.connect({ initTime: 1000, title: 'Player Title' });
+    extension.attach({ media, container: mockContainer });
+    media.dispatchEvent(new Event('play'));
+
+    expect(getDataLayer()[0]?.video_title).toBe('Player Title');
+  });
+
+  it('prefers a metadata video title over the player title', () => {
+    const media = createEmbedLikeMedia();
+    const extension = new GoogleAnalyticsExtension({ metadata: { video_title: 'Metadata Title' } });
+
+    extension.connect({ initTime: 1000, title: 'Player Title' });
+    extension.attach({ media, container: mockContainer });
+    media.dispatchEvent(new Event('play'));
+
+    expect(getDataLayer()[0]?.video_title).toBe('Metadata Title');
+  });
+
   it('falls back to the URL for the title when an embed reports no content title', () => {
     const media = createEmbedLikeMedia({ contentData: {} });
     const extension = new GoogleAnalyticsExtension();
