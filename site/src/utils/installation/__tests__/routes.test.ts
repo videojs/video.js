@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vite-plus/test';
 import { resolveInstallationMarkdownPlan } from '../markdown';
 import {
   getInstallationRouteForSlug,
+  getInstallationRoutePathForFramework,
+  getStaticInstallationRouteForSlug,
+  getStaticInstallationRouteSegment,
   getInstallationRoutePath,
   getInstallationRouteSegment,
   INSTALLATION_ROUTES,
@@ -63,10 +66,19 @@ describe('installation routes', () => {
     expect(getInstallationRouteForSlug('guides/architecture', 'react')).toBeNull();
   });
 
-  it('leaves frameworks without an installation route in the framework flow', () => {
-    expect(getInstallationRouteForSlug('guides/installation', 'react-native')).toBeNull();
+  it('keeps hand-written installation guides apart from the picker routes', () => {
     expect(getInstallationRouteForSlug('guides/installation-react-native', 'react-native')).toBeNull();
-    expect(getInstallationRouteForSlug('guides/installation-cdn', 'react-native')).toBe('cdn');
+    expect(getStaticInstallationRouteForSlug('guides/installation-react-native')).toBe('react-native');
+    expect(getStaticInstallationRouteForSlug('guides/installation')).toBeNull();
+
+    expect(getInstallationRouteSegment('/docs/guides/installation/react-native')).toBeNull();
+    expect(getStaticInstallationRouteSegment('/docs/guides/installation/react-native.md')).toBe('react-native');
+    expect(getStaticInstallationRouteSegment('/docs/guides/installation/react')).toBeNull();
+  });
+
+  it('gives every docs framework an installation guide', () => {
+    expect(getInstallationRoutePathForFramework('react')).toBe('/docs/guides/installation/react');
+    expect(getInstallationRoutePathForFramework('react-native')).toBe('/docs/guides/installation/react-native');
   });
 });
 

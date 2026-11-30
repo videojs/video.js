@@ -27,6 +27,8 @@ import {
   getInstallationRouteSegment,
   INSTALLATION_ROUTES,
   INSTALLATION_ROUTE_SEGMENTS,
+  STATIC_INSTALLATION_ROUTES,
+  STATIC_INSTALLATION_ROUTE_SEGMENTS,
   installationMarkdownGuides,
 } from '../src/utils/installation/routes';
 import { staticMarkdownHeaderRules } from '../src/utils/markdown-handler';
@@ -1046,6 +1048,13 @@ function pagesBySlug(framework: string, pages: PageEntry[]): Map<string, PageEnt
       return [getInstallationRoutePath(route), { slug, frameworks }];
     })
   );
+
+  for (const route of STATIC_INSTALLATION_ROUTE_SEGMENTS) {
+    const { slug, framework } = STATIC_INSTALLATION_ROUTES[route];
+
+    installationSlugs.set(getInstallationRoutePath(route), { slug, frameworks: [framework] });
+  }
+
   const pageBySlug = new Map<string, PageEntry>();
 
   for (const page of pages) {

@@ -10,6 +10,8 @@ export interface CardRadioOption<T = string> {
   value: T;
   label: string;
   description?: string;
+  /** Short status shown beside the label, such as "Alpha". */
+  badge?: string;
   /** Icon, logo, or illustration shown in the card's media slot. */
   media: ReactNode;
   disabled?: boolean;
@@ -86,8 +88,15 @@ export default function CardRadioGroup<T extends string = string>({
             </span>
             {/* The check badge is absolutely positioned on the right, so the text reserves room for it. */}
             <span className={clsx('min-w-0 flex-1', layout === 'tile' ? 'pr-6' : 'pr-8')}>
-              <span className={clsx('block truncate font-semibold', layout === 'tile' ? 'text-p2' : 'text-p3')}>
-                {option.label}
+              <span className="flex items-center gap-2">
+                <span className={clsx('min-w-0 truncate font-semibold', layout === 'tile' ? 'text-p2' : 'text-p3')}>
+                  {option.label}
+                </span>
+                {option.badge && (
+                  <span className="bg-accent/12 text-p4 text-accent dark:bg-accent/15 corner-squircle inline-flex h-4.5 shrink-0 items-center rounded-md px-1.5 leading-none font-medium">
+                    {option.badge}
+                  </span>
+                )}
               </span>
               {option.description && <span className="text-p4 dark:text-muted mt-0.5 block">{option.description}</span>}
             </span>
