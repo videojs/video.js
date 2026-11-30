@@ -17,7 +17,8 @@ export const sidebar: Sidebar = [
     llmsDescription: {
       react: 'Installation, migration, concepts, playback guides, customization, and tooling for Video.js.',
       html: 'Installation, migration, concepts, playback guides, customization, and tooling for Video.js.',
-      'react-native': 'Alpha guides for Video.js in React Native. Most guides are not written yet.',
+      'react-native':
+        'Alpha guides for Video.js in React Native: installation, architecture, concepts, and TypeScript. Most web guides have no React Native version.',
     },
     contents: [
       {
@@ -27,7 +28,8 @@ export const sidebar: Sidebar = [
           react:
             'Install Video.js, customize a skin, understand its main pieces, check browser and AI tool support, and contribute.',
           html: 'Install Video.js, customize a skin, understand its main pieces, check browser and AI tool support, and contribute.',
-          'react-native': 'Install the alpha React Native package and see what it supports so far.',
+          'react-native':
+            'Install the alpha React Native package, see what it supports so far, understand its main pieces, and check the roadmap.',
         },
         contents: [
           { slug: 'guides/installation', sidebarLabel: 'Installation', frameworks: WEB },
@@ -48,13 +50,13 @@ export const sidebar: Sidebar = [
             frameworks: WEB,
             // The lifecycle page folded into this guide's cleanup advice.
           },
-          { slug: 'guides/architecture', frameworks: WEB },
+          { slug: 'guides/architecture', frameworks: ALL },
           { slug: 'guides/customize-skins', sidebarLabel: 'Customize skins', frameworks: WEB },
           { slug: 'guides/build-your-own-skin', sidebarLabel: 'Build your own skin', frameworks: WEB },
           { slug: 'guides/why-videojs', frameworks: WEB },
           { slug: 'guides/browser-support', frameworks: WEB },
           { slug: 'guides/build-with-ai', frameworks: WEB },
-          { slug: 'guides/v10-roadmap', sidebarLabel: 'Roadmap', frameworks: WEB },
+          { slug: 'guides/v10-roadmap', sidebarLabel: 'Roadmap', frameworks: ALL },
           {
             href: 'https://github.com/videojs/video.js/blob/main/CONTRIBUTING.md',
             sidebarLabel: 'Contribute to Video.js',
@@ -73,13 +75,14 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Environment',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: {
           react: 'TypeScript, bundlers, and Content Security Policy.',
           html: 'TypeScript, bundlers, the CDN, self-hosting, and Content Security Policy.',
+          'react-native': 'TypeScript requirements for the alpha React Native package.',
         },
         contents: [
-          { slug: 'guides/typescript', frameworks: WEB },
+          { slug: 'guides/typescript', frameworks: ALL },
           { slug: 'guides/bundlers', frameworks: WEB },
           { slug: 'guides/cdn', frameworks: ['html'] },
           {
@@ -95,13 +98,13 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Concepts',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription:
           'Understanding-oriented pages that explain how and why things work. Read these to build a mental model of the library.',
         contents: [
-          { slug: 'guides/features', frameworks: WEB },
-          { slug: 'guides/skins', frameworks: WEB },
-          { slug: 'guides/presets', frameworks: WEB },
+          { slug: 'guides/features', frameworks: ALL },
+          { slug: 'guides/skins', frameworks: ALL },
+          { slug: 'guides/presets', frameworks: ALL },
           { slug: 'guides/ui-components', frameworks: WEB },
           { slug: 'guides/accessibility', frameworks: WEB },
           { slug: 'guides/media-sources', frameworks: WEB },
