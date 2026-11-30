@@ -201,6 +201,7 @@ describe('createPlayer', () => {
       disconnect = vi.fn();
       attach = vi.fn<(target: PlayerTarget) => void>();
       detach = vi.fn();
+      playerChange = vi.fn();
     }
 
     class ObserverExtensionElement extends PlayerExtensionElement<ObserverExtension> {
@@ -278,7 +279,9 @@ describe('createPlayer', () => {
 
       player.append(extension);
 
-      expect(extension.instance.connect).toHaveBeenCalledWith({ initTime: expect.any(Number) });
+      expect(extension.instance.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ initTime: expect.any(Number) })
+      );
       expect(extension.instance.attach).toHaveBeenCalledWith(expect.objectContaining({ media: video }));
       expect(player.store.target?.media).toBe(video);
 
@@ -287,6 +290,26 @@ describe('createPlayer', () => {
       expect(extension.instance.detach).toHaveBeenCalledTimes(1);
       expect(extension.instance.disconnect).toHaveBeenCalledTimes(1);
       expect(attach).not.toHaveBeenCalled();
+    });
+
+    it("gives extensions the player's resolved title and tells them when it changes", async () => {
+      const { PlayerElement } = createPlayer({ features: [metadataFeature] });
+      const player = document.createElement(defineTestElement(PlayerElement)) as InstanceType<typeof PlayerElement>;
+      const extension = document.createElement(observerTag) as ObserverExtensionElement;
+
+      player.setAttribute('content-title', 'Title A');
+      player.append(document.createElement('video'), extension);
+      document.body.append(player);
+
+      const extensionPlayer = extension.instance.connect.mock.calls[0]![0];
+
+      await vi.waitFor(() => expect(extensionPlayer.title).toBe('Title A'));
+
+      extension.instance.playerChange.mockClear();
+      player.setAttribute('content-title', 'Title B');
+
+      await vi.waitFor(() => expect(extensionPlayer.title).toBe('Title B'));
+      expect(extension.instance.playerChange).toHaveBeenCalledTimes(1);
     });
 
     it('keeps extensions attached when only the container changes', async () => {
