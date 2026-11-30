@@ -44,7 +44,26 @@ For example, the `@videojs/html/background` preset includes a media component wi
 </background-video-player>
 ```
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+React Native has one preset, for video. Import it from the root of `@videojs/react-native`:
 
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native'; // [!code focus]
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 ## Available presets
 
 The default presets are `/video` and `/audio`. These cover the baseline controls you'd expect from the HTML `<video>` and `<audio>` tags. Beyond the defaults, presets target more specific use cases — the `/background` preset, for example, needs layout but not controls. Over time we'll add more: short-form players, podcast players, TV streaming players, and others.
@@ -60,6 +79,7 @@ Each preset has a reference page that lists its player, feature bundle, skins, m
 - <DocsLink slug="reference/api/preset-live-video">Live video preset</DocsLink>
 - <DocsLink slug="reference/api/preset-live-audio">Live audio preset</DocsLink>
 - <DocsLink slug="reference/api/preset-background">Background preset</DocsLink>
+</FrameworkCase>
 
 ## What's in a preset
 
@@ -77,7 +97,19 @@ Each React preset exports a named, preconfigured player component and typed `use
 Each HTML preset provides registration entry points for a preconfigured player element, its skins, and any preset-specific media component, plus the feature bundle needed to compose your own player. For example, `@videojs/html/video/player` registers `<video-player>`, while `@videojs/html/video/skin` registers `<video-skin>`.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+The React Native preset exports a preconfigured player component and typed hooks, plus the parts they are built from:
+
+- **Player** — `VideoPlayer`, already configured with the preset's feature bundle.
+- **Typed hooks** — `usePlayer`, whose state and actions match the preset, and `useMedia`, which returns the player's media.
+- **Feature bundle** — `nativeVideoFeatures`, an array of <DocsLink slug="guides/features">features</DocsLink> that define the player's state and actions: playback, time, buffer, error, metadata, and playback rate.
+- **Skin** — `VideoSkin`, a container with a play button.
+- **Media component** — `Video`, a single native video surface.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 These parts aren't equally tied together. Skins depend tightly on their feature bundle — a skin expects specific features to exist. Media components are more interchangeable — you can swap in an HLS or DASH provider without changing your skin or features.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 HTML preset roots are side-effect-free modules for importing the configured classes, typed controller, and feature bundle:
@@ -105,11 +137,41 @@ A complete player imports `video/player` and one skin. Each skin registration in
 
 ## Customizing a preset
 
-You can customize a preset in three ways: extend its feature bundle, add its skin source to your project, or swap its media component.
+<FrameworkCase frameworks={["react-native"]}>
+The preset's parts also work on their own. Pass `nativeVideoFeatures` to `createPlayer` for your own player component and typed hooks, and lay out `Container`, `Video`, and `PlayButton` yourself in place of `VideoSkin`:
 
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, createPlayer, nativeVideoFeatures, PlayButton, Video } from '@videojs/react-native';
+
+const { Player } = createPlayer({ // [!code focus]
+  features: nativeVideoFeatures, // [!code focus]
+}); // [!code focus]
+
+export function MyPlayer() {
+  return (
+    <Player>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <PlayButton />
+      </Container>
+    </Player>
+  );
+}
+```
+
+`@videojs/react-native` exports the feature bundle but not the features inside it, and `Video` is its only media component, so there is nothing to add to the bundle and no other media to swap in.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
+You can customize a preset in three ways: extend its feature bundle, add its skin source to your project, or swap its media component.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 ### Extend the feature bundle
 
 Add features to a preset's feature bundle to enable new functionality. For example, adding playback controls to a background video:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx title="App.tsx"
@@ -157,6 +219,7 @@ function Hero() {
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ### Skin source
 
 If a preset's skin is close but not quite right, <DocsLink slug="guides/customize-skins" anchor="style-skin-source">add its source to your project</DocsLink> and customize its components and styles.
@@ -164,6 +227,7 @@ If a preset's skin is close but not quite right, <DocsLink slug="guides/customiz
 ### Swap the media component
 
 A preset's default media component is just the starting point. You can replace it with any compatible media provider. For example, using an HLS source with the video preset:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx

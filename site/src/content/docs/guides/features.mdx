@@ -8,9 +8,17 @@ import DocsLink from '@/components/docs/DocsLink.astro';
 import DocsLinkCard from '@/components/docs/DocsLinkCard.astro';
 import Aside from '@/components/Aside.astro';
 
+<FrameworkCase frameworks={["react", "html"]}>
 Not every player needs to support every use case. To address this, Video.js has a concept of **features** — self-contained units of player functionality. Each one adds state properties and actions to the player. For example, "playback" adds `paused` and `play()`, "volume" adds `volume` and `setVolume()`, and so on.
 
 <DocsLinkCard slug="reference/api/player-store">See every feature's state and actions</DocsLinkCard>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Not every player needs to support every use case. To address this, Video.js has a concept of **features** — self-contained units of player functionality. Each one adds state properties and actions to the player. For example, "playback" adds `paused` and `play()`, "time" adds `currentTime` and `seek()`, and so on.
+
+React Native supports six features: playback, time, buffer, error, metadata, and playback rate. Each one is the feature the web players use, defined once in the shared core.
+</FrameworkCase>
 
 ## Feature bundles and presets
 
@@ -47,13 +55,42 @@ For example, if you import `<video-player>` from the `/video` path, you will hav
 </video-player> <!-- [!code focus] -->
 ```
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+
+For example, `VideoPlayer` is configured with `nativeVideoFeatures`, which bundles all six:
+
+```tsx
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+<VideoPlayer>
+  <VideoSkin style={{ width: 320, height: 180 }}>
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+  </VideoSkin>
+</VideoPlayer>
+```
+
+</FrameworkCase>
 
 Feature bundles are usually paired with specific skins and media components in a **preset**. To learn more about this, and the available presets, you'll want to check out the presets guide.
 
 <DocsLinkCard slug="guides/presets">Learn more about presets</DocsLinkCard>
 
 ## Individual features
+<FrameworkCase frameworks={["react", "html"]}>
 If you're not using presets, you can create a player that has individual features.
+</FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+`createPlayer` takes a `features` array and returns a player component with hooks typed for those features. `@videojs/react-native` exports the `nativeVideoFeatures` bundle but not the features inside it, so the bundle is the array you pass.
+
+```tsx
+import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
+
+const { Player, usePlayer, useMedia } = createPlayer({
+  features: nativeVideoFeatures,
+});
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -77,9 +114,11 @@ customElements.define('my-player', MyPlayer);
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ## Extended feature bundles
 
 Since feature bundles are just an array of features under the hood, it doesn't take much to extend one. For example, if you were using the `/background` preset and wanted a play button on your background video, you might add the playback feature.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -136,8 +175,26 @@ if (media?.paused) media.play();
 ```
 </FrameworkCase>
 
-<FrameworkCase frameworks={["react"]}>
+<FrameworkCase frameworks={["react-native"]}>
+You access feature state and actions through `usePlayer`:
+```tsx
+// Subscribe to state (re-renders when selected values change)
+const { paused, currentTime } = usePlayer((s) => ({
+  paused: s.paused,
+  currentTime: s.currentTime,
+}));
+
+// Call actions
+const store = usePlayer();
+store.play();
+store.seek(30);
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "react-native"]}>
 ## Feature selectors
+</FrameworkCase>
+<FrameworkCase frameworks={["react"]}>
 Each feature also has a pre-built selector (e.g. <DocsLink slug="reference/api/feature-playback">`selectPlayback`</DocsLink>, <DocsLink slug="reference/api/feature-volume">`selectVolume`</DocsLink>) that returns just that feature's state and actions:
 
 ```tsx
@@ -147,10 +204,26 @@ const playback = usePlayer(selectPlayback);
 playback?.play();
 ```
 </FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+Each feature also has a pre-built selector, such as `selectPlayback` or `selectTime`, that returns just that feature's state and actions:
+
+```tsx
+import { selectPlayback, usePlayer } from '@videojs/react-native';
+
+const playback = usePlayer(selectPlayback);
+playback?.play();
+```
+</FrameworkCase>
 
 ## Feature availability
 
+<FrameworkCase frameworks={["react", "html"]}>
 Volume, playback rate, fullscreen, and picture-in-picture expose availability properties because platform and media support varies. Volume has two independent properties: `volumeAvailability` for changing the volume level and `mutedAvailability` for toggling mute. For example, iOS Safari allows muting but doesn't allow programmatic volume control.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Of the features React Native supports, playback rate is the one that exposes an availability property, `playbackRateAvailability`. It reads `'unavailable'` until the player attaches to its media.
+</FrameworkCase>
 
 | Value | Meaning |
 |---|---|
@@ -176,7 +249,9 @@ Components that depend on availability (like <DocsLink slug="reference/component
 - **`available`** — fully interactive.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 Use `data-disabled` to style the non-interactive state:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -195,7 +270,13 @@ media-pip-button[data-disabled] {
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 You can also check availability in JS:
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Check it before you render a control that changes the rate:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx title="PiPControl.tsx"
@@ -214,6 +295,18 @@ const media = this.#pip.value;
 
 if (media?.pictureInPictureAvailability !== 'available') {
   this.hidden = true;
+}
+```
+</FrameworkCase>
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="PlaybackRate.tsx"
+function PlaybackRate() {
+  const availability = usePlayer((s) => s.playbackRateAvailability);
+  const playbackRate = usePlayer((s) => s.playbackRate);
+
+  if (availability !== 'available') return null;
+
+  return <Text>{playbackRate}x</Text>;
 }
 ```
 </FrameworkCase>
