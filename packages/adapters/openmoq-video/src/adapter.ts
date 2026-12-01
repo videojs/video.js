@@ -153,8 +153,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.streamType === MediaStreamTypes.LIVE ? 0 : Number.NaN;
   }
 
-  // Playa reports no edge. It starts at the newest group, then the edge runs on wall time from `playing`,
-  // so a pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
+  // Temporary until Playa exposes its live edge (openmoq/moq-playa#92). It starts at the newest group, then runs on
+  // wall time from `playing`, so a pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
   get liveEdgeStart(): number {
     if (this.streamType !== MediaStreamTypes.LIVE || this.ended) return Number.NaN;
 
@@ -351,6 +351,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.#readyState >= MediaReadyState.HAVE_METADATA) return;
 
     const targetLiveWindow = this.targetLiveWindow;
+    // Temporary until Playa exposes isLive (openmoq/moq-playa#93). Read once at ready; catalog updates are not reported.
     const catalogTracks = player.videoGroups.flatMap((group) => group.tracks);
 
     this.#catalogTrack = catalogTracks.find((track) => track.name === level?.trackName) ?? catalogTracks[0];
@@ -414,7 +415,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.streamType === MediaStreamTypes.LIVE) this.#startPausedProgress();
   }
 
-  // Video.js re-reads `liveEdgeStart` on `progress`, and nothing else fires while paused, so the edge would look frozen.
+  // Not a Playa workaround: the store re-reads `liveEdgeStart` only on events, and nothing fires while paused, so the edge would look frozen.
   #startPausedProgress(): void {
     this.#stopPausedProgress();
     this.#pausedProgressInterval = setInterval(() => this.dispatchEvent(new Event('progress')), 1_000);
@@ -442,7 +443,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   #dispatchPlaying(): void {
-    // Playa resumes LOC at live, but its LOC playback time only counts time played, so the edge restarts from it.
+    // Temporary (openmoq/moq-playa#92): Playa resumes LOC at live, but its LOC play time only counts time played, so the edge restarts from it.
     if (!this.#liveEdgeAnchor || this.#player?.activeMediaType === 'canvas') {
       this.#liveEdgeAnchor = { currentTime: this.currentTime, wallTime: performance.now() };
     }
