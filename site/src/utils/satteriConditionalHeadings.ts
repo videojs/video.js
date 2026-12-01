@@ -19,11 +19,34 @@ import { buildUtilReferenceTocHeadings, createUtilReferenceModel } from './utilR
 import { utilReferenceApplies, utilReferenceSlugCandidates } from './utilReferenceSlug';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const COMPONENT_REF_DIR = path.resolve(__dirname, '../content/generated-component-reference');
-const FEATURE_REF_DIR = path.resolve(__dirname, '../content/generated-feature-reference');
-const UTIL_REF_DIR = path.resolve(__dirname, '../content/generated-util-reference');
-const MEDIA_REF_DIR = path.resolve(__dirname, '../content/generated-media-reference');
-const PRESET_REF_DIR = path.resolve(__dirname, '../content/generated-preset-reference');
+const CONTENT_DIR = path.resolve(__dirname, '../content');
+
+/** Directories of generated reference JSON, one per collection the plugin reads. */
+interface ReferenceDirs {
+  component: string;
+  feature: string;
+  util: string;
+  media: string;
+  preset: string;
+}
+
+function referenceDirs(contentDir: string): ReferenceDirs {
+  return {
+    component: path.join(contentDir, 'generated-component-reference'),
+    feature: path.join(contentDir, 'generated-feature-reference'),
+    util: path.join(contentDir, 'generated-util-reference'),
+    media: path.join(contentDir, 'generated-media-reference'),
+    preset: path.join(contentDir, 'generated-preset-reference'),
+  };
+}
+
+export interface ConditionalHeadingsOptions {
+  /**
+   * Directory holding the `generated-*-reference` folders. Defaults to the site's content directory; tests point it at
+   * a temporary one so they never write beside a running build.
+   */
+  contentDir?: string;
+}
 
 interface ConditionalHeading {
   depth: number;
@@ -49,7 +72,9 @@ interface ConditionalHeading {
  * A factory resets the per-document slugger and heading list. Sätteri has no end hook, so we publish the
  * (mutated-in-place) array reference onto the frontmatter once and keep pushing to it.
  */
-export function satteriConditionalHeadings(): MdastPluginInput {
+export function satteriConditionalHeadings(options: ConditionalHeadingsOptions = {}): MdastPluginInput {
+  const dirs = referenceDirs(options.contentDir ?? CONTENT_DIR);
+
   return () => {
     const headings: ConditionalHeading[] = [];
     const slugger = new GithubSlugger();
@@ -91,23 +116,23 @@ export function satteriConditionalHeadings(): MdastPluginInput {
         switch (node.name) {
           case 'ComponentReference':
             publish(ctx);
-            injectComponentReferenceHeadings(node, headings);
+            injectComponentReferenceHeadings(node, headings, dirs);
             break;
           case 'FeatureReference':
             publish(ctx);
-            injectFeatureReferenceHeadings(node, headings);
+            injectFeatureReferenceHeadings(node, headings, dirs);
             break;
           case 'UtilReference':
             publish(ctx);
-            injectUtilReferenceHeadings(node, headings, resolveCaseContext(node, ctx).frameworks);
+            injectUtilReferenceHeadings(node, headings, resolveCaseContext(node, ctx).frameworks, dirs);
             break;
           case 'MediaReference':
             publish(ctx);
-            injectMediaReferenceHeadings(node, headings);
+            injectMediaReferenceHeadings(node, headings, dirs);
             break;
           case 'PlayerStoreReference':
             publish(ctx);
-            injectPlayerStoreReferenceHeadings(headings);
+            injectPlayerStoreReferenceHeadings(headings, dirs);
             break;
           case 'SkinPickerSection':
             publish(ctx);
@@ -195,11 +220,15 @@ function readAllRefJson(dir: string): unknown[] {
   }
 }
 
-function injectComponentReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[]) {
+function injectComponentReferenceHeadings(
+  node: MdxJsxFlowElement,
+  headings: ConditionalHeading[],
+  dirs: ReferenceDirs
+) {
   const componentName = getStringAttr(node, 'component');
   if (!componentName) return;
 
-  const json = readRefJson(COMPONENT_REF_DIR, resolveReferenceSlug(componentName));
+  const json = readRefJson(dirs.component, resolveReferenceSlug(componentName));
   if (!json) return;
 
   const partOrder = extractArrayAttr(node, 'partOrder');
@@ -212,11 +241,11 @@ function injectComponentReferenceHeadings(node: MdxJsxFlowElement, headings: Con
   headings.push(...buildComponentReferenceTocHeadings(model));
 }
 
-function injectFeatureReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[]) {
+function injectFeatureReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[], dirs: ReferenceDirs) {
   const featureName = getStringAttr(node, 'feature');
   if (!featureName) return;
 
-  const json = readRefJson(FEATURE_REF_DIR, featureName);
+  const json = readRefJson(dirs.feature, featureName);
   if (!json) return;
 
   // SAFETY: This JSON is emitted by the feature-reference builder with the same schema consumed by the site.
@@ -232,7 +261,8 @@ function injectFeatureReferenceHeadings(node: MdxJsxFlowElement, headings: Condi
 function injectUtilReferenceHeadings(
   node: MdxJsxFlowElement,
   headings: ConditionalHeading[],
-  caseFrameworks: string[] | null
+  caseFrameworks: string[] | null,
+  dirs: ReferenceDirs
 ) {
   const utilName = getStringAttr(node, 'util');
   if (!utilName) return;
@@ -246,7 +276,7 @@ function injectUtilReferenceHeadings(
   for (const framework of frameworks) {
     for (const candidate of slug ? [slug] : utilReferenceSlugCandidates(utilName, framework)) {
       // SAFETY: This JSON is emitted by the util-reference builder with the same schema consumed by the site.
-      const json = variants.get(candidate)?.json ?? (readRefJson(UTIL_REF_DIR, candidate) as UtilJson | null);
+      const json = variants.get(candidate)?.json ?? (readRefJson(dirs.util, candidate) as UtilJson | null);
       if (!json || (!slug && !utilReferenceApplies(json, framework))) continue;
 
       const variant = variants.get(candidate) ?? { json, frameworks: [] };
@@ -268,21 +298,21 @@ function injectUtilReferenceHeadings(
   }
 }
 
-function injectPlayerStoreReferenceHeadings(headings: ConditionalHeading[]) {
+function injectPlayerStoreReferenceHeadings(headings: ConditionalHeading[], dirs: ReferenceDirs) {
   // SAFETY: These JSON files are emitted by the feature- and preset-reference builders with the schemas the site consumes.
   const model = createPlayerStoreReferenceModel(
-    readAllRefJson(FEATURE_REF_DIR) as Parameters<typeof createPlayerStoreReferenceModel>[0],
-    readAllRefJson(PRESET_REF_DIR) as Parameters<typeof createPlayerStoreReferenceModel>[1]
+    readAllRefJson(dirs.feature) as Parameters<typeof createPlayerStoreReferenceModel>[0],
+    readAllRefJson(dirs.preset) as Parameters<typeof createPlayerStoreReferenceModel>[1]
   );
 
   headings.push(...buildPlayerStoreReferenceTocHeadings(model));
 }
 
-function injectMediaReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[]) {
+function injectMediaReferenceHeadings(node: MdxJsxFlowElement, headings: ConditionalHeading[], dirs: ReferenceDirs) {
   const mediaName = getStringAttr(node, 'media');
   if (!mediaName) return;
 
-  const json = readRefJson(MEDIA_REF_DIR, resolveReferenceSlug(mediaName));
+  const json = readRefJson(dirs.media, resolveReferenceSlug(mediaName));
   if (!json) return;
 
   // SAFETY: This JSON is emitted by the media-reference builder with the same schema consumed by the site.
