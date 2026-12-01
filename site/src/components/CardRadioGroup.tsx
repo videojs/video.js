@@ -10,7 +10,7 @@ export interface CardRadioOption<T = string> {
   value: T;
   label: string;
   description?: string;
-  /** Short status shown beside the label, such as "Alpha". */
+  /** Short status such as "Alpha", shown beside the media in a tile and with the label in a row. */
   badge?: string;
   /** Icon, logo, or illustration shown in the card's media slot. */
   media: ReactNode;
@@ -88,12 +88,27 @@ export default function CardRadioGroup<T extends string = string>({
             </span>
             {/* The check badge is absolutely positioned on the right, so the text reserves room for it. */}
             <span className={clsx('min-w-0 flex-1', layout === 'tile' ? 'pr-6' : 'pr-8')}>
-              <span className="flex items-center gap-2">
-                <span className={clsx('min-w-0 truncate font-semibold', layout === 'tile' ? 'text-p2' : 'text-p3')}>
+              {/* A badge never shares a line with a label it would clip: in a row it wraps underneath. */}
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span
+                  data-card-label
+                  className={clsx(
+                    'max-w-full min-w-0 truncate font-semibold',
+                    layout === 'tile' ? 'text-p2' : 'text-p3'
+                  )}
+                >
                   {option.label}
                 </span>
                 {option.badge && (
-                  <span className="bg-accent/12 text-p4 text-accent dark:bg-accent/15 corner-squircle inline-flex h-4.5 shrink-0 items-center rounded-md px-1.5 leading-none font-medium">
+                  <span
+                    className={clsx(
+                      'bg-accent/12 text-p4 text-accent dark:bg-accent/15 corner-squircle inline-flex h-4.5 shrink-0 items-center rounded-md px-1.5 leading-none font-medium',
+                      // A tile has free space beside its media, so the badge sits there, centered on the media: `left`
+                      // is the card padding plus the media width plus a gap, `top` is the media's vertical center. It
+                      // stays after the label in the DOM so the card still reads "React Native Alpha".
+                      layout === 'tile' && 'absolute top-10 left-18 -translate-y-1/2'
+                    )}
+                  >
                     {option.badge}
                   </span>
                 )}
