@@ -50,7 +50,7 @@ Every file in a component directory uses a simple role name; helpers drop the fo
 `slider/segments.ts`. Additional part-scoped data attribute files also use a simple name, such as `menu/item.ts`, and
 are discovered by the `@parts` JSDoc tag on an exported const whose name ends in `DataAttrs`.
 
-A React Native component is optional. When one exists, the builder records it as a platform and scopes the props table to the core props its `{Name}Props` interface declares or inherits. Data attributes, CSS custom properties, and events stay with the web frameworks. To show the page for React Native, list `react-native` on its sidebar entry and every section above it, wrap everything that only holds on the web in `<FrameworkCase frameworks={["react", "html"]}>`, and add `react-native` branches. There is no live demo for React Native, so show code only.
+A React Native component is optional. When one exists, the builder records it as a platform and scopes the props table to the core props its `{Name}Props` interface declares or inherits. Data attributes, CSS custom properties, and events stay with the web frameworks. The State table is shown for React Native only when the component's namespace exports `State` (`export namespace PlayButton { export type State = PlayButtonState }`), which is how a native component declares that it hands its state to consumers. To show the page for React Native, list `react-native` on its sidebar entry and every section above it, wrap everything that only holds on the web in `<FrameworkCase frameworks={["react", "html"]}>`, and add `react-native` branches. There is no live demo for React Native, so show code only.
 
 If the builder output is missing or incomplete, check that your files match these conventions. See `.agents/skills/write-api-reference/references/builder-conventions.md` for the full list.
 
@@ -319,6 +319,14 @@ It renders nothing for a framework the util has no reference for. Pass `slug` to
 <UtilReference util="createPlayer" slug="html-create-player" />
 ```
 
+When the return value is a class, the table lists its public members, including inherited ones. To leave out members a reader should not call, name them per framework. A name the reference does not have fails the build:
+
+```mdx
+<UtilReference util="useMedia" omitReturnFields={{ "react-native": ["destroy"] }} />
+```
+
+On a React Native page, `<UtilReference>` fails the build when it finds no generated reference.
+
 ### Generated JSON
 
 Util reference JSON is at `site/src/content/generated-util-reference/{slug}.json`. The builder generates it from the discovery pipeline in `site/scripts/api-docs-builder/src/util-handler.ts`.
@@ -364,6 +372,20 @@ Feature reference pages document the feature modules passed to `createPlayer`. T
 ```
 
 `feature` takes the same key as `<FeatureReference>`. The component derives the export name (`playbackFeature`, importable from `@videojs/react` or `@videojs/html`) and reads the generated preset references to state which preset bundles include the feature, so membership never drifts from the build. A unit test enforces the section on every page that renders `<FeatureReference />`.
+
+Row descriptions come from JSDoc in `packages/core`, which is written for the web. When one misdescribes another framework, replace or drop it from the page, next to the prose that explains the difference. A string replaces the description and `null` drops it. Rows are keyed by section (`config`, `state`, `actions`), and a row the feature does not have fails the build:
+
+```mdx
+<FeatureReference
+  feature="playback"
+  descriptions={{
+    "react-native": {
+      state: { autoplaying: "Always `false`." },
+      actions: { pause: null },
+    },
+  }}
+/>
+```
 
 ## Create a preset reference page
 

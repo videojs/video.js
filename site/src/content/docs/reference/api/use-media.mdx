@@ -108,6 +108,8 @@ export function PlayFromStart() {
 The adapter's properties read the native player's state synchronously, and `play()`, `pause()`, and `load()` and the `currentTime`, `playbackRate`, `src`, and `loop` setters send commands to it. `ReactNativeMedia` always has these members, so there are no capability guards to narrow it with.
 
 It also has the `addEventListener`, `removeEventListener`, and `dispatchEvent` event methods. The adapter emits `loadstart`, `emptied`, `loadedmetadata`, `durationchange`, `progress`, `canplay`, `canplaythrough`, `error`, `play`, `pause`, `playing`, `waiting`, `ended`, `seeking`, `seeked`, `timeupdate`, `ratechange`, and `contentdatachange`.
+
+The adapter also has members the player uses to manage the native player. The [return value](#return-value) table leaves them out. Don't call `destroy()` on the adapter `useMedia` returns: the `Player` owns it and destroys it on unmount.
 </FrameworkCase>
 
 ## Examples
@@ -168,4 +170,7 @@ const styles = StyleSheet.create({
 ```
 </FrameworkCase>
 
-<UtilReference util="useMedia" />
+<UtilReference
+  util="useMedia"
+  omitReturnFields={{ "react-native": ["engine", "handle", "destroy", "attach", "detach"] }}
+/>

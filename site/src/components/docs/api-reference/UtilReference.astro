@@ -6,9 +6,9 @@ import H3 from '@/components/typography/H3Markdown.astro';
 import H4 from '@/components/typography/H4Markdown.astro';
 import MarkdownCode from '@/components/typography/MarkdownCode.astro';
 import P from '@/components/typography/P.astro';
-import { resolveDocsFramework } from '@/types/docs';
+import { resolveDocsFramework, type SupportedFramework } from '@/types/docs';
 import type { UtilReference } from '@/types/util-reference';
-import { createUtilReferenceModel } from '@/utils/utilReferenceModel';
+import { createUtilReferenceModel, omitUtilReturnFields } from '@/utils/utilReferenceModel';
 import { utilReferenceApplies, utilReferenceSlugCandidates } from '@/utils/utilReferenceSlug';
 import InlineMarkdown from './InlineMarkdown.astro';
 import UtilParamsTable from './UtilParamsTable.astro';
@@ -18,9 +18,14 @@ interface Props {
   util: string;
   /** Pins one generated file. Without it, the page's framework picks its own variant of a same-named util. */
   slug?: string;
+  /**
+   * Return fields to leave out of the table, per framework: `omitReturnFields={{ 'react-native': ['destroy'] }}`. For
+   * members a reader should not call. Naming a field the reference does not have fails the build.
+   */
+  omitReturnFields?: Partial<Record<SupportedFramework, string[]>>;
 }
 
-const { util, slug } = Astro.props;
+const { util, slug, omitReturnFields } = Astro.props;
 const framework = resolveDocsFramework(Astro.params.framework);
 
 let ref: UtilReference | null = null;
@@ -42,9 +47,15 @@ if (slug) {
   }
 }
 
-if (!ref) return;
+if (!ref) {
+  // Every web util page predates this check and some render nothing by design. React Native pages are new, and a
+  // missing table there means the builder stopped finding the util.
+  if (framework === 'react-native') throw new Error(`No React Native util reference exists for "${util}".`);
 
-const model = createUtilReferenceModel(util, ref);
+  return;
+}
+
+const model = createUtilReferenceModel(util, omitUtilReturnFields(ref, framework ? omitReturnFields?.[framework] : undefined));
 if (!model) return;
 ---
 

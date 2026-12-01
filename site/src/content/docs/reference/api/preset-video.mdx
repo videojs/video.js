@@ -184,7 +184,18 @@ To add or remove a feature, pass your own array to `createPlayer`. The skins exp
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-To use a different set, pass your own array to `createPlayer`. `@videojs/react-native` exports the bundle but not the individual features.
+The features in this bundle are the only ones available. `@videojs/react-native` exports the bundle, not the individual features, and has no way to define a new one. To use a smaller set, pass some of the bundle's features to `createPlayer`:
+
+```tsx
+import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
+
+// The bundle's order: playback, time, buffer, error, metadata, playback rate.
+const [playbackFeature, timeFeature] = nativeVideoFeatures;
+
+const { Player, usePlayer } = createPlayer({
+  features: [playbackFeature, timeFeature],
+});
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

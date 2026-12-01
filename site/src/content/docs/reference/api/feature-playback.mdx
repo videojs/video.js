@@ -22,7 +22,20 @@ The React Native media has no `autoplay` setting, so `autoplay` and `autoplaying
 
 <FeatureImports feature="playback" />
 
-<FeatureReference feature="playback" />
+<FeatureReference
+  feature="playback"
+  descriptions={{
+    "react-native": {
+      state: {
+        autoplay: "Always `false`. The React Native media has no `autoplay` setting.",
+        autoplaying: "Always `false`, because the React Native media never autoplays.",
+      },
+      actions: {
+        pause: "Pause playback. Updates `paused` immediately.",
+      },
+    },
+  }}
+/>
 
 ### Selector
 

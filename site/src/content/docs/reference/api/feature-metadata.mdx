@@ -28,7 +28,17 @@ The metadata feature is included by the `videoFeatures`, `audioFeatures`, `liveV
 
 <FeatureImports feature="metadata" />
 
-<FeatureReference feature="metadata" />
+<FeatureReference
+  feature="metadata"
+  descriptions={{
+    "react-native": {
+      state: {
+        poster:
+          "The resolved poster URL. It can be a `data:` URI when the poster is artwork embedded in the media. Set it through the player, not through the store.",
+      },
+    },
+  }}
+/>
 
 ### Selector
 

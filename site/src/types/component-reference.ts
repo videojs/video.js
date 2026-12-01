@@ -6,14 +6,22 @@
  */
 import { z } from 'astro/zod';
 
-export const PropDefSchema = z.object({
+const PropDefFieldsSchema = z.object({
   type: z.string(),
   detailedType: z.string().optional(),
   description: z.string().optional(),
   default: z.string().optional(),
   required: z.boolean().optional(),
+});
+
+export const PropDefSchema = PropDefFieldsSchema.extend({
   /** Frameworks that accept the prop. Left out when every framework the component is built for accepts it. */
   frameworks: z.array(z.enum(['html', 'react', 'react-native'])).optional(),
+  /**
+   * The React Native component's own definition, when it declares the prop under the same name with another type. React
+   * Native then reads this row in place of the web one, whatever `frameworks` lists.
+   */
+  reactNative: PropDefFieldsSchema.optional(),
 });
 
 export const StateDefSchema = z.object({
@@ -60,6 +68,11 @@ export const PartReferenceSchema = z.object({
         name: z.string().optional(),
         /** The opening paragraph of the React Native component's own description. */
         description: z.string().optional(),
+        /**
+         * Set when the component's namespace exports `State`, which is how a React Native component declares that it
+         * hands its state to consumers. Without it the State table is hidden for React Native.
+         */
+        exposesState: z.literal(true).optional(),
       })
       .optional(),
   }),

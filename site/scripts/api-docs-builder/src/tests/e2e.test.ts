@@ -200,8 +200,8 @@ describe('Component pipeline (end-to-end)', () => {
       // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so HTML does not document it.
       // The React Native section below covers how its own props interface scopes these further.
       expect(ref.props.disabled!.frameworks).toBeUndefined();
-      expect(ref.props.label!.frameworks).toContain('html');
-      expect(ref.props.onPressedChange!.frameworks).not.toContain('html');
+      expect(ref.props.label!.frameworks).toEqual(['html', 'react']);
+      expect(ref.props.onPressedChange!.frameworks).toEqual(['react', 'react-native']);
 
       // ── State ──
       expect(ref.state.pressed).toEqual({
@@ -372,8 +372,9 @@ describe('Component pipeline (end-to-end)', () => {
         description: 'The color of the fill bar.',
         frameworks: ['html', 'react', 'react-native'],
       });
-      // Documented `children` is included because it is an explicit React contract.
-      expect(fill.props.children).toEqual({
+      // Documented `children` is included because it is an explicit React contract. The React Native section covers
+      // the native definition the row also carries.
+      expect(fill.props.children).toMatchObject({
         type: 'unknown',
         description: 'Fallback content displayed before the gauge is ready.',
         frameworks: ['react'],
@@ -685,7 +686,8 @@ describe('Component pipeline (end-to-end)', () => {
   //   - A prop it does not accept is scoped to `['html', 'react']`.
   //   - A documented project-local prop only it declares is added for
   //     `['react-native']` alone.
-  // State is the core state, shared as is.
+  // State is the core state. `platforms['react-native'].exposesState`
+  // says whether React Native shows it.
 
   describe('React Native', () => {
     it('flat component: scopes core props to the ones its props interface declares', () => {
@@ -705,8 +707,23 @@ describe('Component pipeline (end-to-end)', () => {
       });
 
       // Only the opening paragraph of the component's JSDoc is kept.
-      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.' });
+      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.', exposesState: true });
       expect(ref.state.pressed).toBeDefined();
+    });
+
+    // The core state is recorded once for every framework. React Native shows it only when the native component's
+    // namespace exports `State`; a component that binds the core without handing its state out exports `Props` alone.
+    it('records whether the native component exposes its state', () => {
+      const toggle = findComponent('ToggleButton')!.reference;
+      const volumeSlider = findComponent('VolumeSlider')!.reference.parts!.root!;
+      const indicator = findComponent('Gauge')!.reference.parts!.indicator!;
+
+      expect(toggle.platforms['react-native']!.exposesState).toBe(true);
+      // `export namespace VolumeSlider { export type Props = … }`: a namespace without `State`.
+      expect(Object.keys(volumeSlider.state).length).toBeGreaterThan(0);
+      expect(volumeSlider.platforms['react-native']!.exposesState).toBeUndefined();
+      // No namespace at all.
+      expect(indicator.platforms['react-native']!.exposesState).toBeUndefined();
     });
 
     it('folder component: matches parts by export name', () => {
@@ -740,8 +757,18 @@ describe('Component pipeline (end-to-end)', () => {
       const parts = findComponent('Gauge')!.reference.parts!;
 
       expect(parts.fill!.props.color!.frameworks).toEqual(['html', 'react', 'react-native']);
-      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only.
-      expect(parts.fill!.props.children).toMatchObject({ type: 'unknown', frameworks: ['react'] });
+      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only, and the row
+      // carries the native definition so React Native still lists the prop.
+      expect(parts.fill!.props.children).toEqual({
+        type: 'unknown',
+        description: 'Fallback content displayed before the gauge is ready.',
+        frameworks: ['react'],
+        reactNative: {
+          type: 'function',
+          detailedType: '((level: number) => unknown)',
+          description: 'Content derived from the fill level.',
+        },
+      });
       expect(parts.label!.props.accessibilityLabel).toMatchObject({ frameworks: ['react-native'] });
     });
 
@@ -805,7 +832,16 @@ describe('Component pipeline (end-to-end)', () => {
     it('props are sorted: required first, then alphabetical', () => {
       const toggleProps = Object.keys(findComponent('ToggleButton')!.reference.props);
 
-      expect(toggleProps).toEqual(['disabled', 'label', 'onPressedChange', 'zzzRequired', 'aaaOptional', 'hitSlop']);
+      // `aaaDelay` and `hitSlop` are declared by the React Native component alone and sort with the rest.
+      expect(toggleProps).toEqual([
+        'disabled',
+        'label',
+        'onPressedChange',
+        'zzzRequired',
+        'aaaDelay',
+        'aaaOptional',
+        'hitSlop',
+      ]);
     });
 
     it('optional fields are omitted from JSON when undefined', () => {
@@ -1280,10 +1316,40 @@ describe('Util pipeline (end-to-end)', () => {
     it('lists the public instance members of a class return type', () => {
       const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
 
-      expect(Object.keys(fields!)).toEqual(['src', 'duration', 'play', 'seek']);
+      expect(Object.keys(fields!)).toEqual([
+        'handle',
+        'src',
+        'duration',
+        'play',
+        'seek',
+        'destroy',
+        'addEventListener',
+        'destroyed',
+      ]);
       expect(fields!.src).toEqual({ type: 'string', description: 'The source URL.' });
       expect(fields!.play).toMatchObject({ detailedType: '(() => Promise<void>)', description: 'Starts playback.' });
       expect(fields!.seek).toMatchObject({ detailedType: '((_time: number, _exact?: boolean) => void)' });
+    });
+
+    // A class also has the public members of the class it extends, from whichever project file declares it. Own
+    // members come first. A member the class declares again keeps the class's own JSDoc and appears once.
+    it('adds the public members a class inherits', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.addEventListener).toMatchObject({ description: 'Subscribes to an event.' });
+      expect(fields!.destroyed).toEqual({ type: 'boolean', description: 'Whether the host stopped.' });
+      expect(fields!.destroy!.description).toBe('Stops the adapter and releases the native player.');
+      // `#listeners`, `protected`, and `static` members of the base class stay out, as they do for the class itself.
+      expect(fields).not.toHaveProperty('surface');
+      expect(fields).not.toHaveProperty('emit');
+      expect(fields).not.toHaveProperty('hosts');
+    });
+
+    // `NativeHandle` is `number & { readonly [BRAND]: true }`. Expanded, it would print as `number & { }`.
+    it('prints a branded alias by its name', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.handle).toEqual({ type: 'NativeHandle | null', description: "The native player's handle." });
     });
   });
 });
