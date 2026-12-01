@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "Fixes touch controls, React 18 menus, server-rendered media, and registry-skin embeds."
 date: 2026-11-30
 version: "10.7.1"
 prerelease: false
@@ -7,15 +7,20 @@ breaking: false
 compareUrl: "https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1"
 ---
 
+Video.js 10.7.1 makes player interactions and React rendering more reliable.
 
-### 🐛 Bug Fixes
-- *(react)* Stop menu option-state update loop under React 18 StrictMode ([#9845](https://github.com/videojs/video.js/pull/9845)) by [@spuppo-mux](https://github.com/spuppo-mux)
-- Prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/pull/9792)) by [@KemalG-u](https://github.com/KemalG-u)
-- *(skin)* Stretch iframe embeds in registry skins ([#9858](https://github.com/videojs/video.js/pull/9858)) by [@javierarams](https://github.com/javierarams)
-- *(react)* Skip media prop writes during server render ([#9872](https://github.com/videojs/video.js/pull/9872)) by [@luwes](https://github.com/luwes)
+## Keep player interaction reliable
 
-### 📚 Documentation
-- *(site)* Add changelog prose for 10.7.0 ([#9849](https://github.com/videojs/video.js/pull/9849)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+On touch devices, a tap that reveals hidden controls no longer also activates the button beneath it. The next tap still activates that control; see the [controls guide](/docs/guides/controls/) ([#9792](https://github.com/videojs/video.js/pull/9792)). React 18 StrictMode also no longer enters an update loop when a player includes a captions track ([#9845](https://github.com/videojs/video.js/pull/9845)).
 
-### New Contributors
-* @KemalG-u made their first contribution in [#9792](https://github.com/videojs/video.js/pull/9792)
+## Support server-rendered React media
+
+Server-rendering SPF and Mux media components no longer starts manifest or metadata requests. The client still configures media before it attaches, while server output hydrates without the Mux storyboard track. See [browser support](/docs/framework/react/guides/browser-support/#server-side-rendering) for server-rendering guidance ([#9872](https://github.com/videojs/video.js/pull/9872)).
+
+## Fill registry-skin embeds
+
+Iframe embeds such as YouTube, Vimeo, and Twitch now fill the player in registry skins. See [Customize skins](/docs/guides/customize-skins/) when you need to adapt a skin ([#9858](https://github.com/videojs/video.js/pull/9858)).
+
+## New contributors
+
+Thanks to first-time contributor [@KemalG-u](https://github.com/KemalG-u).
