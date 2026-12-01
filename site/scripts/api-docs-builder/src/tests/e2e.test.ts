@@ -1316,10 +1316,40 @@ describe('Util pipeline (end-to-end)', () => {
     it('lists the public instance members of a class return type', () => {
       const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
 
-      expect(Object.keys(fields!)).toEqual(['src', 'duration', 'play', 'seek']);
+      expect(Object.keys(fields!)).toEqual([
+        'handle',
+        'src',
+        'duration',
+        'play',
+        'seek',
+        'destroy',
+        'addEventListener',
+        'destroyed',
+      ]);
       expect(fields!.src).toEqual({ type: 'string', description: 'The source URL.' });
       expect(fields!.play).toMatchObject({ detailedType: '(() => Promise<void>)', description: 'Starts playback.' });
       expect(fields!.seek).toMatchObject({ detailedType: '((_time: number, _exact?: boolean) => void)' });
+    });
+
+    // A class also has the public members of the class it extends, from whichever project file declares it. Own
+    // members come first. A member the class declares again keeps the class's own JSDoc and appears once.
+    it('adds the public members a class inherits', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.addEventListener).toMatchObject({ description: 'Subscribes to an event.' });
+      expect(fields!.destroyed).toEqual({ type: 'boolean', description: 'Whether the host stopped.' });
+      expect(fields!.destroy!.description).toBe('Stops the adapter and releases the native player.');
+      // `#listeners`, `protected`, and `static` members of the base class stay out, as they do for the class itself.
+      expect(fields).not.toHaveProperty('surface');
+      expect(fields).not.toHaveProperty('emit');
+      expect(fields).not.toHaveProperty('hosts');
+    });
+
+    // `NativeHandle` is `number & { readonly [BRAND]: true }`. Expanded, it would print as `number & { }`.
+    it('prints a branded alias by its name', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.handle).toEqual({ type: 'NativeHandle | null', description: "The native player's handle." });
     });
   });
 });

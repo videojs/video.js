@@ -327,7 +327,7 @@ export class OxcProject {
 
     if (!declaration || declaration.declaration.type !== 'TSInterfaceDeclaration') {
       if (declaration?.declaration.type === 'ClassDeclaration') {
-        return classTypeMembers(declaration.file, declaration.declaration, type.substitutions);
+        return this.#classMembers(declaration.file, declaration.declaration, type.substitutions, visited);
       }
 
       if (resolved.type !== type.type && resolved.type.type === 'TSTypeReference') {
@@ -472,6 +472,63 @@ export class OxcProject {
 
       return utility === 'Pick' ? !!name && keys.has(name) : !name || !keys.has(name);
     });
+  }
+
+  /**
+   * A class read as the type of its instances, with the public members it inherits. Own members come first; an
+   * inherited member follows unless the class declares one of the same name. A superclass outside the project
+   * contributes nothing.
+   */
+  #classMembers(
+    file: SourceFile,
+    declaration: Class,
+    substitutions: ReadonlyMap<string, ResolvedType> | undefined,
+    visited: Set<string>
+  ): ResolvedMember[] {
+    const own = classTypeMembers(file, declaration, substitutions);
+
+    const superClass = declaration.superClass;
+    if (superClass?.type !== 'Identifier') return own;
+
+    const parent = this.resolveName(file.filePath, superClass.name);
+    if (!parent || parent.declaration.type !== 'ClassDeclaration') return own;
+
+    if (parent.file.filePath.includes(`${path.sep}node_modules${path.sep}`)) return own;
+
+    const key = `${parent.file.filePath}#${superClass.name}`;
+    if (visited.has(key)) return own;
+
+    visited.add(key);
+
+    const parentClass = parent.declaration;
+    const args = declaration.superTypeArguments?.params ?? [];
+    const parentSubstitutions = new Map<string, ResolvedType>();
+
+    (parentClass.typeParameters?.params ?? []).forEach((parameter, index) => {
+      const argument = args[index];
+      const fallback = parameter.default ?? parameter.constraint;
+
+      if (argument) parentSubstitutions.set(parameter.name.name, { file, type: argument, substitutions });
+      else if (fallback) parentSubstitutions.set(parameter.name.name, { file: parent.file, type: fallback });
+    });
+
+    const inherited = this.#classMembers(
+      parent.file,
+      parentClass,
+      parentSubstitutions.size > 0 ? parentSubstitutions : undefined,
+      visited
+    );
+    // `#name` is another namespace from `name`, so a private member hides nothing.
+    const declared = new Set(
+      declaration.body.body.flatMap((member) =>
+        'key' in member && member.key.type !== 'PrivateIdentifier' ? [staticName(member.key)] : []
+      )
+    );
+
+    return [
+      ...own,
+      ...inherited.filter((member) => !('key' in member.member) || !declared.has(staticName(member.member.key))),
+    ];
   }
 
   classDeclaration(filePath: string, name: string): ResolvedDeclaration | undefined {
