@@ -126,13 +126,16 @@ import { useMedia, usePlayer, VideoPlayer } from '@videojs/react-native';
 
 `VideoPlayer` is a player created by `createPlayer()` with `nativeVideoFeatures`, the feature bundle of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>. The features determine what state is available in the store.
 
-For a different feature set, call `createPlayer()` with your own `features` array. It returns `Player`, `usePlayer`, and `useMedia`:
+The features in `nativeVideoFeatures` are the only ones available. `@videojs/react-native` exports the bundle, not the individual features, and no way to define a new one. For a smaller feature set, call `createPlayer()` with some of the bundle's features. It returns `Player`, `usePlayer`, and `useMedia`:
 
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
+// The bundle's order: playback, time, buffer, error, metadata, playback rate.
+const [playbackFeature, timeFeature] = nativeVideoFeatures;
+
 const { Player, usePlayer, useMedia } = createPlayer({
-  features: nativeVideoFeatures,
+  features: [playbackFeature, timeFeature],
 });
 ```
 </FrameworkCase>
