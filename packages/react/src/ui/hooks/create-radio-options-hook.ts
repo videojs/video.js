@@ -9,6 +9,7 @@ import { useCallback, useState } from 'react';
 
 import { useTranslator } from '../../i18n/context';
 import { usePlayer } from '../../player/context';
+import { syncCoreState } from '../../utils/sync-core-state';
 
 interface RadioOptionsCore<Props, Media, State extends RadioOptionsState> {
   setProps(props: Props): void;
@@ -58,13 +59,9 @@ export function createRadioOptionsHook<Props, Media, State extends RadioOptionsS
   props?: Props
 ) => RadioOptionsHookResult<StateOption<State>, State> | null {
   return function useRadioOptions(props?: Props): RadioOptionsHookResult<StateOption<State>, State> | null {
-    'use no memo';
-
     const media = usePlayer(selector);
     const t = useTranslator();
     const [core] = useState(createCore);
-
-    core.setProps(props ?? ({} as Props));
 
     const setValue = useCallback((value: string) => core.selectValue(media!, value), [core, media]);
 
@@ -74,8 +71,7 @@ export function createRadioOptionsHook<Props, Media, State extends RadioOptionsS
       return null;
     }
 
-    core.setMedia(media);
-    const state = core.getState();
+    const state = syncCoreState(core, props ?? ({} as Props), media);
     const options = state.options.map((option) => {
       const { label, labelParams, ariaLabel, ariaLabelParams, disabled, ...rest } = option;
 

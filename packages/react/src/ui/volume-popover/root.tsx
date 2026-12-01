@@ -1,6 +1,6 @@
 'use client';
 
-import { VolumePopoverCore, type VolumePopoverState as CoreVolumePopoverState } from '@videojs/core';
+import { type PopoverState, VolumePopoverCore, type VolumePopoverState as CoreVolumePopoverState } from '@videojs/core';
 import { selectVolume } from '@videojs/core/dom';
 import type { MediaVolumeState } from '@videojs/media';
 import type { ReactNode } from 'react';
@@ -39,23 +39,30 @@ export function VolumePopoverRoot({ children, ...props }: VolumePopoverRootProps
  * available.
  */
 function VolumePopoverState({ children, ...props }: VolumePopoverRootProps): ReactNode {
-  // React Compiler cannot track state read through the mutable core instance.
-  'use no memo';
-
   const volume = usePlayer(selectVolume);
   const { popover, state: popoverState } = usePopoverContext();
   const [core] = useState(() => new VolumePopoverCore(props));
-
-  core.setProps(props);
-  core.setMedia(volume ?? unavailableVolume);
-  core.setInput({ active: popoverState.open, status: popoverState.status });
-  const state = core.getState();
+  const state = syncVolumePopoverState(core, props, volume ?? unavailableVolume, popoverState);
 
   useEffect(() => {
     if (state.hidden) popover.close('imperative-action');
   }, [popover, state.hidden]);
 
   return <VolumePopoverContextProvider value={{ state }}>{children}</VolumePopoverContextProvider>;
+}
+
+/** Syncs every core input in one plain call so React Compiler caches the state on those inputs, not the core. */
+function syncVolumePopoverState(
+  core: VolumePopoverCore,
+  props: VolumePopoverRootProps,
+  volume: MediaVolumeState,
+  popoverState: PopoverState
+): CoreVolumePopoverState {
+  core.setProps(props);
+  core.setMedia(volume);
+  core.setInput({ active: popoverState.open, status: popoverState.status });
+
+  return core.getState();
 }
 
 export namespace VolumePopoverRoot {
