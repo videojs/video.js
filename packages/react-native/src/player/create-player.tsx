@@ -32,7 +32,7 @@ export type AnyNativePlayerStore = Store<NativePlayerTarget, object>;
  * Config inputs by name. `PlayerFeatureConfig` only admits inputs of these types, so the values a Player forwards are
  * always one of them.
  */
-type PlayerConfigValues = Record<string, string | readonly number[] | null | undefined>;
+type PlayerConfigValues = Record<string, string | number | readonly number[] | null | undefined>;
 
 /** Configures the store and component produced by {@link createPlayer}. */
 export interface CreatePlayerConfig<Features extends AnyNativeFeature[]> {

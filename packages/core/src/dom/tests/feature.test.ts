@@ -117,6 +117,30 @@ describe('definePlayerFeature', () => {
     });
   });
 
+  it('accepts number config actions that also parse text', () => {
+    interface DelayState {
+      delay: number;
+      setDelay(value: number | string | null | undefined): void;
+    }
+
+    assertType<PlayerFeatureConfig<DelayState>>({
+      delay: { action: 'setDelay', state: 'delay' },
+    });
+
+    interface DelayOnlyState {
+      delay: number;
+      setDelay(value: number | null | undefined): void;
+    }
+
+    assertType<PlayerFeatureConfig<DelayOnlyState>>({
+      delay: {
+        // @ts-expect-error HTML attributes deliver text, so number actions must accept it too.
+        action: 'setDelay',
+        state: 'delay',
+      },
+    });
+  });
+
   it('accepts list config actions that also parse text', () => {
     interface ListState {
       rates: readonly number[];

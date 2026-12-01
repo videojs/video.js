@@ -289,7 +289,7 @@ Media Chrome configures behavior through `<media-controller>` attributes. Video.
 | Media Chrome attribute | Video.js v10 | How |
 |---|---|---|
 | `audio` | the audio preset | Choose an audio player and audio skin rather than toggling at runtime. |
-| `autohide` | `Controls` (built in) | Controls hide after inactivity by default. For `autohide="-1"`, set `visibility="always"` on `Controls.Root`. The delay is not configurable yet; see [Known gaps](#known-gaps). |
+| `autohide` | `Controls` (built in) | Controls hide after inactivity by default. For a delay, set `idleDelay` on `Player` in milliseconds, so `autohide="5"` becomes `idleDelay={5000}`. For `autohide="-1"`, set `visibility="always"` on `Controls.Root`. |
 | `fullscreenelement` | `Container` | Fullscreen targets the container element. |
 | `gesturesdisabled` | `disabled` on each `Gesture`, or omit it | Media Chrome disables all gestures at once. In Video.js, set `disabled` on each `Gesture` or omit it. |
 | `nohotkeys` | `disabled` on each `Hotkey`, or omit it | Media Chrome disables all hotkeys at once. In Video.js, set `disabled` on each `Hotkey` or omit it. |
@@ -311,7 +311,7 @@ Media Chrome configures behavior through `<media-controller>` attributes. Video.
 | Media Chrome attribute | Video.js v10 | How |
 |---|---|---|
 | `audio` | the audio preset | Choose an audio player and audio skin rather than toggling at runtime. |
-| `autohide` | `media-controls` (built in) | Controls hide after inactivity by default. For `autohide="-1"`, set `visibility="always"` on `media-controls`. The delay is not configurable yet; see [Known gaps](#known-gaps). |
+| `autohide` | `media-controls` (built in) | Controls hide after inactivity by default. For a delay, set `idle-delay` on the player in milliseconds, so `autohide="5"` becomes `idle-delay="5000"`. For `autohide="-1"`, set `visibility="always"` on `media-controls`. |
 | `fullscreenelement` | `media-container` | Fullscreen targets the container element. |
 | `gesturesdisabled` | `disabled` on each `media-gesture`, or omit it | Media Chrome disables all gestures at once. In Video.js, set `disabled` on each `media-gesture` or omit it. |
 | `nohotkeys` | `disabled` on each `media-hotkey`, or omit it | Media Chrome disables all hotkeys at once. In Video.js, set `disabled` on each `media-hotkey` or omit it. |
@@ -604,7 +604,7 @@ For video-backed media, a `ref` points to the rendered `HTMLVideoElement`. YouTu
 
 These Media Chrome features have no direct equivalent yet. Several can be approximated; see [Workarounds](#workarounds).
 
-- No configurable `autohide` delay and no `autohideovercontrols` ([#1728](https://github.com/videojs/v10/issues/1728)). To disable autohide (`autohide="-1"`), set `visibility="always"` on the controls component; see [Workarounds](#workarounds).
+- No `autohideovercontrols`. To disable autohide (`autohide="-1"`), set `visibility="always"` on the controls component; see [Workarounds](#workarounds).
 - No `defaultduration` placeholder before the media loads ([#1729](https://github.com/videojs/v10/issues/1729))
 - Volume and muted preferences are not persisted across sessions, so Media Chrome's `novolumepref` and `nomutedpref` opt-outs have nothing to opt out of ([#944](https://github.com/videojs/v10/issues/944)). Video.js can choose an initial subtitle track from the locale, but it does not yet remember the viewer's later language choice ([#1786](https://github.com/videojs/v10/issues/1786)).
 - No `breakpoints` or container-breakpoint attributes; use CSS container queries instead
