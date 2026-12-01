@@ -25,8 +25,12 @@ export class GoogleCastExtension extends PlayerExtensionElement<GoogleCastExtens
     contentType: { type: String, attribute: 'content-type' },
     streamType: { type: String, attribute: 'stream-type' },
     receiver: { type: String },
+    // `title` already means the tooltip on an element, so the extension's `title` takes another name here, as the
+    // player's does.
+    contentTitle: { type: String, attribute: 'content-title' },
+    poster: { type: String },
     // `customData` takes an object, so it's a property-only prop.
-  } satisfies PropertyDeclarationMap<Exclude<keyof GoogleCastExtensionProps, 'customData'>>;
+  } satisfies PropertyDeclarationMap<Exclude<keyof GoogleCastExtensionProps, 'customData' | 'title'> | 'contentTitle'>;
 
   protected createExtension(): GoogleCastExtensionBase {
     return new GoogleCastExtensionBase();
@@ -66,6 +70,27 @@ export class GoogleCastExtension extends PlayerExtensionElement<GoogleCastExtens
 
   set receiver(value: string | null | undefined) {
     this.extension.receiver = value ?? undefined;
+  }
+
+  /**
+   * Title shown on the Cast receiver, set with the `content-title` attribute. Falls back to the title the media
+   * carries, such as a Mux `video_title`.
+   */
+  get contentTitle(): string | undefined {
+    return this.extension.title;
+  }
+
+  set contentTitle(value: string | null | undefined) {
+    this.extension.title = value ?? undefined;
+  }
+
+  /** Poster image shown on the Cast receiver. Falls back to the media's `poster`, then to the poster the media carries. */
+  get poster(): string | undefined {
+    return this.extension.poster;
+  }
+
+  set poster(value: string | null | undefined) {
+    this.extension.poster = value ?? undefined;
   }
 
   /** Custom data sent to the Cast receiver with the load request. */
