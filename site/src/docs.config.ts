@@ -99,8 +99,13 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Concepts',
         frameworks: ALL,
-        llmsDescription:
-          'Understanding-oriented pages that explain how and why things work. Read these to build a mental model of the library.',
+        llmsDescription: {
+          react:
+            'Understanding-oriented pages that explain how and why things work. Read these to build a mental model of the library.',
+          html: 'Understanding-oriented pages that explain how and why things work. Read these to build a mental model of the library.',
+          'react-native':
+            'Understanding-oriented pages on features, skins, and presets, and how each applies to the alpha React Native player.',
+        },
         contents: [
           { slug: 'guides/features', frameworks: ALL },
           { slug: 'guides/skins', frameworks: ALL },
@@ -221,7 +226,12 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Layout',
         frameworks: ALL,
-        llmsDescription: 'API reference for the components that establish a player and lay out its interface.',
+        llmsDescription: {
+          react: 'API reference for the components that establish a player and lay out its interface.',
+          html: 'API reference for the components that establish a player and lay out its interface.',
+          'react-native':
+            'API reference for the player provider and the container view that holds its media and controls.',
+        },
         contents: [
           { slug: 'reference/components/player', frameworks: ALL },
           { slug: 'reference/components/player-container', frameworks: ALL },
@@ -231,7 +241,11 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Skins',
         frameworks: ALL,
-        llmsDescription: 'API reference for the packaged skins each preset ships.',
+        llmsDescription: {
+          react: 'API reference for the packaged skins each preset ships.',
+          html: 'API reference for the packaged skins each preset ships.',
+          'react-native': 'API reference for VideoSkin, the one skin in the alpha React Native package.',
+        },
         contents: [
           { slug: 'reference/components/video-skin', frameworks: ALL },
           { slug: 'reference/components/video-neutral-skin', frameworks: WEB },
@@ -255,7 +269,11 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Media',
         frameworks: ALL,
-        llmsDescription: 'API reference for media components that handle streaming protocols and playback.',
+        llmsDescription: {
+          react: 'API reference for media components that handle streaming protocols and playback.',
+          html: 'API reference for media components that handle streaming protocols and playback.',
+          'react-native': 'API reference for Video, the one media component in the alpha React Native package.',
+        },
         contents: [
           { slug: 'reference/components/audio', frameworks: WEB },
           { slug: 'reference/components/background-video', frameworks: WEB },
@@ -298,7 +316,11 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Buttons',
         frameworks: ALL,
-        llmsDescription: 'API reference for the button components that trigger playback actions.',
+        llmsDescription: {
+          react: 'API reference for the button components that trigger playback actions.',
+          html: 'API reference for the button components that trigger playback actions.',
+          'react-native': 'API reference for PlayButton, the one button in the alpha React Native package.',
+        },
         contents: [
           { slug: 'reference/components/play-button', frameworks: ALL },
           { slug: 'reference/components/mute-button', frameworks: WEB },
@@ -418,8 +440,13 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Presets',
         frameworks: ALL,
-        llmsDescription:
-          'API reference for the presets: each bundles a player, feature bundle, skins, and media for one use case.',
+        llmsDescription: {
+          react:
+            'API reference for the presets: each bundles a player, feature bundle, skins, and media for one use case.',
+          html: 'API reference for the presets: each bundles a player, feature bundle, skins, and media for one use case.',
+          'react-native':
+            'API reference for the video preset, the one preset in the alpha React Native package, exported from the package root.',
+        },
         contents: [
           { slug: 'reference/api/preset-video', sidebarLabel: 'Video', frameworks: ALL },
           { slug: 'reference/api/preset-audio', sidebarLabel: 'Audio', frameworks: WEB },
@@ -450,8 +477,13 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Features',
         frameworks: ALL,
-        llmsDescription:
-          'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
+        llmsDescription: {
+          react:
+            'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
+          html: 'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
+          'react-native':
+            'API reference for the six features of the alpha React Native player, available only together as the nativeVideoFeatures bundle.',
+        },
         contents: [
           { slug: 'reference/api/feature-buffer', frameworks: ALL },
           { slug: 'reference/api/feature-controls', frameworks: WEB },
