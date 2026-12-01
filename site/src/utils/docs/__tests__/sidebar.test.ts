@@ -512,5 +512,25 @@ describe('sidebar utilities', () => {
         throw new Error(`Found duplicate slugs in sidebar config: ${[...new Set(duplicates)].join(', ')}`);
       }
     });
+
+    it('should not list a framework on an entry that an ancestor section does not list', async () => {
+      const { sidebar: realSidebar } = await import('../../../docs.config');
+      const violations: string[] = [];
+
+      function check(items: Sidebar, allowed: readonly string[] | null, path: string): void {
+        for (const item of items) {
+          const name = 'slug' in item ? item.slug : item.sidebarLabel;
+          const extra = allowed ? item.frameworks.filter((framework) => !allowed.includes(framework)) : [];
+
+          if (extra.length > 0) violations.push(`${path}${name} lists ${extra.join(', ')}`);
+
+          if ('contents' in item) check(item.contents, item.frameworks, `${path}${name} > `);
+        }
+      }
+
+      check(realSidebar, null, '');
+
+      expect(violations).toEqual([]);
+    });
   });
 });

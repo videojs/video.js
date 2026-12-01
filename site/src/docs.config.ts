@@ -69,8 +69,8 @@ export const sidebar: Sidebar = [
         frameworks: ['html'],
         llmsDescription: 'Guides for using the HTML version of Video.js with Vue, Nuxt, Svelte, or SvelteKit.',
         contents: [
-          { slug: 'guides/vue', frameworks: WEB },
-          { slug: 'guides/svelte', frameworks: WEB },
+          { slug: 'guides/vue', frameworks: ['html'] },
+          { slug: 'guides/svelte', frameworks: ['html'] },
         ],
       },
       {
