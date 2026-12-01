@@ -71,7 +71,7 @@ describe('sidebar utilities', () => {
       expect(result).toHaveLength(2);
       expect(result[0]).toMatchObject({
         sidebarLabel: 'Section 1',
-        contents: [mockGuide1], // guide-2 filtered out (react only), frameworks: ['html', 'react']
+        contents: [mockGuide1], // guide-2 filtered out (react only)
       });
       expect(result[1]).toEqual(mockGuide3);
     });
