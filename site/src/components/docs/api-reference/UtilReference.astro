@@ -1,5 +1,5 @@
 ---
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import H2 from '@/components/typography/H2Markdown.astro';
 import H3 from '@/components/typography/H3Markdown.astro';
@@ -28,9 +28,13 @@ let ref: UtilReference | null = null;
 if (slug) {
   ref = (await getEntry('utilReference', slug))?.data ?? null;
 } else {
-  // `createPlayer` exists in more than one package. Each framework reads the reference generated from its own.
+  // `createPlayer` exists in more than one package. Each framework reads the reference generated from its own. Most
+  // utils have no framework variant, and `getEntry` warns for each id it cannot find, so look candidates up in the
+  // collection instead.
+  const references = new Map((await getCollection('utilReference')).map((entry) => [entry.id, entry.data]));
+
   for (const candidate of utilReferenceSlugCandidates(util, framework)) {
-    const data = (await getEntry('utilReference', candidate))?.data;
+    const data = references.get(candidate);
     if (!data || !utilReferenceApplies(data, framework)) continue;
 
     ref = data;

@@ -1,6 +1,8 @@
 ---
 title: Architecture
 description: How Video.js players are structured — state, UI, media, and extensions
+frameworkDescription:
+  react-native: 'How Video.js players are structured — state, UI, and media'
 ---
 
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
@@ -15,7 +17,7 @@ For the reasoning behind this design, see <DocsLink slug="guides/why-videojs">Wh
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` shares its logic with the web packages: the same store, the same features, and the same component logic. What it renders is its own. React Native views take the place of DOM elements, and a native player view takes the place of the `<video>` element. The package is in alpha, so it covers a small part of what the web packages offer.
+`@videojs/react-native` shares its logic with the web packages: the same store, six of the same features, and the same play-button logic. What it renders is its own. React Native views take the place of DOM elements, and a native player view takes the place of the `<video>` element. The package is in alpha, so it covers a small part of what the web packages offer.
 </FrameworkCase>
 
 ## State management
@@ -109,7 +111,13 @@ A skin packages UI components and their styles into one component. React Native 
 
 ### UI components
 
+<FrameworkCase frameworks={["react", "html"]}>
 If you want more control than a packaged skin offers, build your own UI from our components. Add, remove, and rearrange them to build the player you need.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+If you want more control than the packaged skin offers, lay out the parts it is built from yourself.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -163,7 +171,13 @@ Skin source is a practical foundation for custom UI because it provides the same
 
 ## Media
 
+<FrameworkCase frameworks={["react", "html"]}>
 Media components are the components that actually display your media. They're essentially "players with no UI". They handle the video/audio rendering and expose a consistent API.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Media components are the components that actually display your media. They're essentially "players with no UI". They handle the video rendering and expose a consistent API.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
 Media components can be format specific (HLS, DASH), service specific (YouTube, Vimeo, Mux), or use case specific (background video).

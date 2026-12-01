@@ -1,13 +1,21 @@
 ---
 title: Presets
 description: Pre-packaged player configurations that bundle state management, skins, and media components for specific use cases.
+frameworkDescription:
+  react-native: 'The pre-packaged player configuration that bundles state management, a skin, and a media component.'
 ---
 
 import PresetReference from '@/components/docs/api-reference/PresetReference.astro';
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 import DocsLink from '@/components/docs/DocsLink.astro';
 
+<FrameworkCase frameworks={["react", "html"]}>
 A **preset** packages what you need for a specific player use case. It can include special <DocsLink slug="guides/features">state management</DocsLink>, one or more <DocsLink slug="guides/skins">skins</DocsLink> for UI, and specific media components. Instead of assembling these pieces individually, you pick a preset that matches what you're building.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+A **preset** packages what you need for a specific player use case: <DocsLink slug="guides/features">state management</DocsLink>, a <DocsLink slug="guides/skins">skin</DocsLink> for UI, and a media component. Instead of assembling these pieces individually, you import them together.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 For example, the `@videojs/react/background` preset includes a media component with autoplay, mute, and loop built in, a skin with no controls, and just the features needed to power them:

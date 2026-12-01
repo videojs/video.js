@@ -103,6 +103,7 @@ description: 'One-sentence summary for search and metadata'
 There is no `type` field: the folder decides it, and a hand-written value would be ignored. Optional frontmatter fields:
 
 - **`frameworkTitle`** — override the title for specific frameworks (e.g., `frameworkTitle: { react: 'Hooks in React' }`)
+- **`frameworkDescription`** — override the description for specific frameworks, when the shared one is untrue for one of them (e.g., `frameworkDescription: { 'react-native': 'A view that holds the media and the controls' }`). It replaces `description` everywhere that framework's readers see it: the page header, search and social metadata, related-link cards, and the `llms.txt` index.
 - **`ogTitle`** — shorter title for the default `/og/...` and `/og/twitter/...` social preview images. Use this when your page title is too long for the rendered OG card (over ~80 characters).
 
 ## 3. Add that guide to the sidebar

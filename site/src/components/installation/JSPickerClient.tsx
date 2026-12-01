@@ -51,13 +51,16 @@ const OPTIONS: CardRadioOption<InstallationFramework>[] = [
   },
 ];
 
+const reactNativeStability = FRAMEWORK_STABILITY[STATIC_INSTALLATION_ROUTES['react-native'].framework];
+
 /** Frameworks with a hand-written installation guide. Their cards link to that guide and offer no further choices. */
 const STATIC_OPTIONS: CardRadioOption<StaticInstallationRouteSegment>[] = [
   {
     value: 'react-native',
     label: FRAMEWORK_LABELS[STATIC_INSTALLATION_ROUTES['react-native'].framework],
     description: 'Native player for iOS and Android',
-    badge: FRAMEWORK_STABILITY_LABELS[FRAMEWORK_STABILITY['react-native'] ?? 'alpha'],
+    // No stability entry means the framework's docs are complete, so the card carries no badge.
+    badge: reactNativeStability && FRAMEWORK_STABILITY_LABELS[reactNativeStability],
     media: <ReactLogo className="size-7" />,
   },
 ];
