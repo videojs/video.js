@@ -236,6 +236,15 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'html'] });
   });
 
+  it('keeps the props section for React Native when its only row is a prop it types itself', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      props: { children: { type: 'ReactNode', frameworks: ['react'], reactNative: { type: 'function' } } },
+    });
+
+    expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'react-native'] });
+  });
+
   it('labels and describes a part from its React Native platform', () => {
     const model = createComponentReferenceModel('TimeSlider', {
       name: 'TimeSlider',

@@ -19,7 +19,14 @@ interface Props {
 
 const { props, componentName, framework, showAttributeName } = Astro.props;
 
-const entries = Object.entries(props).filter(([, prop]) => !prop.frameworks || prop.frameworks.includes(framework));
+// A component prop React Native declares with its own type carries that definition as `reactNative`; React Native reads
+// it in place of the web one, which its `frameworks` leaves React Native out of.
+const entries = Object.entries(props).flatMap(([name, prop]): Array<[string, PropDef | FeatureConfigDef]> => {
+  const native = framework === 'react-native' && 'reactNative' in prop ? prop.reactNative : undefined;
+  if (native) return [[name, native]];
+
+  return !prop.frameworks || prop.frameworks.includes(framework) ? [[name, prop]] : [];
+});
 const toggleColumn = entries.some(([, prop]) => Boolean(prop.description || prop.detailedType));
 ---
 

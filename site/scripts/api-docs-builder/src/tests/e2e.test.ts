@@ -200,8 +200,8 @@ describe('Component pipeline (end-to-end)', () => {
       // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so HTML does not document it.
       // The React Native section below covers how its own props interface scopes these further.
       expect(ref.props.disabled!.frameworks).toBeUndefined();
-      expect(ref.props.label!.frameworks).toContain('html');
-      expect(ref.props.onPressedChange!.frameworks).not.toContain('html');
+      expect(ref.props.label!.frameworks).toEqual(['html', 'react']);
+      expect(ref.props.onPressedChange!.frameworks).toEqual(['react', 'react-native']);
 
       // ── State ──
       expect(ref.state.pressed).toEqual({
@@ -372,8 +372,9 @@ describe('Component pipeline (end-to-end)', () => {
         description: 'The color of the fill bar.',
         frameworks: ['html', 'react', 'react-native'],
       });
-      // Documented `children` is included because it is an explicit React contract.
-      expect(fill.props.children).toEqual({
+      // Documented `children` is included because it is an explicit React contract. The React Native section covers
+      // the native definition the row also carries.
+      expect(fill.props.children).toMatchObject({
         type: 'unknown',
         description: 'Fallback content displayed before the gauge is ready.',
         frameworks: ['react'],
@@ -756,8 +757,18 @@ describe('Component pipeline (end-to-end)', () => {
       const parts = findComponent('Gauge')!.reference.parts!;
 
       expect(parts.fill!.props.color!.frameworks).toEqual(['html', 'react', 'react-native']);
-      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only.
-      expect(parts.fill!.props.children).toMatchObject({ type: 'unknown', frameworks: ['react'] });
+      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only, and the row
+      // carries the native definition so React Native still lists the prop.
+      expect(parts.fill!.props.children).toEqual({
+        type: 'unknown',
+        description: 'Fallback content displayed before the gauge is ready.',
+        frameworks: ['react'],
+        reactNative: {
+          type: 'function',
+          detailedType: '((level: number) => unknown)',
+          description: 'Content derived from the fill level.',
+        },
+      });
       expect(parts.label!.props.accessibilityLabel).toMatchObject({ frameworks: ['react-native'] });
     });
 
@@ -821,7 +832,16 @@ describe('Component pipeline (end-to-end)', () => {
     it('props are sorted: required first, then alphabetical', () => {
       const toggleProps = Object.keys(findComponent('ToggleButton')!.reference.props);
 
-      expect(toggleProps).toEqual(['disabled', 'label', 'onPressedChange', 'zzzRequired', 'aaaOptional', 'hitSlop']);
+      // `aaaDelay` and `hitSlop` are declared by the React Native component alone and sort with the rest.
+      expect(toggleProps).toEqual([
+        'disabled',
+        'label',
+        'onPressedChange',
+        'zzzRequired',
+        'aaaDelay',
+        'aaaOptional',
+        'hitSlop',
+      ]);
     });
 
     it('optional fields are omitted from JSON when undefined', () => {

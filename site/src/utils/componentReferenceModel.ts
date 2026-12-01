@@ -100,7 +100,13 @@ function availableFrameworks(source: PartReference | ComponentReference): Suppor
 /** Frameworks a props table has rows for. A prop without `frameworks` belongs to every available framework. */
 function propFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
   const available = availableFrameworks(source);
-  const used = new Set(Object.values(source.props).flatMap((prop) => prop.frameworks ?? available));
+  const used = new Set(
+    Object.values(source.props).flatMap((prop) => [
+      ...(prop.frameworks ?? available),
+      // A prop React Native declares with its own type has a row there too.
+      ...(prop.reactNative ? (['react-native'] as const) : []),
+    ])
+  );
 
   return available.filter((framework) => used.has(framework));
 }

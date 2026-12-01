@@ -16,6 +16,8 @@ export interface ToggleButtonProps extends Omit<PressableProps, 'onPress' | 'chi
   onPressedChange?: ((pressed: boolean) => void) | undefined;
   /** Extra touch area around the button, in points. */
   hitSlop?: number | undefined;
+  /** Delay before a press registers, in milliseconds. Named to sort ahead of the core props. */
+  aaaDelay?: number | undefined;
 }
 
 /**
