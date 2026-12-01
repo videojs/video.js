@@ -1,5 +1,5 @@
 import type { ComponentReference, PartReference } from '@/types/component-reference';
-import { SUPPORTED_FRAMEWORKS, type SupportedFramework, WEB_FRAMEWORKS } from '@/types/docs';
+import { isWebFramework, SUPPORTED_FRAMEWORKS, type SupportedFramework, WEB_FRAMEWORKS } from '@/types/docs';
 
 export interface ApiReferenceSection {
   key: string;
@@ -89,9 +89,12 @@ function hasEntries(value: Record<string, unknown> | undefined): boolean {
   return Object.keys(value ?? {}).length > 0;
 }
 
-/** Frameworks a component or part is built for: the web ones, plus React Native when a native component exists. */
+/**
+ * Frameworks a component or part is built for: the web ones, plus any other framework the builder recorded a platform
+ * for.
+ */
 function availableFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
-  return source.platforms['react-native'] ? ['html', 'react', 'react-native'] : ['html', 'react'];
+  return SUPPORTED_FRAMEWORKS.filter((framework) => isWebFramework(framework) || Boolean(source.platforms[framework]));
 }
 
 /** Frameworks a props table has rows for. A prop without `frameworks` belongs to every available framework. */
@@ -219,11 +222,7 @@ export function createComponentReferenceModel(
         html: part.platforms?.html?.tagName ?? part.name,
         'react-native': part.platforms?.['react-native']?.name ?? part.name,
       },
-      frameworks: [
-        ...(part.platforms?.html ? ['html' as const] : []),
-        ...(part.platforms?.react ? ['react' as const] : []),
-        ...(part.platforms?.['react-native'] ? ['react-native' as const] : []),
-      ],
+      frameworks: SUPPORTED_FRAMEWORKS.filter((framework) => Boolean(part.platforms?.[framework])),
       sections: createSections(part, { forPart: true, partId }),
       data: part,
     }));
@@ -272,7 +271,7 @@ export function buildComponentReferenceTocHeadings(apiReferenceModel: ComponentR
   if (apiReferenceModel.hasParts) {
     for (const part of apiReferenceModel.parts) {
       // Only emit headings for frameworks the part supports
-      for (const framework of ['react', 'html', 'react-native'] as const) {
+      for (const framework of SUPPORTED_FRAMEWORKS) {
         if (!part.frameworks.includes(framework)) continue;
 
         headings.push({

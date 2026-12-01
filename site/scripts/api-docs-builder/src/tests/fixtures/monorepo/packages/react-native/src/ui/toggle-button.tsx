@@ -5,6 +5,8 @@
  * `disabled` and `onPressedChange`, so those two are shared; `label` is not declared, so it stays with the web
  * frameworks. `hitSlop` is documented here alone, so only React Native lists it. Props inherited from `react-native`
  * itself are outside the project and are left out.
+ *
+ * The namespace exports `State`, which is how a native component declares that it hands its state to consumers.
  */
 
 import type { PressableProps } from 'react-native';
@@ -23,4 +25,9 @@ export interface ToggleButtonProps extends Omit<PressableProps, 'onPress' | 'chi
  */
 export function ToggleButton(_props: ToggleButtonProps) {
   return null;
+}
+
+export namespace ToggleButton {
+  export type Props = ToggleButtonProps;
+  export type State = { pressed: boolean; disabled: boolean };
 }

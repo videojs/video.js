@@ -685,7 +685,8 @@ describe('Component pipeline (end-to-end)', () => {
   //   - A prop it does not accept is scoped to `['html', 'react']`.
   //   - A documented project-local prop only it declares is added for
   //     `['react-native']` alone.
-  // State is the core state, shared as is.
+  // State is the core state. `platforms['react-native'].exposesState`
+  // says whether React Native shows it.
 
   describe('React Native', () => {
     it('flat component: scopes core props to the ones its props interface declares', () => {
@@ -705,8 +706,23 @@ describe('Component pipeline (end-to-end)', () => {
       });
 
       // Only the opening paragraph of the component's JSDoc is kept.
-      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.' });
+      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.', exposesState: true });
       expect(ref.state.pressed).toBeDefined();
+    });
+
+    // The core state is recorded once for every framework. React Native shows it only when the native component's
+    // namespace exports `State`; a component that binds the core without handing its state out exports `Props` alone.
+    it('records whether the native component exposes its state', () => {
+      const toggle = findComponent('ToggleButton')!.reference;
+      const volumeSlider = findComponent('VolumeSlider')!.reference.parts!.root!;
+      const indicator = findComponent('Gauge')!.reference.parts!.indicator!;
+
+      expect(toggle.platforms['react-native']!.exposesState).toBe(true);
+      // `export namespace VolumeSlider { export type Props = … }`: a namespace without `State`.
+      expect(Object.keys(volumeSlider.state).length).toBeGreaterThan(0);
+      expect(volumeSlider.platforms['react-native']!.exposesState).toBeUndefined();
+      // No namespace at all.
+      expect(indicator.platforms['react-native']!.exposesState).toBeUndefined();
     });
 
     it('folder component: matches parts by export name', () => {

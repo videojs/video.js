@@ -146,7 +146,7 @@ describe('createComponentReferenceModel', () => {
             react: 'Root',
             html: 'media-controls',
           },
-          frameworks: ['html', 'react'],
+          frameworks: ['react', 'html'],
           componentName: 'Controls.Root',
           sections: [
             {
@@ -186,7 +186,7 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     name: 'PlayButton',
     props: {
       disabled: { type: 'boolean' },
-      label: { type: 'string', frameworks: ['html', 'react'] },
+      label: { type: 'string', frameworks: ['react', 'html'] },
     },
     state: { paused: { type: 'boolean' } },
     dataAttributes: { 'data-paused': { description: 'Paused' } },
@@ -194,12 +194,12 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     platforms: { html: { tagName: 'media-play-button' }, 'react-native': {} },
   } satisfies ComponentReference;
 
-  it('shares props and state, and keeps the DOM-only sections with the web frameworks', () => {
+  it('shares props, and keeps the state and DOM-only sections with the web frameworks', () => {
     const model = createComponentReferenceModel('PlayButton', playButton);
 
     expect(model?.sections).toEqual([
       { key: 'props', title: 'Props', id: 'props', depth: 3 },
-      { key: 'state', title: 'State', id: 'state', depth: 3 },
+      { key: 'state', title: 'State', id: 'state', depth: 3, frameworks: ['react', 'html'] },
       {
         key: 'dataAttributes',
         title: 'Data attributes',
@@ -208,6 +208,23 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
         frameworks: ['react', 'html'],
       },
     ]);
+    // The table of contents hides the State entry from React Native along with the section.
+    expect(buildComponentReferenceTocHeadings(model)).toContainEqual({
+      depth: 3,
+      text: 'State',
+      slug: 'state',
+      frameworks: ['react', 'html'],
+    });
+  });
+
+  it('shares state with React Native once its namespace exports `State`', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      platforms: { ...playButton.platforms, 'react-native': { exposesState: true } },
+    });
+
+    expect(model?.sections[1]).toEqual({ key: 'state', title: 'State', id: 'state', depth: 3 });
+    expect(buildComponentReferenceTocHeadings(model)).toContainEqual({ depth: 3, text: 'State', slug: 'state' });
   });
 
   it('restricts the props section when React Native accepts none of the props', () => {
@@ -216,7 +233,7 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
       props: { label: playButton.props.label },
     });
 
-    expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['html', 'react'] });
+    expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'html'] });
   });
 
   it('labels and describes a part from its React Native platform', () => {
@@ -254,7 +271,7 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     });
 
     expect(model?.parts[0]).toMatchObject({
-      frameworks: ['html', 'react', 'react-native'],
+      frameworks: ['react', 'html', 'react-native'],
       labelByFramework: { react: 'Root', html: 'media-time-slider', 'react-native': 'TimeSlider' },
       descriptionByFramework: { 'react-native': 'Seeks through the media.' },
     });
@@ -265,13 +282,20 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     expect(buildComponentReferenceTocHeadings(model)).toEqual(
       expect.arrayContaining([
         { depth: 3, text: 'TimeSlider', slug: 'root', frameworks: ['react-native'] },
-        { depth: 4, text: 'State', slug: 'root-state', tocKind: 'api-reference-subsection' },
+        // Neither part's namespace exports `State`, so React Native gets no State entry.
+        {
+          depth: 4,
+          text: 'State',
+          slug: 'root-state',
+          tocKind: 'api-reference-subsection',
+          frameworks: ['react', 'html'],
+        },
         {
           depth: 4,
           text: 'Data attributes',
           slug: 'root-data-attributes',
           tocKind: 'api-reference-subsection',
-          frameworks: ['html', 'react'],
+          frameworks: ['react', 'html'],
         },
       ])
     );
@@ -339,14 +363,14 @@ describe('buildComponentReferenceTocHeadings', () => {
         text: 'State',
         slug: 'root-state',
         tocKind: 'api-reference-subsection',
-        frameworks: ['html', 'react'],
+        frameworks: ['react', 'html'],
       },
       {
         depth: 4,
         text: 'Data attributes',
         slug: 'root-data-attributes',
         tocKind: 'api-reference-subsection',
-        frameworks: ['html', 'react'],
+        frameworks: ['react', 'html'],
       },
     ]);
   });
