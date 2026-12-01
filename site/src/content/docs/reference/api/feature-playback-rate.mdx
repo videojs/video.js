@@ -20,7 +20,22 @@ Controls speed of playback. The React Native media always has a playback rate, s
 
 <FeatureImports feature="playbackRate" />
 
-<FeatureReference feature="playbackRate" />
+<FeatureReference
+  feature="playbackRate"
+  descriptions={{
+    "react-native": {
+      config: {
+        defaultPlaybackRates:
+          "Rates the store lists in `playbackRates`. No React Native control reads the list yet. Missing or empty input restores the defaults. Rates outside the media's range are left out.",
+      },
+      state: {
+        playbackRateAvailability:
+          "Whether the media can change its playback rate. The React Native media always can, so this is `available` once the store attaches to it.",
+        playbackRates: "The default rates that fit the media's range. Set them through the player, not through the store.",
+      },
+    },
+  }}
+/>
 
 ### Playback rates
 
