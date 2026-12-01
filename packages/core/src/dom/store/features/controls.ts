@@ -1,13 +1,16 @@
 import type { MediaControlsState } from '@videojs/media';
 import { isMediaPauseCapable, isMediaRemotePlaybackCapable, getRegisteredMedia } from '@videojs/media';
 import { isPointInElement, listen } from '@videojs/utils/dom';
-import { isNull } from '@videojs/utils/predicate';
+import { isNull, isString } from '@videojs/utils/predicate';
 
 import { definePlayerFeature } from '../../feature';
 import { findGestureCoordinator } from '../../gesture/coordinator';
+import type { PlayerFeatureConfig } from '../../player';
 import { isRemotePlaybackConnected, isRemotePlaybackConnecting } from '../../presentation/remote-playback';
 
-const IDLE_DELAY = 2000;
+const DEFAULT_IDLE_DELAY = 2000;
+/** `setTimeout` fires at once for a delay above a signed 32-bit integer. */
+const MAX_IDLE_DELAY = 2 ** 31 - 1;
 const TAP_THRESHOLD = 250;
 const TOUCH_SETTLE_DELAY = 500;
 /** How long after a control releases pointer capture a `mouseleave` inside the container is treated as spurious. */
@@ -25,9 +28,35 @@ interface ControlsActions {
 
 const controlsActionsByRequest = new WeakMap<RequestControlsLock, ControlsActions>();
 
+const IDLE_DELAY = Symbol('@videojs/idle-delay');
+const SET_IDLE_DELAY = Symbol('@videojs/set-idle-delay');
+
+interface ControlsSourceState extends MediaControlsState {
+  [IDLE_DELAY]: number;
+  [SET_IDLE_DELAY](value: number | string | null | undefined): void;
+}
+
+function parseIdleDelay(value: number | string | null | undefined): number | undefined {
+  const delay = isString(value) ? (value.trim() ? Number(value) : Number.NaN) : (value ?? Number.NaN);
+  if (!Number.isFinite(delay) || delay <= 0) return undefined;
+
+  return Math.min(delay, MAX_IDLE_DELAY);
+}
+
 export const controlsFeature = definePlayerFeature({
   name: 'controls',
-  state: ({ get, set }): MediaControlsState => {
+  config: {
+    /**
+     * Milliseconds of user inactivity before the controls hide during playback. HTML takes a number, such as
+     * `idle-delay="5000"`. Missing, empty, or non-positive input restores the default of `2000`. A change applies from
+     * the next user activity.
+     */
+    idleDelay: {
+      action: SET_IDLE_DELAY,
+      state: IDLE_DELAY,
+    },
+  } satisfies PlayerFeatureConfig<ControlsSourceState>,
+  state: ({ get, set }): ControlsSourceState => {
     const fallbackRequestControlsLock = () => {
       // Fallback before attach — show controls, but there is no idle timer to suspend.
       set({ controlsVisible: true });
@@ -45,6 +74,8 @@ export const controlsFeature = definePlayerFeature({
     controlsActionsByRequest.set(actions.requestControlsLock, actions);
 
     return {
+      [IDLE_DELAY]: DEFAULT_IDLE_DELAY,
+      [SET_IDLE_DELAY]: (value) => set({ [IDLE_DELAY]: parseIdleDelay(value) ?? DEFAULT_IDLE_DELAY }),
       userActive: true,
       controlsVisible: true,
       requestControlsLock: actions.requestControlsLock,
@@ -87,7 +118,7 @@ export const controlsFeature = definePlayerFeature({
 
       if (controlsLockCount > 0) return;
 
-      idleTimer = setTimeout(setInactive, IDLE_DELAY);
+      idleTimer = setTimeout(setInactive, get()[IDLE_DELAY]);
     }
 
     function setActive() {

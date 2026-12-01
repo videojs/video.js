@@ -2,12 +2,14 @@ import { createStore, flush } from '@videojs/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { PlayerExtensionCoordinator } from '../../../extensions/coordinator';
+import { setPlayerConfigValue } from '../../../feature';
 import { getGestureCoordinator } from '../../../gesture/coordinator';
 import type { PlayerTarget } from '../../../player';
 import { createMockVideo } from '../../../tests/test-helpers';
 import { controlsFeature } from '../controls';
 
 const IDLE_DELAY = 2000;
+const idleDelayConfig = controlsFeature.config!.idleDelay;
 
 describe('controlsFeature', () => {
   beforeEach(() => {
@@ -48,6 +50,83 @@ describe('controlsFeature', () => {
 
       expect(store.state.userActive).toBe(false);
       expect(store.state.controlsVisible).toBe(true);
+    });
+  });
+
+  describe('idleDelay', () => {
+    function createConfiguredStore(value: unknown) {
+      const store = createStore<PlayerTarget>()(controlsFeature);
+
+      setPlayerConfigValue(store, idleDelayConfig, value);
+      store.attach({ media: createMockVideo({ paused: false }), container: createContainer() });
+      flush();
+
+      return store;
+    }
+
+    function expectHidesAfter(store: ReturnType<typeof createConfiguredStore>, delay: number) {
+      vi.advanceTimersByTime(delay - 1);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(true);
+
+      vi.advanceTimersByTime(1);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(false);
+    }
+
+    it('hides controls after the configured delay', () => {
+      expectHidesAfter(createConfiguredStore(5000), 5000);
+    });
+
+    it('parses an attribute value', () => {
+      expectHidesAfter(createConfiguredStore(' 3500 '), 3500);
+    });
+
+    it.each([undefined, null, '', '   ', 'slow', 0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+      'restores the default for unusable input %j',
+      (value) => {
+        const store = createStore<PlayerTarget>()(controlsFeature);
+
+        setPlayerConfigValue(store, idleDelayConfig, 5000);
+        setPlayerConfigValue(store, idleDelayConfig, value);
+        store.attach({ media: createMockVideo({ paused: false }), container: createContainer() });
+        flush();
+
+        expectHidesAfter(store, IDLE_DELAY);
+      }
+    );
+
+    it('caps a delay that setTimeout would overflow', () => {
+      const store = createConfiguredStore(2 ** 31);
+
+      vi.advanceTimersByTime(IDLE_DELAY);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(true);
+    });
+
+    it('applies a change from the next user activity', () => {
+      const store = createConfiguredStore(5000);
+      const container = store.target!.container!;
+
+      setPlayerConfigValue(store, idleDelayConfig, 1000);
+      container.dispatchEvent(new Event('pointermove'));
+      flush();
+
+      expectHidesAfter(store, 1000);
+    });
+
+    it('keeps the configured delay across media detach', () => {
+      const store = createStore<PlayerTarget>()(controlsFeature);
+
+      setPlayerConfigValue(store, idleDelayConfig, 5000);
+      store.attach({ media: createMockVideo({ paused: false }), container: createContainer() })();
+      store.attach({ media: createMockVideo({ paused: false }), container: createContainer() });
+      flush();
+
+      expectHidesAfter(store, 5000);
     });
   });
 

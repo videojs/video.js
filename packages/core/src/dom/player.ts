@@ -2,7 +2,6 @@ import type {
   Media,
   MediaAudioTrackState,
   MediaBufferState,
-  MediaControlsState,
   MediaErrorState,
   MediaFullscreenState,
   MediaLiveState,
@@ -17,6 +16,7 @@ import type {
 import type { Store, UnionSliceState } from '@videojs/store';
 
 import type { AnyPlayerFeature, PlayerFeature, UnionPlayerConfig, UnionPlayerHtmlConfig } from '../core/player';
+import type { controlsFeature } from './store/features/controls';
 import type { metadataFeature, playbackRateFeature } from './store/features/shared';
 import type { textCuesFeature } from './store/features/text-cues';
 import type { textTrackFeature } from './store/features/text-track';
@@ -77,7 +77,7 @@ export type VideoFeatures = [
   PlayerFeature<MediaFullscreenState>,
   PlayerFeature<MediaPictureInPictureState>,
   PlayerFeature<MediaRemotePlaybackState>,
-  PlayerFeature<MediaControlsState>,
+  typeof controlsFeature,
   typeof textTrackFeature,
   typeof textCuesFeature,
   PlayerFeature<MediaErrorState>,
@@ -115,7 +115,7 @@ export type LiveVideoFeatures = [
   PlayerFeature<MediaFullscreenState>,
   PlayerFeature<MediaPictureInPictureState>,
   PlayerFeature<MediaRemotePlaybackState>,
-  PlayerFeature<MediaControlsState>,
+  typeof controlsFeature,
   typeof textTrackFeature,
   typeof textCuesFeature,
   PlayerFeature<MediaErrorState>,

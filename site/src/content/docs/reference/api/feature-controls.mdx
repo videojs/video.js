@@ -16,6 +16,40 @@ Tracks user activity for showing and hiding controls, with actions to toggle vis
 
 <FeatureReference feature="controls" />
 
+### Idle delay
+
+During playback, the controls hide after `2000` milliseconds without user activity unless you set your own delay.
+
+<FrameworkCase frameworks={["react"]}>
+Pass `idleDelay` to <DocsLink slug="reference/components/player">`Player`</DocsLink>:
+
+```tsx
+<Player idleDelay={5000}>
+  <Container>
+    <Video src="/video.mp4" />
+  </Container>
+</Player>
+```
+
+Removing the prop, or passing `null`, restores the default.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Set the `idle-delay` attribute on <DocsLink slug="reference/components/player">`<video-player>`</DocsLink>:
+
+```html
+<video-player idle-delay="5000">
+  <media-container>
+    <video src="/video.mp4"></video>
+  </media-container>
+</video-player>
+```
+
+The `idleDelay` property also takes a number, such as `player.idleDelay = 5000`. Removing the attribute restores the default.
+</FrameworkCase>
+
+The player ignores values that aren't positive numbers and uses the default. A new delay applies from the next user activity. To keep the controls visible all the time, set `visibility="always"` on the <DocsLink slug="reference/components/controls">controls</DocsLink> instead.
+
 ### Selector
 
 <FrameworkCase frameworks={["react"]}>
