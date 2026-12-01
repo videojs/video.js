@@ -680,6 +680,9 @@ importers:
 
   packages/adapters/mux-audio:
     dependencies:
+      '@videojs/media':
+        specifier: workspace:*
+        version: link:../../media
       '@videojs/mux-video':
         specifier: workspace:*
         version: link:../mux-video
@@ -705,6 +708,9 @@ importers:
       '@videojs/media':
         specifier: workspace:*
         version: link:../../media
+      '@videojs/native-hls-video':
+        specifier: workspace:*
+        version: link:../native-hls-video
       '@videojs/spf':
         specifier: workspace:*
         version: link:../../spf
@@ -968,6 +974,9 @@ importers:
       happy-dom:
         specifier: ^20.11.1
         version: 20.11.1
+      oxc-parser:
+        specifier: 0.146.0
+        version: 0.146.0
       rolldown:
         specifier: ~1.2.5
         version: 1.2.5
