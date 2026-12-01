@@ -10,7 +10,9 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 <FrameworkCase frameworks={["react", "html"]}>
 Tracks buffered and seekable time ranges. Each range is a `[start, end]` pair rather than a browser `TimeRanges` object.
+</FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 During live playback, `seekable` tells you which times remain available. The first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video. See <DocsLink slug="reference/api/feature-live">live state</DocsLink> for the live-edge values.
 </FrameworkCase>
 
