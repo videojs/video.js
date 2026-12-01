@@ -111,6 +111,17 @@ subpath exports, tag names, attributes, DOM events, or CSS custom properties. Tw
   `<ReactNativeMediaReference media="Video" />`. Keeping it out of the media collection leaves that schema's required
   HTML platform data intact.
 
+The component pipeline also reads `packages/react-native/src/ui` and records a matching component as
+`platforms['react-native']`:
+
+- `exposesState` is set when the component's namespace exports `State`. Without it, the State table is hidden for React
+  Native.
+- A sub-part prop React Native declares under the same name with another type keeps the web definition and carries the
+  native one as `reactNative`, which the props table reads for React Native.
+
+A class used as a return type lists its public instance members and the ones it inherits through `extends` from project
+source. A branded alias (`number & { readonly [BRAND]: true }`) prints by its name.
+
 ## Dependencies
 
 - `oxc-parser`: TypeScript/TSX parsing
