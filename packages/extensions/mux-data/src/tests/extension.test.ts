@@ -129,6 +129,26 @@ describe('MuxDataExtension', () => {
     expect(new MuxDataExtension({ playerSoftwareName: 'mux-video' }).playerSoftwareName).toBe('mux-video');
   });
 
+  it('offers its settings to a Mux Cast receiver, with tracking on', () => {
+    const metadata = { video_title: 'Big Buck Bunny' };
+    const data = new MuxDataExtension({
+      envKey: 'key',
+      metadata,
+      disableCookies: true,
+      beaconCollectionDomain: 'beacons.example.com',
+    });
+
+    expect(data.castCustomData).toEqual({
+      mux: {
+        envKey: 'key',
+        metadata,
+        disableCookies: true,
+        disableTracking: false,
+        beaconCollectionDomain: 'beacons.example.com',
+      },
+    });
+  });
+
   it('monitors the element behind the media with the configured data', async () => {
     const { sdk, monitor } = createSdk();
     const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key', playerSoftwareName: 'mux-video' });
@@ -278,7 +298,7 @@ describe('MuxDataExtension', () => {
     const data = new MuxDataExtension({ MuxDataSdk: sdk });
     const video = document.createElement('video');
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, extensions: [] });
     data.attach({ media: video, container: null });
 
     await settle();
@@ -295,7 +315,7 @@ describe('MuxDataExtension', () => {
     const data = new MuxDataExtension({ MuxDataSdk: sdk, playerInitTime: 500 });
     const video = document.createElement('video');
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, extensions: [] });
     data.attach({ media: video, container: null });
 
     await settle();
@@ -313,7 +333,7 @@ describe('MuxDataExtension', () => {
   it('stops using the player creation time once released from the player', () => {
     const data = new MuxDataExtension();
 
-    data.connect({ initTime: 1_000 });
+    data.connect({ initTime: 1_000, extensions: [] });
     data.disconnect();
 
     expect(data.playerInitTime).not.toBe(1_000);

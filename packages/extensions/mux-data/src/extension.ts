@@ -295,6 +295,24 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#syncMonitor();
   }
 
+  /**
+   * The Mux Data settings a Mux custom Cast receiver reads, so the receiver reports the casting view as this player
+   * would. The Google Cast extension sends them with the media's own payload when its `customData` is unset.
+   *
+   * @internal Read by the Google Cast extension.
+   */
+  get castCustomData() {
+    return {
+      mux: {
+        envKey: this.#envKey,
+        metadata: this.#metadata,
+        disableCookies: this.#disableCookies,
+        disableTracking: false,
+        beaconCollectionDomain: this.#beaconCollectionDomain,
+      },
+    };
+  }
+
   #destroyMonitor() {
     if (this.#target?.mux) {
       this.#target.mux.destroy();

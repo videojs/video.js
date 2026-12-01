@@ -13,6 +13,7 @@ import { type MediaFallbackProps, videoFallback } from '../fallback';
 import { MuxStoryboard } from './storyboard';
 
 export type {
+  MuxCastCustomData,
   MuxDrmParams,
   MuxPosterFitMode,
   MuxSource,

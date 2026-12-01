@@ -1,8 +1,10 @@
 import { HlsJsAdapter, type HlsJsAdapterProps, type HlsSource } from '@videojs/hlsjs-video';
 import {
+  createMuxCastCustomData,
   createMuxPosterURL,
   createMuxStoryboardURL,
   createMuxVideoURL,
+  type MuxCastCustomData,
   type MuxContentData,
   type MuxDrmParams,
   MuxMetadataLoader,
@@ -146,6 +148,15 @@ export class MuxVideoAdapter extends HlsJsAdapter implements MuxVideoAdapterProp
    */
   get contentData(): MuxContentData {
     return this.#contentData;
+  }
+
+  /**
+   * What a Mux custom Cast receiver reads from the load request: the playback ID, resolution bounds, rendition order,
+   * custom domain, and DRM token from `source`. The Google Cast extension sends it when its own `customData` is unset;
+   * Google's default receiver ignores it. `undefined` when `source` has no playback ID.
+   */
+  get castCustomData(): MuxCastCustomData | undefined {
+    return createMuxCastCustomData(this.#source);
   }
 
   override load() {

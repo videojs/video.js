@@ -297,7 +297,7 @@ describe('createPlayer', () => {
 
         const [extension] = ObserverExtension.instances;
 
-        expect(extension!.connect).toHaveBeenCalledWith({ initTime: expect.any(Number) });
+        expect(extension!.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: expect.any(Number) }));
         expect(extension!.attach).toHaveBeenCalledWith(expect.objectContaining({ media: video }));
         expect(store.target?.media).toBe(video);
 

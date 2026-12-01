@@ -41,7 +41,7 @@ Adds the <DocsLink slug="guides/architecture">Google Cast extension</DocsLink> t
 | `src` | `string` | Source URL loaded on the receiver. Defaults to the source the browser is playing. Required for YouTube and Vimeo embeds |
 | `contentType` | `string` | MIME type of the Cast source. When unset, the receiver infers it from the URL |
 | `streamType` | `'on-demand' \| 'live'` | Stream type reported to the receiver. Falls back to the player's stream type |
-| `customData` | `object` | Custom data sent to the receiver with each load request |
+| `customData` | `object \| null` | Custom data sent to the receiver with each load request. When unset, Mux sources send a default `customData.mux` payload. `null` sends none |
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
@@ -51,14 +51,28 @@ Adds the <DocsLink slug="guides/architecture">Google Cast extension</DocsLink> t
 | `src` | `src` | Source URL loaded on the receiver. Defaults to the source the browser is playing. Required for YouTube and Vimeo embeds |
 | `content-type` | `contentType` | MIME type of the Cast source. When unset, the receiver infers it from the URL |
 | `stream-type` | `streamType` | Stream type reported to the receiver. Falls back to the player's stream type |
-| — | `customData` | Custom data sent to the receiver with each load request |
+| — | `customData` | Custom data sent to the receiver with each load request. When unset, Mux sources send a default `customData.mux` payload. `null` sends none |
 
 `customData` takes an object, so it's a property only, with no matching attribute. Set it on the element, typed as the `GoogleCastExtension` class that `@videojs/html/extensions/google-cast` exports.
 </FrameworkCase>
 
 When the Cast `src` is an HLS playlist, Video.js detects the segment format and sets the receiver's `hlsSegmentFormat` and `hlsVideoSegmentFormat` load-request fields. The Default Media Receiver plays HLS natively, so no extra receiver setup is needed.
 
-## See also
+### Default Mux payload
+
+When `customData` is unset and the player plays a Mux source, each load request carries `customData.mux`, the payload Mux Player sends. A Mux custom receiver reads it to play signed and DRM-protected content and to report to Mux Data. Google's Default Media Receiver ignores it.
+
+| Field | Source |
+|---|---|
+| `playbackId`, `customDomain` | The Mux source |
+| `minResolution`, `maxResolution`, `renditionOrder` | The source's `playback` params |
+| `tokens.drm` | The source's `drm.token` |
+| `envKey`, `metadata`, `disableCookies`, `beaconCollectionDomain` | The Mux Data extension, when the player has one |
+| `disableTracking` | `false` with the Mux Data extension, otherwise `true`, so the receiver reports to Mux Data only when the browser does |
+
+Setting `customData` replaces the whole payload, as it does in Mux Player. To keep the Mux fields alongside your own, include them in the object you set.
+
+
 
 <DocsLinkCard slug="guides/casting" description="Add remote playback to a player">Cast to AirPlay and Chromecast</DocsLinkCard>
 <DocsLinkCard slug="reference/components/cast-button">CastButton component reference</DocsLinkCard>
