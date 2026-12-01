@@ -256,7 +256,7 @@ const mediaRef = useRef<HTMLVideoElement>(null);
 
 <FrameworkCase frameworks={["react-native"]}>
 
-### Props
+### Video props
 
 <ReactNativeMediaReference media="Video" />
 
@@ -264,13 +264,13 @@ See [Source](#source) for how `src` behaves.
 
 ### Media adapter
 
-`ref` receives the media adapter that drives the native player, not the native view. Inside a player it is the same object `useMedia()` returns.
+`ref` receives the media adapter that drives the native player, a `ReactNativeMedia`, not the native view. Inside a player it is the same object <DocsLink slug="reference/api/use-media">`useMedia()`</DocsLink> returns.
 
 ```tsx
-import { type ComponentRef, useRef } from 'react';
-import { Video } from '@videojs/react-native';
+import { useRef } from 'react';
+import { type ReactNativeMedia, Video } from '@videojs/react-native';
 
-const ref = useRef<ComponentRef<typeof Video>>(null);
+const ref = useRef<ReactNativeMedia>(null);
 
 <Video ref={ref} src="..." />
 
