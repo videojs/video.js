@@ -8,14 +8,21 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks buffered and seekable time ranges. Each range is a `[start, end]` pair rather than a browser `TimeRanges` object.
 
-<FrameworkCase frameworks={["react", "html"]}>
 During live playback, `seekable` tells you which times remain available. The first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video. See <DocsLink slug="reference/api/feature-live">live state</DocsLink> for the live-edge values.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-During live playback, `seekable` tells you which times remain available. The first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video.
+Tracks buffered and seekable time ranges. Each range is a `[start, end]` pair of times in seconds.
+
+The two platforms report `buffered` differently. iOS reports every loaded range. Android reports at most one range, from the current time to the end of the media buffered ahead of it.
+
+During live playback, `seekable` tells you which times remain available, and it also depends on the platform:
+
+- On iOS, the first start is the oldest available time, and the last end is the newest. Both values can move forward as a sliding live stream drops older video and adds new video.
+- On Android, times are relative to the live window, so `seekable` is a single range from `0` to the length of that window.
 </FrameworkCase>
 
 ## Import

@@ -13,7 +13,12 @@ Tracks playback position and duration. During live playback, the browser may rep
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-Tracks playback position and duration. During live playback, the native player reports `Infinity` as the duration. The player reports the end of the last available <DocsLink slug="reference/api/feature-buffer">seekable range</DocsLink> instead, so the value stays finite and moves forward with the stream. This is the newest available time, not the length of the rewindable window; its first available time may be greater than zero. The live and stream type features are not available in React Native yet, so the store can't tell you whether the source is live.
+Tracks playback position and duration. During live playback, the native player reports `Infinity` as the duration. The player reports the end of the last available <DocsLink slug="reference/api/feature-buffer">seekable range</DocsLink> instead, so the value stays finite. What that value means depends on the platform:
+
+- On iOS, it is the newest available time, not the length of the rewindable window. It moves forward with the stream, and the first available time may be greater than zero.
+- On Android, times are relative to the live window, so it is the length of that window, and the first available time is always `0`.
+
+The live and stream type features are not available in React Native yet, so the store can't tell you whether the source is live.
 </FrameworkCase>
 
 ## Import
