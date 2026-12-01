@@ -150,16 +150,16 @@ export function Selectors({
       label: STYLE_LABELS[st],
       icon: STYLE_ICONS[st],
     })),
-    ...(currentFramework === 'react-native'
-      ? []
-      : [
+    ...(isWebFramework(currentFramework)
+      ? [
           {
             value: 'tailwind' as const,
             label: 'Tailwind (coming soon)',
             icon: <TailwindLogo className="size-4" />,
             disabled: true,
           },
-        ]),
+        ]
+      : []),
   ];
 
   return (
