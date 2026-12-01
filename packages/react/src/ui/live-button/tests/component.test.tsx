@@ -65,4 +65,28 @@ describe('LiveButton', () => {
 
     expect(screen.getByTestId('live').textContent).toBe('On air');
   });
+
+  it('renders a non-submitting button by default', () => {
+    const Wrapper = createWrapper();
+
+    render(
+      <Wrapper>
+        <LiveButton data-testid="live" />
+      </Wrapper>
+    );
+
+    expect(screen.getByTestId('live').getAttribute('type')).toBe('button');
+  });
+
+  it('lets consumers override the button type', () => {
+    const Wrapper = createWrapper();
+
+    render(
+      <Wrapper>
+        <LiveButton data-testid="live" type="submit" />
+      </Wrapper>
+    );
+
+    expect(screen.getByTestId('live').getAttribute('type')).toBe('submit');
+  });
 });
