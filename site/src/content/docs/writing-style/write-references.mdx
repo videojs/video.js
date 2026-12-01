@@ -373,7 +373,7 @@ Feature reference pages document the feature modules passed to `createPlayer`. T
 
 `feature` takes the same key as `<FeatureReference>`. The component derives the export name (`playbackFeature`, importable from `@videojs/react` or `@videojs/html`) and reads the generated preset references to state which preset bundles include the feature, so membership never drifts from the build. A unit test enforces the section on every page that renders `<FeatureReference />`.
 
-Row descriptions come from JSDoc in `packages/core`, which is written for the web. When one misdescribes another framework, replace or drop it from the page, next to the prose that explains the difference. A string replaces the description and `null` drops it. Rows are keyed by section (`config`, `state`, `actions`), and a row the feature does not have fails the build:
+Row descriptions come from JSDoc in `packages/core` and `packages/media`, and every framework's page shows them. Keep that JSDoc true for all of them: name a DOM element, an attribute, or a browser only when the row is about one. When a feature behaves differently on one framework, such as `autoplaying`, which is always `false` on React Native, leave the JSDoc alone and replace or drop the description from the page, next to the prose that explains the difference. A string replaces the description and `null` drops it. Rows are keyed by section (`config`, `state`, `actions`), and a row the feature does not have fails the build:
 
 ```mdx
 <FeatureReference

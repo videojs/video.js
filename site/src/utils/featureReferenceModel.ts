@@ -100,9 +100,9 @@ export function buildFeatureReferenceTocHeadings(model: FeatureReferenceModel | 
 export type FeatureDescriptionOverrides = Partial<Record<FeatureReferenceSectionKey, Record<string, string | null>>>;
 
 /**
- * Apply a page's description overrides to a feature reference. The generated descriptions come from JSDoc written for
- * the web, so a framework they misdescribe states its own beside the prose that explains the difference. A name the
- * section does not have is an error, so an override cannot outlive its row.
+ * Apply a page's description overrides to a feature reference. The generated descriptions come from JSDoc shared by
+ * every framework, so a framework that behaves differently states its own beside the prose that explains the
+ * difference. A name the section does not have is an error, so an override cannot outlive its row.
  */
 export function applyFeatureDescriptionOverrides(
   ref: FeatureReference,

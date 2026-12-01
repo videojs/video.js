@@ -18,7 +18,8 @@ import ApiStateTable from './ApiStateTable.astro';
 interface Props {
   feature: string;
   /**
-   * Row descriptions to replace or drop for one framework. The generated ones come from JSDoc written for the web:
+   * Row descriptions to replace or drop for one framework that behaves differently. The generated ones come from JSDoc
+   * shared by every framework:
    *
    *     descriptions={{ 'react-native': { state: { autoplaying: 'Always `false`.' }, actions: { pause: null } } }}
    *
