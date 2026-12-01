@@ -86,7 +86,13 @@ const DOCUMENT = [
 ];
 
 function stubFetch(body: unknown = DOCUMENT, status = 200) {
-  const fetchMock = vi.fn(async (_input: string | URL | Request) => new Response(JSON.stringify(body), { status }));
+  const fetchMock = vi.fn(async (input: string | URL | Request) => {
+    // Only the metadata document is answered: a manifest would take the engine
+    // on to MediaSource, which jsdom does not have.
+    if (!String(input).includes('metadata.json')) return new Promise<Response>(() => {});
+
+    return new Response(JSON.stringify(body), { status });
+  });
 
   vi.stubGlobal('fetch', fetchMock);
 
@@ -340,6 +346,7 @@ describe('MuxVideoAdapter', () => {
       const media = new MuxVideoAdapter();
       const handler = vi.fn();
 
+      media.attach(document.createElement('video'));
       media.addEventListener('contentdatachange', handler);
       media.source = { playbackId: 'abc123', playback: { token: 'jwt' } };
 
@@ -358,10 +365,29 @@ describe('MuxVideoAdapter', () => {
       expect(handler).toHaveBeenCalledTimes(1);
     });
 
+    it('fetches nothing until an element is attached', async () => {
+      const fetchMock = stubFetch();
+      const media = new MuxVideoAdapter();
+
+      media.source = { playbackId: 'abc123' };
+      await flush();
+
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      media.attach(document.createElement('video'));
+      await flush();
+
+      expect(metadataRequests(fetchMock)).toEqual(['https://stream.mux.com/abc123/metadata.json']);
+      expect(media.contentData.title).toBe('Big Buck Bunny');
+
+      media.destroy();
+    });
+
     it('keeps the title when only image params change', async () => {
       const fetchMock = stubFetch();
       const media = new MuxVideoAdapter();
 
+      media.attach(document.createElement('video'));
       media.source = { playbackId: 'abc123' };
       await flush();
 
@@ -378,6 +404,7 @@ describe('MuxVideoAdapter', () => {
       const fetchMock = stubFetch();
       const media = new MuxVideoAdapter();
 
+      media.attach(document.createElement('video'));
       media.source = { playbackId: 'abc123' };
       await flush();
 
@@ -400,6 +427,7 @@ describe('MuxVideoAdapter', () => {
     it('clears the title with the source', async () => {
       const media = new MuxVideoAdapter();
 
+      media.attach(document.createElement('video'));
       media.source = { playbackId: 'abc123' };
       await flush();
 
@@ -414,6 +442,7 @@ describe('MuxVideoAdapter', () => {
       const media = new MuxVideoAdapter();
       const handler = vi.fn();
 
+      media.attach(document.createElement('video'));
       media.source = { playbackId: 'abc123' };
       media.addEventListener('contentdatachange', handler);
       await flush();
@@ -430,6 +459,7 @@ describe('MuxVideoAdapter', () => {
 
       const media = new MuxVideoAdapter();
 
+      media.attach(document.createElement('video'));
       media.source = { playbackId: 'abc123' };
       media.destroy();
 

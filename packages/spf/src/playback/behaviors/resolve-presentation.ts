@@ -3,7 +3,12 @@ import type { Reactor } from '../../core/reactors/create-machine-reactor';
 import { createMachineReactor } from '../../core/reactors/create-machine-reactor';
 import { computed, type ReadonlySignal, type Signal } from '../../core/signals/primitives';
 import { SVTA_PRIMARY_MANIFEST_LOAD_ERROR } from '../../media/errors';
-import { isResolvedPresentation, type MaybeResolvedPresentation, type Presentation } from '../../media/types';
+import {
+  isResolvedPresentation,
+  type MaybeResolvedPresentation,
+  type MediaElementLike,
+  type Presentation,
+} from '../../media/types';
 import { DEFAULT_PRELOAD, isBlockingPreload, type StandardPreload } from '../../media/utils/preload';
 import { credentialsFetch, type RequestCredentialsConfig } from '../../network/credentials-fetch';
 import { fetchResolvable as defaultFetchResolvable, getResponseText } from '../../network/fetch';
@@ -46,14 +51,15 @@ export interface ResolvePresentationConfig extends RequestCredentialsConfig {
 }
 
 /**
- * The resolver's phase, derived from state: `'preconditions-unmet'` until `presentation.url` is set; `'idle'` while the
- * preload hint holds resolution back and nothing has activated loading; `'resolving'` while the manifest is fetched and
- * parsed; `'resolved'` once `presentation` carries the parsed result.
+ * The resolver's phase, derived from state: `'preconditions-unmet'` until `presentation.url` is set and a media element
+ * is attached; `'idle'` while the preload hint holds resolution back and nothing has activated loading; `'resolving'`
+ * while the manifest is fetched and parsed; `'resolved'` once `presentation` carries the parsed result.
  */
 export type ResolvePresentationState = 'preconditions-unmet' | 'idle' | 'resolving' | 'resolved';
 
 function deriveState(
   presentation: MaybeResolvedPresentation | undefined,
+  mediaElement: MediaElementLike | undefined,
   preload: PresentationState['preload'],
   loadActivated: boolean | undefined,
   defaultPreload: StandardPreload
@@ -61,6 +67,8 @@ function deriveState(
   if (!presentation?.url) return 'preconditions-unmet';
 
   if (isResolvedPresentation(presentation)) return 'resolved';
+
+  if (!mediaElement) return 'preconditions-unmet';
 
   const gateOpen = !!loadActivated || !isBlockingPreload(preload, defaultPreload);
 
@@ -74,13 +82,19 @@ type ResolvePresentationStateMap = {
   loadActivated: ReadonlySignal<PresentationState['loadActivated']>;
 };
 
+type ResolvePresentationContextMap = {
+  mediaElement: ReadonlySignal<MediaElementLike | undefined>;
+};
+
 function resolvePresentationSetup({
   state,
+  context,
   config,
 }: {
   // Widened with the optional `errors` signal, as `resolveTrack` is: a failed
   // load reports through it and no-ops when `collectErrors` isn't composed.
   state: ResolvePresentationStateMap & ErrorEmitterState;
+  context: ResolvePresentationContextMap;
   config: ResolvePresentationConfig;
 }): Reactor<ResolvePresentationState | 'destroying' | 'destroyed'> {
   const { parsePresentation } = config;
@@ -88,7 +102,13 @@ function resolvePresentationSetup({
   const fetchResolvable = credentialsFetch(defaultFetchResolvable, config.requestCredentials);
 
   const derivedStateSignal = computed(() =>
-    deriveState(state.presentation.get(), state.preload.get(), state.loadActivated.get(), defaultPreload)
+    deriveState(
+      state.presentation.get(),
+      context.mediaElement.get(),
+      state.preload.get(),
+      state.loadActivated.get(),
+      defaultPreload
+    )
   );
 
   return createMachineReactor<ResolvePresentationState>({
@@ -149,11 +169,13 @@ function resolvePresentationSetup({
  *
  *     'preconditions-unmet' → 'idle' → 'resolving' → 'resolved'
  *
- * - `'preconditions-unmet'`: no presentation, or presentation has no URL.
+ * - `'preconditions-unmet'`: no presentation, presentation has no URL, or no media element is attached. Nothing is
+ *   fetched for an engine that has a source but nowhere to play it — it may never get one.
  * - `'idle'`: URL present, unresolved, gate unmet (blocking preload + no load-activation). Waits for the gate to open.
  * - `'resolving'`: URL present, unresolved, gate met. A presentation-tracking effect starts the fetch and returns the
  *   AbortController — the reactor calls `.abort()` on presentation replacement or state exit, so source change /
- *   gate-close / destroy all cancel cleanly. Late results commit only while the input presentation is still current.
+ *   gate-close / detach / destroy all cancel cleanly. Late results commit only while the input presentation is still
+ *   current.
  * - `'resolved'`: `state.presentation` holds a resolved `Presentation`.
  *
  * Gate semantics: `state.preload` (or `config.defaultPreload`, default `'metadata'`, when state.preload is unset)
@@ -165,7 +187,10 @@ function resolvePresentationSetup({
  */
 export const resolvePresentation = defineBehavior({
   stateKeys: ['presentation', 'preload', 'loadActivated'],
-  contextKeys: [],
-  setup: (deps: { state: ResolvePresentationStateMap; config: ResolvePresentationConfig }) =>
-    resolvePresentationSetup(deps),
+  contextKeys: ['mediaElement'],
+  setup: (deps: {
+    state: ResolvePresentationStateMap;
+    context: ResolvePresentationContextMap;
+    config: ResolvePresentationConfig;
+  }) => resolvePresentationSetup(deps),
 });
