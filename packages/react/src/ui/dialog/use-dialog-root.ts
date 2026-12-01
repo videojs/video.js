@@ -1,6 +1,13 @@
 'use client';
 
-import { DialogCore, DialogDataAttrs, type DialogProps, type DialogState, type StateAttrMap } from '@videojs/core';
+import {
+  DialogCore,
+  DialogDataAttrs,
+  type DialogInput,
+  type DialogProps,
+  type DialogState,
+  type StateAttrMap,
+} from '@videojs/core';
 import { createDialog, createTransition } from '@videojs/core/dom';
 import { useSnapshot } from '@videojs/store/react';
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -29,13 +36,8 @@ export function useDialogRoot({
   stateAttrMap = DialogDataAttrs,
   idPrefix = 'dialog',
 }: UseDialogRootOptions): DialogContextValue {
-  // React Compiler cannot track state read through the mutable core instance.
-  'use no memo';
-
   const [core] = useState(coreFactory);
   const interactionRoot = useOptionalContainer();
-
-  core.setProps({ open: controlledOpen, defaultOpen, closeOnEscape });
 
   const isControlled = controlledOpen !== undefined;
   const onOpenChangeRef = useLatestRef(onOpenChangeProp);
@@ -59,9 +61,6 @@ export function useDialogRoot({
   const titleId = useSafeId(`${idPrefix}-title`);
   const descriptionId = useSafeId(`${idPrefix}-desc`);
 
-  core.setTitleId(titleId);
-  core.setDescriptionId(descriptionId);
-
   useEffect(() => {
     if (controlledOpen === undefined) return;
 
@@ -79,16 +78,40 @@ export function useDialogRoot({
   const input = useSnapshot(dialog.input);
   const modality = useSnapshot(dialog.modality);
 
-  core.setInput(input);
-  core.setDocumentModal(modality.documentModal);
+  const state = syncDialogState(
+    core,
+    { open: controlledOpen, defaultOpen, closeOnEscape },
+    input,
+    modality.documentModal,
+    titleId,
+    descriptionId
+  );
 
   return {
     core,
     dialog,
-    state: core.getState(),
+    state,
     stateAttrMap,
     popupId,
   };
+}
+
+/** Syncs every core input in one plain call so React Compiler caches the state on those inputs, not the core. */
+function syncDialogState(
+  core: DialogCore,
+  props: DialogProps,
+  input: DialogInput,
+  documentModal: boolean,
+  titleId: string | undefined,
+  descriptionId: string | undefined
+): DialogState {
+  core.setProps(props);
+  core.setInput(input);
+  core.setDocumentModal(documentModal);
+  core.setTitleId(titleId);
+  core.setDescriptionId(descriptionId);
+
+  return core.getState();
 }
 
 function createDialogCore(): DialogCore {

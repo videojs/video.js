@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 
 import { useOptionalContainer } from '../../player/context';
 import { useOptionalPopupGroup } from '../../player/popup-group-context';
+import { syncCoreInputState } from '../../utils/sync-core-state';
 import { useInstance } from '../../utils/use-instance';
 import { useLatestRef } from '../../utils/use-latest-ref';
 import { useSafeId } from '../../utils/use-safe-id';
@@ -43,15 +44,10 @@ export function PopoverRoot({
   children,
   ...coreProps
 }: PopoverRootProps): ReactNode {
-  // React Compiler cannot track state read through the mutable core instance.
-  'use no memo';
-
   const container = useOptionalContainer();
   const popupGroup = useOptionalPopupGroup();
   const controls = useOptionalControlsContext();
   const [core] = useState(() => new PopoverCore(coreProps));
-
-  core.setProps(coreProps);
 
   const isControlled = !isUndefined(controlledOpen);
 
@@ -119,9 +115,7 @@ export function PopoverRoot({
   }, [controls?.state.visible, popover]);
 
   const input = useSnapshot(popover.input);
-
-  core.setInput(input);
-  const { state, preferredSide, setPositionedSide } = usePositionedState(core.getState());
+  const { state, preferredSide, setPositionedSide } = usePositionedState(syncCoreInputState(core, coreProps, input));
 
   return (
     <PopoverContextProvider

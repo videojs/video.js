@@ -14,6 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 
 import { useOptionalContainer, useOptionalPlayer } from '../../player/context';
 import { useOptionalPopupGroup } from '../../player/popup-group-context';
+import { syncCoreInputState } from '../../utils/sync-core-state';
 import { useInstance } from '../../utils/use-instance';
 import { useLatestRef } from '../../utils/use-latest-ref';
 import { useSafeId } from '../../utils/use-safe-id';
@@ -40,9 +41,6 @@ export function MenuRoot({
   children,
   ...coreProps
 }: MenuRootProps): ReactNode {
-  // React Compiler cannot track state read through the mutable core instance.
-  'use no memo';
-
   // Detect if we are nested inside a parent Menu.Content — if so, operate as
   // a submenu: no popover positioning, Trigger acts as a parent item.
   const parentMenu = useOptionalMenuContext();
@@ -111,11 +109,11 @@ export function MenuRoot({
     return controlsState?.requestControlsLock();
   }, [controlsState?.requestControlsLock, input.active, isSubmenu]);
 
-  const preferredState = useMemo(() => {
-    core.setProps({ side, align, closeOnEscape, closeOnOutsideClick });
-    core.setInput({ ...input, isSubmenu });
-    return core.getState();
-  }, [core, input, side, align, closeOnEscape, closeOnOutsideClick, isSubmenu]);
+  const preferredState = syncCoreInputState(
+    core,
+    { side, align, closeOnEscape, closeOnOutsideClick },
+    { ...input, isSubmenu }
+  );
   const { state, preferredSide, setPositionedSide } = usePositionedState(preferredState);
 
   const [optionStates, setOptionStates] = useState<ReadonlyMap<symbol, MenuOptionState>>(() => new Map());
