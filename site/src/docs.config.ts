@@ -422,6 +422,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/api/get-active-text-cues' },
           { slug: 'reference/api/chapters-track' },
           { slug: 'reference/api/hls-metadata-track' },
+          { slug: 'reference/api/mux-storyboard' },
         ],
       },
       {
