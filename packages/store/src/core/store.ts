@@ -1,3 +1,4 @@
+import { shallowEqual } from '@videojs/utils/object';
 import { isFunction, isNull, isObject, isPromise } from '@videojs/utils/predicate';
 
 import { AbortControllerRegistry } from './abort-controller-registry';
@@ -54,6 +55,7 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
     const reportedErrors = new WeakSet<object>();
 
     let sourceState: Readonly<SourceState>;
+    let derivedState: DerivedState;
 
     // Reactive public state - initialized after building slice source state.
     let state: WritableState<PublicState>;
@@ -77,9 +79,9 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
     );
 
     sourceState = initialSourceState;
-    const initialDerivedState = derive(sourceState);
+    derivedState = derive(sourceState);
 
-    state = createState(publish(sourceState, initialDerivedState));
+    state = createState(publish(sourceState, derivedState));
 
     const store = {
       [STORE_SYMBOL]: true,
@@ -125,7 +127,9 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
 
     return store;
 
-    function derive(source: Readonly<SourceState>): DerivedState {
+    // Formulas rerun on every source patch. A formula that builds a new array or object would otherwise defeat the
+    // shallow comparisons in `state.replace()` and selector subscribers, so an equal result keeps its previous reference.
+    function derive(source: Readonly<SourceState>, previous?: DerivedState): DerivedState {
       const result: Record<string, unknown> = {};
       const definitions = slice.derived as
         | Record<string, (ctx: { get: () => Readonly<SourceState> }) => unknown>
@@ -135,7 +139,10 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
       const ctx = { get: () => source };
 
       for (const key of Object.keys(definitions)) {
-        result[key] = definitions[key]!(ctx);
+        const next = definitions[key]!(ctx),
+          prev = (previous as Record<string, unknown> | undefined)?.[key];
+
+        result[key] = previous && shallowEqual(prev, next) ? prev : next;
       }
 
       return result as DerivedState;
@@ -188,10 +195,11 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
       if (!patched) return;
 
       // Derive before committing so a thrown formula leaves every snapshot unchanged.
-      const nextDerived = derive(patched.next);
+      const nextDerived = derive(patched.next, derivedState);
 
       sourceState = patched.next;
-      state.replace(publish(sourceState, nextDerived));
+      derivedState = nextDerived;
+      state.replace(publish(sourceState, derivedState));
     }
 
     function attach(newTarget: Target): () => void {
