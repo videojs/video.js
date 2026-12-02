@@ -139,8 +139,8 @@ export function createStore<Target = unknown>(): StoreFactory<Target> {
       const ctx = { get: () => source };
 
       for (const key of Object.keys(definitions)) {
-        const next = definitions[key]!(ctx),
-          prev = (previous as Record<string, unknown> | undefined)?.[key];
+        const next = definitions[key]!(ctx);
+        const prev = (previous as Record<string, unknown> | undefined)?.[key];
 
         result[key] = previous && shallowEqual(prev, next) ? prev : next;
       }
