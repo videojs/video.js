@@ -28,7 +28,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderStory() {
+/**
+ * Render the player in a story section. The label loop places the breakdown's labels on every frame, which is slow
+ * under jsdom and fake timers; only tests about the breakdown need it, so the rest skip its frames while the wipe's own
+ * glide still runs.
+ */
+function renderStory({ labels = false } = {}) {
+  if (!labels) {
+    const frame = globalThis.requestAnimationFrame;
+
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      callback.name === 'place' ? 0 : frame(callback)
+    );
+  }
+
   const section = document.createElement('section');
 
   section.setAttribute('data-story', '');
@@ -193,14 +206,6 @@ describe('StoryPlayer', () => {
   });
 
   it('advances to the next look on its own until the reader swipes', () => {
-    // The label loop has nothing to place here; skipping its frames keeps the fake clock fast, while the wipe's spring
-    // still runs.
-    const frame = globalThis.requestAnimationFrame;
-
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
-      callback.name === 'place' ? 0 : frame(callback)
-    );
-
     const { stage } = renderStory();
 
     act(() => vi.advanceTimersByTime(5000 + SETTLED_MS));
@@ -214,7 +219,7 @@ describe('StoryPlayer', () => {
   });
 
   it('hands over to the breakdown skin past the intro, and resets the looks behind it', () => {
-    const { container, section, stage } = renderStory();
+    const { container, section, stage } = renderStory({ labels: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Compat skin' }));
     act(() => vi.advanceTimersByTime(SETTLED_MS));
@@ -232,7 +237,7 @@ describe('StoryPlayer', () => {
   });
 
   it('walks keyboard focus through the speed menu and reads out each item while the menus are open', () => {
-    const { container, section } = renderStory();
+    const { container, section } = renderStory({ labels: true });
     const readout = () => container.querySelector('.story-label-readout')!.textContent;
     const pressed = () => container.querySelector('.story-label-keys [data-pressed]')?.textContent;
 
