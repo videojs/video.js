@@ -35,7 +35,8 @@
       "development": "./dist/dev/errors/index.js",
       "default": "./dist/default/errors/index.js"
     },
-    "./dist/video-js.css": "./dist/video-js.css"
+    "./dist/video-js.css": "./dist/legacy/video-js.css",
+    "./dist/video-js.min.css": "./dist/legacy/video-js.css"
   },
   "publishConfig": {
     "access": "public"
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "happy-dom": "^20.11.1",
+    "video.js-v8": "npm:video.js@8.24.1",
     "vite-plus": "catalog:"
   }
 }

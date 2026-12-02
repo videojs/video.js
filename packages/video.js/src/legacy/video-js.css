@@ -1,5 +1,6 @@
 /*
- * Intentionally empty. `video.js/dist/video-js.css` was the Video.js 8 stylesheet; Video.js 10 skins style
- * themselves. This file exists so a stale import resolves instead of failing before the `videojs()` stub can throw
- * its VJS8_LEGACY_INIT code. See https://videojs.org/docs/how-to/migrate-from-video-js-8
+ * Intentionally empty. The `exports` map resolves `video.js/dist/video-js.css` here, so a stale Video.js 8 import in a
+ * bundled app resolves instead of failing before the `videojs()` stub can throw its VJS8_LEGACY_INIT code. The file at
+ * the physical `dist/video-js.css` path is the Video.js 8 stylesheet, kept for unversioned CDN URLs.
+ * See https://videojs.org/docs/framework/html/guides/migrate-from-video-js-8
  */
