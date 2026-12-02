@@ -15,6 +15,7 @@ import type {
   MediaSeekCapability,
   MediaSeekEvents,
   MediaSourceEvents,
+  MediaVideoRenditionCapability,
 } from '@videojs/media';
 
 // ----------------------------------------
@@ -51,4 +52,5 @@ export interface NativeMedia<Events extends { [K in keyof Events]: EventLike } =
     MediaBufferCapability,
     MediaErrorCapability,
     MediaPlaybackRateCapability,
-    MediaContentDataCapability {}
+    MediaContentDataCapability,
+    MediaVideoRenditionCapability {}

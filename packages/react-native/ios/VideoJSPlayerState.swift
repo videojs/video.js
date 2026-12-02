@@ -26,6 +26,8 @@ public final class VideoJSPlayerState: NSObject {
   @objc public let readyState: Int
   @objc public let playbackRate: Double
   @objc public let contentData: [String: String]
+  /// `PlayerVideoRendition`s in manifest order; a media element's `videoRenditions`.
+  @objc public let videoRenditions: [[String: Any]]
 
   init(
     currentTime: Double = 0,
@@ -39,7 +41,8 @@ public final class VideoJSPlayerState: NSObject {
     currentSrc: String = "",
     readyState: Int = 0,
     playbackRate: Double = 1,
-    contentData: [String: String] = [:]
+    contentData: [String: String] = [:],
+    videoRenditions: [[String: Any]] = []
   ) {
     self.currentTime = currentTime
     self.duration = duration
@@ -53,6 +56,7 @@ public final class VideoJSPlayerState: NSObject {
     self.readyState = readyState
     self.playbackRate = playbackRate
     self.contentData = contentData
+    self.videoRenditions = videoRenditions
   }
 
   /// This snapshot with the given values replaced; anything left out keeps
@@ -70,7 +74,8 @@ public final class VideoJSPlayerState: NSObject {
     currentSrc: String? = nil,
     readyState: Int? = nil,
     playbackRate: Double? = nil,
-    contentData: [String: String]? = nil
+    contentData: [String: String]? = nil,
+    videoRenditions: [[String: Any]]? = nil
   ) -> VideoJSPlayerState {
     VideoJSPlayerState(
       currentTime: currentTime ?? self.currentTime,
@@ -84,7 +89,8 @@ public final class VideoJSPlayerState: NSObject {
       currentSrc: currentSrc ?? self.currentSrc,
       readyState: readyState ?? self.readyState,
       playbackRate: playbackRate ?? self.playbackRate,
-      contentData: contentData ?? self.contentData
+      contentData: contentData ?? self.contentData,
+      videoRenditions: videoRenditions ?? self.videoRenditions
     )
   }
 }

@@ -43,6 +43,9 @@ class VideoJSEngineStoreModule internal constructor(
 
   override fun setLoop(handle: Double, loop: Boolean): Boolean = command(handle) { it.setLoop(loop) }
 
+  override fun selectVideoRendition(handle: Double, index: Double): Boolean =
+    command(handle) { it.selectVideoRendition(index.toInt()) }
+
   override fun getCurrentTime(handle: Double): Double = state(handle).currentTime
 
   override fun getDuration(handle: Double): Double = state(handle).duration
@@ -66,6 +69,9 @@ class VideoJSEngineStoreModule internal constructor(
   override fun getContentData(handle: Double): WritableMap = toContentDataMap(state(handle).contentData)
 
   override fun getPlaybackRate(handle: Double): Double = state(handle).playbackRate
+
+  override fun getVideoRenditions(handle: Double): WritableArray =
+    Arguments.createArray().apply { state(handle).videoRenditions.forEach { pushMap(toVideoRenditionMap(it)) } }
 
   override fun invalidate() {
     registry.onEvent = null
@@ -119,4 +125,16 @@ private fun toContentDataMap(contentData: PlayerContentData): WritableMap =
   Arguments.createMap().apply {
     contentData.title?.let { putString("title", it) }
     contentData.poster?.let { putString("poster", it) }
+  }
+
+private fun toVideoRenditionMap(rendition: PlayerVideoRendition): WritableMap =
+  Arguments.createMap().apply {
+    putString("id", rendition.id)
+    rendition.width?.let { putInt("width", it) }
+    rendition.height?.let { putInt("height", it) }
+    rendition.bitrate?.let { putInt("bitrate", it) }
+    rendition.frameRate?.let { putDouble("frameRate", it) }
+    rendition.codec?.let { putString("codec", it) }
+    putBoolean("selected", rendition.selected)
+    putBoolean("active", rendition.active)
   }

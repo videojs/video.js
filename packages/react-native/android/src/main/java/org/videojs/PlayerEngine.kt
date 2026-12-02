@@ -13,9 +13,15 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Format
 import androidx.media3.common.Timeline
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 
 /** Mirrors `PlayerEvent['type']` in `src/media/NativeEngineStore.ts`. */
 internal enum class PlayerEventType(val jsName: String) {
@@ -37,6 +43,8 @@ internal enum class PlayerEventType(val jsName: String) {
   SEEKING("seeking"),
   SEEKED("seeked"),
   CONTENTDATACHANGE("contentdatachange"),
+  VIDEORENDITIONCHANGE("videorenditionchange"),
+  VIDEORENDITIONACTIVECHANGE("videorenditionactivechange"),
 }
 
 /** Seconds. */
@@ -47,6 +55,19 @@ internal data class PlayerError(val code: Int, val message: String)
 
 /** Mirrors `PlayerContentData`; a key is null unless the content supplies it. */
 internal data class PlayerContentData(val title: String? = null, val poster: String? = null)
+
+/** Mirrors `PlayerVideoRendition`; a dimension, rate or codec is null unless the manifest declares it. */
+internal data class PlayerVideoRendition(
+  val id: String,
+  val width: Int?,
+  val height: Int?,
+  /** Bits per second. */
+  val bitrate: Int?,
+  val frameRate: Double?,
+  val codec: String?,
+  val selected: Boolean,
+  val active: Boolean,
+)
 
 /**
  * Mirrors `PlayerEvent` in `src/media/NativeEngineStore.ts`, minus the handle
@@ -132,6 +153,10 @@ internal class PlayerEngine(
   private var metadataLoaded = false
   private var bufferedPositionMs = 0L
   private var hasContentData = false
+
+  // The track behind each entry of `videoRenditions`, in the same order, so a
+  // selection by index can name the track to pin. Main thread.
+  private var renditionTracks: List<Pair<TrackGroup, Int>> = emptyList()
 
   // The target of the seek in flight, settled by the first READY after it;
   // ExoPlayer masks every seek to BUFFERING, so one always follows.
@@ -224,6 +249,25 @@ internal class PlayerEngine(
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
           syncContentData()
         }
+
+        // Also follows a selection: an override reselects tracks.
+        override fun onTracksChanged(tracks: Tracks) {
+          syncVideoRenditions()
+        }
+      }
+    )
+
+    // The format reaching the video decoder is the rendition playing, whether
+    // pinned or chosen by adaptive selection.
+    exo.addAnalyticsListener(
+      object : AnalyticsListener {
+        override fun onVideoInputFormatChanged(
+          eventTime: AnalyticsListener.EventTime,
+          format: Format,
+          decoderReuseEvaluation: DecoderReuseEvaluation?,
+        ) {
+          syncVideoRenditions()
+        }
       }
     )
 
@@ -275,6 +319,35 @@ internal class PlayerEngine(
     onMain { exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
   }
 
+  // Pinning a rendition overrides adaptive selection for video; `-1` clears the
+  // override. The snapshot's `selected` flags change at once, `active` once
+  // the decoder switches.
+  fun selectVideoRendition(index: Int) {
+    var accepted = false
+
+    updatePlayerState {
+      if (index < -1 || index >= it.videoRenditions.size) return@updatePlayerState it
+
+      accepted = true
+      it.copy(videoRenditions = it.videoRenditions.mapIndexed { i, rendition -> rendition.copy(selected = i == index) })
+    }
+
+    if (!accepted) return
+
+    onMain {
+      val track = renditionTracks.getOrNull(index)
+      val parameters = exo.trackSelectionParameters.buildUpon()
+
+      if (track == null) {
+        parameters.clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+      } else {
+        parameters.setOverrideForType(TrackSelectionOverride(track.first, track.second))
+      }
+
+      exo.trackSelectionParameters = parameters.build()
+    }
+  }
+
   fun setCurrentTime(seconds: Double) {
     val target = seconds.coerceAtLeast(0.0)
 
@@ -290,6 +363,11 @@ internal class PlayerEngine(
   private fun setSourceInternal(source: String) {
     if (exo.mediaItemCount > 0) emit(PlayerEventType.EMPTIED)
     if (hasContentData) emit(PlayerEventType.CONTENTDATACHANGE)
+
+    // A new source starts adaptive; an override would pin a track that no
+    // longer exists.
+    exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO).build()
+    renditionTracks = emptyList()
 
     this.source = source
     metadataLoaded = false
@@ -484,6 +562,58 @@ internal class PlayerEngine(
     emit(PlayerEventType.CONTENTDATACHANGE)
   }
 
+  // Reads the video tracks the player can play, marking the pinned one and the
+  // one reaching the decoder. Emits `videorenditionchange` when the list or
+  // the pin changed and `videorenditionactivechange` when the active one did.
+  private fun syncVideoRenditions() {
+    val overrides = exo.trackSelectionParameters.overrides
+    val activeFormat = exo.videoFormat
+    val tracks = mutableListOf<Pair<TrackGroup, Int>>()
+    val next = mutableListOf<PlayerVideoRendition>()
+
+    exo.currentTracks.groups.forEachIndexed { groupIndex, group ->
+      if (group.type != C.TRACK_TYPE_VIDEO) return@forEachIndexed
+
+      val pinned = overrides[group.mediaTrackGroup]?.trackIndices
+
+      for (trackIndex in 0 until group.length) {
+        if (!group.isTrackSupported(trackIndex)) continue
+
+        val format = group.getTrackFormat(trackIndex)
+
+        tracks += group.mediaTrackGroup to trackIndex
+        next +=
+          PlayerVideoRendition(
+            id = format.id ?: "$groupIndex:$trackIndex",
+            width = format.width.takeIf { it != Format.NO_VALUE },
+            height = format.height.takeIf { it != Format.NO_VALUE },
+            bitrate = format.bitrate.takeIf { it != Format.NO_VALUE },
+            frameRate = format.frameRate.takeIf { it != Format.NO_VALUE.toFloat() }?.toDouble(),
+            codec = format.codecs,
+            selected = pinned == listOf(trackIndex),
+            active = activeFormat != null && isSameRendition(format, activeFormat),
+          )
+      }
+    }
+
+    renditionTracks = tracks
+
+    var listChanged = false
+    var activeChanged = false
+
+    updateForSource {
+      val previous = it.videoRenditions
+      if (previous == next) return@updateForSource it
+
+      listChanged = previous.map { rendition -> rendition.copy(active = false) } != next.map { rendition -> rendition.copy(active = false) }
+      activeChanged = previous.indexOfFirst(PlayerVideoRendition::active) != next.indexOfFirst(PlayerVideoRendition::active)
+      it.copy(videoRenditions = next)
+    }
+
+    if (listChanged) emit(PlayerEventType.VIDEORENDITIONCHANGE)
+    if (activeChanged) emit(PlayerEventType.VIDEORENDITIONACTIVECHANGE)
+  }
+
   // A pending seek owns `currentTime`, so the payload reports what the
   // snapshot holds rather than the player's position.
   private fun emitTimeUpdate() {
@@ -563,3 +693,12 @@ private fun toImageDataUri(bytes: ByteArray): String? {
 
 private fun ByteArray.startsWith(vararg prefix: Int): Boolean =
   size >= prefix.size && prefix.indices.all { this[it] == prefix[it].toByte() }
+
+// The decoder's input format is derived from the track's, so ids match when the
+// manifest names its variants; otherwise the declared shape has to.
+private fun isSameRendition(track: Format, playing: Format): Boolean =
+  if (track.id != null && playing.id != null) {
+    track.id == playing.id
+  } else {
+    track.width == playing.width && track.height == playing.height && track.bitrate == playing.bitrate
+  }
