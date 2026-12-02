@@ -135,6 +135,7 @@ export const TimeSliderRoot = forwardRef<HTMLDivElement, TimeSliderRootProps>(
           ? state
           : { ...state, fillPercent: target.percent },
       getCSSVars: getTimeSliderCSSVars,
+      snapToPixels: { valueFromPercent: (percent) => core.rawValueFromPercent(percent) },
       // Seek on each (throttled) change while dragging so the frame follows the thumb.
       // Presses and key steps seek once, on commit.
       onValueChange: (percent) => {

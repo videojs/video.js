@@ -167,6 +167,31 @@ describe('TimeSliderRoot', () => {
     expect(getByRole('slider').getAttribute('aria-valuenow')).toBe('31');
   });
 
+  it('moves the fill only when it crosses a device pixel', () => {
+    vi.stubGlobal('devicePixelRatio', 1);
+    const { Wrapper, update } = createPlayerWrapper();
+    const ref = createRef<HTMLDivElement>();
+    const { getByRole } = render(
+      <Wrapper>
+        <TimeSliderRoot ref={ref}>
+          <SliderThumb />
+        </TimeSliderRoot>
+      </Wrapper>
+    );
+
+    // 200px over 120s puts one pixel at 0.6s.
+    Object.defineProperty(ref.current!, 'offsetWidth', { value: 200 });
+
+    update({ currentTime: 30.2 });
+    expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+    expect(getByRole('slider').getAttribute('aria-valuenow')).toBe('30');
+
+    update({ currentTime: 30.6 });
+    expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.500%');
+    expect(Number(getByRole('slider').getAttribute('aria-valuenow'))).toBeCloseTo(30.6);
+    vi.unstubAllGlobals();
+  });
+
   it('updates playback styling when only the seekable range changes', () => {
     mockTimeState.duration = 0;
     mockBufferState.seekable = [];

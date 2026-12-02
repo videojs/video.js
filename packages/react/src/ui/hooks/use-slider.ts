@@ -41,6 +41,11 @@ export interface UseSliderOptions<State extends SliderState = SliderState> exten
   adjustPercent?: ((rawPercent: number, thumbSize: number, trackSize: number) => number) | undefined;
   /** Compute CSS variable map from the (possibly alignment-adjusted) state. */
   getCSSVars: (state: State) => Record<string, string>;
+  /**
+   * Round the fill to whole device pixels, for a slider that playback moves every frame. `valueFromPercent` keeps
+   * `value` in step with the snapped fill.
+   */
+  snapToPixels?: { valueFromPercent?: ((percent: number) => number) | undefined } | undefined;
 }
 
 export interface UseSliderReturnValue<State extends SliderState = SliderState> {
@@ -119,7 +124,8 @@ export function useSlider<State extends SliderState = SliderState>(
   const input = { ...slider.input.current, ...interaction };
 
   // Compute derived state from input + caller-provided projection.
-  const state = options.computeState(input);
+  const computed = options.computeState(input);
+  const state = options.snapToPixels ? slider.snapToPixels(computed, options.snapToPixels.valueFromPercent) : computed;
 
   // Force a synchronous re-render after mount so edge thumb alignment
   // can read DOM measurements from the now-populated element refs.
@@ -142,7 +148,9 @@ export function useSlider<State extends SliderState = SliderState>(
       // briefly write the previous value before the caller handles the key.
       if (!dragging && !pointing) return;
 
-      const next = optionsRef.current.computeState(slider.input.current);
+      const computed = optionsRef.current.computeState(slider.input.current);
+      const { snapToPixels } = optionsRef.current;
+      const next = snapToPixels ? slider.snapToPixels(computed, snapToPixels.valueFromPercent) : computed;
       const visual = optionsRef.current.getStyleState?.(next) ?? next;
 
       applyStyles(element, optionsRef.current.getCSSVars(slider.adjustForAlignment(visual)));

@@ -82,6 +82,13 @@ export interface SliderApi {
    * elements. No-op when `adjustPercent` was not provided or `thumbAlignment` is not `'edge'`.
    */
   adjustForAlignment: <S extends SliderState>(state: S) => S;
+  /**
+   * Round `fillPercent` to the root element's device-pixel grid, so a fill that moves less than a pixel produces the
+   * same value and skips the style write. With `valueFromPercent`, `value` follows the snapped fill, so anything
+   * derived from it (segment fills, `aria-valuenow`) also changes only when the fill moves. Unchanged before the root
+   * element has a size.
+   */
+  snapToPixels: <S extends SliderState>(state: S, valueFromPercent?: (percent: number) => number) => S;
   destroy: () => void;
 }
 
@@ -379,6 +386,44 @@ export function createSlider(options: SliderOptions): SliderApi {
     return adjusted;
   }
 
+  // Measured once and cached until the root resizes, so snapping a value every frame never forces layout.
+  let trackElement: HTMLElement | null = null,
+    trackSize: { width: number; height: number } | null = null,
+    stopObservingTrack: (() => void) | null = null;
+
+  function getTrackSize(orientation: SliderState['orientation']): number {
+    // SAFETY: React resolves the root through a ref that stays null until mount, whatever the option's type says.
+    const element = options.getElement() as HTMLElement | null;
+    if (!element) return 0;
+
+    if (element !== trackElement) {
+      stopObservingTrack?.();
+      trackElement = element;
+      trackSize = null;
+      stopObservingTrack = observeResize(element, () => (trackSize = null));
+    }
+
+    if (!trackSize) {
+      const size = { width: element.offsetWidth, height: element.offsetHeight };
+      // An element without layout yet reads as empty. Measure it again next time rather than wait for a resize.
+      if (!size.width && !size.height) return 0;
+
+      trackSize = size;
+    }
+
+    return orientation === 'horizontal' ? trackSize.width : trackSize.height;
+  }
+
+  function snapToPixels<S extends SliderState>(state: S, valueFromPercent?: (percent: number) => number): S {
+    const pixels = getTrackSize(state.orientation) * (globalThis.devicePixelRatio || 1);
+    if (pixels <= 0) return state;
+
+    const fillPercent = (Math.round((state.fillPercent / 100) * pixels) / pixels) * 100;
+    if (fillPercent === state.fillPercent) return state;
+
+    return { ...state, fillPercent, value: valueFromPercent ? valueFromPercent(fillPercent) : state.value };
+  }
+
   let stopObservingResize: (() => void) | null = null;
 
   if (options.onResize) {
@@ -396,11 +441,13 @@ export function createSlider(options: SliderOptions): SliderApi {
     rootStyle,
     thumbProps,
     adjustForAlignment,
+    snapToPixels,
     destroy() {
       if (abort.signal.aborted) return;
 
       abort.abort();
       stopObservingResize?.();
+      stopObservingTrack?.();
       releaseCapture();
 
       cleanup();

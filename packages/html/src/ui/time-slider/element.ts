@@ -213,7 +213,11 @@ export class TimeSliderElement extends UIElement {
     const media = { ...time, ...(buffer ?? { buffered: [], seekable: [] }) };
 
     this.#core.setMedia(media);
-    const state = this.#core.getState();
+    // Playback moves the fill every frame. Snapping it to whole pixels leaves the CSS variables, and the chapters and
+    // thumb that read the state from context, unchanged until the fill visibly moves.
+    const state = this.#slider.snapToPixels(this.#core.getState(), (percent) =>
+      this.#core.rawValueFromPercent(percent)
+    );
 
     this.#seek.update(state.seeking, state.fillPercent, this);
     const percent = this.#seek.state.current.percent;

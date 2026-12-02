@@ -333,6 +333,38 @@ describe('TimeSliderElement', () => {
     expect(slider.style.getPropertyValue('--media-slider-buffer')).toBe('0.000%');
   });
 
+  it('moves the fill only when it crosses a device pixel', async () => {
+    vi.stubGlobal('devicePixelRatio', 1);
+    const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
+    const slider = createElement(TimeSliderElement);
+    const thumb = createElement(SliderThumbElement);
+    // SAFETY: the test store's `set` accepts any time-state patch.
+    const setTime = player.setTime as (patch: { currentTime: number }) => void;
+
+    // 200px over 120s puts one pixel at 0.6s.
+    Object.defineProperty(slider, 'offsetWidth', { value: 200 });
+    slider.append(thumb);
+    player.append(slider);
+    document.body.append(player);
+    await slider.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+
+    setTime({ currentTime: 30.2 });
+    flush();
+    await slider.updateComplete;
+    await thumb.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+    expect(thumb.getAttribute('aria-valuenow')).toBe('30');
+
+    setTime({ currentTime: 30.6 });
+    flush();
+    await slider.updateComplete;
+    await thumb.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.500%');
+    expect(Number(thumb.getAttribute('aria-valuenow'))).toBeCloseTo(30.6);
+    vi.unstubAllGlobals();
+  });
+
   it('sets data-orientation to horizontal by default', async () => {
     const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
     const slider = createElement(TimeSliderElement);
