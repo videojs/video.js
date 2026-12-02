@@ -1,5 +1,5 @@
 import { createState, type State } from '@videojs/store';
-import { isPointInElement, observeResize } from '@videojs/utils/dom';
+import { getDevicePixelRatio, isPointInElement, observeResize } from '@videojs/utils/dom';
 import { throttle } from '@videojs/utils/function';
 import { clamp, roundToStep } from '@videojs/utils/number';
 import { isNull } from '@videojs/utils/predicate';
@@ -84,11 +84,10 @@ export interface SliderApi {
   adjustForAlignment: <S extends SliderState>(state: S) => S;
   /**
    * Round `fillPercent` to the root element's device-pixel grid, so a fill that moves less than a pixel produces the
-   * same value and skips the style write. With `valueFromPercent`, `value` follows the snapped fill, so anything
-   * derived from it (segment fills, `aria-valuenow`) also changes only when the fill moves. Unchanged before the root
+   * same value and skips the style write. `value` stays exact for ARIA and value text. Unchanged before the root
    * element has a size.
    */
-  snapToPixels: <S extends SliderState>(state: S, valueFromPercent?: (percent: number) => number) => S;
+  snapToPixels: <S extends SliderState>(state: S) => S;
   destroy: () => void;
 }
 
@@ -414,14 +413,13 @@ export function createSlider(options: SliderOptions): SliderApi {
     return orientation === 'horizontal' ? trackSize.width : trackSize.height;
   }
 
-  function snapToPixels<S extends SliderState>(state: S, valueFromPercent?: (percent: number) => number): S {
-    const pixels = getTrackSize(state.orientation) * (globalThis.devicePixelRatio || 1);
+  function snapToPixels<S extends SliderState>(state: S): S {
+    const pixels = getTrackSize(state.orientation) * getDevicePixelRatio();
     if (pixels <= 0) return state;
 
     const fillPercent = (Math.round((state.fillPercent / 100) * pixels) / pixels) * 100;
-    if (fillPercent === state.fillPercent) return state;
 
-    return { ...state, fillPercent, value: valueFromPercent ? valueFromPercent(fillPercent) : state.value };
+    return fillPercent === state.fillPercent ? state : { ...state, fillPercent };
   }
 
   let stopObservingResize: (() => void) | null = null;

@@ -197,13 +197,12 @@ describe('createSlider', () => {
       slider.destroy();
     });
 
-    it('keeps the value in step with the snapped fill when given valueFromPercent', () => {
+    it('keeps the exact value for ARIA and value text', () => {
       vi.stubGlobal('devicePixelRatio', 1);
       const { slider } = createSizedSlider();
       const state = createSliderState({ value: 30.12, fillPercent: 50.2 });
 
-      expect(slider.snapToPixels(state, (percent) => percent * 0.6)).toMatchObject({ fillPercent: 50, value: 30 });
-      expect(slider.snapToPixels(state).value).toBe(30.12);
+      expect(slider.snapToPixels(state)).toMatchObject({ fillPercent: 50, value: 30.12 });
       slider.destroy();
     });
 

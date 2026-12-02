@@ -182,9 +182,10 @@ describe('TimeSliderRoot', () => {
     // 200px over 120s puts one pixel at 0.6s.
     Object.defineProperty(ref.current!, 'offsetWidth', { value: 200 });
 
+    // The fill holds within a pixel, but ARIA keeps the exact time.
     update({ currentTime: 30.2 });
     expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
-    expect(getByRole('slider').getAttribute('aria-valuenow')).toBe('30');
+    expect(Number(getByRole('slider').getAttribute('aria-valuenow'))).toBeCloseTo(30.2);
 
     update({ currentTime: 30.6 });
     expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.500%');
