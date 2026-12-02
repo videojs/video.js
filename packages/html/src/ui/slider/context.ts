@@ -10,6 +10,11 @@ export interface SliderContextValue {
   stateAttrMap: StateAttrMap<SliderState>;
   /** Domain value at the current pointer position (e.g., seconds for time, percent for volume). */
   pointerValue: number;
+  /**
+   * Domain value at the drawn fill, when the fill is snapped to whole pixels. Segments fill from it so they move with
+   * the fill rather than on every value change.
+   */
+  fillValue?: number | undefined;
   /** ARIA attributes for the thumb element (role, tabindex, aria-value*, etc.). */
   thumbAttrs: Record<string, string | number | boolean | undefined>;
   /** Keyboard and focus event handlers for the thumb element. */

@@ -248,6 +248,22 @@ describe('TimeElement', () => {
     expect(time.lastChild?.textContent).toBe('3:30');
   });
 
+  it('keeps its text nodes when an update leaves the text unchanged', async () => {
+    const { time } = await setup({ type: 'remaining' });
+
+    time.setAttribute('negative-sign', '−');
+    await time.updateComplete;
+    const signText = time.querySelector('span')!.firstChild;
+    const timeText = time.lastChild;
+
+    time.requestUpdate();
+    await time.updateComplete;
+
+    expect(time.querySelector('span')!.firstChild).toBe(signText);
+    expect(time.lastChild).toBe(timeText);
+    expect(time.textContent).toBe('−3:30');
+  });
+
   it('exposes static time semantics', async () => {
     const { time } = await setup();
 

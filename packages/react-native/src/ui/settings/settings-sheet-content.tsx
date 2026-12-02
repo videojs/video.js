@@ -5,7 +5,7 @@ import { SpeechIcon, SpeedIcon, SwitchesIcon } from '@videojs/icons/react-native
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { selectAudioTrack, selectPlaybackRate, selectQuality } from '../store/selectors';
+import { selectAudioTrack, selectPlaybackRate, selectQuality } from '../../store/selectors';
 import { SheetHeading } from './bottom-sheet';
 import { createSettingRow } from './create-setting-row';
 import { renderRadioGroupSheet } from './render-radio-group-sheet';

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, type StyleProp, StyleSheet, Text, type TextStyle } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
-import { usePlayer } from '../player/context';
+import { usePlayer } from '../../player/context';
 import { BottomSheet, useSheetColors } from './bottom-sheet';
 
 /** A core that turns one feature's media state into the state a setting displays. */

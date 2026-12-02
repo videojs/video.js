@@ -333,6 +333,50 @@ describe('TimeSliderElement', () => {
     expect(slider.style.getPropertyValue('--media-slider-buffer')).toBe('0.000%');
   });
 
+  it('moves the fill only when it crosses a device pixel', async () => {
+    vi.stubGlobal('devicePixelRatio', 1);
+    const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
+    const slider = createElement(TimeSliderElement);
+    const chapters = createElement(TimeSliderChaptersElement);
+    const template = document.createElement('template');
+    const thumb = createElement(SliderThumbElement);
+    // SAFETY: the test store's `set` accepts any time-state patch.
+    const setTime = player.setTime as (patch: { currentTime: number }) => void;
+
+    const update = async (currentTime: number) => {
+      setTime({ currentTime });
+      flush();
+      await slider.updateComplete;
+      await chapters.updateComplete;
+      await thumb.updateComplete;
+    };
+
+    const chapterFill = () =>
+      chapters.querySelector<HTMLElement>('.chapter')!.style.getPropertyValue('--media-slider-chapter-fill');
+
+    // 200px over 120s puts one pixel at 0.6s.
+    Object.defineProperty(slider, 'offsetWidth', { value: 200 });
+    template.innerHTML = '<div class="chapter"></div>';
+    chapters.append(template);
+    slider.append(chapters, thumb);
+    player.append(slider);
+    document.body.append(player);
+    await update(30);
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+    const fill = chapterFill();
+
+    // The fill holds within a pixel, but ARIA keeps the exact time.
+    await update(30.2);
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+    expect(chapterFill()).toBe(fill);
+    expect(Number(thumb.getAttribute('aria-valuenow'))).toBeCloseTo(30.2);
+
+    await update(30.6);
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.500%');
+    expect(chapterFill()).not.toBe(fill);
+    vi.unstubAllGlobals();
+  });
+
   it('sets data-orientation to horizontal by default', async () => {
     const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
     const slider = createElement(TimeSliderElement);

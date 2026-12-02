@@ -30,7 +30,9 @@ export class TimeSliderChapterTitleElement extends UIElement {
     const value = slider.state.pointing || slider.state.dragging ? slider.pointerValue : slider.state.value;
     const chapter = this.#core.findChapter(chapters, value);
 
-    this.textContent = chapter?.cue?.text ?? '';
+    const text = chapter?.cue?.text ?? '';
+
+    if (this.textContent !== text) this.textContent = text;
 
     if (keyboard) {
       this.removeAttribute('aria-hidden');
