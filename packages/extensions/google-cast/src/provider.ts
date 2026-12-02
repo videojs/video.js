@@ -484,6 +484,9 @@ export class GoogleCastProvider {
 
         this.#listenToRemotePlayer(true);
 
+        // `IS_CONNECTED_CHANGED` can fire during reconnect before listeners attach on resume.
+        if (this.#remotePlayer.isConnected) this.#hooks.setState?.('connected');
+
         try {
           await getMediaStatus(new chrome.cast.media.GetStatusRequest());
         } catch (error) {
