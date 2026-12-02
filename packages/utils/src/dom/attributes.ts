@@ -10,6 +10,16 @@ export interface AttributeSnapshotEntry {
 export type AttributeSnapshot = readonly AttributeSnapshotEntry[];
 
 /**
+ * Set an attribute only when its value differs. Browsers invalidate style for selectors that match the attribute even
+ * when an identical value is written, so a write per animation frame costs a restyle per frame.
+ *
+ * @internal
+ */
+export function setAttributeIfChanged(element: Element, name: string, value: string): void {
+  if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+}
+
+/**
  * Capture authored values for the selected attributes.
  *
  * @internal
