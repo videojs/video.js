@@ -1,16 +1,15 @@
 import type { MediaTextCue } from '@videojs/media';
 import { isNumber, isPlainObject, isString } from '@videojs/utils/predicate';
 
+import type { ThumbnailCueValue } from '../../text-track/thumbnails';
 import type { ThumbnailImage } from './types';
-
-type ThumbnailFrame = Omit<ThumbnailImage, 'startTime' | 'endTime'>;
 
 /**
  * Parse `url#xywh=x,y,w,h` into a URL and optional sprite coordinates.
  *
  * @internal
  */
-export function parseMediaFragment(text: string, baseURL?: string): ThumbnailFrame {
+export function parseMediaFragment(text: string, baseURL?: string): ThumbnailCueValue {
   const parts = text.trim().split('#');
   const rawURL = parts[0] ?? '';
   const hash = parts[1];
@@ -39,7 +38,7 @@ export function parseMediaFragment(text: string, baseURL?: string): ThumbnailFra
     }
   }
 
-  const result: ThumbnailFrame = { url };
+  const result: ThumbnailCueValue = { url };
 
   if (isNumber(data.w)) result.width = data.w;
 
@@ -53,12 +52,12 @@ export function parseMediaFragment(text: string, baseURL?: string): ThumbnailFra
 type ThumbnailCue = Pick<MediaTextCue, 'startTime' | 'endTime' | 'text'> & { value?: unknown };
 
 /** The frame a cue's `value` describes, which an app track can carry in place of a media fragment. */
-function readThumbnailValue(cue: ThumbnailCue, baseURL?: string): ThumbnailFrame | undefined {
+function readThumbnailValue(cue: ThumbnailCue, baseURL?: string): ThumbnailCueValue | undefined {
   const { value } = cue;
   if (!isPlainObject(value) || !isString(value.url)) return undefined;
 
   const { url, width, height, coords } = value;
-  const result: ThumbnailFrame = { url: baseURL ? new URL(url, baseURL).href : url };
+  const result: ThumbnailCueValue = { url: baseURL ? new URL(url, baseURL).href : url };
 
   if (isNumber(width) && isPositive(width)) result.width = width;
 

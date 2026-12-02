@@ -164,7 +164,21 @@ player.store.addTextTrack({
 `player` is the `<video-player>` element.
 </FrameworkCase>
 
-To load the cues from a file instead, pass its URL as `src`. A JSON array of these cues loads as is, and relative image URLs resolve against the file. For another storyboard format, pass a `format` function that converts the file's text into cues, as in <DocsLink slug="guides/timed-metadata">Sync content with timed metadata</DocsLink>.
+To load the cues from a file instead, pass its URL as `src`. A JSON array of these cues loads as is, and relative image URLs resolve against the file. For a Mux storyboard JSON file, pass <DocsLink slug="reference/api/mux-storyboard">`muxStoryboard`</DocsLink> as the `format`:
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+useCreateTextTrack({ kind: 'metadata', label: 'thumbnails', src: storyboardJsonUrl, format: muxStoryboard });
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```ts
+player.store.addTextTrack({ kind: 'metadata', label: 'thumbnails', src: storyboardJsonUrl, format: muxStoryboard });
+```
+</FrameworkCase>
+
+For another storyboard format, pass a `format` function that converts the file's text into cues, as in <DocsLink slug="guides/timed-metadata">Sync content with timed metadata</DocsLink>.
 
 <FrameworkCase frameworks={["react"]}>
 The track stays through source changes until the component that added it unmounts, so give that component a `key` per video.
@@ -228,6 +242,7 @@ Regenerate the storyboard with a larger frame size, or split giant sprite sheets
 ## Related API
 
 - <DocsLink slug="reference/api/feature-text-tracks">Text track feature</DocsLink>
+- <DocsLink slug="reference/api/mux-storyboard">muxStoryboard</DocsLink>
 
 ## Related guides
 
