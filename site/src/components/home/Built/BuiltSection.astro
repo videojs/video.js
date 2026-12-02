@@ -1,7 +1,6 @@
 ---
 import DataViz from './DataViz.astro';
 import ValueCards from './ValueCards.astro';
-import SocialProof from './SocialProof.astro';
 ---
 
 <section
@@ -26,11 +25,10 @@ import SocialProof from './SocialProof.astro';
     </h2>
   </header>
   <div
-    class="relative mx-auto grid w-full max-w-360 auto-rows-auto grid-cols-1 gap-5 px-5 md:grid-cols-2"
+    class="relative mx-auto grid w-full max-w-360 auto-rows-auto grid-cols-1 gap-5 px-5 pb-5 md:grid-cols-2"
     data-ph-capture-attribute-location="built"
   >
     <ValueCards />
     <DataViz />
-    <SocialProof />
   </div>
 </section>

@@ -3,9 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import StoryPlayer from '../StoryPlayer';
 
-const scrollTo = vi.fn();
-const originalScrollTo = Element.prototype.scrollTo;
-
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal(
@@ -23,15 +20,12 @@ beforeEach(() => {
   );
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
   vi.stubGlobal('CSS', { supports: () => true });
-  scrollTo.mockReset();
-  Element.prototype.scrollTo = scrollTo;
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  Element.prototype.scrollTo = originalScrollTo;
 });
 
 function renderStory() {
@@ -41,11 +35,26 @@ function renderStory() {
   document.body.append(section);
 
   const result = render(<StoryPlayer poster="poster.webp" />, { container: section });
-  const scroller = result.container.querySelector<HTMLElement>('.story-scroller')!;
+  const stage = result.container.querySelector<HTMLElement>('.story-looks')!;
 
-  Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: 1000 });
-  return { ...result, section, scroller };
+  Object.defineProperty(stage, 'clientWidth', { configurable: true, value: 1000 });
+  return { ...result, section, stage };
 }
+
+/** Where the wipe stands, in looks. */
+function wipe(stage: HTMLElement) {
+  return Number(stage.style.getPropertyValue('--wipe'));
+}
+
+/** Swipe on a trackpad: one wheel event per frame. */
+function swipe(target: HTMLElement, deltas: number[]) {
+  for (const deltaX of deltas) {
+    fireEvent.wheel(target, { deltaX, deltaY: 0 });
+  }
+}
+
+/** Long enough for any settle to land. */
+const SETTLED_MS = 1500;
 
 describe('StoryPlayer', () => {
   it('drives every look from one shared video', () => {
@@ -56,54 +65,159 @@ describe('StoryPlayer', () => {
   });
 
   it('leaves only the look in view available to assistive technology', () => {
-    const { container, scroller } = renderStory();
+    const { container } = renderStory();
     const pages = () => [...container.querySelectorAll<HTMLElement>('.story-page')];
 
     // jsdom reflects the attribute but does not implement the inert property.
     expect(pages().filter((page) => !page.hasAttribute('inert'))).toEqual([pages()[0]]);
 
-    scroller.scrollLeft = 2000;
-    fireEvent.scroll(scroller);
+    fireEvent.click(screen.getByRole('button', { name: 'Compat skin' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
 
     expect(pages().filter((page) => !page.hasAttribute('inert'))).toEqual([pages()[2]]);
     expect(screen.getByRole('button', { name: 'Compat skin', pressed: true })).toBeTruthy();
   });
 
-  it('settles on whichever look a swipe leaves most of the stage to', () => {
-    const { scroller } = renderStory();
+  it('follows the fingers anywhere on the hero, through several looks, without settling while they move', () => {
+    const { section, stage } = renderStory();
+    const intro = document.createElement('p');
 
-    scroller.scrollLeft = 1400;
-    fireEvent.scroll(scroller);
+    section.prepend(intro);
 
-    expect(screen.getByRole('button', { name: 'Neutral skin', pressed: true })).toBeTruthy();
+    expect(fireEvent.wheel(intro, { deltaX: 300, deltaY: 0 })).toBe(false);
+
+    // Uneven movement that slows and speeds up, well past the next look.
+    swipe(intro, [400, 350, 120, 80, 60, 40, 300]);
+
+    expect(wipe(stage)).toBe(1.65);
+    expect(screen.getByRole('button', { name: 'Compat skin', pressed: true })).toBeTruthy();
+
+    act(() => vi.advanceTimersByTime(100));
+
+    expect(wipe(stage)).toBe(1.65);
   });
 
-  it('scrolls to a chosen look', () => {
-    renderStory();
+  it('settles on the nearer look when the fingers lift without inertia', () => {
+    const { stage } = renderStory();
+
+    swipe(stage, [1150]);
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+    expect(wipe(stage)).toBe(1);
+
+    swipe(stage, [650]);
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+    expect(wipe(stage)).toBe(2);
+  });
+
+  it('lands where a release’s inertia would carry it, ignoring the rest of that inertia', () => {
+    const { stage } = renderStory();
+
+    // Uneven fingers, then inertia that settles the swipe once it has decayed steadily for four events; by then the
+    // wipe is a third of the way, and the inertia would carry it past halfway.
+    swipe(stage, [40, 60, 50, 55, 45, 40, 36]);
+
+    const released = wipe(stage);
+
+    expect(released).toBeCloseTo(0.326);
+
+    // The rest of the inertia doesn't move the wipe; the settle does.
+    swipe(stage, [28, 25, 22, 20, 18, 16, 14, 12]);
+    expect(wipe(stage)).toBe(released);
+
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+    expect(wipe(stage)).toBe(1);
+  });
+
+  it('springs back when a release’s inertia would stop short of halfway', () => {
+    const { stage } = renderStory();
+
+    swipe(stage, [20, 20, 12, 10, 9, 8]);
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+
+    expect(wipe(stage)).toBe(0);
+  });
+
+  it('goes on to the next look when released a short way in, rather than back', () => {
+    const { stage } = renderStory();
+
+    // Uneven fingers, then a gentle inertia that would only carry it to about a third of the way.
+    swipe(stage, [60, 90, 70, 95, 12, 11, 10, 9]);
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+
+    expect(wipe(stage)).toBe(1);
+  });
+
+  it('hands back to the fingers when they move again while it settles', () => {
+    const { stage } = renderStory();
+
+    // Fingers slowing in a way that passes for inertia, so it starts to settle...
+    swipe(stage, [40, 36, 32, 29]);
+    act(() => vi.advanceTimersByTime(50));
+
+    const settling = wipe(stage);
+
+    // ...until they push on, and the wipe follows them again.
+    swipe(stage, [60]);
+
+    expect(wipe(stage)).toBeCloseTo(settling + 0.06);
+  });
+
+  it('marks the player once the reader swipes, which stills the swipe hint', () => {
+    const { container, stage } = renderStory();
+    const player = container.querySelector('.story-player')!;
+
+    expect(player.hasAttribute('data-interacted')).toBe(false);
+
+    swipe(stage, [30]);
+
+    expect(player.hasAttribute('data-interacted')).toBe(true);
+  });
+
+  it('leaves vertical scrolling on the hero to the page', () => {
+    const { section, stage } = renderStory();
+    const intro = document.createElement('p');
+
+    section.prepend(intro);
+
+    expect(fireEvent.wheel(intro, { deltaX: 5, deltaY: 80 })).toBe(true);
+    expect(wipe(stage)).toBe(0);
+  });
+
+  it('wipes to a chosen look', () => {
+    const { stage } = renderStory();
 
     fireEvent.click(screen.getByRole('button', { name: 'Background preset' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
 
-    expect(scrollTo).toHaveBeenCalledWith({ left: 3000, behavior: 'smooth' });
+    expect(wipe(stage)).toBe(3);
   });
 
   it('advances to the next look on its own until the reader swipes', () => {
-    // The label loop has nothing to place here; skipping its frames keeps the fake clock fast.
-    vi.stubGlobal('requestAnimationFrame', () => 0);
-    const { scroller } = renderStory();
+    // The label loop has nothing to place here; skipping its frames keeps the fake clock fast, while the wipe's spring
+    // still runs.
+    const frame = globalThis.requestAnimationFrame;
 
-    act(() => vi.advanceTimersByTime(5000));
-    expect(scrollTo).toHaveBeenLastCalledWith({ left: 1000, behavior: 'smooth' });
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      callback.name === 'place' ? 0 : frame(callback)
+    );
 
-    scrollTo.mockClear();
-    fireEvent.wheel(scroller, { deltaX: 30, deltaY: 0 });
-    act(() => vi.advanceTimersByTime(6000));
+    const { stage } = renderStory();
 
-    expect(scrollTo).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(5000 + SETTLED_MS));
+    expect(wipe(stage)).toBe(1);
+
+    swipe(stage, [30]);
+    act(() => vi.advanceTimersByTime(8000));
+
+    // The short swipe springs back to where it started, and the rotation never moves on again.
+    expect(wipe(stage)).toBe(1);
   });
 
   it('hands over to the breakdown skin past the intro, and resets the looks behind it', () => {
-    const { container, section, scroller } = renderStory();
+    const { container, section, stage } = renderStory();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Compat skin' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
     expect(container.querySelector('.story-skin')).toBeNull();
 
     section.style.setProperty('--handover', '0.5');
@@ -111,10 +225,10 @@ describe('StoryPlayer', () => {
 
     expect(container.querySelector('.story-player')!.hasAttribute('data-exploded')).toBe(true);
     expect(container.querySelector('.story-skin')).not.toBeNull();
-    expect(scroller.hasAttribute('inert')).toBe(true);
+    expect(stage.hasAttribute('inert')).toBe(true);
 
     act(() => vi.advanceTimersByTime(300));
-    expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'instant' });
+    expect(wipe(stage)).toBe(0);
   });
 
   it('walks keyboard focus through the speed menu and reads out each item while the menus are open', () => {

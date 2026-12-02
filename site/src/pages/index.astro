@@ -24,18 +24,13 @@ const poster = `${VJS10_DEMO_VIDEO.poster}?time=${posterTime}&width=2400`;
     fetchpriority="high"
     slot="priority-head"
   />
-  {/* The stripes fade in below the nav and out above the footer, so both sit on the plain page colour. */}
-  <div
-    class="pinstripe relative isolate before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-80 before:bg-linear-to-b before:from-manila-light before:to-transparent after:absolute after:inset-x-0 after:bottom-0 after:-z-10 after:h-80 after:bg-linear-to-t after:from-manila-light after:to-transparent dark:before:from-faded-black dark:after:from-faded-black"
-  >
-    {/* The home page stays on literal orange; the logo follows the accent everywhere else. It stacks above the glow behind the intro. */}
-    <NavBar class="relative z-10 [--color-accent:var(--color-orange)]" />
-    <main id="main-content" class="vt-page">
-      <StorySection poster={poster} />
-      <Built />
-      <GetStartedBanner />
-      <Sponsors />
-    </main>
-    <Footer />
-  </div>
+  {/* The home page stays on literal orange; the logo follows the accent everywhere else. */}
+  <NavBar class="relative z-10 [--color-accent:var(--color-orange)]" />
+  <main id="main-content" class="vt-page">
+    <StorySection poster={poster} />
+    <Built />
+    <GetStartedBanner />
+    <Sponsors />
+  </main>
+  <Footer />
 </Base>

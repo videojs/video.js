@@ -2,6 +2,7 @@
 import ArrowRight from '@/assets/icons/arrow-right.svg?react';
 import { resolveDocsHref } from '@/utils/docs/routing';
 import Header from '../Header.astro';
+import StoryLogos from './StoryLogos.astro';
 import StoryPlayer from './StoryPlayer';
 
 import '@videojs/react/video/skin.css';
@@ -54,6 +55,7 @@ const steps = [
 <section data-story class="story relative mb-24 md:mb-32">
   <div class="story-track mx-auto w-full max-w-360 px-5" data-ph-capture-attribute-location="hero">
     <Header />
+    <StoryLogos />
 
     <div class="story-sticky">
       <StoryPlayer client:load poster={poster} />
@@ -108,6 +110,7 @@ const steps = [
   const section = document.querySelector<HTMLElement>('[data-story]');
   const intro = document.querySelector<HTMLElement>('[data-hero]');
   const steps = [...document.querySelectorAll<HTMLElement>('[data-story-step]')];
+  const firstCard = steps[0]?.querySelector<HTMLElement>('.story-step-card');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   // Progress values that show each step's finished state.
   const stepProgress = [0.12, 0.4, 0.65, 1];
@@ -155,6 +158,15 @@ const steps = [
         dock: ramp(p, 0.48, 0.57),
         own: ramp(p, 0.77, 0.84),
       };
+
+      // The logos fade out over most of the scroll it takes the first step's text to reach the viewport's bottom edge,
+      // so they are gone before it shows. A short screen that already shows it gets a quarter of the viewport instead.
+      const cardTop = firstCard?.getBoundingClientRect().top ?? innerHeight;
+      const logosSpan = Math.max(cardTop + scrollY - innerHeight, innerHeight / 4);
+
+      section.style.setProperty('--logos', (1 - ramp(scrollY, 0, logosSpan * 0.85)).toFixed(4));
+      // The carousel's drift pauses once the page leaves the top; from there it only moves with the scroll.
+      section.toggleAttribute('data-scrolled', scrollY > 0);
 
       for (const [name, value] of Object.entries(phases)) {
         section.style.setProperty(`--${name}`, value.toFixed(4));

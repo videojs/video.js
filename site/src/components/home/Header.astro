@@ -33,7 +33,7 @@ import { withMuxAttribution } from '@/utils/mux/attribution';
       class="mb-6 font-display text-h2 text-balance uppercase sm:text-h15 lg:text-(length:--hero-title)"
       style="--hero-title: calc((min(100vw, 90rem) - 2.5rem) * 0.34 / 10.2)"
     >
-      One player, <span class="text-stroke-faded-black dark:text-stroke-manila-light">every look</span>
+      One player, <span class="text-orange">every look</span>
     </h1>
 
     <p data-hero-step class="mb-9 max-w-150 text-p2 text-balance xl:text-p1">
@@ -45,7 +45,7 @@ import { withMuxAttribution } from '@/utils/mux/attribution';
       <GetStartedLink
         client:idle
         data-ph-capture-attribute-cta="get-started"
-        className="group inline-flex h-12 items-center gap-3 rounded-full bg-faded-black pr-5 pl-6 font-display text-h4 text-manila-light uppercase transition-colors intent:bg-orange dark:bg-manila-light dark:text-faded-black dark:intent:bg-orange"
+        className="group inline-flex h-12 items-center gap-3 rounded-full bg-orange pr-5 pl-6 font-display text-h4 text-faded-black uppercase transition-colors intent:bg-faded-black intent:text-manila-light dark:intent:bg-manila-light dark:intent:text-faded-black"
       >
         Get started
         <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -80,10 +80,14 @@ import { withMuxAttribution } from '@/utils/mux/attribution';
 </header>
 
 <style>
-  /* A short staggered rise on first paint, for people who have not asked for reduced motion. */
+  /*
+   * A short staggered rise on first paint, for people who have not asked for reduced motion. It fills backwards only,
+   * to hold the start through each delay, so nothing stays applied once it ends: a transform animation left filling
+   * keeps the text on its own compositing layer for no reason.
+   */
   @media (prefers-reduced-motion: no-preference) {
     [data-hero-step] {
-      animation: hero-rise 900ms var(--ease-soft) both;
+      animation: hero-rise 900ms var(--ease-soft) backwards;
     }
 
     [data-hero-step]:nth-child(2) {

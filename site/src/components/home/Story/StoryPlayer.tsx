@@ -7,6 +7,7 @@ import { CompatVideoSkin, NeutralVideoSkin, ScaffoldVideoSkin, VideoSkin } from 
 import clsx from 'clsx';
 import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from 'react';
 
+import HandTapIcon from '@/assets/icons/hand-tap.svg?react';
 import { createSharedMediaPlayer } from '@/components/skins/sharedMediaPlayer';
 import { VJS10_DEMO_VIDEO } from '@/consts';
 
@@ -69,6 +70,33 @@ const looks: Look[] = [
 const DWELL_MS = 5000;
 /** How long controls stay up after a swipe settles. */
 const SETTLE_MS = 700;
+/*
+ * The wipe settles like native scroll snapping: on release it predicts where the swipe's momentum would carry it, picks
+ * the nearer of the two looks either side of where it is, never skipping one, and glides there starting at the swipe's
+ * own speed and only ever slowing.
+ */
+/** How far into the next look, as a share of the stage, a release's momentum must carry it to land there. */
+const LAND_AT = 0.2;
+/** How fast, in looks per millisecond, a release must be moving to land on the next look however far it got. */
+const FLICK_SPEED = 0.0006;
+/** How far, in milliseconds of travel at release speed, a drag's momentum would carry it. */
+const DRAG_COAST_MS = 200;
+/** The shortest and longest a glide takes, and how long one look's glide from rest takes. */
+const GLIDE_MIN_MS = 250;
+const GLIDE_MAX_MS = 900;
+const GLIDE_MS = 420;
+/** How many wheel events in a row must decay steadily before a trackpad swipe counts as released into inertia. */
+const MOMENTUM_RUN = 4;
+/** The smallest wheel delta, in pixels, that can be part of a trackpad's inertia; slower movement is the fingers. */
+const MOMENTUM_MIN = 3;
+/** The time between wheel events assumed when their timestamps can't tell it. */
+const FRAME_MS = 16;
+/** Controls inside a look keep their own drags, such as scrubbing, rather than swiping the looks. */
+const CONTROL_SELECTOR = 'button, input, a, [role="slider"], [role="menu"], .media-slider';
+/** The quiet gap in wheel events that ends a trackpad swipe released with no inertia. */
+const WHEEL_END_MS = 150;
+/** How far a touch moves before it counts as a swipe or a scroll. */
+const TOUCH_SLOP = 10;
 /** How far the reader must scroll past the intro before the breakdown takes over from the swipeable looks. */
 const EXPLODE_AT = 0.02;
 /** How long the breakdown skin takes to fade in over the looks, matching `story-fade-in`. */
@@ -305,16 +333,49 @@ function AppSkeleton() {
   );
 }
 
+/**
+ * The per-event decay of a run of wheel deltas if it is a trackpad's inertia rather than fingers on it, or `null`.
+ * Inertia shrinks every event by a steady ratio, all one way; fingers, even slowing ones, wobble.
+ */
+function inertiaDecay(deltas: number[]) {
+  if (deltas.length < MOMENTUM_RUN) return null;
+
+  const sizes = deltas.map(Math.abs);
+  const ratios = sizes.slice(1).map((size, index) => size / sizes[index]!);
+  const sameWay = deltas.every((delta) => Math.sign(delta) === Math.sign(deltas[0]!));
+  const steady = Math.max(...ratios) - Math.min(...ratios) < 0.12;
+  const decaying = ratios.every((ratio) => ratio >= 0.75 && ratio <= 1) && sizes.at(-1)! < sizes[0]!;
+  if (!sameWay || !steady || !decaying || sizes.at(-1)! < MOMENTUM_MIN) return null;
+
+  return ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
+}
+
+/**
+ * The look a release lands on, one of the two either side of `at`, leaning the way it was heading: it goes on to the
+ * look ahead if its momentum would carry it a short way in, or if it was flicked, and only goes back otherwise.
+ */
+function landing(at: number, predicted: number, heading: number, flicked: boolean) {
+  const behind = Math.floor(at);
+  const ahead = Math.ceil(at);
+  if (behind === ahead || heading === 0) return Math.round(at);
+
+  const [left, entered] = heading > 0 ? [behind, ahead] : [ahead, behind];
+  const into = (predicted - left) * heading;
+  const target = flicked || into > LAND_AT ? entered : left;
+
+  return Math.min(looks.length - 1, Math.max(0, target));
+}
+
 /** Read a 0–1 phase value the story section's scroll script writes. */
 function phase(section: HTMLElement | null, name: string) {
   return Number(section?.style.getPropertyValue(`--${name}`) || 0);
 }
 
 /**
- * One player for the whole story. Beside the intro the looks sit on full-width pages in a horizontal scroll-snap
- * container over one shared video: each page clips its look to the part of the stage it covers while the look moves
- * against the scroll to stay in place, so a trackpad or touch swipe wipes between looks. Once the reader scrolls past
- * the intro, an unclipped Default skin on the same video takes over to come apart in 3D.
+ * One player for the whole story. Beside the intro the looks are stacked over one shared video, each clipped to its
+ * share of the stage by a single wipe position, so a swipe wipes from one look to the next while every look stays in
+ * place. Once the reader scrolls past the intro, an unclipped Default skin on the same video takes over to come apart
+ * in 3D.
  */
 export default function StoryPlayer({ poster }: { poster: string }) {
   const [media, setMedia] = useState<HTMLVideoElement | null>(null);
@@ -329,15 +390,87 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   const [menusOpen, setMenusOpen] = useState(false);
   const [focus, setFocus] = useState<MenuFocus>({ index: rates.indexOf(currentRate) });
   const root = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  /** Where the wipe stands, in looks: 0 shows the first, 1.5 is halfway from the second to the third. */
+  const position = useRef(0);
+  const glide = useRef(0);
+  const lookRadii = useRef<number[]>([]);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wasExploded = useRef(false);
 
-  function show(index: number) {
-    const element = scroller.current;
+  /*
+   * Draw the wipe at a position. The looks never move; one custom property clips each to its share of the stage, so
+   * the looks and the seam always move together, and the frame's radius blends from one look's to the next.
+   */
+  function paint(value: number) {
+    const element = stage.current;
     if (!element) return;
 
-    element.scrollTo({ left: index * element.clientWidth, behavior: reducedMotion ? 'instant' : 'smooth' });
+    const from = Math.floor(value);
+    const blend = value - from;
+    const radii = lookRadii.current;
+    const radius = (radii[from] ?? 0) * (1 - blend) + (radii[from + 1] ?? radii[from] ?? 0) * blend;
+
+    position.current = value;
+    element.style.setProperty('--wipe', value.toFixed(4));
+    root.current?.style.setProperty('--look-radius', `${radius.toFixed(2)}px`);
+  }
+
+  /** Paint the wipe as it moves, keeping the look in view and the mid-swipe chrome in step with it. */
+  function draw(value: number) {
+    paint(value);
+    setCurrent(Math.round(value));
+    setScrolling(true);
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setScrolling(false), SETTLE_MS);
+  }
+
+  /**
+   * Glide the wipe to a look on an ease-out curve. Released at `velocity` (looks per millisecond) toward the look, the
+   * curve starts at that speed and only slows, so the release flows straight into the landing, as native scroll
+   * snapping does. Reduced motion jumps straight there.
+   */
+  function glideTo(target: number, velocity = 0) {
+    cancelAnimationFrame(glide.current);
+
+    const from = position.current;
+    const distance = target - from;
+
+    if (Math.abs(distance) < 0.0001 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      draw(target);
+      return;
+    }
+
+    // The release's speed along the way to the target; moving away, or from rest, it starts as if from rest.
+    const toward = velocity * Math.sign(distance);
+    const span = Math.abs(distance);
+    let duration = Math.min(GLIDE_MAX_MS, GLIDE_MS * Math.sqrt(span));
+    let power = 3;
+
+    if (toward > 0) {
+      // (1 - (1 - t)^power) starts at power / duration of the distance per millisecond; match that to the release.
+      duration = Math.min(GLIDE_MAX_MS, Math.max(GLIDE_MIN_MS, (2.5 * span) / toward));
+      power = Math.min(4, Math.max(1.2, (toward * duration) / span));
+    }
+
+    let start = -1;
+
+    const step = (now: number) => {
+      if (start < 0) start = now;
+
+      const t = Math.min(1, (now - start) / duration);
+
+      draw(from + distance * (1 - (1 - t) ** power));
+
+      if (t < 1) glide.current = requestAnimationFrame(step);
+    };
+
+    glide.current = requestAnimationFrame(step);
+  }
+
+  function show(index: number) {
+    glideTo(index);
   }
 
   function choose(index: number) {
@@ -367,37 +500,202 @@ export default function StoryPlayer({ poster }: { poster: string }) {
     };
   }, [media]);
 
+  // Each look's own corner radius, which the frame blends between as the wipe moves.
   useEffect(() => {
-    const element = scroller.current;
+    const element = stage.current;
     if (!element) return;
 
-    // Browsers without scroll-driven animations get the counter-scroll from script instead.
-    const follow = !CSS.supports('animation-timeline: scroll()');
-    let settle: ReturnType<typeof setTimeout> | undefined;
-
-    const onScroll = () => {
-      if (follow) element.style.setProperty('--story-scroll', `${element.scrollLeft}px`);
-
-      setCurrent(Math.round(element.scrollLeft / element.clientWidth));
-      setScrolling(true);
-      clearTimeout(settle);
-      settle = setTimeout(() => setScrolling(false), SETTLE_MS);
-    };
-
-    // Only a reader's own swipe stops the rotation, not the scrolls it makes itself.
-    const onSwipe = (event: WheelEvent | TouchEvent) => {
-      if (!('deltaX' in event) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) setInteracted(true);
-    };
-
-    element.addEventListener('scroll', onScroll, { passive: true });
-    element.addEventListener('wheel', onSwipe, { passive: true });
-    element.addEventListener('touchstart', onSwipe, { passive: true });
+    lookRadii.current = [...element.querySelectorAll('.story-look')].map(
+      (look) => Number.parseFloat(getComputedStyle(look).borderTopLeftRadius) || 0
+    );
+    paint(position.current);
 
     return () => {
-      clearTimeout(settle);
-      element.removeEventListener('scroll', onScroll);
-      element.removeEventListener('wheel', onSwipe);
-      element.removeEventListener('touchstart', onSwipe);
+      cancelAnimationFrame(glide.current);
+      clearTimeout(settleTimer.current);
+    };
+  }, []);
+
+  /*
+   * Every sideways swipe on the hero drives the wipe, over the stage or anywhere around it: trackpad, touch, and a
+   * mouse drag on the stage. While the fingers move, the wipe follows them exactly, through as many looks as they go.
+   * On release it settles like native scroll snapping: a trackpad's release is its inertia starting, whose speed and
+   * decay predict where it would coast to; a drag's is its pointer coming up, at its last speed.
+   */
+  useEffect(() => {
+    const element = stage.current;
+    const area = element?.closest<HTMLElement>('[data-story]');
+    if (!element || !area) return;
+
+    // The wheel's state: following the fingers, or riding out the inertia of a swipe that has already settled.
+    let wheel: 'idle' | 'following' | 'coasting' = 'idle';
+    let recent: number[] = [];
+    let times: number[] = [];
+    let wheelEnd: ReturnType<typeof setTimeout> | undefined;
+    let startAt = 0;
+    let drag: { id: number; x: number; y: number; swiping: boolean; time: number; velocity: number } | null = null;
+    let suppressClick = false;
+
+    const applies = (target: EventTarget | null) => {
+      if (!(target instanceof Element) || element.inert) return false;
+
+      const blocked = target.closest('.story-steps, [inert]');
+
+      // The looks not in view are inert, but they are still part of what the swipe moves.
+      return (!blocked || element.contains(blocked)) && !target.closest(CONTROL_SELECTOR);
+    };
+
+    const begin = () => {
+      cancelAnimationFrame(glide.current);
+      startAt = position.current;
+      setInteracted(true);
+    };
+
+    const moveTo = (value: number) => {
+      draw(Math.min(looks.length - 1, Math.max(0, value)));
+    };
+
+    /** Settle from a release at `velocity` (looks per millisecond) that would coast on by `coast` looks. */
+    /** Settle a release at `velocity` (looks per millisecond); with none, it leans the way the swipe went overall. */
+    const release = (velocity: number, coast: number) => {
+      const at = position.current;
+      const heading = velocity ? Math.sign(velocity) : Math.sign(at - startAt);
+
+      glideTo(landing(at, at + coast, heading, Math.abs(velocity) > FLICK_SPEED), velocity);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (wheel === 'idle' && (!sideways || !applies(event.target))) return;
+
+      // Also keeps the browser's back and forward swipe from firing over the hero.
+      event.preventDefault();
+      clearTimeout(wheelEnd);
+      wheelEnd = setTimeout(() => {
+        // The fingers lifted without any inertia: settle from rest on the nearer look.
+        if (wheel === 'following') release(0, 0);
+
+        wheel = 'idle';
+      }, WHEEL_END_MS);
+
+      // Inertia only ever slows the same way. A delta that grows, or turns, is the fingers again, whether a fresh swipe
+      // or one taken for released too soon; they take over from the landing.
+      const previous = recent.at(-1) ?? 0;
+      const grows = Math.abs(event.deltaX) > Math.abs(previous) * 1.15 && Math.abs(event.deltaX) >= MOMENTUM_MIN;
+      const turns = event.deltaX !== 0 && Math.sign(event.deltaX) !== Math.sign(previous);
+
+      if (wheel === 'coasting' && sideways && (grows || turns)) wheel = 'idle';
+
+      recent = [...(wheel === 'idle' ? [] : recent), event.deltaX].slice(-MOMENTUM_RUN);
+      times = [...(wheel === 'idle' ? [] : times), event.timeStamp].slice(-MOMENTUM_RUN);
+
+      if (wheel === 'coasting') return;
+
+      if (wheel === 'idle') {
+        wheel = 'following';
+        begin();
+      }
+
+      moveTo(position.current + event.deltaX / element.clientWidth);
+
+      const decay = inertiaDecay(recent);
+      if (decay === null) return;
+
+      // The fingers have lifted: what the inertia would still travel is a geometric series of its shrinking deltas, and
+      // its speed is the last delta over the time between events.
+      const delta = recent.at(-1)!;
+      const coast = (delta * decay) / (1 - decay) / element.clientWidth;
+      const interval = (times.at(-1)! - times[0]!) / (times.length - 1);
+      const spacing = Number.isFinite(interval) && interval > 0 ? Math.min(50, Math.max(8, interval)) : FRAME_MS;
+
+      release(delta / spacing / element.clientWidth, coast);
+      wheel = 'coasting';
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (drag || !event.isPrimary || !applies(event.target)) return;
+
+      // A mouse only drags the stage; elsewhere on the hero it selects text as usual.
+      const onStage = event.target instanceof Element && element.contains(event.target);
+      if (event.pointerType === 'mouse' && (event.button !== 0 || !onStage)) return;
+
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        swiping: false,
+        time: event.timeStamp,
+        velocity: 0,
+      };
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerId !== drag?.id) return;
+
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+
+      if (!drag.swiping) {
+        if (Math.hypot(dx, dy) < TOUCH_SLOP) return;
+
+        // A mostly vertical drag is a page scroll; let it go.
+        if (Math.abs(dy) >= Math.abs(dx)) {
+          drag = null;
+          return;
+        }
+
+        drag.swiping = true;
+        begin();
+      }
+
+      const previous = (startAt - position.current) * element.clientWidth;
+      const elapsed = Math.max(1, event.timeStamp - drag.time);
+
+      // Smoothed a little, so one uneven pointer event doesn't decide the release.
+      drag.velocity = drag.velocity * 0.3 + ((dx - previous) / elapsed) * 0.7;
+      drag.time = event.timeStamp;
+      moveTo(startAt - dx / element.clientWidth);
+    };
+
+    const onPointerEnd = (event: PointerEvent) => {
+      if (event.pointerId !== drag?.id) return;
+
+      if (drag.swiping) {
+        // Dragging right moves back through the looks; a pointer held still before release has no speed left.
+        const stale = event.timeStamp - drag.time > 100;
+        const velocity = stale ? 0 : -drag.velocity / element.clientWidth;
+
+        release(velocity, velocity * DRAG_COAST_MS);
+        // The click that ends a mouse drag must not also play or pause the video under it.
+        suppressClick = event.pointerType === 'mouse';
+      }
+
+      drag = null;
+    };
+
+    const onClick = (event: MouseEvent) => {
+      if (!suppressClick) return;
+
+      suppressClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    };
+
+    area.addEventListener('wheel', onWheel, { passive: false });
+    area.addEventListener('pointerdown', onPointerDown);
+    area.addEventListener('click', onClick, { capture: true });
+    addEventListener('pointermove', onPointerMove);
+    addEventListener('pointerup', onPointerEnd);
+    addEventListener('pointercancel', onPointerEnd);
+
+    return () => {
+      clearTimeout(wheelEnd);
+      area.removeEventListener('wheel', onWheel);
+      area.removeEventListener('pointerdown', onPointerDown);
+      area.removeEventListener('click', onClick, { capture: true });
+      removeEventListener('pointermove', onPointerMove);
+      removeEventListener('pointerup', onPointerEnd);
+      removeEventListener('pointercancel', onPointerEnd);
     };
   }, []);
 
@@ -410,17 +708,13 @@ export default function StoryPlayer({ poster }: { poster: string }) {
     return () => clearTimeout(timer);
   });
 
-  // Round the frame and the shared video to the look in view, using that skin's own radius.
-  useEffect(() => {
-    const look = root.current?.querySelectorAll('.story-look')[current];
-
-    if (look) root.current?.style.setProperty('--look-radius', getComputedStyle(look).borderRadius);
-  }, [current]);
-
   // Behind the breakdown, reset the looks to Default so the reader comes back to where the story starts.
   useEffect(() => {
     if (exploded && !wasExploded.current) {
-      const timer = setTimeout(() => scroller.current?.scrollTo({ left: 0, behavior: 'instant' }), RESET_MS);
+      const timer = setTimeout(() => {
+        cancelAnimationFrame(glide.current);
+        draw(0);
+      }, RESET_MS);
 
       wasExploded.current = true;
       return () => clearTimeout(timer);
@@ -519,6 +813,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
       className="story-player"
       data-exploded={exploded || undefined}
       data-scrolling={scrolling || undefined}
+      data-interacted={interacted || undefined}
     >
       <div className="story-frame">
         <div className="story-media">
@@ -540,11 +835,9 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         </div>
 
         <div
-          ref={scroller}
-          className="story-scroller"
+          ref={stage}
+          className="story-looks"
           inert={exploded}
-          // SAFETY: React's CSSProperties omits CSS custom properties; --count is the number of pages.
-          style={{ '--count': looks.length } as CSSProperties}
           onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
           onFocusCapture={() => setHeld(true)}
@@ -567,7 +860,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
                   <Skin className="story-look" />
                 </LookPlayer>
               </div>
-              {/* Named at both edges, so each side of a seam carries its own look's name. */}
+              {/* Named at both edges; only the one beside the seam shows, so each side of a seam carries its own look's name. */}
               <span className="story-page-label" data-edge="start" aria-hidden="true">
                 {name}
               </span>
@@ -606,9 +899,8 @@ export default function StoryPlayer({ poster }: { poster: string }) {
 
         <div className="story-controls">
           <p className="story-hint" aria-hidden="true">
-            <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M1 7h20M5 3 1 7l4 4M17 3l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {/* A hand that presses, drags sideways, and lifts, until the reader has swiped or picked a look. */}
+            <HandTapIcon className="story-hint-icon h-4.5 w-auto" />
             Swipe to change skin
           </p>
           <div className="story-pager" role="group" aria-label="Player looks">
