@@ -8,14 +8,14 @@ import { Pressable, type PressableStateCallbackType, StyleSheet, View } from 're
 import { Container, type ContainerProps, useContainerQuery } from '../player/container';
 import { usePlayer } from '../player/context';
 import { selectControls } from '../store/selectors';
-import { BottomSheet } from '../ui/bottom-sheet';
 import { BufferingIndicator } from '../ui/buffering-indicator';
 import { Controls } from '../ui/controls';
 import { InlineError } from '../ui/inline-error';
 import { PlayButton } from '../ui/play-button';
 import { Poster } from '../ui/poster';
 import { SeekButton } from '../ui/seek-button';
-import { SettingsSheetContent } from '../ui/settings-sheet-content';
+import { BottomSheet } from '../ui/settings/bottom-sheet';
+import { SettingsSheetContent } from '../ui/settings/settings-sheet-content';
 import { ThemeScope, useTheme } from '../ui/theme/theme';
 import { Time } from '../ui/time';
 import { TimeSlider } from '../ui/time-slider';
