@@ -43,6 +43,7 @@ internal enum class PlayerEventType(val jsName: String) {
   SEEKING("seeking"),
   SEEKED("seeked"),
   CONTENTDATACHANGE("contentdatachange"),
+  AUDIOTRACKCHANGE("audiotrackchange"),
   VIDEORENDITIONCHANGE("videorenditionchange"),
   VIDEORENDITIONACTIVECHANGE("videorenditionactivechange"),
 }
@@ -55,6 +56,17 @@ internal data class PlayerError(val code: Int, val message: String)
 
 /** Mirrors `PlayerContentData`; a key is null unless the content supplies it. */
 internal data class PlayerContentData(val title: String? = null, val poster: String? = null)
+
+/** Mirrors `PlayerAudioTrack`. */
+internal data class PlayerAudioTrack(
+  val id: String,
+  /** An `AudioTrack.kind`. */
+  val kind: String,
+  val label: String,
+  /** BCP 47, or empty. */
+  val language: String,
+  val enabled: Boolean,
+)
 
 /** Mirrors `PlayerVideoRendition`; a dimension, rate or codec is null unless the manifest declares it. */
 internal data class PlayerVideoRendition(
@@ -154,6 +166,10 @@ internal class PlayerEngine(
   private var bufferedPositionMs = 0L
   private var hasContentData = false
 
+  // The group behind each entry of `audioTracks`, in the same order, so a
+  // selection by index can name the group to switch to. Main thread.
+  private var audioTrackGroups: List<Tracks.Group> = emptyList()
+
   // The track behind each entry of `videoRenditions`, in the same order, so a
   // selection by index can name the track to pin. Main thread.
   private var renditionTracks: List<Pair<TrackGroup, Int>> = emptyList()
@@ -252,6 +268,7 @@ internal class PlayerEngine(
 
         // Also follows a selection: an override reselects tracks.
         override fun onTracksChanged(tracks: Tracks) {
+          syncAudioTracks()
           syncVideoRenditions()
         }
       }
@@ -319,6 +336,32 @@ internal class PlayerEngine(
     onMain { exo.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
   }
 
+  // Switches audio to the group at `index`, letting the player adapt within it.
+  // The snapshot's `enabled` flags change at once.
+  fun selectAudioTrack(index: Int) {
+    var accepted = false
+
+    updatePlayerState {
+      if (index !in it.audioTracks.indices) return@updatePlayerState it
+
+      accepted = true
+      it.copy(audioTracks = it.audioTracks.mapIndexed { i, track -> track.copy(enabled = i == index) })
+    }
+
+    if (!accepted) return
+
+    onMain {
+      val group = audioTrackGroups.getOrNull(index) ?: return@onMain
+      val supported = (0 until group.length).filter(group::isTrackSupported)
+
+      exo.trackSelectionParameters =
+        exo.trackSelectionParameters
+          .buildUpon()
+          .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, supported))
+          .build()
+    }
+  }
+
   // Pinning a rendition overrides adaptive selection for video; `-1` clears the
   // override. The snapshot's `selected` flags change at once, `active` once
   // the decoder switches.
@@ -366,7 +409,13 @@ internal class PlayerEngine(
 
     // A new source starts adaptive; an override would pin a track that no
     // longer exists.
-    exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO).build()
+    exo.trackSelectionParameters =
+      exo.trackSelectionParameters
+        .buildUpon()
+        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+        .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+        .build()
+    audioTrackGroups = emptyList()
     renditionTracks = emptyList()
 
     this.source = source
@@ -562,6 +611,35 @@ internal class PlayerEngine(
     emit(PlayerEventType.CONTENTDATACHANGE)
   }
 
+  // Reads the audio track groups the player can play, one track each, marking
+  // the one selected. Emits `audiotrackchange` when either changed.
+  private fun syncAudioTracks() {
+    val groups = exo.currentTracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO && it.isSupported }
+    val next =
+      groups.mapIndexed { index, group ->
+        val format = group.getTrackFormat(0)
+
+        PlayerAudioTrack(
+          id = format.id ?: index.toString(),
+          kind = audioTrackKind(format),
+          label = format.label.orEmpty(),
+          language = format.language?.takeIf { it != C.LANGUAGE_UNDETERMINED }.orEmpty(),
+          enabled = group.isSelected,
+        )
+      }
+    var changed = false
+
+    audioTrackGroups = groups
+    updateForSource {
+      if (it.audioTracks == next) return@updateForSource it
+
+      changed = true
+      it.copy(audioTracks = next)
+    }
+
+    if (changed) emit(PlayerEventType.AUDIOTRACKCHANGE)
+  }
+
   // Reads the video tracks the player can play, marking the pinned one and the
   // one reaching the decoder. Emits `videorenditionchange` when the list or
   // the pin changed and `videorenditionactivechange` when the active one did.
@@ -701,4 +779,14 @@ private fun isSameRendition(track: Format, playing: Format): Boolean =
     track.id == playing.id
   } else {
     track.width == playing.width && track.height == playing.height && track.bitrate == playing.bitrate
+  }
+
+// The `AudioTrack.kind` closest to what the manifest declares about the track.
+private fun audioTrackKind(format: Format): String =
+  when {
+    format.roleFlags and C.ROLE_FLAG_DESCRIBES_VIDEO != 0 -> "descriptions"
+    format.roleFlags and C.ROLE_FLAG_COMMENTARY != 0 -> "commentary"
+    format.roleFlags and C.ROLE_FLAG_DUB != 0 -> "translation"
+    format.roleFlags and C.ROLE_FLAG_MAIN != 0 || format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0 -> "main"
+    else -> "alternative"
   }

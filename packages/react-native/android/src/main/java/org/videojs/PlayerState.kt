@@ -21,6 +21,8 @@ internal data class PlayerState(
   val readyState: Int = 0,
   val playbackRate: Double = 1.0,
   val contentData: PlayerContentData = PlayerContentData(),
+  /** In track order; a media element's `audioTracks`. */
+  val audioTracks: List<PlayerAudioTrack> = emptyList(),
   /** In track order; a media element's `videoRenditions`. */
   val videoRenditions: List<PlayerVideoRendition> = emptyList(),
 )

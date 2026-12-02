@@ -1,4 +1,5 @@
 import {
+  audioTrackFeature,
   bufferFeature,
   errorFeature,
   metadataFeature,
@@ -25,6 +26,7 @@ export type NativeVideoFeatures = [
   typeof metadataFeature,
   typeof playbackRateFeature,
   typeof qualityFeature,
+  typeof audioTrackFeature,
   typeof nativeControlsFeature,
 ];
 
@@ -41,6 +43,7 @@ export const nativeVideoFeatures: NativeVideoFeatures = [
   metadataFeature,
   playbackRateFeature,
   qualityFeature,
+  audioTrackFeature,
   nativeControlsFeature,
 ];
 
