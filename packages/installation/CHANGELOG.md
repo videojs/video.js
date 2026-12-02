@@ -1,5 +1,108 @@
 # Changelog
 
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/installation@10.7.0...@videojs/installation@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/installation:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.7.1
+  * devDependencies
+    * @videojs/media bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.6.0...@videojs/installation@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/installation:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.7.0
+  * devDependencies
+    * @videojs/media bumped to 10.7.0
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.5.0...@videojs/installation@10.6.0) (2026-11-20)
+
+
+### Features
+
+* **hyperframes-video:** add hyperframes composition media ([#9719](https://github.com/videojs/video.js/issues/9719)) ([67c4834](https://github.com/videojs/video.js/commit/67c48344f4f7f5de9cb79fd368b9d0de0fe348a6))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.6.0
+  * devDependencies
+    * @videojs/media bumped to 10.6.0
+
+## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.4.0...@videojs/installation@10.5.0) (2026-11-16)
+
+
+### Features
+
+* add LazyVideo and LazyAudio ([#9583](https://github.com/videojs/video.js/issues/9583)) ([536dde0](https://github.com/videojs/video.js/commit/536dde05e6e9e32ccb183d796fdd65cb1e8a7c36))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.5.0
+  * devDependencies
+    * @videojs/media bumped to 10.5.0
+
+## [10.4.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.3.0...@videojs/installation@10.4.0) (2026-11-13)
+
+
+### Features
+
+* **site:** try controls and accent color on the installation preview ([#9710](https://github.com/videojs/video.js/issues/9710)) ([f7f074e](https://github.com/videojs/video.js/commit/f7f074e2bbe446b031dce7beeeabd929e23591ea))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.4.0
+  * devDependencies
+    * @videojs/media bumped to 10.4.0
+
+## [10.3.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.2.0...@videojs/installation@10.3.0) (2026-11-03)
+
+
+### Features
+
+* Dailymotion video provider ([#9512](https://github.com/videojs/video.js/issues/9512)) ([6f24264](https://github.com/videojs/video.js/commit/6f24264951e8f9d5489cccfc9de6609e6a72bef3))
+* **mixcloud-audio:** add the Mixcloud audio provider ([#9649](https://github.com/videojs/video.js/issues/9649)) ([f1b1354](https://github.com/videojs/video.js/commit/f1b135497252fa5b276688bfe9dfec403f77345b))
+* SoundCloud Audio provider ([#9524](https://github.com/videojs/video.js/issues/9524)) ([fdeaafa](https://github.com/videojs/video.js/commit/fdeaafa85855c5b65782aa2afe6b320ddec6bc92))
+
+
+### Bug Fixes
+
+* **installation:** pass Mux URLs to React Mux media as a structured source ([#9605](https://github.com/videojs/video.js/issues/9605)) ([2e0db03](https://github.com/videojs/video.js/commit/2e0db0348c13b42207032b7724046fa97dfc6974))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.3.0
+  * devDependencies
+    * @videojs/media bumped to 10.3.0
+
 ## [10.2.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.1.0...@videojs/installation@10.2.0) (2026-10-22)
 
 

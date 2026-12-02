@@ -1,6 +1,6 @@
 {
   "name": "@videojs/store",
-  "version": "10.2.0",
+  "version": "10.7.1",
   "description": "Reactive state management for external systems.",
   "keywords": [
     "media",
@@ -51,8 +51,7 @@
     "clean": "rimraf --glob dist types '*.tsbuildinfo'"
   },
   "dependencies": {
-    "@videojs/utils": "workspace:*",
-    "react-compiler-runtime": "^1.0.0"
+    "@videojs/utils": "workspace:*"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

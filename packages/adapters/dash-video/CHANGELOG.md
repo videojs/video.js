@@ -1,5 +1,100 @@
 # Changelog
 
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.7.0...@videojs/dash-video@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/dash-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.6.0...@videojs/dash-video@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/dash-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.5.0...@videojs/dash-video@10.6.0) (2026-11-20)
+
+
+### Bug Fixes
+
+* **dash-video:** clear the source before detaching so dash.js unbinds from the element ([#9814](https://github.com/videojs/video.js/issues/9814)) ([93b5443](https://github.com/videojs/video.js/commit/93b5443c66204384daf4bfd9c4bff6112f51cc9e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.6.0
+    * @videojs/utils bumped to 10.6.0
+
+## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.4.0...@videojs/dash-video@10.5.0) (2026-11-16)
+
+
+### Miscellaneous Chores
+
+* **@videojs/dash-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.5.0
+    * @videojs/utils bumped to 10.5.0
+
+## [10.4.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.3.0...@videojs/dash-video@10.4.0) (2026-11-13)
+
+
+### Miscellaneous Chores
+
+* **@videojs/dash-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.4.0
+    * @videojs/utils bumped to 10.4.0
+
+## [10.3.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.2.0...@videojs/dash-video@10.3.0) (2026-11-03)
+
+
+### Features
+
+* **mux-data:** report framework and engine in the player software name ([#9577](https://github.com/videojs/video.js/issues/9577)) ([d84b573](https://github.com/videojs/video.js/commit/d84b573df447824aded5590b255bcc70e372472a))
+
+
+### Bug Fixes
+
+* **dash-video:** detach the dash.js view once on destroy ([#9653](https://github.com/videojs/video.js/issues/9653)) ([b81fed3](https://github.com/videojs/video.js/commit/b81fed31c238d652e5a37212411a05a73d5cc64a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.3.0
+    * @videojs/utils bumped to 10.3.0
+
 ## [10.2.0](https://github.com/videojs/video.js/compare/@videojs/dash-video@10.1.0...@videojs/dash-video@10.2.0) (2026-10-22)
 
 

@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 
 import { useOptionalContainer, useOptionalPlayer } from '../../player/context';
 import { useOptionalPopupGroup } from '../../player/popup-group-context';
-import { useDestroy } from '../../utils/use-destroy';
+import { useInstance } from '../../utils/use-instance';
 import { useLatestRef } from '../../utils/use-latest-ref';
 import { useSafeId } from '../../utils/use-safe-id';
 import { useOptionalControlsContext } from '../controls/context';
@@ -40,6 +40,9 @@ export function MenuRoot({
   children,
   ...coreProps
 }: MenuRootProps): ReactNode {
+  // React Compiler cannot track state read through the mutable core instance.
+  'use no memo';
+
   // Detect if we are nested inside a parent Menu.Content — if so, operate as
   // a submenu: no popover positioning, Trigger acts as a parent item.
   const parentMenu = useOptionalMenuContext();
@@ -65,7 +68,7 @@ export function MenuRoot({
   const popupGroupRef = useLatestRef(popupGroup);
   const isSubmenuRef = useLatestRef(isSubmenu);
 
-  const [menu] = useState(() => {
+  const menu = useInstance(() => {
     const instance = createMenu({
       transition: createTransition(),
       onOpenChange(nextOpen, details) {
@@ -100,8 +103,6 @@ export function MenuRoot({
     menu.close('imperative-action');
   }, [controls?.state.visible, isSubmenu, menu]);
 
-  useDestroy(menu);
-
   const input = useSnapshot(menu.input);
 
   useEffect(() => {
@@ -134,7 +135,7 @@ export function MenuRoot({
       return next;
     });
   }, []);
-  const optionState = useMemo(() => resolveMenuOptionState(optionStates.values()), [optionStates]);
+  const optionState = useResolvedOptionState(optionStates);
   const setParentOptionState = parentMenu?.setOptionState;
 
   useEffect(() => {
@@ -189,6 +190,17 @@ function isSameOptionState(a: MenuOptionState | undefined, b: MenuOptionState): 
   return (
     a?.value === b.value && a.disabled === b.disabled && a.hidden === b.hidden && a.availability === b.availability
   );
+}
+
+/** Resolves child option states, keeping one identity for equal results so republishing to a parent menu cannot loop. */
+function useResolvedOptionState(states: ReadonlyMap<symbol, MenuOptionState>): MenuOptionState | null {
+  const resolved = useMemo(() => resolveMenuOptionState(states.values()), [states]);
+  const [stable, setStable] = useState(resolved);
+  const isSame = stable && resolved ? isSameOptionState(stable, resolved) : stable === resolved;
+
+  if (!isSame) setStable(resolved);
+
+  return stable;
 }
 
 export namespace MenuRoot {

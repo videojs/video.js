@@ -28,6 +28,15 @@ export const vars = {
     kind: 'public',
     description: 'Outer player border radius.',
   },
+  '--media-controls-before-start': {
+    kind: 'public',
+    description:
+      'Visibility of the video skin controls before playback starts. Defaults to `hidden`, leaving only the centre play button; set `visible` to show the controls.',
+  },
+  '--media-focus-ring-color': {
+    kind: 'public',
+    description: 'Focus ring color for the player container, independent of the control focus rings.',
+  },
   '--media-font-family': {
     kind: 'public',
     description: 'Font family used by the player interface.',
@@ -64,6 +73,10 @@ export const vars = {
   '--media-controls-radius': {
     kind: 'internal',
     description: 'Theme corner radius of the controls surface.',
+  },
+  '--media-audio-controls-inset': {
+    kind: 'internal',
+    description: 'Audio control bar padding, also read by the audio error dialog to leave the bar out.',
   },
   '--media-control-corner-shape': {
     kind: 'internal',
@@ -120,6 +133,10 @@ export const vars = {
   '--media-border': {
     kind: 'internal',
     description: 'Scoped border color.',
+  },
+  '--media-container-ring': {
+    kind: 'internal',
+    description: 'Container focus-ring fallback for themes that inset the ring over the media.',
   },
   '--media-ring': {
     kind: 'internal',
@@ -237,9 +254,21 @@ export const vars = {
     kind: 'internal',
     description: 'Theme gradient painted behind the bottom of the video controls.',
   },
+  '--media-center-play-started-opacity': {
+    kind: 'internal',
+    description: 'Opacity of the Neutral centre play button after playback starts. Defaults to `0`.',
+  },
+  '--media-center-play-started-pointer-events': {
+    kind: 'internal',
+    description: 'Pointer events of the Neutral centre play button after playback starts. Defaults to `none`.',
+  },
   '--media-controls-gradient-height': {
     kind: 'internal',
-    description: 'Height of the top and bottom video controls gradients.',
+    description: 'Height of the top video controls gradient.',
+  },
+  '--media-controls-bottom-gradient-height': {
+    kind: 'internal',
+    description: 'Height of the bottom video controls gradient.',
   },
   '--media-controls-top-gradient': {
     kind: 'internal',
@@ -456,6 +485,10 @@ export const vars = {
   '--media-slider-chapter-start': {
     kind: 'runtime',
     description: 'Chapter start percentage published by Time Slider and consumed by the Skin.',
+  },
+  '--media-playback-rate-length': {
+    kind: 'runtime',
+    description: 'Characters in the current playback rate, published by PlaybackRateButton and consumed by the Skin.',
   },
   '--media-slider-fill': {
     kind: 'runtime',

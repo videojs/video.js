@@ -243,6 +243,24 @@
  */
 .story-player {
   --frame-radius: var(--look-radius, var(--story-radius));
+  /*
+   * The hero is about how each skin's controls look, and the breakdown labels them, so the controls show before
+   * playback starts rather than leaving only the centre play button.
+   */
+  --media-controls-before-start: visible;
+}
+
+/*
+ * That setting makes the bars visible in their own right, which would show them through the hidden looks behind the
+ * breakdown, so the looks drop it once the breakdown takes over.
+ */
+.story-player[data-exploded] .story-looks {
+  --media-controls-before-start: hidden;
+}
+
+/* With the control bar showing from the start, the skins' centre play and seek buttons would only crowd the video. */
+.story-player .video-controls-center {
+  display: none;
 }
 
 .story-player[data-exploded] {

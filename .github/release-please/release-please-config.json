@@ -14,11 +14,14 @@
         "@videojs/cdn",
         "@videojs/cli",
         "@videojs/cloudflare-video",
+        "@videojs/dailymotion-video",
         "@videojs/core",
         "@videojs/dash-video",
         "@videojs/element",
+        "@videojs/google-analytics",
         "@videojs/google-cast",
         "@videojs/hlsjs-video",
+        "@videojs/hyperframes-video",
         "@videojs/html",
         "@videojs/icons",
         "@videojs/installation",
@@ -29,6 +32,7 @@
         "@videojs/native-hls-video",
         "@videojs/playerjs-video",
         "@videojs/react",
+        "@videojs/react-native",
         "@videojs/shaka-video",
         "@videojs/skins",
         "@videojs/spf",
@@ -56,6 +60,9 @@
     "packages/adapters/cloudflare-video": {
       "component": "@videojs/cloudflare-video"
     },
+    "packages/adapters/dailymotion-video": {
+      "component": "@videojs/dailymotion-video"
+    },
     "packages/core": {
       "component": "@videojs/core"
     },
@@ -64,6 +71,9 @@
     },
     "packages/element": {
       "component": "@videojs/element"
+    },
+    "packages/extensions/google-analytics": {
+      "component": "@videojs/google-analytics"
     },
     "packages/extensions/google-cast": {
       "component": "@videojs/google-cast"
@@ -98,6 +108,12 @@
     "packages/react": {
       "component": "@videojs/react"
     },
+    "packages/react-native": {
+      "component": "@videojs/react-native",
+      "prerelease": true,
+      "prerelease-type": "rc",
+      "versioning": "prerelease"
+    },
     "packages/adapters/shaka-video": {
       "component": "@videojs/shaka-video"
     },
@@ -115,6 +131,9 @@
     },
     "packages/adapters/spotify-audio": {
       "component": "@videojs/spotify-audio"
+    },
+    "packages/adapters/hyperframes-video": {
+      "component": "@videojs/hyperframes-video"
     },
     "packages/adapters/playerjs-video": {
       "component": "@videojs/playerjs-video"

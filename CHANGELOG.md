@@ -2,6 +2,226 @@
 
 All notable changes to this project will be documented in this file.
 
+## [@videojs/core@10.7.1] - 2026-11-30
+
+### 🐛 Bug Fixes
+- *(react)* Stop menu option-state update loop under React 18 StrictMode ([#9845](https://github.com/videojs/video.js/pull/9845)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- Prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/pull/9792)) by [@KemalG-u](https://github.com/KemalG-u)
+- *(skin)* Stretch iframe embeds in registry skins ([#9858](https://github.com/videojs/video.js/pull/9858)) by [@javierarams](https://github.com/javierarams)
+- *(react)* Skip media prop writes during server render ([#9872](https://github.com/videojs/video.js/pull/9872)) by [@luwes](https://github.com/luwes)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.7.0 ([#9849](https://github.com/videojs/video.js/pull/9849)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+
+### New Contributors
+* @KemalG-u made their first contribution in [#9792](https://github.com/videojs/video.js/pull/9792)
+
+## [@videojs/core@10.7.0] - 2026-11-25
+
+### 🚀 Features
+- *(core)* Add auto orientation lock type ([#9806](https://github.com/videojs/video.js/pull/9806)) by [@Codinplus31](https://github.com/Codinplus31)
+
+### 🐛 Bug Fixes
+- *(site)* Resolve framework-agnostic docs links in the anchor check ([#9837](https://github.com/videojs/video.js/pull/9837)) by [@sampotts](https://github.com/sampotts)
+- *(skin)* Make the player focus ring visible on light pages ([#9838](https://github.com/videojs/video.js/pull/9838)) by [@sampotts](https://github.com/sampotts)
+- *(cdn)* Register the i18n provider in every skin bundle ([#9839](https://github.com/videojs/video.js/pull/9839)) by [@javierarams](https://github.com/javierarams)
+- *(core)* Open hover popovers from trackpad and pencil on touch-first devices ([#9832](https://github.com/videojs/video.js/pull/9832)) by [@decepulis](https://github.com/decepulis)
+- *(cdn)* Include chunks reached only by dynamic import in the archive ([#9844](https://github.com/videojs/video.js/pull/9844)) by [@javierarams](https://github.com/javierarams)
+- *(skin)* Match centre seek buttons to the play button on touch ([#9842](https://github.com/videojs/video.js/pull/9842)) by [@sampotts](https://github.com/sampotts)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.6.0 ([#9829](https://github.com/videojs/video.js/pull/9829)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+
+### New Contributors
+* @Codinplus31 made their first contribution in [#9806](https://github.com/videojs/video.js/pull/9806)
+
+## [@videojs/core@10.6.0] - 2026-11-20
+
+### 🚀 Features
+- *(spf)* Play live streams on the audio engines ([#9779](https://github.com/videojs/video.js/pull/9779)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- Add quality and audio track selection to live video ([#9798](https://github.com/videojs/video.js/pull/9798)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(hyperframes-video)* Add hyperframes composition media ([#9719](https://github.com/videojs/video.js/pull/9719)) by [@luwes](https://github.com/luwes)
+
+### 🐛 Bug Fixes
+- *(spf)* Fail the source when its manifest does not load ([#9776](https://github.com/videojs/video.js/pull/9776)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(hlsjs-video)* Surface fatal errors raised while media is attaching ([#9729](https://github.com/videojs/video.js/pull/9729)) by [@siam923](https://github.com/siam923)
+- *(spf)* Surface metadata before play for tracks without an init segment ([#9778](https://github.com/videojs/video.js/pull/9778)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(core)* Position popovers manually under a transformed ancestor ([#9762](https://github.com/videojs/video.js/pull/9762)) by [@vladosskins178](https://github.com/vladosskins178)
+- *(ci)* Gate agent workflows against untrusted issue content ([#9801](https://github.com/videojs/video.js/pull/9801)) by [@luwes](https://github.com/luwes)
+- *(spf)* Load the previous segment when a seek lands before a segment's first frame, and stop shifting MPEG-TS off the playlist ([#9774](https://github.com/videojs/video.js/pull/9774)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(google-cast)* Detect separate hls audio segment formats when casting ([#9788](https://github.com/videojs/video.js/pull/9788)) by [@luwes](https://github.com/luwes)
+- *(google-cast)* Keep receiver text tracks in sync with sidecar tracks ([#9789](https://github.com/videojs/video.js/pull/9789)) by [@luwes](https://github.com/luwes)
+- *(google-cast)* Disable DRM casts to the default receiver and document DRM casting ([#9794](https://github.com/videojs/video.js/pull/9794)) by [@luwes](https://github.com/luwes)
+- *(html,react)* Add explicit exports for nested public subpaths ([#9804](https://github.com/videojs/video.js/pull/9804)) by [@luwes](https://github.com/luwes)
+- *(google-cast)* Keep text track listeners on the list they were added to ([#9807](https://github.com/videojs/video.js/pull/9807)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(site)* Shorten redirect chains and fix 404s that Search Console reports ([#9647](https://github.com/videojs/video.js/pull/9647)) by [@decepulis](https://github.com/decepulis)
+- *(store)* Stop installing react into plain html projects ([#9819](https://github.com/videojs/video.js/pull/9819)) by [@luwes](https://github.com/luwes)
+- *(dash-video)* Clear the source before detaching so dash.js unbinds from the element ([#9814](https://github.com/videojs/video.js/pull/9814)) by [@luwes](https://github.com/luwes)
+- *(google-cast)* Unload the receiver when the source is cleared ([#9726](https://github.com/videojs/video.js/pull/9726)) by [@SrkianFardin25](https://github.com/SrkianFardin25)
+- *(html)* Make iframe embeds fill the player ([#9821](https://github.com/videojs/video.js/pull/9821)) by [@sampotts](https://github.com/sampotts)
+
+### 🚜 Refactor
+- *(google-cast)* Trim the extension and let providers listen to the cast context ([#9791](https://github.com/videojs/video.js/pull/9791)) by [@luwes](https://github.com/luwes)
+
+### 📚 Documentation
+- *(spf)* Correct what Mux packages as MPEG-TS and what live TS covers ([#9777](https://github.com/videojs/video.js/pull/9777)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(site)* Add changelog prose for 10.5.0 ([#9781](https://github.com/videojs/video.js/pull/9781)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- *(site)* Document Mux media playback engines ([#9787](https://github.com/videojs/video.js/pull/9787)) by [@decepulis](https://github.com/decepulis)
+
+### 🧪 Testing
+- *(test)* Cover source churn, unmounting, and remounting against real engines ([#9815](https://github.com/videojs/video.js/pull/9815)) by [@luwes](https://github.com/luwes)
+
+### New Contributors
+* @SrkianFardin25 made their first contribution in [#9726](https://github.com/videojs/video.js/pull/9726)
+* @vladosskins178 made their first contribution in [#9762](https://github.com/videojs/video.js/pull/9762)
+* @siam923 made their first contribution in [#9729](https://github.com/videojs/video.js/pull/9729)
+
+## [@videojs/core@10.5.0] - 2026-11-16
+
+### 🚀 Features
+- *(spf)* Play Mux's MPEG-TS renditions through opt-in transmux engines ([#9554](https://github.com/videojs/video.js/pull/9554)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- Add LazyVideo and LazyAudio ([#9583](https://github.com/videojs/video.js/pull/9583)) by [@luwes](https://github.com/luwes)
+- *(html)* Support metadata-* attributes on analytics extensions ([#9756](https://github.com/videojs/video.js/pull/9756)) by [@GiriAakula](https://github.com/GiriAakula)
+- *(react-native)* Add w3c-compatible APIs for seeking, errors, seekable, readyState, currentTime, and others ([#9741](https://github.com/videojs/video.js/pull/9741)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* React-native package uses the core playback feature ([#9743](https://github.com/videojs/video.js/pull/9743)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* React Native uses errorFeature, bufferFeature, timeFeature, metadaFeature, playbackRateFeature ([#9744](https://github.com/videojs/video.js/pull/9744)) by [@daytime-em](https://github.com/daytime-em)
+
+### 🐛 Bug Fixes
+- *(spf)* Remove stale audio on track switches, including same-language tracks ([#9730](https://github.com/videojs/video.js/pull/9730)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(react)* Recreate instances destroyed while an activity is hidden ([#9768](https://github.com/videojs/video.js/pull/9768)) by [@mihar-22](https://github.com/mihar-22)
+- *(utils)* Find track elements through media adapters ([#9765](https://github.com/videojs/video.js/pull/9765)) by [@pjborowiecki](https://github.com/pjborowiecki)
+
+### 💼 Other
+- *(hlsjs-video)* Bump hls.js to 1.7.4 ([#9751](https://github.com/videojs/video.js/pull/9751)) by [@spuppo-mux](https://github.com/spuppo-mux)
+
+### 🚜 Refactor
+- *(hlsjs-video)* Keep hls.js text tracks per source ([#9750](https://github.com/videojs/video.js/pull/9750)) by [@spuppo-mux](https://github.com/spuppo-mux)
+
+### 📚 Documentation
+- *(site)* Update migration guides for timed metadata ([#9754](https://github.com/videojs/video.js/pull/9754)) by [@decepulis](https://github.com/decepulis)
+- *(site)* Add changelog prose for 10.4.0 ([#9753](https://github.com/videojs/video.js/pull/9753)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+
+### ⚙️ Miscellaneous Tasks
+- *(react-native)* Translate VideoJSEngine and VideoJSPlayerRegistry to Swift ([#9740](https://github.com/videojs/video.js/pull/9740)) by [@daytime-em](https://github.com/daytime-em)
+
+### New Contributors
+* @pjborowiecki made their first contribution in [#9765](https://github.com/videojs/video.js/pull/9765)
+
+## [@videojs/core@10.4.0] - 2026-11-13
+
+### 🚀 Features
+- *(media)* Add data cues and cue values to the text-track contract ([#9610](https://github.com/videojs/video.js/pull/9610)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Add a text cues feature ([#9611](https://github.com/videojs/video.js/pull/9611)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Add typed text track definitions ([#9612](https://github.com/videojs/video.js/pull/9612)) by [@mihar-22](https://github.com/mihar-22)
+- *(react)* Add text track hooks ([#9613](https://github.com/videojs/video.js/pull/9613)) by [@mihar-22](https://github.com/mihar-22)
+- *(skins)* Disambiguate subs with same name ([#9703](https://github.com/videojs/video.js/pull/9703)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(core)* Let apps add text tracks to the player ([#9614](https://github.com/videojs/video.js/pull/9614)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Load app text tracks from a src ([#9615](https://github.com/videojs/video.js/pull/9615)) by [@mihar-22](https://github.com/mihar-22)
+- *(media)* Add removable text tracks for DOM media ([#9616](https://github.com/videojs/video.js/pull/9616)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Copy app captions into the media ([#9617](https://github.com/videojs/video.js/pull/9617)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Add time slider markers ([#9618](https://github.com/videojs/video.js/pull/9618)) by [@mihar-22](https://github.com/mihar-22)
+- *(html)* Align background-video and hls-background-video ([#9735](https://github.com/videojs/video.js/pull/9735)) by [@luwes](https://github.com/luwes)
+- *(skin)* Show only a centre play button until playback starts ([#9696](https://github.com/videojs/video.js/pull/9696)) by [@sampotts](https://github.com/sampotts)
+- *(skin)* Rework video controls for small players ([#9702](https://github.com/videojs/video.js/pull/9702)) by [@sampotts](https://github.com/sampotts)
+- *(site)* Try controls and accent color on the installation preview ([#9710](https://github.com/videojs/video.js/pull/9710)) by [@sampotts](https://github.com/sampotts)
+
+### 🐛 Bug Fixes
+- *(skin)* Restore older browser support in the compat skin ([#9699](https://github.com/videojs/video.js/pull/9699)) by [@sampotts](https://github.com/sampotts)
+- *(site)* Opt light theme out of browser auto-darkening ([#9695](https://github.com/videojs/video.js/pull/9695)) by [@decepulis](https://github.com/decepulis)
+- *(react)* Apply media prop updates when the render commits ([#9673](https://github.com/videojs/video.js/pull/9673)) by [@ump45nose](https://github.com/ump45nose)
+- *(media)* Recognize empty placeholders from another package copy ([#9667](https://github.com/videojs/video.js/pull/9667)) by [@mossaddique](https://github.com/mossaddique)
+
+### 💼 Other
+- React Native player POC, rebased on main with iOS 27 toolchain fixes ([#9551](https://github.com/videojs/video.js/pull/9551)) by [@cjpillsbury](https://github.com/cjpillsbury)
+
+### 🚜 Refactor
+- *(core)* Share platform-neutral player features across platforms ([#9686](https://github.com/videojs/video.js/pull/9686)) by [@daytime-em](https://github.com/daytime-em)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.3.0 ([#9697](https://github.com/videojs/video.js/pull/9697)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- *(site)* Update the privacy notice from the latest legal draft ([#9689](https://github.com/videojs/video.js/pull/9689)) by [@heff](https://github.com/heff)
+- *(spf)* Generate a Markdown API reference from behavior and field JSDoc ([#9396](https://github.com/videojs/video.js/pull/9396)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(site)* Align media component reference pages ([#9694](https://github.com/videojs/video.js/pull/9694)) by [@luwes](https://github.com/luwes)
+- *(site)* Add the video.js documentary blog post ([#9733](https://github.com/videojs/video.js/pull/9733)) by [@heff](https://github.com/heff)
+- *(site)* Add timed metadata guide and references ([#9619](https://github.com/videojs/video.js/pull/9619)) by [@mihar-22](https://github.com/mihar-22)
+- *(site)* Link skin reference pages from choose a skin table ([#9749](https://github.com/videojs/video.js/pull/9749)) by [@decepulis](https://github.com/decepulis)
+
+### ⚙️ Miscellaneous Tasks
+- *(ci)* Stop changelog-prose relay from cancelling itself ([#9698](https://github.com/videojs/video.js/pull/9698)) by [@luwes](https://github.com/luwes)
+- *(ci)* Fix failing typecheck  ([#9706](https://github.com/videojs/video.js/pull/9706)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(sandbox)* Set controls on skinless mode ([#9693](https://github.com/videojs/video.js/pull/9693)) by [@spuppo-mux](https://github.com/spuppo-mux)
+
+### New Contributors
+* @ump45nose made their first contribution in [#9673](https://github.com/videojs/video.js/pull/9673)
+* @daytime-em made their first contribution in [#9686](https://github.com/videojs/video.js/pull/9686)
+
+## [@videojs/core@10.3.0] - 2026-11-04
+
+### 🚀 Features
+- *(mux-data)* Report framework and engine in the player software name ([#9577](https://github.com/videojs/video.js/pull/9577)) by [@luwes](https://github.com/luwes)
+- *(core)* Hide playback rate controls when the media has no playback rate ([#9603](https://github.com/videojs/video.js/pull/9603)) by [@luwes](https://github.com/luwes)
+- *(core)* Show a pending autoplay as starting playback ([#9609](https://github.com/videojs/video.js/pull/9609)) by [@luwes](https://github.com/luwes)
+- *(mixcloud-audio)* Add the Mixcloud audio provider ([#9649](https://github.com/videojs/video.js/pull/9649)) by [@javierarams](https://github.com/javierarams)
+- *(packages)* Configure playback rates on the player ([#9533](https://github.com/videojs/video.js/pull/9533)) by [@sampotts](https://github.com/sampotts)
+- Dailymotion video provider ([#9512](https://github.com/videojs/video.js/pull/9512)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(skin)* Deepen the video scrims for legibility over light video ([#9675](https://github.com/videojs/video.js/pull/9675)) by [@sampotts](https://github.com/sampotts)
+- *(skin)* Fade and scale the compat dialog in and out ([#9664](https://github.com/videojs/video.js/pull/9664)) by [@sampotts](https://github.com/sampotts)
+- *(site)* Add a press page with logo downloads ([#9680](https://github.com/videojs/video.js/pull/9680)) by [@heff](https://github.com/heff)
+- *(google-analytics)* Implement Google Analytics 4 extension and docs ([#9563](https://github.com/videojs/video.js/pull/9563)) by [@GiriAakula](https://github.com/GiriAakula)
+
+### 🐛 Bug Fixes
+- *(site)* Report the deployed branch in the sandbox copy-report on vercel ([#9550](https://github.com/videojs/video.js/pull/9550)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(mux-data)* Monitor the HLS background video ([#9581](https://github.com/videojs/video.js/pull/9581)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(spf)* Resolve a relative source URL in the HLS adapters ([#9587](https://github.com/videojs/video.js/pull/9587)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(react)* Leave pointer events to the skin over chromeless embeds ([#9601](https://github.com/videojs/video.js/pull/9601)) by [@luwes](https://github.com/luwes)
+- *(core)* Keep embeds from taking a volume the browser locks ([#9602](https://github.com/videojs/video.js/pull/9602)) by [@luwes](https://github.com/luwes)
+- *(installation)* Pass Mux URLs to React Mux media as a structured source ([#9605](https://github.com/videojs/video.js/pull/9605)) by [@decepulis](https://github.com/decepulis)
+- *(skin)* Lighten the video controls backdrop ([#9585](https://github.com/videojs/video.js/pull/9585)) by [@sampotts](https://github.com/sampotts)
+- *(html)* Keep the playback rate menu trigger visible once rates are available ([#9624](https://github.com/videojs/video.js/pull/9624)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Hide open popovers before entering fullscreen ([#9627](https://github.com/videojs/video.js/pull/9627)) by [@sampotts](https://github.com/sampotts)
+- *(skin)* Derive muted foreground from the foreground color ([#9558](https://github.com/videojs/video.js/pull/9558)) by [@sampotts](https://github.com/sampotts)
+- *(packages)* Show only the control name in the playback rate tooltip ([#9532](https://github.com/videojs/video.js/pull/9532)) by [@sampotts](https://github.com/sampotts)
+- *(hlsjs-video)* Update hls.js to 1.7.3 ([#9645](https://github.com/videojs/video.js/pull/9645)) by [@decepulis](https://github.com/decepulis)
+- *(twitch-video)* Drop the playback rate the embed cannot apply ([#9640](https://github.com/videojs/video.js/pull/9640)) by [@mossaddique](https://github.com/mossaddique)
+- *(hlsjs-video)* Keep rendition ids in step with the levels hls.js reports ([#9566](https://github.com/videojs/video.js/pull/9566)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(element)* Inherit keep-alive from shadow hosts ([#9525](https://github.com/videojs/video.js/pull/9525)) by [@kenny-ish](https://github.com/kenny-ish)
+- *(test)* Check the selected playback rate after the menu reopens ([#9657](https://github.com/videojs/video.js/pull/9657)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Handle void remote playback cancellation ([#9652](https://github.com/videojs/video.js/pull/9652)) by [@luwes](https://github.com/luwes)
+- *(dash-video)* Detach the dash.js view once on destroy ([#9653](https://github.com/videojs/video.js/pull/9653)) by [@luwes](https://github.com/luwes)
+- *(mux-data)* Keep new metadata off the outgoing view on a video change ([#9656](https://github.com/videojs/video.js/pull/9656)) by [@luwes](https://github.com/luwes)
+- *(spf)* Load webvtt segments with the request credentials mode ([#9682](https://github.com/videojs/video.js/pull/9682)) by [@luwes](https://github.com/luwes)
+- *(spf)* Auto-select DEFAULT and AUTOSELECT subtitles in hls-video ([#9681](https://github.com/videojs/video.js/pull/9681)) by [@luwes](https://github.com/luwes)
+- *(packages)* Fill the buffered bar for embed adapters ([#9679](https://github.com/videojs/video.js/pull/9679)) by [@javierarams](https://github.com/javierarams)
+- *(element)* Deliver context to consumers connected before their provider ([#9663](https://github.com/videojs/video.js/pull/9663)) by [@sampotts](https://github.com/sampotts)
+- *(hlsjs-video)* Render reselected hls.js text tracks in Safari ([#9683](https://github.com/videojs/video.js/pull/9683)) by [@luwes](https://github.com/luwes)
+- *(spf)* Render reselected text tracks in hls-video on safari ([#9685](https://github.com/videojs/video.js/pull/9685)) by [@luwes](https://github.com/luwes)
+- *(spf)* Merge audio rendition into audio-only variant sharing its uri ([#9688](https://github.com/videojs/video.js/pull/9688)) by [@luwes](https://github.com/luwes)
+- *(hlsjs-video)* CEA-608/708 captions never rendered on the hls.js path ([#9565](https://github.com/videojs/video.js/pull/9565)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(skin)* Let the page set the video skin's aspect ratio ([#9692](https://github.com/videojs/video.js/pull/9692)) by [@sampotts](https://github.com/sampotts)
+
+### 💼 Other
+- SoundCloud Audio provider ([#9524](https://github.com/videojs/video.js/pull/9524)) by [@javierarams](https://github.com/javierarams)
+
+### 🚜 Refactor
+- *(spf)* Import svta error codes from @svta/cml-error-codes ([#9579](https://github.com/videojs/video.js/pull/9579)) by [@cjpillsbury](https://github.com/cjpillsbury)
+
+### 📚 Documentation
+- *(site)* Add skin choice guidance ([#9474](https://github.com/videojs/video.js/pull/9474)) by [@mihar-22](https://github.com/mihar-22)
+- *(site)* Add changelog prose for 10.2.0 ([#9574](https://github.com/videojs/video.js/pull/9574)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- Add CI sponsor to readme ([#9642](https://github.com/videojs/video.js/pull/9642)) by [@heff](https://github.com/heff)
+- *(site)* List SoundCloud and Mixcloud in the Vidstack migration guide ([#9660](https://github.com/videojs/video.js/pull/9660)) by [@javierarams](https://github.com/javierarams)
+- *(site)* Describe pending autoplay play button and buffering states ([#9654](https://github.com/videojs/video.js/pull/9654)) by [@luwes](https://github.com/luwes)
+- *(site)* Note the node.js requirement for skin projects ([#9666](https://github.com/videojs/video.js/pull/9666)) by [@sampotts](https://github.com/sampotts)
+
+### ⚙️ Miscellaneous Tasks
+- *(ci)* Run workflows on blacksmith ([#9643](https://github.com/videojs/video.js/pull/9643)) by [@sampotts](https://github.com/sampotts)
+- *(ci)* Build e2e packages outside the playwright container ([#9651](https://github.com/videojs/video.js/pull/9651)) by [@sampotts](https://github.com/sampotts)
+
+### New Contributors
+* @GiriAakula made their first contribution in [#9563](https://github.com/videojs/video.js/pull/9563)
+* @kenny-ish made their first contribution in [#9525](https://github.com/videojs/video.js/pull/9525)
+* @mossaddique made their first contribution in [#9640](https://github.com/videojs/video.js/pull/9640)
+
 ## [@videojs/core@10.2.0] - 2026-10-22
 
 ### 🚀 Features
@@ -2382,6 +2602,12 @@ All notable changes to this project will be documented in this file.
 * @decepulis made their first contribution in [#118](https://github.com/videojs/v10/pull/118)
 * @heff made their first contribution
 
+[@videojs/core@10.7.1]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1
+[@videojs/core@10.7.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.6.0...@videojs/core@10.7.0
+[@videojs/core@10.6.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.5.0...@videojs/core@10.6.0
+[@videojs/core@10.5.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.4.0...@videojs/core@10.5.0
+[@videojs/core@10.4.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.3.0...@videojs/core@10.4.0
+[@videojs/core@10.3.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.2.0...@videojs/core@10.3.0
 [@videojs/core@10.2.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.1.0...@videojs/core@10.2.0
 [@videojs/core@10.1.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.0.1...@videojs/core@10.1.0
 [@videojs/core@10.0.1]: https://github.com/videojs/v10/compare/@videojs/core@10.0.0...@videojs/core@10.0.1
@@ -3875,10 +4101,7 @@ Earlier releases predate conventional commits and keep their hand-written notes.
 - *(dom)* Vertical getPointerPosition value ([#6864](https://github.com/videojs/video.js/pull/6864)) by [@gkatsev](https://github.com/gkatsev)
 
 ### 📚 Documentation
-- Fix simple typo, intial -> initial ([#6851](https://github.com/videojs/video.js/pull/6851)) by [@timgates42](https://github.com/timgates42)
-
-### New Contributors
-* @timgates42 made their first contribution in [#6851](https://github.com/videojs/video.js/pull/6851)
+- Fix simple typo, intial -> initial ([#6851](https://github.com/videojs/video.js/pull/6851))
 
 ## [7.9.5] - 2020-09-10
 
@@ -5380,7 +5603,7 @@ Earlier releases predate conventional commits and keep their hand-written notes.
 
 ### 🚀 Features
 - Log Levels ([#3853](https://github.com/videojs/video.js/pull/3853)) by [@misteroneill](https://github.com/misteroneill)
-- Replay at ended ([#3868](https://github.com/videojs/video.js/pull/3868)) by [@mrocajr](https://github.com/mrocajr)
+- Replay at ended ([#3868](https://github.com/videojs/video.js/pull/3868))
 - [**breaking**] Restore all outlines for greater accessibility ([#3829](https://github.com/videojs/video.js/pull/3829)) by [@misteroneill](https://github.com/misteroneill)
 - [**breaking**] Return the native Promise from play() ([#3907](https://github.com/videojs/video.js/pull/3907)) by [@brandonocasey](https://github.com/brandonocasey)
 - Advanced Class-based Plugins for 6.0 ([#3690](https://github.com/videojs/video.js/pull/3690)) by [@misteroneill](https://github.com/misteroneill)
@@ -5511,7 +5734,7 @@ Earlier releases predate conventional commits and keep their hand-written notes.
 - Fix IE9 rounding issue with lastvolume test ([#4230](https://github.com/videojs/video.js/pull/4230)) by [@kevinlitchfield](https://github.com/kevinlitchfield)
 
 ### ⚙️ Miscellaneous Tasks
-- [**breaking**] Remove component.json and remove references to it ([#3866](https://github.com/videojs/video.js/pull/3866)) by [@mrocajr](https://github.com/mrocajr)
+- [**breaking**] Remove component.json and remove references to it ([#3866](https://github.com/videojs/video.js/pull/3866))
 - *(package)* Update xhr to version 2.3.3 ([#3914](https://github.com/videojs/video.js/pull/3914)) by [@greenkeeper[bot]](https://github.com/greenkeeper[bot])
 - *(package)* Pin karma to 1.3.0 ([#4002](https://github.com/videojs/video.js/pull/4002)) by [@gkatsev](https://github.com/gkatsev)
 - Add flash as a dev dependency for testing ([#4016](https://github.com/videojs/video.js/pull/4016)) by [@brandonocasey](https://github.com/brandonocasey)
@@ -5547,7 +5770,6 @@ Earlier releases predate conventional commits and keep their hand-written notes.
 * @altaywtf made their first contribution in [#3989](https://github.com/videojs/video.js/pull/3989)
 * @diniscorreia made their first contribution in [#3955](https://github.com/videojs/video.js/pull/3955)
 * @ngoisaosang made their first contribution in [#3964](https://github.com/videojs/video.js/pull/3964)
-* @mrocajr made their first contribution in [#3866](https://github.com/videojs/video.js/pull/3866)
 * @andrewagain made their first contribution in [#3944](https://github.com/videojs/video.js/pull/3944)
 
 ## [5.19.1] - 2017-03-27

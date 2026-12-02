@@ -1,5 +1,117 @@
 # Changelog
 
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/spf@10.7.0...@videojs/spf@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/spf:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.6.0...@videojs/spf@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/spf:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.5.0...@videojs/spf@10.6.0) (2026-11-20)
+
+
+### Features
+
+* **spf:** play live streams on the audio engines ([#9779](https://github.com/videojs/video.js/issues/9779)) ([3ad2dcf](https://github.com/videojs/video.js/commit/3ad2dcf5bd43906f91b1f93e5ca1968766f17636))
+
+
+### Bug Fixes
+
+* **spf:** fail the source when its manifest does not load ([#9776](https://github.com/videojs/video.js/issues/9776)) ([f27f4a6](https://github.com/videojs/video.js/commit/f27f4a6fbfdf37abcd0c797e49190f26c2dfd847))
+* **spf:** load the previous segment when a seek lands before a segment's first frame, and stop shifting MPEG-TS off the playlist ([#9774](https://github.com/videojs/video.js/issues/9774)) ([8637c9b](https://github.com/videojs/video.js/commit/8637c9bef063c3592b89ff0a9ee7b3bc14807fa8))
+* **spf:** surface metadata before play for tracks without an init segment ([#9778](https://github.com/videojs/video.js/issues/9778)) ([73e69af](https://github.com/videojs/video.js/commit/73e69af922faec0d0f21673b390619c5972f806d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.6.0
+    * @videojs/utils bumped to 10.6.0
+
+## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.4.0...@videojs/spf@10.5.0) (2026-11-16)
+
+
+### Features
+
+* **spf:** play Mux's MPEG-TS renditions through opt-in transmux engines ([#9554](https://github.com/videojs/video.js/issues/9554)) ([e5a87f1](https://github.com/videojs/video.js/commit/e5a87f1e7104cc1a42757922c2ad843131bb0acc))
+
+
+### Bug Fixes
+
+* **spf:** remove stale audio on track switches, including same-language tracks ([#9730](https://github.com/videojs/video.js/issues/9730)) ([22eac32](https://github.com/videojs/video.js/commit/22eac3269257928f93e98121c4589f6e94053ce1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.5.0
+    * @videojs/utils bumped to 10.5.0
+
+## [10.4.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.3.0...@videojs/spf@10.4.0) (2026-11-13)
+
+
+### Miscellaneous Chores
+
+* **@videojs/spf:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.4.0
+    * @videojs/utils bumped to 10.4.0
+
+## [10.3.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.2.0...@videojs/spf@10.3.0) (2026-11-03)
+
+
+### Features
+
+* **mux-data:** report framework and engine in the player software name ([#9577](https://github.com/videojs/video.js/issues/9577)) ([d84b573](https://github.com/videojs/video.js/commit/d84b573df447824aded5590b255bcc70e372472a))
+
+
+### Bug Fixes
+
+* **mux-data:** monitor the HLS background video ([#9581](https://github.com/videojs/video.js/issues/9581)) ([c15ea19](https://github.com/videojs/video.js/commit/c15ea192787971c5a3e5f3dafe30302041cd5ccc))
+* **spf:** auto-select DEFAULT and AUTOSELECT subtitles in hls-video ([#9681](https://github.com/videojs/video.js/issues/9681)) ([9b4973a](https://github.com/videojs/video.js/commit/9b4973ab34542675c7dc250469add0c7cd6ba939))
+* **spf:** load webvtt segments with the request credentials mode ([#9682](https://github.com/videojs/video.js/issues/9682)) ([e0fb911](https://github.com/videojs/video.js/commit/e0fb911bbf7fbc9fb7ade631fcf2eb48fb96c9cd))
+* **spf:** merge audio rendition into audio-only variant sharing its uri ([#9688](https://github.com/videojs/video.js/issues/9688)) ([c4bfb3c](https://github.com/videojs/video.js/commit/c4bfb3cdd2cecdd4ffaed610006fa033b9e0a5bd))
+* **spf:** render reselected text tracks in hls-video on safari ([#9685](https://github.com/videojs/video.js/issues/9685)) ([b3f6d05](https://github.com/videojs/video.js/commit/b3f6d0520696e3d74a2a2aff33df8996b5db6ee8))
+* **spf:** resolve a relative source URL in the HLS adapters ([#9587](https://github.com/videojs/video.js/issues/9587)) ([716c660](https://github.com/videojs/video.js/commit/716c660fa71a3b93ebcd921585af22e400ac6acb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.3.0
+    * @videojs/utils bumped to 10.3.0
+
 ## [10.2.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.1.0...@videojs/spf@10.2.0) (2026-10-22)
 
 

@@ -16,10 +16,15 @@
   --color-media-primary: var(--media-primary);
   --color-media-primary-foreground: var(--media-primary-foreground);
   --color-media-ring: var(--media-ring);
+  /* The container ring sits on the page unless a theme insets it, so it defaults to the page text color. */
+  --color-media-focus-ring: var(--media-focus-ring-color, var(--media-container-ring, currentColor));
   --color-media-backdrop: var(--media-backdrop);
 
   /* Player layout breakpoints, measured against the `media-root` container. */
-  --container-media-280: 17.5rem;
+  --container-media-5xs: 10rem;
+  --container-media-4xs: 12.5rem;
+  --container-media-3xs: 15rem;
+  --container-media-2xs: 17.5rem;
   --container-media-xs: 20rem;
   --container-media-360: 22.5rem;
   --container-media-sm: 24rem;
@@ -78,6 +83,7 @@
   --duration-media-indicator: var(--media-duration-indicator);
   --duration-media-slider: var(--media-duration-slider);
   --delay-media-dialog: var(--media-delay-dialog);
+  --delay-media-slower: var(--media-duration-slower);
   --scale-media-hidden: var(--media-hidden-scale);
   --scale-media-hidden-indicator: var(--media-hidden-indicator-scale);
   --scale-media-hidden-playback: var(--media-hidden-playback-scale);
@@ -124,16 +130,58 @@
   }
 }
 
-/* Player above 280px. */
-@custom-variant media-280 {
-  @container media-root (width > theme(--container-media-280)) {
+/* Player at or above the 5xs breakpoint. */
+@custom-variant media-5xs {
+  @container media-root (width >= theme(--container-media-5xs)) {
     @slot;
   }
 }
 
-/* Player at or below 280px. */
-@custom-variant media-max-280 {
-  @container media-root (width <= theme(--container-media-280)) {
+/* Player below the 5xs breakpoint. */
+@custom-variant media-max-5xs {
+  @container media-root (width < theme(--container-media-5xs)) {
+    @slot;
+  }
+}
+
+/* Player at or above the 4xs breakpoint. */
+@custom-variant media-4xs {
+  @container media-root (width >= theme(--container-media-4xs)) {
+    @slot;
+  }
+}
+
+/* Player below the 4xs breakpoint. */
+@custom-variant media-max-4xs {
+  @container media-root (width < theme(--container-media-4xs)) {
+    @slot;
+  }
+}
+
+/* Player at or above the 3xs breakpoint. */
+@custom-variant media-3xs {
+  @container media-root (width >= theme(--container-media-3xs)) {
+    @slot;
+  }
+}
+
+/* Player below the 3xs breakpoint. */
+@custom-variant media-max-3xs {
+  @container media-root (width < theme(--container-media-3xs)) {
+    @slot;
+  }
+}
+
+/* Player at or above the 2xs breakpoint. */
+@custom-variant media-2xs {
+  @container media-root (width >= theme(--container-media-2xs)) {
+    @slot;
+  }
+}
+
+/* Player below the 2xs breakpoint. */
+@custom-variant media-max-2xs {
+  @container media-root (width < theme(--container-media-2xs)) {
     @slot;
   }
 }
@@ -236,6 +284,21 @@
   }
 }
 
+/* A `media-dialog` size container too short for the dialog card, such as the room above an audio control bar with
+   little or no visible media. */
+@custom-variant media-dialog-bar {
+  @container media-dialog (height < 11rem) {
+    @slot;
+  }
+}
+
+/* A `media-dialog` size container tall enough for the dialog card. */
+@custom-variant media-dialog-card {
+  @container media-dialog (height >= 11rem) {
+    @slot;
+  }
+}
+
 /* Focused, expanded, or highlighted control or menu item that is not disabled. Keep the disabled check in :where() so
    it doesn't increase specificity over the individual states. */
 @custom-variant media-highlighted {
@@ -254,6 +317,14 @@
 /* Browsers with CSS anchor positioning. Declared after `media-highlighted` so anchored overrides of highlighted menu items win at equal specificity. */
 @custom-variant media-anchored {
   @supports (top: anchor(top)) {
+    @slot;
+  }
+}
+
+/* Controls that stay hidden until playback starts, in browsers with style queries. Elsewhere they appear without a
+   fade, and a `--media-controls-before-start: visible` opt-out never matches. */
+@custom-variant media-before-start-fade {
+  @container not style(--media-controls-before-start: visible) {
     @slot;
   }
 }

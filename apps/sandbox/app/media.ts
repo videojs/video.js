@@ -1,8 +1,10 @@
 import {
   BACKGROUND_VIDEO_SRC,
   CLOUDFLARE_VIDEO_SRC,
+  DAILYMOTION_SOURCE_IDS,
   DASH_SOURCE_IDS,
   DEFAULT_BACKGROUND_SOURCE,
+  DEFAULT_DAILYMOTION_SOURCE,
   DEFAULT_DASH_SOURCE,
   DEFAULT_MIXCLOUD_SOURCE,
   DEFAULT_PLAYERJS_SOURCE,
@@ -11,6 +13,7 @@ import {
   DEFAULT_YOUTUBE_SOURCE,
   getYouTubeSource,
   HLS_SOURCE_IDS,
+  HYPERFRAMES_VIDEO_SRC,
   MIXCLOUD_SOURCE_IDS,
   MUX_SOURCE_IDS,
   MUX_SPF_SOURCE_IDS,
@@ -61,6 +64,8 @@ export interface MediaDescriptor {
   readonly entrySource?: SourceId;
   /** What the media will do with a source, when that is worth labelling for someone smoke-testing. */
   readonly outcome?: (source: SandboxSource) => string | undefined;
+  /** The preview starts without a skin, for a provider whose terms don't allow covering its player. */
+  readonly skinless?: true;
 }
 
 /**
@@ -226,12 +231,13 @@ const MEDIA_MAP = {
     entrySource: DEFAULT_BACKGROUND_SOURCE,
     outcome: backgroundOutcome,
   },
-  // Each embed but YouTube, `<playerjs-video>`, `<soundcloud-audio>`, and `<mixcloud-audio>` renders one provider page
-  // URL rather than the picker's list. YouTube offers a set of page URLs instead, covering the caption, short, and live
-  // cases its adapter handles differently. The CDN page builds elements from attributes alone, so the entries that need
-  // player parameters stay off it. player.js is a protocol many providers speak, so its embed picks between their embed
-  // pages. SoundCloud's and Mixcloud's pickers cover the URL shapes and layouts their adapters handle differently, and
-  // sources that fail on purpose.
+  // Each embed but YouTube, `<playerjs-video>`, `<soundcloud-audio>`, `<mixcloud-audio>`, and `<dailymotion-video>`
+  // renders one provider page URL rather than the picker's list. YouTube offers a set of page URLs instead, covering the
+  // caption, short, and live cases its adapter handles differently. The CDN page builds elements from attributes alone,
+  // so the entries that need player parameters stay off it. player.js is a protocol many providers speak, so its embed
+  // picks between their embed pages. SoundCloud's and Mixcloud's pickers cover the URL shapes and layouts their adapters
+  // handle differently, and sources that fail on purpose. Dailymotion's picker covers player configurations and URL
+  // parameters.
   'vimeo-video': {
     label: 'Vimeo Video',
     player: 'video',
@@ -308,12 +314,32 @@ const MEDIA_MAP = {
     fixedSource: TWITCH_VIDEO_SRC,
     sources: NON_DASH_SOURCE_IDS,
   },
+  'dailymotion-video': {
+    label: 'Dailymotion Video',
+    player: 'video',
+    tag: 'dailymotion-video',
+    embed: true,
+    sources: DAILYMOTION_SOURCE_IDS,
+    fallbackSource: DEFAULT_DAILYMOTION_SOURCE,
+    entrySource: DEFAULT_DAILYMOTION_SOURCE,
+    skinless: true,
+  },
   'wistia-video': {
     label: 'Wistia Video',
     player: 'video',
     tag: 'wistia-video',
     embed: true,
     fixedSource: WISTIA_VIDEO_SRC,
+    sources: NON_DASH_SOURCE_IDS,
+  },
+  // A composition rather than a stream, so it plays the one composition document the sandbox serves. Inline
+  // compositions, a `<template>` child and JSX children with a timeline, have their own pages:
+  // `/hyperframes-inline-composition-html/` and `/hyperframes-inline-composition-react/`.
+  'hyperframes-video': {
+    label: 'HyperFrames Video',
+    player: 'video',
+    tag: 'hyperframes-video',
+    fixedSource: HYPERFRAMES_VIDEO_SRC,
     sources: NON_DASH_SOURCE_IDS,
   },
 } satisfies Record<string, MediaDescriptor>;
@@ -361,4 +387,16 @@ export function hasTailwindSkin(media: MediaId, platform: Platform): boolean {
 /** The background skin is one element with no default or neutral variant to choose between. */
 export function hasSkinChoice(media: MediaId): boolean {
   return MEDIA[media].player !== 'background';
+}
+
+/** Native audio has no frame to show without a skin, so only an embed, which draws its own player, can drop it. */
+export function hasNoSkinChoice(media: MediaId): boolean {
+  const { player, embed } = MEDIA[media];
+
+  return player === 'audio' ? embed === true : hasSkinChoice(media);
+}
+
+/** Whether the preview starts without a skin when this media is entered. */
+export function startsSkinless(media: MediaId): boolean {
+  return MEDIA[media].skinless === true;
 }
