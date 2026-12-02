@@ -81,13 +81,13 @@ Compose `Slider.Thumbnail.Root` around `Slider.Thumbnail.Image`, and put image s
 ## How it works
 
 <FrameworkCase frameworks={["react"]}>
-- Previews come from a storyboard: a `kind="metadata"` text track labeled `thumbnails` whose WebVTT cues map time ranges to image URLs (optionally with sprite coordinates). The <DocsLink slug="reference/api/feature-text-tracks">text track feature</DocsLink> exposes this track as `thumbnailsTrack`, with its `cues` and `src`.
+- Previews come from a storyboard: a `kind="metadata"` text track labeled `thumbnails` whose cues map time ranges to image URLs (optionally with sprite coordinates). It can be a `<track>` element with WebVTT cues, or a track your app adds. The <DocsLink slug="reference/api/feature-text-tracks">text track feature</DocsLink> exposes this track as `thumbnailsTrack`, with its `cues` and `src`.
 - The slider thumbnail renders the storyboard frame for the slider's pointer position. While the pointer is over the slider, the slider sets `data-pointing` and the `--media-slider-pointer` CSS variable; the example's CSS uses them to reveal the preview and position it over the pointer.
 - To render a storyboard frame outside the slider — a fixed preview for a chapter list, for example — use the standalone <DocsLink slug="reference/components/thumbnail">Thumbnail</DocsLink> component with an explicit `time`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-- Previews come from a storyboard: a `kind="metadata"` text track labeled `thumbnails` whose WebVTT cues map time ranges to image URLs (optionally with sprite coordinates). The <DocsLink slug="reference/api/feature-text-tracks">text track feature</DocsLink> exposes this track as `thumbnailsTrack`, with its `cues` and `src`.
+- Previews come from a storyboard: a `kind="metadata"` text track labeled `thumbnails` whose cues map time ranges to image URLs (optionally with sprite coordinates). It can be a `<track>` element with WebVTT cues, or a track your app adds. The <DocsLink slug="reference/api/feature-text-tracks">text track feature</DocsLink> exposes this track as `thumbnailsTrack`, with its `cues` and `src`.
 - The slider thumbnail renders the storyboard frame for the slider's pointer position. While the pointer is over the slider, the slider sets `data-pointing` and the `--media-slider-pointer` CSS variable; the example's CSS uses them to reveal the preview and position it over the pointer.
 - To render a storyboard frame outside the slider — a fixed preview for a chapter list, for example — use the standalone <DocsLink slug="reference/components/thumbnail">`<media-thumbnail>`</DocsLink> element with an explicit `time`.
 </FrameworkCase>
@@ -121,6 +121,58 @@ storyboard.jpg#xywh=256,0,256,160
 </FrameworkCase>
 
 ## Common variations
+
+### Add thumbnails from your app's data
+
+When your storyboard comes from an API instead of a WebVTT file, add the thumbnails track from your app. Each cue's `value` describes one frame: the image `url`, and for a sprite sheet the frame's `width`, `height`, and `coords`. The skin's slider thumbnail, and any other thumbnail, picks the track up like a `<track>` element.
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+import { type TextCueInit, useCreateTextTrack } from '@videojs/react';
+
+const storyboard = 'https://example.com/storyboard.jpg';
+
+const thumbnails: TextCueInit[] = [
+  { startTime: 0, endTime: 10, value: { url: storyboard, width: 284, height: 160, coords: { x: 0, y: 0 } } },
+  { startTime: 10, endTime: 20, value: { url: storyboard, width: 284, height: 160, coords: { x: 284, y: 0 } } },
+];
+
+function Thumbnails() {
+  useCreateTextTrack({ kind: 'metadata', label: 'thumbnails', cues: thumbnails });
+
+  return null;
+}
+```
+
+Render `<Thumbnails />` anywhere inside the player, next to your skin.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```ts
+const storyboard = 'https://example.com/storyboard.jpg';
+
+player.store.addTextTrack({
+  kind: 'metadata',
+  label: 'thumbnails',
+  cues: [
+    { startTime: 0, endTime: 10, value: { url: storyboard, width: 284, height: 160, coords: { x: 0, y: 0 } } },
+    { startTime: 10, endTime: 20, value: { url: storyboard, width: 284, height: 160, coords: { x: 284, y: 0 } } },
+  ],
+});
+```
+
+`player` is the `<video-player>` element.
+</FrameworkCase>
+
+To load the cues from a file instead, pass its URL as `src`. A JSON array of these cues loads as is, and relative image URLs resolve against the file. For another storyboard format, pass a `format` function that converts the file's text into cues, as in <DocsLink slug="guides/timed-metadata">Sync content with timed metadata</DocsLink>.
+
+<FrameworkCase frameworks={["react"]}>
+The track stays through source changes until the component that added it unmounts, so give that component a `key` per video.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+The track stays through source changes until you remove it. When you play a different video, call `remove()` on the handle `addTextTrack()` returned and add the new video's thumbnails.
+</FrameworkCase>
 
 ### Customize the skin's thumbnail image
 
