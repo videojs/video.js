@@ -749,8 +749,9 @@ The shared `--media-` prefix is a naming convention, not a compatibility layer. 
 | `--video-border-radius`, `--audio-border-radius` | `--media-border-radius` |
 | `--video-border`, `--audio-border` | `--media-border-color`, color only |
 | `--media-button-size`, `--media-time-font-size`, and other size variables | `--media-scale-unit`, which scales spacing, icons, and text together |
+| `--media-focus-ring-color` | `--media-focus-ring-color`, for the ring around the player only; control rings keep the skin's color |
 | `--media-cue-*`, `--video-captions-offset` | `::cue` styles; the browser renders captions |
-| `--media-tooltip-*`, `--media-menu-*`, `--media-slider-*`, `--media-focus-ring*`, `--video-controls-color` | No packaged equivalent; edit skin source |
+| `--media-tooltip-*`, `--media-menu-*`, `--media-slider-*`, `--media-focus-ring`, `--video-controls-color` | No packaged equivalent; edit skin source |
 | `--slider-fill`, `--slider-pointer`, `--slider-progress` | `--media-slider-fill`, `--media-slider-pointer`, `--media-slider-buffer` |
 | `--player-width`, `--player-height` | Container queries on `media-root` |
 
@@ -1268,7 +1269,7 @@ import '@videojs/html/media/hlsjs-video';
 - **DVR comes from the stream.** `live:dvr` becomes `targetLiveWindow === Infinity`, which the media reports for event playlists. There's no way to force DVR on a sliding window. Add a time slider in skin source to let viewers seek.
 - **The live edge moved to the live button.** `liveEdge`, `userBehindLiveEdge`, and `seekToLiveEdge()` become the live button's state and behavior. It counts playback as live within 5 seconds of the stream's live edge start, which already sits behind the seekable end by the media's live latency. The hls.js media uses the hls.js target latency, which `source.engine.hlsJs` can change; the other media derive it from the stream. Vidstack counted the last `liveEdgeTolerance` seconds before the seekable end, 10 by default and configurable ([#1730](https://github.com/videojs/v10/issues/1730)).
 - **`streamType` needs a feature.** No preset includes `streamTypeFeature`; add it to a custom player when one player switches between live and on-demand UI.
-- **Live presets are narrower.** They leave out playback rate, quality, and audio-track state. Build a player from a feature list to add them back.
+- **Live presets leave out playback rate.** Build a player from a feature list to add it back.
 
 See <DocsLink slug="guides/live-streams">Live streams</DocsLink>.
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/utils@10.7.0...@videojs/utils@10.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/issues/9792)) ([c41f3e5](https://github.com/videojs/video.js/commit/c41f3e58ec1110ccb9405cc3de90ea259083210f))
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.6.0...@videojs/utils@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/utils:** Synchronize videojs versions
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.5.0...@videojs/utils@10.6.0) (2026-11-20)
+
+
+### Miscellaneous Chores
+
+* **@videojs/utils:** Synchronize videojs versions
+
 ## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.4.0...@videojs/utils@10.5.0) (2026-11-16)
 
 

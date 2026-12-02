@@ -1,6 +1,6 @@
 {
   "name": "@videojs/mux-audio",
-  "version": "10.5.0",
+  "version": "10.7.1",
   "description": "Mux audio playback adapter for Video.js, over hls.js",
   "keywords": [
     "hls",
@@ -46,6 +46,7 @@
     "clean": "rimraf --glob dist types '*.tsbuildinfo'"
   },
   "dependencies": {
+    "@videojs/media": "workspace:*",
     "@videojs/mux-video": "workspace:*",
     "@videojs/spf": "workspace:*",
     "@videojs/utils": "workspace:*"
