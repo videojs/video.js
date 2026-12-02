@@ -18,6 +18,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
@@ -94,6 +95,14 @@ internal data class PlayerEvent(
   val error: PlayerError? = null,
 )
 
+/** A view the engine renders into. Main thread. */
+interface PlayerSurface {
+  val surfaceView: SurfaceView
+
+  /** Displayed width over height, or 0 while unknown. */
+  fun onVideoAspectRatioChanged(aspectRatio: Float)
+}
+
 // `MediaError` codes.
 private const val MEDIA_ERR_NETWORK = 2
 private const val MEDIA_ERR_DECODE = 3
@@ -153,7 +162,11 @@ internal class PlayerEngine(
   // The engine renders into the most recently attached surface only. Lower
   // entries stay registered so a pop can fall back without the surface below
   // having to re-register.
-  private val surfaces = ArrayDeque<SurfaceView>()
+  private val surfaces = ArrayDeque<PlayerSurface>()
+
+  // Pushed to every surface, not only the rendering one, so a fallback is
+  // already sized when it takes over. Main thread.
+  private var videoAspectRatio = 0f
 
   // The last `paused` reported through `play`/`pause` events.
   private var paused = true
@@ -264,6 +277,11 @@ internal class PlayerEngine(
 
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
           syncContentData()
+        }
+
+        override fun onVideoSizeChanged(videoSize: VideoSize) {
+          videoAspectRatio = aspectRatioOf(videoSize)
+          surfaces.forEach { it.onVideoAspectRatioChanged(videoAspectRatio) }
         }
 
         // Also follows a selection: an override reselects tracks.
@@ -432,13 +450,14 @@ internal class PlayerEngine(
   /** Any thread. */
   fun readState(): PlayerState = synchronized(stateLock) { state }
 
-  fun attachSurface(surface: SurfaceView) {
+  fun attachSurface(surface: PlayerSurface) {
     surfaces.remove(surface)
     surfaces.addLast(surface)
-    exo.setVideoSurfaceView(surface)
+    surface.onVideoAspectRatioChanged(videoAspectRatio)
+    exo.setVideoSurfaceView(surface.surfaceView)
   }
 
-  fun detachSurface(surface: SurfaceView) {
+  fun detachSurface(surface: PlayerSurface) {
     val wasRendering = surfaces.lastOrNull() === surface
     surfaces.remove(surface)
 
@@ -446,7 +465,7 @@ internal class PlayerEngine(
 
     val next = surfaces.lastOrNull()
 
-    if (next == null) exo.clearVideoSurface() else exo.setVideoSurfaceView(next)
+    if (next == null) exo.clearVideoSurface() else exo.setVideoSurfaceView(next.surfaceView)
   }
 
   fun release() {
@@ -790,3 +809,11 @@ private fun audioTrackKind(format: Format): String =
     format.roleFlags and C.ROLE_FLAG_MAIN != 0 || format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0 -> "main"
     else -> "alternative"
   }
+
+// Rotation needs no handling: a SurfaceView gets frames the decoder has
+// already rotated, so `unappliedRotationDegrees` is always 0.
+private fun aspectRatioOf(videoSize: VideoSize): Float {
+  if (videoSize.width == 0 || videoSize.height == 0) return 0f
+
+  return videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
+}
