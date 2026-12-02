@@ -387,9 +387,9 @@ export function createSlider(options: SliderOptions): SliderApi {
   }
 
   // Measured once and cached until the root resizes, so snapping a value every frame never forces layout.
-  let trackElement: HTMLElement | null = null,
-    trackSize: { width: number; height: number } | null = null,
-    stopObservingTrack: (() => void) | null = null;
+  let trackElement: HTMLElement | null = null;
+  let trackSize: { width: number; height: number } | null = null;
+  let stopObservingTrack: (() => void) | null = null;
 
   function getTrackSize(orientation: SliderState['orientation']): number {
     // SAFETY: React resolves the root through a ref that stays null until mount, whatever the option's type says.
