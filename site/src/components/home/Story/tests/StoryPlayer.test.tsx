@@ -71,11 +71,11 @@ describe('StoryPlayer', () => {
     // jsdom reflects the attribute but does not implement the inert property.
     expect(pages().filter((page) => !page.hasAttribute('inert'))).toEqual([pages()[0]]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Compat skin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Background preset' }));
     act(() => vi.advanceTimersByTime(SETTLED_MS));
 
     expect(pages().filter((page) => !page.hasAttribute('inert'))).toEqual([pages()[2]]);
-    expect(screen.getByRole('button', { name: 'Compat skin', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Background preset', pressed: true })).toBeTruthy();
   });
 
   it('follows the fingers anywhere on the hero, through several looks, without settling while they move', () => {
@@ -90,7 +90,7 @@ describe('StoryPlayer', () => {
     swipe(intro, [400, 350, 120, 80, 60, 40, 300]);
 
     expect(wipe(stage)).toBe(1.65);
-    expect(screen.getByRole('button', { name: 'Compat skin', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Background preset', pressed: true })).toBeTruthy();
 
     act(() => vi.advanceTimersByTime(100));
 
@@ -186,7 +186,7 @@ describe('StoryPlayer', () => {
   it('wipes to a chosen look', () => {
     const { stage } = renderStory();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Background preset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Neutral skin' }));
     act(() => vi.advanceTimersByTime(SETTLED_MS));
 
     expect(wipe(stage)).toBe(3);

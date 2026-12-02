@@ -16,8 +16,11 @@
    * and stays docked for the restyle.
    */
   --detach: calc(var(--spread) * (1 - var(--dock)));
-  /* The breakdown's Default skin keeps its own 28px radius until the last step restyles it to 12px. */
-  --story-radius: calc(28px - var(--own) * 16px);
+  /*
+   * The breakdown's Default skin keeps its own 28px radius until the last step restyles it. The restyled frame stays
+   * concentric with the bar inside it: the bar's 18px radius plus the 12px it sits in from the frame's edge.
+   */
+  --story-radius: calc(28px + var(--own) * 2px);
   --layer-gap: 3rem;
   --tilt-scale: 0.3;
   --tilt-drop: 4rem;
@@ -198,6 +201,17 @@
 @media (width >= 64rem) {
   .story-step {
     min-height: 67svh;
+  }
+}
+
+/* The first step carries two beats, the layers lifting apart and then the controls spreading out, so it runs longer. */
+.story-step:first-child {
+  min-height: 75svh;
+}
+
+@media (width >= 64rem) {
+  .story-step:first-child {
+    min-height: 100svh;
   }
 }
 
@@ -776,6 +790,21 @@
   color: color-mix(in srgb, var(--own-on-ink) var(--own-mix), currentColor);
   background-color: color-mix(in srgb, var(--own-ink) var(--own-mix), transparent);
   transition: box-shadow 300ms ease;
+}
+
+/*
+ * On a narrow player the skin splits the bar into two surfaces set 8px in, not 12px, so the restyled frame is 26px to
+ * stay concentric with them. The pinned area is the player's width, so it answers the same 32rem query as the skin.
+ */
+@container (width < 32rem) {
+  .story-player {
+    --story-radius: calc(28px - var(--own) * 2px);
+  }
+}
+
+/* The frame takes the bar's squircle corners too, so the three nested corners share one curve as well as one centre. */
+.story[data-own] :is(.story-frame, .story-media, .story-skin, .story-popups) {
+  corner-shape: squircle;
 }
 
 .story[data-own] .story-skin > .video-controls-content {

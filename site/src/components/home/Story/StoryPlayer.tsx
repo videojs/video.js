@@ -37,25 +37,12 @@ interface Look extends ReturnType<typeof createSharedMediaPlayer> {
   app?: boolean;
 }
 
+/*
+ * The looks in swipe order. The presets that change how a player works, not just how it looks, come early, between the
+ * Default skin it leads with and the other skins.
+ */
 const looks: Look[] = [
   { name: 'Default', kind: 'Skin', note: 'Distinctive, with a little personality', Skin: VideoSkin, ...videoPlayer },
-  { name: 'Neutral', kind: 'Skin', note: 'Quiet enough to fit any design', Skin: NeutralVideoSkin, ...videoPlayer },
-  { name: 'Compat', kind: 'Skin', note: 'Built for the widest browser support', Skin: CompatVideoSkin, ...videoPlayer },
-  {
-    name: 'Background',
-    kind: 'Preset',
-    note: 'Ambient video with no controls',
-    Skin: BackgroundVideoSkin,
-    ...videoPlayer,
-  },
-  {
-    name: 'Scaffold',
-    kind: 'Skin',
-    note: 'An unstyled start for your own design',
-    Skin: ScaffoldVideoSkin,
-    ...videoPlayer,
-  },
-  { name: 'Live', kind: 'Preset', note: 'Live streams, with a jump back to live', Skin: LiveVideoSkin, ...livePlayer },
   {
     name: 'Audio',
     kind: 'Preset',
@@ -63,6 +50,23 @@ const looks: Look[] = [
     Skin: AudioSkin,
     app: true,
     ...audioPlayer,
+  },
+  {
+    name: 'Background',
+    kind: 'Preset',
+    note: 'Ambient video with no controls',
+    Skin: BackgroundVideoSkin,
+    ...videoPlayer,
+  },
+  { name: 'Neutral', kind: 'Skin', note: 'Quiet enough to fit any design', Skin: NeutralVideoSkin, ...videoPlayer },
+  { name: 'Live', kind: 'Preset', note: 'Live streams, with a jump back to live', Skin: LiveVideoSkin, ...livePlayer },
+  { name: 'Compat', kind: 'Skin', note: 'Built for the widest browser support', Skin: CompatVideoSkin, ...videoPlayer },
+  {
+    name: 'Scaffold',
+    kind: 'Skin',
+    note: 'An unstyled start for your own design',
+    Skin: ScaffoldVideoSkin,
+    ...videoPlayer,
   },
 ];
 
@@ -105,7 +109,7 @@ const RESET_MS = 300;
 /** Layers lifted apart while the player tilts, from the back of the stack to the front. */
 const layers = ['Media', 'Poster', 'Backdrop', 'Controls', 'Popups'];
 
-type Phase = 'tilt' | 'spread' | 'menus' | 'own';
+type Phase = 'tilt' | 'spread' | 'menus' | 'prompt' | 'own';
 
 interface LabelSpec {
   /** Selector inside the player for the element the label points at. */
@@ -119,6 +123,8 @@ interface LabelSpec {
   tag?: string;
   /** Live content in place of a tag: what a screen reader says about the focused item, or the keys moving focus. */
   live?: 'readout' | 'keys';
+  /** A quoted line in place of a tag, such as what the reader asks their agent. */
+  say?: string;
 }
 
 const labels: LabelSpec[] = [
@@ -167,6 +173,13 @@ const labels: LabelSpec[] = [
   },
   { target: '.story-menu', phase: 'menus', side: 'top', name: 'Keyboard', live: 'keys' },
   { target: '.story-menu .story-focus', phase: 'menus', side: 'left', name: 'Screen reader', live: 'readout' },
+  {
+    target: '.story-skin .video-controls-content',
+    phase: 'prompt',
+    side: 'top',
+    name: 'Your agent',
+    say: 'Restyle the controls to match our design system',
+  },
   {
     target: '.story-skin .video-controls-content',
     phase: 'own',
@@ -763,6 +776,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         tilt: Math.max(0, phase(section, 'tilt') - 0.6) / 0.4,
         spread: phase(section, 'spread') * (1 - phase(section, 'dock')),
         menus: phase(section, 'menus'),
+        prompt: phase(section, 'prompt'),
         own: phase(section, 'own'),
       };
 
@@ -922,7 +936,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
       <div className="story-labels" aria-hidden="true">
         {labels.map((spec, index) => (
           <div
-            key={spec.target}
+            key={`${spec.phase} ${spec.target}`}
             ref={(element) => {
               labelRefs.current[index] = element;
             }}
@@ -936,6 +950,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
               {spec.name && <span className="story-label-name">{spec.name}</span>}
               {spec.tag && <code>{spec.tag}</code>}
               {spec.live === 'readout' && <span className="story-label-readout">“{readout(focus.index)}”</span>}
+              {spec.say && <span className="story-label-readout">“{spec.say}”</span>}
               {spec.live === 'keys' && (
                 <span className="story-label-keys">
                   <kbd data-pressed={focus.key === 'up' || undefined}>↑</kbd>

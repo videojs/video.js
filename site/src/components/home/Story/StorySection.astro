@@ -24,29 +24,31 @@ const steps = [
   {
     eyebrow: 'Composable',
     title: 'Every skin comes apart',
-    body: 'A skin is a stack of layers you can use yourself: the media, the poster, the backdrop, the controls, and the popups above them. Swap any layer, or leave it out.',
-  },
-  {
-    eyebrow: 'Primitives',
-    title: 'Every control is a component',
-    body: 'Play, mute, time, scrubbing, fullscreen. Each control is its own component with its state and accessibility built in, so you can rearrange, restyle, or remove any of them.',
-  },
-  {
-    eyebrow: 'Accessible',
-    title: 'Ready for every input',
-    body: 'Every control carries its role, name, and state. Menus and popovers move with the arrow keys, keep focus where it belongs, and describe each item to screen readers.',
-  },
-  {
-    eyebrow: 'Own the source',
-    title: 'Make it yours',
-    body: 'Start with a packaged skin. When you need more, add its source to your project and change it like your own code, down to the last button.',
-    aside: {
-      label: 'See the packaged setup',
-      href: resolveDocsHref({ slug: 'guides/installation', framework: null }),
-    },
+    body: 'A skin is a stack of layers, and every control in it is its own component, with its state and accessibility built in. Swap a layer, restyle a control, or add the skin’s source to your project and change it like your own code.',
     link: {
       label: 'Customize a skin',
       href: `${resolveDocsHref({ slug: 'guides/customize-skins', framework: 'react' })}#style-skin-source`,
+      cta: 'customize-skin',
+    },
+  },
+  {
+    eyebrow: 'Better than DIY',
+    title: 'The edge cases, already handled',
+    body: 'A video tag gets you playback. Getting the rest right takes years, and the teams behind Video.js, Plyr, Vidstack, and Media Chrome have spent fifteen of them on it. Every control carries its role, name, and state, and menus move with the arrow keys and describe each item to screen readers.',
+    link: {
+      label: 'Why Video.js',
+      href: resolveDocsHref({ slug: 'guides/why-videojs', framework: null }),
+      cta: 'why-videojs',
+    },
+  },
+  {
+    eyebrow: 'Built for AI',
+    title: 'Ready for your agent',
+    body: 'Install the Video.js skill and your coding agent gets docs that match your installed version. Ask it for the player you want, or to restyle the one you have, and it changes the skin’s source in your project.',
+    link: {
+      label: 'Build with AI',
+      href: resolveDocsHref({ slug: 'guides/build-with-ai', framework: null }),
+      cta: 'build-with-ai',
     },
   },
 ];
@@ -63,7 +65,7 @@ const steps = [
 
     <ol class="story-steps" data-ph-capture-attribute-location="composition">
       {
-        steps.map(({ eyebrow, title, body, aside, link }, index) => (
+        steps.map(({ eyebrow, title, body, link }, index) => (
           <li class="story-step" data-story-step={index}>
             <div class="story-step-card">
               <p class="mb-3 font-display text-p4 text-muted uppercase">
@@ -71,23 +73,11 @@ const steps = [
               </p>
               <h2 class="mb-3 font-display text-h25 text-balance uppercase lg:text-h2">{title}</h2>
               <p class="text-p2">{body}</p>
-              {aside && (
-                <p class="mt-3 text-p3">
-                  <a
-                    class="underline intent:decoration-gold"
-                    href={aside.href}
-                    data-ph-capture-attribute-cta="packaged-setup"
-                    data-ph-capture-attribute-destination="docs"
-                  >
-                    {aside.label}
-                  </a>
-                </p>
-              )}
               {link && (
                 <a
                   class="group mt-6 inline-flex items-center gap-2 font-display text-h4 uppercase"
                   href={link.href}
-                  data-ph-capture-attribute-cta="customize-skin"
+                  data-ph-capture-attribute-cta={link.cta}
                   data-ph-capture-attribute-destination="docs"
                 >
                   {link.label}
@@ -112,8 +102,8 @@ const steps = [
   const steps = [...document.querySelectorAll<HTMLElement>('[data-story-step]')];
   const firstCard = steps[0]?.querySelector<HTMLElement>('.story-step-card');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  // Progress values that show each step's finished state.
-  const stepProgress = [0.12, 0.4, 0.65, 1];
+  // Progress values that show each step's finished state: the controls spread, the menus open, the restyled bar.
+  const stepProgress = [0.35, 0.62, 1];
   // How much scrolling, as a share of the viewport, the handover to the breakdown takes.
   const HANDOVER_SPAN = 0.6;
   // Beside the player, the intro starts to hand over as soon as it leaves; above it, once it has gone and the player pins.
@@ -151,12 +141,15 @@ const steps = [
       const phases = {
         handover: motion ? ramp(handedOver, 0, 1) : Math.round(handedOver),
         // The layers start lifting before the handover ends and keep going well past it, so the split reads slowly.
-        tilt: (motion ? ramp(handoverSpans, 0.5, 1.2) : ramp(p, 0.05, 0.11)) * (1 - ramp(p, 0.2, 0.28)),
-        spread: ramp(p, 0.22, 0.32),
-        menus: ramp(p, 0.48, 0.57) * (1 - ramp(p, 0.74, 0.8)),
-        // The bar docks back over the video as the menus open, and stays there once they close.
-        dock: ramp(p, 0.48, 0.57),
-        own: ramp(p, 0.77, 0.84),
+        // The first step then lays them flat and pulls the controls out.
+        tilt: (motion ? ramp(handoverSpans, 0.5, 1.2) : 0) * (1 - ramp(p, 0.16, 0.24)),
+        spread: ramp(p, 0.2, 0.32),
+        // The second step opens the menus over the video; the bar docks back as they open, and stays docked.
+        menus: ramp(p, 0.5, 0.58) * (1 - ramp(p, 0.72, 0.78)),
+        dock: ramp(p, 0.5, 0.58),
+        // The third step asks an agent for a restyle, then shows it.
+        prompt: ramp(p, 0.76, 0.82),
+        own: ramp(p, 0.84, 0.92),
       };
 
       // The logos fade out over most of the scroll it takes the first step's text to reach the viewport's bottom edge,
