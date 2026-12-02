@@ -198,6 +198,21 @@ describe('playbackRateFeature', () => {
 
       expect(store.state.playbackRates).toEqual([1, 2]);
     });
+
+    // A new array on every store update would make selectors report a change on each `currentTime` frame.
+    it('keeps the same rates array when other state changes', () => {
+      const video = createMockVideo();
+      const store = createRateStore();
+
+      store.attach({ media: video, container: null });
+      const rates = store.state.playbackRates;
+
+      video.playbackRate = 2;
+      video.dispatchEvent(new Event('ratechange'));
+
+      expect(store.state.playbackRate).toBe(2);
+      expect(store.state.playbackRates).toBe(rates);
+    });
   });
 
   describe('media range', () => {

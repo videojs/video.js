@@ -28,6 +28,15 @@ export const slottedEmbedFill = [
   `${slottedEmbed}:min-w-0 ${slottedEmbed}:min-h-0`,
 ] as const;
 
+const childEmbed = '[&>[data-cross-origin-frame]]';
+
+/** The same fill for a skin without a shadow root, such as a registry skin, whose embed is a child of the container. */
+export const childEmbedFill = [
+  `${childEmbed}:m-0 ${childEmbed}:block ${childEmbed}:w-full ${childEmbed}:max-w-full`,
+  `${childEmbed}:rounded-[inherit] ${childEmbed}:h-full!`,
+  `${childEmbed}:min-w-0 ${childEmbed}:min-h-0`,
+] as const;
+
 export default styles({
   file: 'container.css',
   prefix: 'media',
@@ -42,7 +51,7 @@ export default styles({
         'relative isolate block h-full w-full overflow-clip rounded-media-player bg-media-background @container/media-root',
         '[--spacing:var(--media-spacing)] font-media text-media leading-normal subpixel-antialiased',
         'outline-2 -outline-offset-4 outline-transparent transition-[outline-offset,outline-color] duration-media-fast ease-out',
-        'focus-visible:outline-media-ring focus-visible:outline-offset-2',
+        'focus-visible:outline-media-focus-ring focus-visible:outline-offset-2',
         'after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit]',
         'after:border after:border-(--media-frame-border) [&:fullscreen]:after:hidden',
       ],

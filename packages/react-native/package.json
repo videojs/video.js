@@ -1,6 +1,6 @@
 {
   "name": "@videojs/react-native",
-  "version": "10.6.0",
+  "version": "10.7.1",
   "private": true,
   "description": "video.js for react-native",
   "keywords": [
@@ -28,6 +28,7 @@
     "!android/gradlew",
     "!android/gradlew.bat",
     "!android/local.properties",
+    "!**/tests",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
@@ -49,11 +50,12 @@
   "scripts": {
     "build": "bob build",
     "clean": "rimraf --glob lib types android/build ios/build '*.tsbuildinfo'",
-    "test": "vp test run",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vp test run"
   },
   "dependencies": {
     "@videojs/core": "workspace:*",
+    "@videojs/icons": "workspace:*",
     "@videojs/media": "workspace:*",
     "@videojs/store": "workspace:*",
     "@videojs/utils": "workspace:*"
@@ -75,7 +77,8 @@
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
-    "react-native": ">=0.76.0"
+    "react-native": ">=0.80.0",
+    "react-native-svg": "^15.16.0"
   },
   "codegenConfig": {
     "name": "VideoJSSpec",
@@ -101,6 +104,7 @@
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
+    "exclude": "**/{__tests__,__fixtures__,__mocks__,tests}/**",
     "targets": [
       [
         "module",

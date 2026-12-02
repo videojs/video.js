@@ -10,6 +10,11 @@ export interface SliderContextValue {
   state: SliderState;
   /** Pointer position converted to the value domain (not 0–100 percent). */
   pointerValue: number;
+  /**
+   * Domain value at the drawn fill, when the fill is snapped to whole pixels. Segments fill from it so they move with
+   * the fill rather than on every value change.
+   */
+  fillValue?: number | undefined;
   input?: State<SliderInput> | undefined;
   getPointerValue?: ((percent: number) => number) | undefined;
   thumbRef: RefCallback<HTMLElement>;

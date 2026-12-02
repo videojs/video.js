@@ -29,5 +29,6 @@
     "target": "ESNext",
     "verbatimModuleSyntax": true
   },
-  "exclude": ["lib", "types", "test", "vite.config.ts", "src/**/*.test.ts", "src/**/*.test.tsx"]
+  // The Vite config and test fixtures are tooling, and tests import Vitest; none of them belong in the published declarations.
+  "exclude": ["lib", "types", "test", "vite.config.ts", "src/**/tests", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }

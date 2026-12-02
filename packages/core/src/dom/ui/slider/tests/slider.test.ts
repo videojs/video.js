@@ -151,6 +151,99 @@ describe('createSlider', () => {
     });
   });
 
+  describe('snapToPixels', () => {
+    function createSizedSlider(width = 200, height = 300) {
+      const root = createMockElement();
+
+      Object.defineProperties(root, {
+        offsetWidth: { value: width, configurable: true },
+        offsetHeight: { value: height, configurable: true },
+      });
+
+      return { root, slider: createSlider(createOptions({ getElement: () => root })) };
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it.each([
+      ['horizontal', 50.2, 50],
+      ['vertical', 50.2, 50 + 1 / 3],
+    ] as const)('rounds the fill to the %s axis pixel grid', (orientation, fill, snapped) => {
+      vi.stubGlobal('devicePixelRatio', 1);
+      const { slider } = createSizedSlider();
+
+      expect(slider.snapToPixels(createSliderState({ orientation, fillPercent: fill })).fillPercent).toBeCloseTo(
+        snapped
+      );
+      slider.destroy();
+    });
+
+    it('rounds to device pixels', () => {
+      vi.stubGlobal('devicePixelRatio', 2);
+      const { slider } = createSizedSlider();
+
+      expect(slider.snapToPixels(createSliderState({ fillPercent: 50.2 })).fillPercent).toBeCloseTo(50.25);
+      slider.destroy();
+    });
+
+    it('returns the same state when the fill is already on the grid', () => {
+      vi.stubGlobal('devicePixelRatio', 1);
+      const { slider } = createSizedSlider();
+      const state = createSliderState({ fillPercent: 50 });
+
+      expect(slider.snapToPixels(state)).toBe(state);
+      slider.destroy();
+    });
+
+    it('keeps the exact value for ARIA and value text', () => {
+      vi.stubGlobal('devicePixelRatio', 1);
+      const { slider } = createSizedSlider();
+      const state = createSliderState({ value: 30.12, fillPercent: 50.2 });
+
+      expect(slider.snapToPixels(state)).toMatchObject({ fillPercent: 50, value: 30.12 });
+      slider.destroy();
+    });
+
+    it('leaves the state alone before the root has a size', () => {
+      const { slider } = createSizedSlider(0, 0);
+      const state = createSliderState({ fillPercent: 50.2 });
+
+      expect(slider.snapToPixels(state)).toBe(state);
+      slider.destroy();
+    });
+
+    it('measures the root once and again after it resizes', () => {
+      let callback: ResizeObserverCallback;
+
+      vi.stubGlobal('devicePixelRatio', 1);
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(cb: ResizeObserverCallback) {
+            callback = cb;
+          }
+          observe = vi.fn();
+          disconnect = vi.fn();
+        }
+      );
+
+      const { root, slider } = createSizedSlider(100);
+      const state = createSliderState({ fillPercent: 50.4 });
+
+      expect(slider.snapToPixels(state).fillPercent).toBe(50);
+
+      Object.defineProperty(root, 'offsetWidth', { value: 1000, configurable: true });
+      expect(slider.snapToPixels(state).fillPercent).toBe(50);
+
+      // SAFETY: the resize callback ignores the observer and entries.
+      callback!([], {} as ResizeObserver);
+      expect(slider.snapToPixels(state).fillPercent).toBeCloseTo(50.4);
+      slider.destroy();
+    });
+  });
+
   it('notifies on root resize and disconnects the observer on destroy', () => {
     let callback: ResizeObserverCallback;
     const observe = vi.fn();

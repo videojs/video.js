@@ -59,12 +59,15 @@ Packaged skins expose [CSS custom properties](https://developer.mozilla.org/en-U
 | `--media-border-color` | The hairline around the player | [`<color>`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) | `transparent` |
 | `--media-border-radius` | The player corner radius | A valid [border-radius value](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius#values) | `1rem` |
 | `--media-controls-before-start` | Whether the video skins show their controls before playback starts | `hidden` (default) or `visible` | `visible` |
+| `--media-focus-ring-color` | The keyboard focus ring around the player | [`<color>`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) | `#1d4ed8` |
 | `--media-font-family` | The player interface font stack | A valid [font-family value](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family) | `Roboto, sans-serif` |
 | `--media-object-fit` | How the media and poster fill the player | A valid [object-fit value](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit) | `cover` |
 | `--media-object-position` | Where the media and poster sit when they do not fill the player | A valid [object-position value](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-position) | `top` |
 | `--media-scale-unit` | The base size for skin spacing, icons, and text | [`<length>`](https://developer.mozilla.org/en-US/docs/Web/CSS/length) | `1rem` |
 
 If you omit `--media-accent-text-color`, the skins choose a contrasting text color from `--media-accent-color` using [`contrast-color()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/contrast-color). Browsers before Chrome 147, Firefox 146, and Safari 26 lack `contrast-color()` and use the theme's default text color instead, which suits only the default accent, so set both properties together if you support those browsers.
+
+When the player has keyboard focus, the skins draw a ring around it in [`currentColor`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value#currentcolor_keyword), the text color the player inherits from its parent. The Compat and Scaffold skins draw the ring inside the player instead, in the same color as their control rings. Set `--media-focus-ring-color` to use another color. It changes only the ring around the player, not the rings on the controls.
 
 The skins use [`Inter`](https://rsms.me/inter/) when your page loads it and fall back to the system UI font. Video.js does not load the webfont for you. Set `--media-font-family` to use another font. The Scaffold skin inherits your page's font instead, and it has no hairline, so `--media-border-color` doesn't change it.
 
@@ -83,6 +86,8 @@ The audio skins adapt their main palette for light and dark mode using [`light-d
 ```
 
 The video skins keep their dark controls in both color schemes. Only their hairline border follows the scheme, and `--media-border-color` replaces it.
+
+The audio skins' error dialog has the same exception. When it shows as a card over visible media, it stays dark in both color schemes, like the video skins.
 
 ### Scale from the document font size
 
@@ -188,6 +193,8 @@ The installed skin sets `data-theme` and `data-preset` on its `Container`. Keep 
 <FrameworkCase frameworks={["html"]}>
 The `skin.html` file contains the layout. The `skin.ts` module registers the custom elements and loads `skin.css`. Elements use class names that start with `media-`; change a class in `skin.html` or a rule in the stylesheet to change one part of the interface.
 </FrameworkCase>
+
+The audio skins wrap the error dialog in a frame that measures the room for the card to choose between the control bar layout and the card. Keep that frame around the dialog when you rearrange an audio skin or build one from the installed components.
 
 ### Inspect or update the skin source
 
