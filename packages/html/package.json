@@ -231,6 +231,7 @@
     "@videojs/mux-audio": "workspace:*",
     "@videojs/mux-data": "workspace:*",
     "@videojs/mux-video": "workspace:*",
+    "@videojs/openmoq-video": "workspace:*",
     "@videojs/playerjs-video": "workspace:*",
     "@videojs/shaka-video": "workspace:*",
     "@videojs/skins": "workspace:*",
@@ -256,6 +257,7 @@
     "@videojs/mux-audio": "workspace:*",
     "@videojs/mux-data": "workspace:*",
     "@videojs/mux-video": "workspace:*",
+    "@videojs/openmoq-video": "workspace:*",
     "@videojs/playerjs-video": "workspace:*",
     "@videojs/shaka-video": "workspace:*",
     "@videojs/soundcloud-audio": "workspace:*",
@@ -298,6 +300,9 @@
       "optional": true
     },
     "@videojs/mux-video": {
+      "optional": true
+    },
+    "@videojs/openmoq-video": {
       "optional": true
     },
     "@videojs/playerjs-video": {

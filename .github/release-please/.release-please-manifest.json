@@ -17,6 +17,7 @@
   "packages/extensions/mux-data": "10.7.1",
   "packages/adapters/mux-video": "10.7.1",
   "packages/adapters/native-hls-video": "10.7.1",
+  "packages/adapters/openmoq-video": "10.7.1",
   "packages/react": "10.7.1",
   "packages/adapters/shaka-video": "10.7.1",
   "packages/skins": "10.7.1",
