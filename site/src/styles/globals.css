@@ -531,6 +531,16 @@ body {
   }
 }
 
+@utility text-stroke-orange {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.035em, 1.5px) var(--color-orange);
+
+  &::selection {
+    color: transparent;
+    -webkit-text-stroke: clamp(1px, 0.035em, 1.5px) var(--color-faded-black);
+  }
+}
+
 @utility grid-separator-container {
   position: relative;
 
