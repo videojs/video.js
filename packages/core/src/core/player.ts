@@ -13,7 +13,8 @@ export interface PlayerMediaTarget {
   container: unknown | null;
 }
 
-type ConfigValue = string | number | readonly number[] | null | undefined;
+/** Value types a player config input can take. */
+export type PlayerConfigValue = string | number | readonly number[] | null | undefined;
 
 type ActionInput<Action> = Action extends (...args: infer Arguments) => unknown
   ? Arguments extends [infer Value]
@@ -29,7 +30,7 @@ type ActionInput<Action> = Action extends (...args: infer Arguments) => unknown
 type ConfigActionKey<State> = [State] extends [never]
   ? PropertyKey
   : {
-      [Key in keyof State]-?: [ActionInput<State[Key]>] extends [ConfigValue]
+      [Key in keyof State]-?: [ActionInput<State[Key]>] extends [PlayerConfigValue]
         ? [null | undefined] extends [ActionInput<State[Key]>]
           ? [Extract<ActionInput<State[Key]>, string>] extends [never]
             ? never

@@ -48,7 +48,7 @@ Set the `idle-delay` attribute on <DocsLink slug="reference/components/player">`
 The `idleDelay` property also takes a number, such as `player.idleDelay = 5000`. Removing the attribute restores the default.
 </FrameworkCase>
 
-The player ignores values that aren't positive numbers and uses the default. A new delay applies from the next user activity. To keep the controls visible all the time, set `visibility="always"` on the <DocsLink slug="reference/components/controls">controls</DocsLink> instead.
+The delay is in milliseconds. A delay under `500` becomes `500`. The player ignores values that aren't positive decimal numbers, such as `"5000ms"` or `"0x1388"`, and uses the default; in development it also logs a warning. A new delay restarts the idle timer at once. To keep the controls visible all the time, set `visibility="always"` on the <DocsLink slug="reference/components/controls">controls</DocsLink> instead.
 
 ### Selector
 

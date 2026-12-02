@@ -180,6 +180,7 @@ Every `ControlBar` customization lands at the third level:
 - **`disabled`** becomes a deleted line.
 - **`ReplayControl seconds={10}`** becomes `<SeekButton seconds={-10} />`, and `ForwardControl seconds={30}` becomes `<SeekButton seconds={30} />`. The Compat and Scaffold video skins include 10-second skip buttons; the Default and Neutral video skins don't, so add them where you want them.
 - **`autoHide={false}`** becomes `visibility="always"` on `Controls.Root`.
+- **`autoHideTime`** becomes `idleDelay` on `Player`. Both take milliseconds.
 - **`disableDefaultControls`** means writing the controls layout yourself; start from the Scaffold skin or compose <DocsLink slug="guides/ui-components">UI components</DocsLink> inside a `Container`.
 - **`disableCompletely`** means leaving the skin out. Render the media inside `VideoPlayer` with no skin for a player with no UI, or use the background video preset.
 

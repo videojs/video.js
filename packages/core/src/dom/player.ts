@@ -32,6 +32,7 @@ export type {
   AnyPlayerFeature,
   InferPlayerFeatureConfig,
   InferPlayerFeatureHtmlConfig,
+  PlayerConfigValue,
   PlayerFeature,
   PlayerFeatureConfig,
   PlayerMediaTarget,
