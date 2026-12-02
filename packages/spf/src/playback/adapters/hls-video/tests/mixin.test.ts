@@ -405,6 +405,49 @@ describe('HlsVideoAdapterCore', () => {
       expect(playCallCount).toBe(2);
     });
 
+    it('rejects a pending play when pause() is called from a play listener', async () => {
+      const media = new HlsVideoAdapter();
+      const el = document.createElement('video');
+      const events: string[] = [];
+      let rejectNativePlay: ((reason: DOMException) => void) | undefined;
+      const nativePlay = new Promise<void>((_, reject) => {
+        rejectNativePlay = reject;
+      });
+      const play = vi.spyOn(el, 'play').mockImplementation(() => {
+        el.dispatchEvent(new Event('play'));
+
+        return play.mock.calls.length === 1 ? nativePlay : Promise.resolve();
+      });
+      const pause = vi.spyOn(el, 'pause').mockImplementation(() => {
+        rejectNativePlay?.(new DOMException('The play() request was interrupted', 'AbortError'));
+      });
+
+      try {
+        media.attach(el);
+        media.src = 'https://example.com/v.m3u8';
+        media.addEventListener('play', () => media.pause(), { once: true });
+        media.addEventListener('play', () => events.push('play'));
+
+        const settled = vi.fn();
+
+        media.play().then(settled, settled);
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+        el.dispatchEvent(new Event('loadstart'));
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+        expect(settled).toHaveBeenCalledTimes(1);
+        expect(settled.mock.calls[0]?.[0]).toMatchObject({ name: 'AbortError' });
+        expect(play).toHaveBeenCalledTimes(1);
+        expect(events).toEqual(['play']);
+        expect(el.paused).toBe(true);
+      } finally {
+        media.destroy();
+        play.mockRestore();
+        pause.mockRestore();
+      }
+    });
+
     it('re-throws when play() rejects and no adapter src is set', async () => {
       const media = new HlsVideoAdapterCore();
       const el = document.createElement('video');
