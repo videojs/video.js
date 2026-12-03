@@ -27,13 +27,10 @@ import { InlineError } from '@videojs/react-native';
 
 It fades in and out. While it fades out it keeps the last message, so the text does not empty before the view is gone. With no error it renders nothing.
 
-The message comes from the error:
+The message is the native player's description of the error, shown as it arrives, so it is not translated and differs by platform:
 
-- An error with a standard code and no message of its own gets a default phrase for that code, such as "This media could not be loaded due to a network or server issue."
-- An error with its own message shows that message.
-- Anything else shows "An unexpected error occurred."
-
-The default phrases are English only.
+- On Android, Media3's error code name and its message, joined by a colon, such as `ERROR_CODE_IO_BAD_HTTP_STATUS: ` followed by Media3's text.
+- On iOS, AVFoundation's `localizedDescription`, or `Invalid source URL: ` followed by the URL when the source is not a valid URL. When AVPlayer reports a failure without an error object, the message is empty and the view shows only the icon.
 
 ## Styling
 
@@ -49,7 +46,7 @@ The view ignores touches, so render it last to draw the message over your contro
 
 ## Accessibility
 
-The view is a live region: it sets `aria-live="assertive"` and `accessibilityLiveRegion="assertive"`, so the message is announced when it appears. The icon is hidden from assistive technology.
+The view sets `aria-live="assertive"`, which React Native maps to `accessibilityLiveRegion`. That prop only takes effect on Android, where TalkBack announces the message when it appears. On iOS it has no effect, and the component posts no announcement of its own. The icon is hidden from assistive technology.
 
 ## Examples
 
