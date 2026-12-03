@@ -70,6 +70,8 @@ import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
 </VideoPlayer>
 ```
 
+Replace `{PLAYBACK_ID}` with a Mux playback ID, or the whole URL with your own HLS stream.
+
 </FrameworkCase>
 
 Feature bundles are usually paired with specific skins and media components in a **preset**. To learn more about this, and the available presets, you'll want to check out the presets guide.
@@ -81,15 +83,19 @@ Feature bundles are usually paired with specific skins and media components in a
 If you're not using presets, you can create a player that has individual features.
 </FrameworkCase>
 <FrameworkCase frameworks={["react-native"]}>
-`createPlayer` takes a `features` array and returns a player component with hooks typed for those features. `@videojs/react-native` exports the `nativeVideoFeatures` bundle but not the features inside it, so the bundle is the array you pass.
+`createPlayer` takes a `features` array and returns a player component with hooks typed for those features. `@videojs/react-native` exports the `nativeVideoFeatures` bundle but not the features inside it, so you take the features you want out of the bundle:
 
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
+const [playbackFeature, timeFeature] = nativeVideoFeatures;
+
 const { Player, usePlayer, useMedia } = createPlayer({
-  features: nativeVideoFeatures,
+  features: [playbackFeature, timeFeature],
 });
 ```
+
+The bundle holds playback, time, buffer, error, metadata, playback rate, and controls, in that order. A component whose feature is missing from the player renders nothing, except `Controls`, which then always shows its children. Passing the whole bundle, `createPlayer({ features: nativeVideoFeatures })`, gives you the same player as `VideoPlayer`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -176,18 +182,29 @@ if (media?.paused) media.play();
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-You access feature state and actions through `usePlayer`:
-```tsx
-// Subscribe to state (re-renders when selected values change)
-const { paused, currentTime } = usePlayer((s) => ({
-  paused: s.paused,
-  currentTime: s.currentTime,
-}));
+You access feature state and actions through <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink>, from any component inside `VideoPlayer`:
+```tsx title="PlayerStatus.tsx"
+import { Button, Text, View } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
 
-// Call actions
-const store = usePlayer();
-store.play();
-store.seek(30);
+export function PlayerStatus() {
+  // Subscribe to state (re-renders when selected values change)
+  const { paused, currentTime } = usePlayer((s) => ({
+    paused: s.paused,
+    currentTime: s.currentTime,
+  }));
+
+  // Call actions
+  const store = usePlayer();
+
+  return (
+    <View>
+      <Text>{paused ? 'Paused' : 'Playing'} at {Math.floor(currentTime)}s</Text>
+      <Button title="Play" onPress={() => store.play()} />
+      <Button title="Skip to 0:30" onPress={() => store.seek(30)} />
+    </View>
+  );
+}
 ```
 </FrameworkCase>
 
@@ -224,7 +241,7 @@ Volume, playback rate, fullscreen, and picture-in-picture expose availability pr
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-Of the features React Native supports, playback rate is the one that exposes an availability property, `playbackRateAvailability`. It reads `'unavailable'` until the player attaches to its media.
+Of the features React Native supports, playback rate is the one that exposes an availability property, `playbackRateAvailability`. It reads `'unavailable'` until the player attaches to its media and `'available'` after. The native media can always change its rate, so it never reads `'unsupported'`.
 </FrameworkCase>
 
 | Value | Meaning |
@@ -277,7 +294,7 @@ You can also check availability in JS:
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-Check it before you render a control that changes the rate:
+Check it before you show the rate, or before you render a control that changes it:
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -302,7 +319,10 @@ if (media?.pictureInPictureAvailability !== 'available') {
 </FrameworkCase>
 <FrameworkCase frameworks={["react-native"]}>
 ```tsx title="PlaybackRate.tsx"
-function PlaybackRate() {
+import { Text } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
+
+export function PlaybackRate() {
   const availability = usePlayer((s) => s.playbackRateAvailability);
   const playbackRate = usePlayer((s) => s.playbackRate);
 
