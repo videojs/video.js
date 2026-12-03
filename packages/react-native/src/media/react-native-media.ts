@@ -7,6 +7,7 @@ import type { PlayerEvent, PlayerTimeRange } from './NativeEngineStore';
 import { type PlayerSurface, PlayerSurfaceHost } from './player-surface-host';
 
 export interface ReactNativeMediaProps {
+  /** URL of the media to load. */
   src: string;
 }
 
@@ -117,10 +118,16 @@ export class ReactNativeMedia
     return this.#handle;
   }
 
+  /**
+   * URL of the media to load. Reads back the value last set. Setting a new URL loads it, keeps playing if the player
+   * was playing, and resets `playbackRate` to `defaultPlaybackRate`. Setting an empty string doesn't unload the current
+   * media.
+   */
   get src(): string {
     return this.#src;
   }
 
+  /** The same value as `src`. */
   get currentSrc(): string {
     // mirror src for now.  ReactNativeMedia doesn't support <source> elements yet
     return this.#src;
@@ -139,6 +146,10 @@ export class ReactNativeMedia
     this.#resetPlaybackRate();
   }
 
+  /**
+   * Whether playback starts over when it reaches the end instead of ending. Reads back the value last set. `Video` has
+   * no `loop` prop, so set it here.
+   */
   get loop(): boolean {
     return this.#loop;
   }
@@ -153,6 +164,10 @@ export class ReactNativeMedia
     requireEngineStore().setLoop(this.#handle, value);
   }
 
+  /**
+   * Starts or resumes playback, from the beginning if the media has ended. The promise resolves once the command is
+   * sent, not when playback starts, and rejects if the adapter has been destroyed.
+   */
   play(): Promise<void> {
     if (isNull(this.#handle)) {
       return Promise.reject(new Error('@videojs/react-native: the native player has been destroyed.'));
@@ -162,6 +177,7 @@ export class ReactNativeMedia
     return Promise.resolve();
   }
 
+  /** Pauses playback. */
   pause(): void {
     if (isNull(this.#handle)) return;
 
@@ -176,10 +192,12 @@ export class ReactNativeMedia
     this.#resetPlaybackRate();
   }
 
+  /** Whether playback is paused. */
   get paused(): boolean {
     return isNull(this.#handle) ? true : requireEngineStore().isPaused(this.#handle);
   }
 
+  /** Whether playback has reached the end of the media. Seeking or playing again clears it. */
   get ended(): boolean {
     return isNull(this.#handle) ? false : requireEngineStore().isEnded(this.#handle);
   }
@@ -200,14 +218,27 @@ export class ReactNativeMedia
     return isNull(this.#handle) ? Number.NaN : requireEngineStore().getDuration(this.#handle);
   }
 
+  /**
+   * Buffered time ranges, in seconds. On Android this is at most one range, from the current position to the end of the
+   * buffer.
+   */
   get buffered(): TimeRangeLike {
     return isNull(this.#handle) ? EMPTY_TIME_RANGES : toTimeRanges(requireEngineStore().getBuffered(this.#handle));
   }
 
+  /**
+   * Time ranges that can be seeked to, in seconds. iOS reports the ranges the player gives for the media. Android
+   * reports one range from `0` to the length of the media or of the live window, or none when the media can't be
+   * seeked.
+   */
   get seekable(): TimeRangeLike {
     return isNull(this.#handle) ? EMPTY_TIME_RANGES : toTimeRanges(requireEngineStore().getSeekable(this.#handle));
   }
 
+  /**
+   * Playback speed, where `1` is normal. Setting it applies the value without clamping it to a range; `0` and negative
+   * values are ignored.
+   */
   get playbackRate(): number {
     return isNull(this.#handle) ? this.#defaultPlaybackRate : requireEngineStore().getPlaybackRate(this.#handle);
   }
@@ -229,11 +260,12 @@ export class ReactNativeMedia
   }
 
   /**
-   * What the content itself names: `title` and `poster` when it carries them. Nothing native can supply a `storyboard`,
-   * so it reads `null` until something else provides one. Stable while native reports the same values, so the metadata
-   * feature sees one bag rather than a new one per read.
+   * Metadata the media itself carries: `title` and `poster`, each set only when the media supplies it. `storyboard` is
+   * always `null`. Returns the same object until one of the values changes.
    */
   get contentData(): MediaContentData {
+    // One object while native reports the same values, so the metadata feature doesn't see a new one per read. Nothing
+    // native can supply a `storyboard`.
     const native = isNull(this.#handle) ? {} : requireEngineStore().getContentData(this.#handle);
     const cached = this.#contentData;
     if (!isNull(cached) && cached.title === native.title && cached.poster === native.poster) return cached;
@@ -242,11 +274,10 @@ export class ReactNativeMedia
     return this.#contentData;
   }
 
-  /**
-   * Stable while native reports the same error, so readers comparing by identity see one error rather than a new one
-   * per read. An empty message falls back to `MediaError`'s default for the code.
-   */
+  /** The current playback error, or `null` when there is none. Returns the same object until the error changes. */
   get error(): MediaError | null {
+    // One `MediaError` while native reports the same error, so readers comparing by identity don't see a new one per
+    // read. An empty message falls back to `MediaError`'s default for the code.
     const native = isNull(this.#handle) ? null : requireEngineStore().getError(this.#handle);
 
     if (isNull(native)) {
@@ -261,15 +292,20 @@ export class ReactNativeMedia
     return this.#error.value;
   }
 
+  /** Whether a seek is in progress. */
   get seeking(): boolean {
     return isNull(this.#handle) ? false : requireEngineStore().isSeeking(this.#handle);
   }
 
-  /** An `HTMLMediaElement.readyState` value, `0`–`4`. */
+  /**
+   * How much of the media is ready to play: `0` nothing, `1` metadata, `2` data at the current position, `3` data ahead
+   * of it, `4` enough to keep playing. Android never reports `3`.
+   */
   get readyState(): number {
     return isNull(this.#handle) ? 0 : requireEngineStore().getReadyState(this.#handle);
   }
 
+  /** Stops listening to the native player, and destroys it if this adapter created it. Safe to call more than once. */
   override destroy(): void {
     if (this.destroyed) return;
 

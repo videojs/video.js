@@ -42,6 +42,7 @@ export class PlayerSurfaceHost<
     return this.#destroyed;
   }
 
+  /** Adds a listener for a media event. Pass `signal` to remove the listener when it aborts. */
   addEventListener<K extends keyof Events & string>(
     type: K,
     listener: (event: Events[K]) => void,
@@ -61,6 +62,7 @@ export class PlayerSurfaceHost<
     options?.signal?.addEventListener('abort', () => this.removeEventListener(type, listener), { once: true });
   }
 
+  /** Removes a listener added with `addEventListener`. */
   removeEventListener<K extends keyof Events & string>(type: K, listener: (event: Events[K]) => void): void {
     const listeners = this.#listeners.get(type);
     if (isUndefined(listeners)) return;
@@ -70,6 +72,7 @@ export class PlayerSurfaceHost<
     if (listeners.size === 0) this.#listeners.delete(type);
   }
 
+  /** Calls the listeners registered for `event.type`. Always returns `true`. */
   dispatchEvent(event: EventLike): boolean {
     const listeners = this.#listeners.get(event.type);
     if (isUndefined(listeners)) return true;
@@ -102,10 +105,12 @@ export class PlayerSurfaceHost<
     this.#surface = surface;
   }
 
+  /** Clears the surface recorded by `attach`. */
   detach(): void {
     this.#surface = null;
   }
 
+  /** Detaches the surface and removes every listener. Safe to call more than once. */
   destroy(): void {
     if (this.#destroyed) return;
 
