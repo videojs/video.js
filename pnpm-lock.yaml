@@ -414,12 +414,12 @@ importers:
       '@videojs/hlsjs-video':
         specifier: workspace:*
         version: link:../../packages/adapters/hlsjs-video
-      '@videojs/html':
-        specifier: workspace:*
-        version: link:../../packages/html
       '@videojs/hyperframes-video':
         specifier: workspace:*
         version: link:../../packages/adapters/hyperframes-video
+      '@videojs/html':
+        specifier: workspace:*
+        version: link:../../packages/html
       '@videojs/icons':
         specifier: workspace:*
         version: link:../../packages/icons
@@ -923,12 +923,12 @@ importers:
       '@videojs/hlsjs-video':
         specifier: workspace:*
         version: link:../adapters/hlsjs-video
-      '@videojs/html':
-        specifier: workspace:*
-        version: link:../html
       '@videojs/hyperframes-video':
         specifier: workspace:*
         version: link:../adapters/hyperframes-video
+      '@videojs/html':
+        specifier: workspace:*
+        version: link:../html
       '@videojs/mixcloud-audio':
         specifier: workspace:*
         version: link:../adapters/mixcloud-audio
@@ -1599,9 +1599,6 @@ importers:
       happy-dom:
         specifier: ^20.11.1
         version: 20.11.1
-      video.js-v8:
-        specifier: npm:video.js@8.24.1
-        version: video.js@8.24.1
       vite-plus:
         specifier: 'catalog:'
         version: 1.1.0(@opentelemetry/api@1.9.1)(@types/node@22.20.1)(@typescript/native-preview@7.0.0-dev.20260421.2)(@vitest/browser-playwright@5.0.3)(@vitest/coverage-v8@5.0.3)(@vitest/ui@5.0.3)(@volar/typescript@2.4.28(typescript@6.0.2))(esbuild@0.28.2)(happy-dom@20.11.1)(jiti@2.7.0)(jsdom@27.4.0(supports-color@8.1.1))(playwright@1.59.1)(terser@5.50.0)(tsx@4.23.1)(typescript@6.0.2)(unrun@0.2.39)(yaml@2.9.0)
@@ -6443,19 +6440,6 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@videojs/http-streaming@3.17.6':
-    resolution: {integrity: sha512-uVHa5+aYboZgQwwrp5772YkBu9IHHCvx+JJRF5acNStqI8nlY6Q+MKV9TZ53EY/bYcLJeQRa5anfdnK1LxybGA==}
-    engines: {node: ^22.13.0 || >=24}
-    peerDependencies:
-      video.js: ^8.19.0
-
-  '@videojs/vhs-utils@4.1.3':
-    resolution: {integrity: sha512-hnb5RRi8HgPnnK5fEVHuJo/LoqsAY3xUjBS5dywhXXFC/qRcGRXgRy6qGXfx8ms3rvPMJq1jMVdeplhujxmm3A==}
-    engines: {node: ^22.13.0 || >=24}
-
-  '@videojs/xhr@2.7.0':
-    resolution: {integrity: sha512-giab+EVRanChIupZK7gXjHy90y3nncA2phIOyG3Ne5fvpiMJzvqYwiTOnEVW2S4CoYcuKJkomat7bMXA/UoUZQ==}
-
   '@vimeo/player@2.30.3':
     resolution: {integrity: sha512-3skwNetfstLG/KvbfrwhUDms3Cd68LfqbN2DNYijcMV+oPGf5GzekVBxNCrxbeLXyVZMNZCXWV0DQQAwcQJ/iA==}
 
@@ -6794,10 +6778,6 @@ packages:
   '@wistia/wistia-player@0.7.12':
     resolution: {integrity: sha512-cP3+Y6xXAzw2RQZJH7K5fGTSrPexeCINjo6zhAuVmQqPS084QEHIBrO/uf32VgF2Pho2jkMzpdzZ6OKn+2wa/A==}
 
-  '@xmldom/xmldom@0.8.15':
-    resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
-    engines: {node: '>=10.0.0'}
-
   '@xtuc/ieee754@1.2.0':
     resolution: {integrity: sha512-DX8nKgqcGwsc0eJSqYt5lwP4DH5FlHnmuWWBRy7X0NcaGR0ZtuyeESgMwTYVEtxmsNGY+qit4QYT/MIYTOTPeA==}
 
@@ -6993,10 +6973,6 @@ packages:
     resolution: {integrity: sha512-xRQbDb9BnwDafYNn6Vwl839DYVjqXYb1XVGtWAZ1kcDc6iwAL4hg3B1dZlRiuENFeO2H53gFG3in621AdERVAg==}
     engines: {node: '>=0.4.0'}
     hasBin: true
-
-  aes-decrypter@4.0.3:
-    resolution: {integrity: sha512-pJQUBZEv9kWNfW0yfklM1K2zD3Gl77YYrD9ngesrxzkk5DNLsID/ZsOAaP0g0CI1oA0cwu5wbYwwtE+oT4+eFg==}
-    engines: {node: ^22.13.0 || >=24}
 
   agent-base@6.0.2:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
@@ -9580,10 +9556,6 @@ packages:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
 
-  m3u8-parser@7.2.1:
-    resolution: {integrity: sha512-doiyBRizXYFn7g9Ss4ZWAq1rF1KGpko6dRUemBakphiLJnmG61XifhQpyfYzgKkJpCE/F40APpEIDaM7PBjA3Q==}
-    engines: {node: ^22.13.0 || >=24}
-
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -9862,11 +9834,6 @@ packages:
   module-details-from-path@1.0.4:
     resolution: {integrity: sha512-EGWKgxALGMgzvxYF1UyGTy0HXX/2vHLkw6+NvDKW2jypWbHpjQuj4UMcqQWXHERJhVGKikolT06G3bcKe4fi7w==}
 
-  mpd-parser@1.4.1:
-    resolution: {integrity: sha512-TGvl1TYJ0A9wvVVguTPYik+bVqiYDr7Lie0xsoFMgcWeZ5Xu8ZgTSNB2QsEZkNJT5aypiTmni2o5gBTq/zBCjA==}
-    engines: {node: ^22.13.0 || >=24}
-    hasBin: true
-
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
     engines: {node: '>=10'}
@@ -9885,11 +9852,6 @@ packages:
 
   mux-embed@5.18.1:
     resolution: {integrity: sha512-ePsHjiEKY+FgrSBiMmaF+LOtTQSSBWv/1zqpREQFN96JE93xlsArT/MEi30yKOE06MgjOlL70YI750molu3y7g==}
-
-  mux.js@7.1.1:
-    resolution: {integrity: sha512-RlxBK5RkBdJjoYXxJ83eVC1t4uf+KVDHl5mOcWXuwWHpY4ezuPIkEoApNqWJLyrGxiVZVNWDZGsdtfgNaf+PiQ==}
-    engines: {node: ^22.13.0 || >=24}
-    hasBin: true
 
   nanoid@3.3.18:
     resolution: {integrity: sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==}
@@ -10387,10 +10349,6 @@ packages:
   pkce-challenge@5.0.1:
     resolution: {integrity: sha512-wQ0b/W4Fr01qtpHlqSqspcj3EhBvimsdh0KlHhH8HRZnMsEa0ea2fTULOXOS9ccQr3om+GcGRk4e+isrZWV8qQ==}
     engines: {node: '>=16.20.0'}
-
-  pkcs7@1.0.4:
-    resolution: {integrity: sha512-afRERtHn54AlwaF2/+LFszyAANTCggGilmcmILUzEjvs3XgFZT+xE6+QWQcAGmu4xajy+Xtj7acLOPdx5/eXWQ==}
-    hasBin: true
 
   pkg-pr-new@0.0.91:
     resolution: {integrity: sha512-FQPmjspKRKYV4MlHQnun9snJqlYm6Yhmo12x1O3pgE2Akim/y/BZjMOppK//BFdh222WOj6WGqlmeZfrtUtfgQ==}
@@ -11685,21 +11643,6 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  video.js@8.24.1:
-    resolution: {integrity: sha512-Qh2WxVyiw6BEvpS95KCoZM8wt10r2iDvembOjHPftVcxY4QR53WVTDQlJEuI1J46Yo9Zw+6rRDIe62C+J+edfQ==}
-
-  videojs-contrib-quality-levels@4.1.0:
-    resolution: {integrity: sha512-TfrXJJg1Bv4t6TOCMEVMwF/CoS8iENYsWNKip8zfhB5kTcegiFYezEA0eHAJPU64ZC8NQbxQgOwAsYU8VXbOWA==}
-    engines: {node: '>=16', npm: '>=8'}
-    peerDependencies:
-      video.js: ^8
-
-  videojs-font@4.2.0:
-    resolution: {integrity: sha512-YPq+wiKoGy2/M7ccjmlvwi58z2xsykkkfNMyIg4xb7EZQQNwB71hcSsB3o75CqQV7/y5lXkXhI/rsGAS7jfEmQ==}
-
-  videojs-vtt.js@0.15.5:
-    resolution: {integrity: sha512-yZbBxvA7QMYn15Lr/ZfhhLPrNpI/RmCSCqgIff57GC2gIrV5YfyzLfLyZMj0NnZSAz8syB4N0nHXpZg9MyrMOQ==}
-
   vite-plugin-svgr@4.5.0:
     resolution: {integrity: sha512-W+uoSpmVkSmNOGPSsDCWVW/DDAyv+9fap9AZXBvWiQqrboJ08j2vh0tFxTD/LjwqwAd3yYSVJgm54S/1GhbdnA==}
     peerDependencies:
@@ -12173,15 +12116,12 @@ packages:
 
   yuku-ast@0.9.5:
     resolution: {integrity: sha512-Q8qW8WwQnN5Cm0ZZivdRIfv0sRLTjUq0YumXJkw8CYN1aCdICH9rk4C47/4n6kA5EqDtlj+F608twoTSV2MwdQ==}
-    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-codegen@0.9.5:
     resolution: {integrity: sha512-zGUVyDpSK4b6c9B0yyxi2P0wujn1XZTbG9dCb7d6gyAoP63EMgyLzUwPUvwxPG5jgYqhlI7w+S3oCyapqGr4PA==}
-    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.9.5:
     resolution: {integrity: sha512-IBnAdNVMswWbJcM7woPluOudectJzFjJ1N8jVRxP9Uq4CIv5hZdBIcdmtRbFDYF/Ph2j2gVup4YJ4N9mh0jYFA==}
-    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   zip-stream@7.0.5:
     resolution: {integrity: sha512-dSvYKdvLsAHCDqPOhIwk/q5CvuWtTB3Dgpoe0uVEFjTzIOAmsQpprX25InCvrvJsirEbu1OHyy67n/kAj1Sw/w==}
@@ -16741,28 +16681,6 @@ snapshots:
       - rollup
       - supports-color
 
-  '@videojs/http-streaming@3.17.6(video.js@8.24.1)':
-    dependencies:
-      '@babel/runtime': 7.29.7
-      '@videojs/vhs-utils': 4.1.3
-      aes-decrypter: 4.0.3
-      global: 4.4.0
-      m3u8-parser: 7.2.1
-      mpd-parser: 1.4.1
-      mux.js: 7.1.1
-      video.js: 8.24.1
-
-  '@videojs/vhs-utils@4.1.3':
-    dependencies:
-      '@babel/runtime': 7.29.7
-      global: 4.4.0
-
-  '@videojs/xhr@2.7.0':
-    dependencies:
-      '@babel/runtime': 7.29.7
-      global: 4.4.0
-      is-function: 1.0.2
-
   '@vimeo/player@2.30.3':
     dependencies:
       native-promise-only: 0.8.1
@@ -17463,8 +17381,6 @@ snapshots:
     transitivePeerDependencies:
       - webpack
 
-  '@xmldom/xmldom@0.8.15': {}
-
   '@xtuc/ieee754@1.2.0': {}
 
   '@xtuc/long@4.2.2': {}
@@ -17570,13 +17486,6 @@ snapshots:
   acorn@8.16.0: {}
 
   acorn@8.17.0: {}
-
-  aes-decrypter@4.0.3:
-    dependencies:
-      '@babel/runtime': 7.29.7
-      '@videojs/vhs-utils': 4.1.3
-      global: 4.4.0
-      pkcs7: 1.0.4
 
   agent-base@6.0.2(supports-color@8.1.1):
     dependencies:
@@ -20369,12 +20278,6 @@ snapshots:
 
   lz-string@1.5.0: {}
 
-  m3u8-parser@7.2.1:
-    dependencies:
-      '@babel/runtime': 7.29.7
-      '@videojs/vhs-utils': 4.1.3
-      global: 4.4.0
-
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
@@ -20704,13 +20607,6 @@ snapshots:
 
   module-details-from-path@1.0.4: {}
 
-  mpd-parser@1.4.1:
-    dependencies:
-      '@babel/runtime': 7.29.7
-      '@videojs/vhs-utils': 4.1.3
-      '@xmldom/xmldom': 0.8.15
-      global: 4.4.0
-
   mrmime@2.0.1: {}
 
   ms@2.0.0: {}
@@ -20722,11 +20618,6 @@ snapshots:
   mux-embed@5.17.10: {}
 
   mux-embed@5.18.1: {}
-
-  mux.js@7.1.1:
-    dependencies:
-      '@babel/runtime': 7.29.7
-      global: 4.4.0
 
   nanoid@3.3.18: {}
 
@@ -21570,10 +21461,6 @@ snapshots:
   picoquery@2.5.0: {}
 
   pkce-challenge@5.0.1: {}
-
-  pkcs7@1.0.4:
-    dependencies:
-      '@babel/runtime': 7.29.7
 
   pkg-pr-new@0.0.91: {}
 
@@ -23118,32 +23005,6 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
-
-  video.js@8.24.1:
-    dependencies:
-      '@babel/runtime': 7.29.7
-      '@videojs/http-streaming': 3.17.6(video.js@8.24.1)
-      '@videojs/vhs-utils': 4.1.3
-      '@videojs/xhr': 2.7.0
-      aes-decrypter: 4.0.3
-      global: 4.4.0
-      m3u8-parser: 7.2.1
-      mpd-parser: 1.4.1
-      mux.js: 7.1.1
-      videojs-contrib-quality-levels: 4.1.0(video.js@8.24.1)
-      videojs-font: 4.2.0
-      videojs-vtt.js: 0.15.5
-
-  videojs-contrib-quality-levels@4.1.0(video.js@8.24.1):
-    dependencies:
-      global: 4.4.0
-      video.js: 8.24.1
-
-  videojs-font@4.2.0: {}
-
-  videojs-vtt.js@0.15.5:
-    dependencies:
-      global: 4.4.0
 
   vite-plugin-svgr@4.5.0(@typescript/typescript6@6.0.0)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@22.19.15)(@typescript/native-preview@7.0.0-dev.20260421.2)(@typescript/typescript6@6.0.0)(@volar/typescript@2.4.28(@typescript/typescript6@6.0.0))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.1)(unrun@0.2.39)(yaml@2.9.0))(rollup@4.59.0)(supports-color@8.1.1):
     dependencies:

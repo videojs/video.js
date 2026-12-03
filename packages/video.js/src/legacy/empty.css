@@ -1,0 +1,6 @@
+/*
+ * Intentionally empty. The `exports` map resolves `video.js/dist/video-js.css` here, so a stale Video.js 8 import in a
+ * bundled app resolves instead of failing before the `videojs()` stub can throw its VJS8_LEGACY_INIT code. CDNs ignore
+ * `exports` and serve the Video.js 8 redirect at the literal `dist/video-js.css` path.
+ * See https://videojs.org/docs/framework/html/guides/migrate-from-video-js-8
+ */

@@ -1,14 +1,10 @@
-import { createRequire } from 'node:module';
-import { dirname } from 'node:path';
-
-import v8Package from 'video.js-v8/package.json' with { type: 'json' };
 import { defineConfig } from 'vite-plus';
 import type { UserConfig as PackUserConfig } from 'vite-plus/pack';
 
 import { isDevBuildMode, type PackageBuildMode, packageBuildConfig, packageBuildModes } from '../../build/pack.ts';
 import { copyCssPlugin } from '../../build/plugins/copy-css-plugin.ts';
 import { cachedTaskInputs, packageTestTask, workspaceTaskDependencies } from '../../build/task.ts';
-import { legacyCdnPlugin } from './scripts/legacy-cdn-plugin.ts';
+import { cdnRedirectsPlugin } from './scripts/cdn-redirects-plugin.ts';
 
 const createPackConfig = (mode: PackageBuildMode): PackUserConfig => ({
   ...packageBuildConfig(mode, 'browser'),
@@ -21,15 +17,11 @@ const createPackConfig = (mode: PackageBuildMode): PackUserConfig => ({
     : [
         copyCssPlugin({
           outDir: 'dist',
-          pattern: 'src/legacy/video-js.css',
+          pattern: 'src/legacy/empty.css',
           inline: false,
-          rename: () => 'legacy/video-js.css',
+          rename: () => 'empty.css',
         }),
-        legacyCdnPlugin({
-          outDir: 'dist',
-          sourceDir: dirname(createRequire(import.meta.url).resolve('video.js-v8/package.json')),
-          version: v8Package.version,
-        }),
+        cdnRedirectsPlugin({ outDir: 'dist', template: 'src/legacy/cdn-redirect.js' }),
       ],
 });
 

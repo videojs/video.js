@@ -9,7 +9,7 @@ import MigrationAgentStart from '@/components/docs/MigrationAgentStart.astro';
 
 Move your Video.js 8 setup to v10 by replacing `videojs()` with a player, media component, and skin. This guide maps your options, techs, plugins, and imperative calls to those pieces.
 
-Video.js 10 ships as scoped `@videojs/*` packages. The `video.js` npm package contains no player; install `video.js@8` to stay on Video.js 8, whose [repository](https://github.com/videojs/videojs-v8) and [docs](https://legacy.videojs.org) remain available. If you load Video.js 8 from a CDN, pin the major version in each URL, such as `https://unpkg.com/video.js@8/dist/video.min.js`. A URL without a version now loads Video.js 10, which serves a copy of the last Video.js 8 release there only so existing pages keep working.
+Video.js 10 ships as scoped `@videojs/*` packages. The `video.js` npm package contains no player; install `video.js@8` to stay on Video.js 8, whose [repository](https://github.com/videojs/videojs-v8) and [docs](https://legacy.videojs.org) remain available. If you load Video.js 8 from a CDN, pin the major version in each URL, such as `https://unpkg.com/video.js@8/dist/video.min.js`. A URL without a version now reaches Video.js 10, which redirects it to Video.js 8 only so existing pages keep working.
 
 ## Before you migrate
 

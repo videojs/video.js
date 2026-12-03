@@ -66,8 +66,8 @@ Ready to move a v8 player to Video.js 10? Follow the migration guide for [HTML][
 
 ## What this package contains
 
-This package has no importable player and no dependencies. `@videojs/core` depends on it, so it appears in every
-`@videojs/html` and `@videojs/react` install, but nothing imports it, so it adds nothing to your bundle.
+This package has no player and no dependencies. `@videojs/core` depends on it, so it appears in every `@videojs/html`
+and `@videojs/react` install, but nothing imports it, so it adds nothing to your bundle.
 
 Importing it registers no elements and doesn't scan the page, so v8 markup such as
 `<video class="video-js" data-setup="{}">` does nothing. It contains only shims, so v8 code that runs against Video.js 10
@@ -81,10 +81,10 @@ fails with a searchable code instead of "undefined is not a function":
 - **`video.js/dist/video-js.css`.** The v8 stylesheet import, resolving to an empty file so a leftover import doesn't
   fail the build.
 
-Pages that load Video.js 8 from a CDN URL without a version now get this package. So they keep working, it also ships
-copies of the last Video.js 8 release at the v8 paths: `dist/video.min.js`, `dist/video-js.css`,
-`dist/video-js.min.css`, and `dist/lang/*`. The script logs a warning to pin `video.js@8`. Bundlers never load these
-copies: the package exports don't include the script, and the stylesheet imports resolve to the empty file.
+Pages that load Video.js 8 from a CDN URL without a version now get this package. So they keep working, every Video.js 8
+script and stylesheet path in `dist/` holds a small redirect that loads the same file from `video.js@8` on the same CDN,
+and logs one warning to pin `video.js@8`. Bundlers never load these redirects: the package exports don't include the
+scripts, and the stylesheet imports resolve to the empty file.
 
 ## Community
 
