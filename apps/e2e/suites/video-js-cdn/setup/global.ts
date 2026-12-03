@@ -50,6 +50,11 @@ export default async function setup(_config: FullConfig): Promise<() => Promise<
 
     if (path === '/init.js') return response.writeHead(200, { 'content-type': 'text/javascript' }).end('__init();');
 
+    if (path === '/slow.js') {
+      setTimeout(() => response.writeHead(200, { 'content-type': 'text/javascript' }).end(''), 1000);
+      return;
+    }
+
     const routes: [RegExp, (file: string) => Promise<void> | void][] = [
       [/^\/video\.js(?:@latest)?\/dist\/(.+)$/, (file) => redirect(response, `/video.js@${v10.version}/dist/${file}`)],
       [new RegExp(`^/video\\.js@${escape(v10.version)}/dist/(.+)$`), (file) => send(response, v10.dist, file)],

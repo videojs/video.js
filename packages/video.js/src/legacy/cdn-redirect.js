@@ -23,10 +23,15 @@
     );
   }
 
-  // A parser-inserted script: v8's tag runs right after this one, before the page's next script.
+  // A parser-inserted script: v8's tag runs right after this one, before the page's next script. Browsers ignore the
+  // write when page code inserted this script with `async = false`, so only a tag that appeared ends the redirect.
   if (script && !script.async && !script.defer && document.readyState === 'loading') {
+    var scripts = document.getElementsByTagName('script');
+    var count = scripts.length;
+
     document.write('<script src="' + src + '"' + (nonce ? ' nonce="' + nonce + '"' : '') + '></script>');
-    return;
+
+    if (scripts.length > count) return;
   }
 
   // Loaded async, deferred, or by page code: v8 must run before this file's load event, because pages wait for that

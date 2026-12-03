@@ -92,6 +92,14 @@ test.describe('Video.js 8 CDN paths in video.js@10', () => {
 
   for (const [prefix, base] of Object.entries(latestPrefixes)) {
     test(`the v8 README embed keeps working through ${prefix}`, async ({ page }) => {
+      const v8Scripts: string[] = [];
+
+      page.on('request', (request) => {
+        const url = request.url();
+
+        if (url.includes('/video.js@8/dist/') && url.endsWith('.js')) v8Scripts.push(url);
+      });
+
       const warnings = await openV8Page(page, readmeEmbed(base));
 
       await expectV8Player(page);
@@ -99,6 +107,7 @@ test.describe('Video.js 8 CDN paths in video.js@10', () => {
       expect(await page.evaluate(() => window.__sawVideojs)).toBe(true);
       expect(await page.evaluate(() => Boolean(window.videojs?.options.languages.es))).toBe(true);
       expect(warnings.filter((warning) => warning.includes('Pin Video.js 8 in your CDN URLs'))).toHaveLength(1);
+      expect(v8Scripts.map((url) => url.replace(/^.*\/dist\//, ''))).toEqual(['video.min.js', 'lang/es.js']);
     });
   }
 
@@ -134,6 +143,18 @@ test.describe('Video.js 8 CDN paths in video.js@10', () => {
     'from page code': {
       head: '',
       body: `${player}${init()}${loadFromPageCode(`${unpkg}video.min.js`)}`,
+    },
+    // Script loaders set `async = false` to run files in order. `/slow.js` keeps the page loading meanwhile.
+    'from page code with async = false while the page loads': {
+      head: '',
+      body: `${player}${init()}<script>
+  var script = document.createElement('script');
+  script.src = '${unpkg}video.min.js';
+  script.async = false;
+  script.onload = __init;
+  document.head.appendChild(script);
+</script>
+<script src="/slow.js"></script>`,
     },
     'from page code after the load event': {
       head: '',
