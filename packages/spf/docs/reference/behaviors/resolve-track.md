@@ -21,6 +21,7 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
@@ -47,6 +48,7 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
@@ -73,6 +75,7 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
