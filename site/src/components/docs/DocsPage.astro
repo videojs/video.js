@@ -132,7 +132,7 @@ const jsonLdSchema = createTechArticleSchema({
                 as="h1"
                 maxWidth={false}
                 class={clsx(
-                  "mt-0 mb-0 text-h25 leading-tight",
+                  "mt-0 mb-0 text-h25 leading-tight @max-xl:wrap-anywhere",
                   isCodeIdentifier(getDocTitle(doc, framework)) && "normal-case",
                 )}
               >
