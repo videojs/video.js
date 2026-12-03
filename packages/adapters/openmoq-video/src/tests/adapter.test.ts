@@ -1,5 +1,6 @@
 import { type Level, Player, type PlayerEventMap } from '@openmoq/playa';
 import { isMediaVolumeCapable, MediaError } from '@videojs/media';
+import { createPublicPromise, type PublicPromise } from '@videojs/utils/function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OpenMoqAdapter, type OpenMoqSource } from '../index';
@@ -79,6 +80,20 @@ function stubPlaya() {
     // SAFETY: The handler stored for `event` was registered by `on(event)`, so it takes this event's payload.
     handlers.get(event)?.(data as never);
   };
+}
+
+/** Holds each `load()` until the test settles it, in call order. */
+function deferLoads(): PublicPromise<void>[] {
+  const loads: PublicPromise<void>[] = [];
+
+  vi.spyOn(Player.prototype, 'load').mockImplementation(() => {
+    const load = createPublicPromise<void>();
+
+    loads.push(load);
+    return load;
+  });
+
+  return loads;
 }
 
 function stubCatalog(tracks: CatalogVideoTrack[]): void {
@@ -361,6 +376,54 @@ describe('OpenMoqAdapter', () => {
       await flush();
 
       expect(onError).toHaveBeenCalledTimes(2);
+    });
+
+    it('destroys the Player of a failed load and keeps currentSrc and the error', async () => {
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const player = media.engine;
+
+      await flush();
+
+      expect(media.engine).toBeNull();
+      expect(player?.state).toBe('idle');
+      expect(media.currentSrc).toBe(SOURCE.url);
+      expect(media.error).toMatchObject({ code: MediaError.MEDIA_ERR_NETWORK, fatal: true });
+    });
+
+    it('fires emptied and clears currentSrc when the source is cleared after a failed load', async () => {
+      const media = setup();
+      const emptied = vi.fn();
+
+      media.source = SOURCE;
+      await flush();
+      media.addEventListener('emptied', emptied);
+      media.source = null;
+
+      expect(emptied).toHaveBeenCalledOnce();
+      expect(media.currentSrc).toBe('');
+      expect(media.error).toBeNull();
+    });
+
+    it('keeps the fatal error playa reported for the failed load', async () => {
+      const emit = stubPlaya();
+      const loads = deferLoads();
+      const media = setup();
+      const onError = vi.fn();
+
+      media.addEventListener('error', onError);
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+      emit('error', { severity: 'fatal', code: 1, message: 'Catalog subscription refused' });
+      loads[0]!.reject(new Error('Catalog subscription refused'));
+      await flush();
+
+      expect(onError).toHaveBeenCalledOnce();
+      expect(media.engine).toBeNull();
+      expect(media.error).toMatchObject({ code: MediaError.MEDIA_ERR_CUSTOM, data: { playaErrorCode: 1 } });
     });
   });
 
@@ -819,6 +882,8 @@ describe('OpenMoqAdapter', () => {
     });
 
     it('keeps the unmute while it is pending, through a level change and a later mute', async () => {
+      stubPlaya();
+
       const media = setup();
       const onVolumeChange = vi.fn();
 
@@ -843,6 +908,8 @@ describe('OpenMoqAdapter', () => {
     });
 
     it('reports the mute playa settles on when an unmute overtakes a later mute', async () => {
+      stubPlaya();
+
       const media = setup();
 
       media.muted = true;
@@ -857,6 +924,8 @@ describe('OpenMoqAdapter', () => {
     });
 
     it('reports the mute back when audio fails to start on unmute', async () => {
+      stubPlaya();
+
       const media = setup();
       const onVolumeChange = vi.fn();
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

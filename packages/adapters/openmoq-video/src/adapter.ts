@@ -61,7 +61,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #loading: Promise<void> = Promise.resolve();
   #teardown: Promise<void> = Promise.resolve();
 
-  /** The playa `Player` for the current source (null until one is created). */
+  /** The playa `Player` for the current source (null until one is created, and once its load fails). */
   get engine(): Player | null {
     return this.#player;
   }
@@ -91,6 +91,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     this.#generation++;
     this.#release();
+    this.#error = null;
     this.#video = null;
     this.#canvas = null;
   }
@@ -108,7 +109,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   get currentSrc(): string {
-    return this.#player ? this.src : '';
+    return this.#player || this.#error ? this.src : '';
   }
 
   get source(): OpenMoqSource | null {
@@ -262,6 +263,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.#loading = this.#rebuild(generation).catch((cause) => {
       if (generation !== this.#generation) return;
 
+      this.#release();
+
       if (__DEV__) console.warn('[openmoq-video] Failed to load the source.', cause);
 
       const message = cause instanceof Error ? cause.message : String(cause);
@@ -271,9 +274,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   async #rebuild(generation: number): Promise<void> {
-    const replaced = !!this.#player;
+    // A failed load has already released its Player, but its error is cleared only on `emptied`.
+    const replaced = !!this.#player || !!this.#error;
 
     this.#release();
+    this.#error = null;
 
     if (replaced) this.dispatchEvent(new Event('emptied'));
 
@@ -317,7 +322,6 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.#player = null;
     this.#playerState = null;
     this.#readyState = MediaReadyState.HAVE_NOTHING;
-    this.#error = null;
     this.#catalogTrack = undefined;
     this.#liveEdgeAnchor = null;
     this.#stopPausedProgress();
