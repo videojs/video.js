@@ -91,7 +91,7 @@ export interface StaticInstallationRouteConfig {
  */
 export const STATIC_INSTALLATION_ROUTES = {
   'react-native': {
-    description: 'Try the alpha Video.js player for React Native on iOS and Android',
+    description: 'Run the alpha Video.js player for React Native in the example app in the Video.js repository',
     framework: 'react-native',
     slug: 'guides/installation-react-native',
   },
