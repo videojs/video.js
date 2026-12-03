@@ -58,6 +58,24 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
+    LinkItem: 'MenuLinkItem',
+  },
+  // Pages and items render as the menu's own elements.
+  ContextMenu: {
+    Root: 'ContextMenu',
+    Popup: 'ContextMenu',
+    Content: 'MenuContent',
+    Group: 'MenuGroup',
+    GroupLabel: 'MenuGroupLabel',
+    Item: 'MenuItem',
+    ItemIndicator: 'MenuItemIndicator',
+    RadioGroup: 'MenuRadioGroup',
+    RadioItem: 'MenuRadioItem',
+    Separator: 'MenuSeparator',
+    CheckboxItem: 'MenuCheckboxItem',
+    ActionItem: 'ContextMenuActionItem',
+    LinkItem: 'MenuLinkItem',
+    Version: 'ContextMenuVersion',
   },
   Popover: {
     Root: 'Popover',
@@ -236,6 +254,16 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
               </target.Menu.Content>
             ),
           ];
+        },
+        // `<media-context-menu>` is both the root and the popup.
+        ContextMenu: ({ props, parts }) => {
+          const popup = parts.Popup.one();
+
+          return (
+            <target.ContextMenu.Popup {...props.merge(popup.props.omit('keepMounted'))}>
+              {popup.children}
+            </target.ContextMenu.Popup>
+          );
         },
         Popover: ({ props, parts }) => [
           parts.Trigger.children,
