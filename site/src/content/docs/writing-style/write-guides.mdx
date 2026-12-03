@@ -130,6 +130,19 @@ The sidebar label defaults to the guide's `title` frontmatter; override it with 
 
 Before you add `react-native` to a guide that React and HTML share, wrap everything that only holds on the web in `<FrameworkCase frameworks={["react", "html"]}>`, because unwrapped content renders for every framework the guide lists.
 
+A section can also take an `llmsDescription`: the one-line summary agents read for it in the `llms.txt` files, under the section's heading in the framework index and at the top of the section's own index. It is a string when the summary holds for every framework, or an object keyed by framework (`{ react: '…', html: '…', 'react-native': '…' }`) when the section's pages differ. A framework missing from the object gets no summary. Pages take their summary from `description` and `frameworkDescription` instead.
+
+### Add a React Native page
+
+React Native is an alpha framework with its own pages and twins of shared ones:
+
+1. Add `react-native` to the `frameworks` of the page's entry and of every section above it. Nothing is inherited, and leaving a section out hides the page.
+2. On a shared page, wrap web-only content in `<FrameworkCase frameworks={["react", "html"]}>` and add `<FrameworkCase frameworks={["react-native"]}>` branches. Set `frameworkDescription` when the shared description is untrue for React Native, and give each section a `'react-native'` `llmsDescription`.
+3. Do not write an alpha notice. Every React Native page gets one from `DocsPage.astro`, driven by `FRAMEWORK_STABILITY` in `src/types/docs.ts`.
+4. For a reference page, follow <DocsLink slug="writing-style/write-references">Write reference pages</DocsLink>, which covers how the API builder picks up React Native components and how to adjust rows that differ on React Native.
+
+React Native has no installation page in this flow; `site/AGENTS.md` explains why and what changes when it leaves alpha.
+
 When a page changes slug, keep its old address alive with a rule in `site/netlify.toml`. Add one for the page and one for its `.md` twin, using `:framework` so a single rule covers every framework, and place them above the section-wide rules so a page that changed section as well lands in one hop:
 
 ```toml

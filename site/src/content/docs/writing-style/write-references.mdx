@@ -380,8 +380,10 @@ Row descriptions come from JSDoc in `packages/core` and `packages/media`, and ev
   feature="playback"
   descriptions={{
     "react-native": {
-      state: { autoplaying: "Always `false`." },
-      actions: { pause: null },
+      state: {
+        autoplay: "Always `false`. The React Native media has no `autoplay` setting.",
+        autoplaying: "Always `false`, because the React Native media never autoplays.",
+      },
     },
   }}
 />
@@ -422,14 +424,15 @@ The **API** tab holds `reference/api/` pages:
 - **Utils** — lower-level building blocks for custom components
 - **Error codes** — the legacy error-code pages
 
-Groups are flat by design. Do not add nested subsections to them. Mark framework-specific entries with `frameworks: ['react']` or `frameworks: ['html']` on the entry itself.
+Groups are flat by design. Do not add nested subsections to them. Every entry and every group lists its `frameworks` explicitly, using `WEB` or `ALL` from the top of the file or a single framework such as `['react']`. A page appears only for frameworks that both it and every group above it list, so a React Native page needs `react-native` on its group too.
 
 ```ts
 {
   sidebarLabel: 'Buttons',
+  frameworks: ALL,
   contents: [
-    { slug: 'reference/components/play-button' },
-    { slug: 'reference/components/your-component' }, // add here
+    { slug: 'reference/components/play-button', frameworks: ALL },
+    { slug: 'reference/components/your-component', frameworks: WEB }, // add here
   ],
 },
 ```
@@ -437,7 +440,7 @@ Groups are flat by design. Do not add nested subsections to them. Mark framework
 ## Verify
 
 1. Run `pnpm dev` from the repo root
-2. Navigate to your reference page in both HTML and React framework modes
+2. Navigate to your reference page in every framework its sidebar entry lists
 3. Confirm the anatomy, demos, and API reference tables render correctly
 4. Check that the page appears in the sidebar
 
