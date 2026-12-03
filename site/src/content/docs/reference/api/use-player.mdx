@@ -69,6 +69,7 @@ The package exports one selector for each feature in `nativeVideoFeatures`. A se
 | `selectError` | <DocsLink slug="reference/api/feature-error">Error</DocsLink> |
 | `selectMetadata` | <DocsLink slug="reference/api/feature-metadata">Metadata</DocsLink> |
 | `selectPlaybackRate` | <DocsLink slug="reference/api/feature-playback-rate">Playback rate</DocsLink> |
+| `selectControls` | <DocsLink slug="reference/api/feature-controls">Controls</DocsLink> |
 
 ```tsx
 import { selectPlayback, usePlayer } from '@videojs/react-native';
@@ -103,7 +104,7 @@ Call `usePlayer()` without arguments to get the store instance. Use this for imp
 import { Button, StyleSheet, View } from 'react-native';
 import { Container, usePlayer, Video, VideoPlayer } from '@videojs/react-native';
 
-function Controls() {
+function PlaybackButtons() {
   const store = usePlayer();
 
   return (
@@ -120,7 +121,7 @@ export default function StoreAccess() {
       <Container style={styles.container}>
         <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
       </Container>
-      <Controls />
+      <PlaybackButtons />
     </VideoPlayer>
   );
 }

@@ -482,11 +482,11 @@ export const sidebar: Sidebar = [
             'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
           html: 'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
           'react-native':
-            'API reference for the six features of the alpha React Native player, available only together as the nativeVideoFeatures bundle.',
+            'API reference for the seven features of the alpha React Native player, available only together as the nativeVideoFeatures bundle.',
         },
         contents: [
           { slug: 'reference/api/feature-buffer', frameworks: ALL },
-          { slug: 'reference/api/feature-controls', frameworks: WEB },
+          { slug: 'reference/api/feature-controls', frameworks: ALL },
           { slug: 'reference/api/feature-error', frameworks: ALL },
           { slug: 'reference/api/feature-fullscreen', frameworks: WEB },
           { slug: 'reference/api/feature-live', frameworks: WEB },

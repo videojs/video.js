@@ -146,7 +146,7 @@ The preset root also exports a `PlayerController` bound to the video player's st
 | `poster` | `string \| null` | The poster of the content. Takes precedence over the poster the media reports; `null` clears your value, so the poster falls back to the one the media reports. |
 | `defaultPlaybackRates` | `readonly number[] \| string \| null` | The rates the store lists in `playbackRates` for controls to offer, as an array or a space-separated string. Defaults to `[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]`; `null` or an empty value restores the defaults. |
 
-`title` and `poster` come from the <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink> and `defaultPlaybackRates` from the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>. They set state in the player store, which `selectMetadata` and `selectPlaybackRate` read.
+`title` and `poster` come from the <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink> and `defaultPlaybackRates` from the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>. They set state in the player store, which `selectMetadata` and `selectPlaybackRate` read. `VideoSkin` shows the title and the poster.
 
 The package also exports `usePlayer` and `useMedia` hooks typed to `nativeVideoFeatures`. Use them from any component inside `VideoPlayer`.
 </FrameworkCase>
@@ -158,7 +158,7 @@ The package also exports `usePlayer` and `useMedia` hooks typed to `nativeVideoF
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`nativeVideoFeatures` is the array of features the player is configured with. It is a shorter list than the web `videoFeatures`:
+`nativeVideoFeatures` is the array of features the player is configured with. It is a shorter list than the web `videoFeatures`, and its controls feature is React Native's own implementation of the web one:
 </FrameworkCase>
 
 <PresetFeatures preset="video" />
@@ -189,7 +189,7 @@ The features in this bundle are the only ones available. `@videojs/react-native`
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
-// The bundle's order: playback, time, buffer, error, metadata, playback rate.
+// The bundle's order: playback, time, buffer, error, metadata, playback rate, controls.
 const [playbackFeature, timeFeature] = nativeVideoFeatures;
 
 const { Player, usePlayer } = createPlayer({
@@ -237,7 +237,7 @@ See <DocsLink slug="guides/skins" anchor="choose-a-skin">Choose a skin</DocsLink
 
 <FrameworkCase frameworks={["react-native"]}>
 
-- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the only skin: a container with a play button over the media.
+- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the only skin: a container with a title, play and seek buttons, the current time, and a time slider over the media.
 
 </FrameworkCase>
 
@@ -311,5 +311,7 @@ Registration entry points are side-effect-only:
 - `nativeVideoFeatures` — the [feature bundle](#feature-bundle).
 - `VideoSkin` — the [skin](#skins).
 - `Video` — the [media](#media) component.
+
+The root also exports `createPlayer`, `Container`, a selector for each feature, and the UI components the skin is built from: `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`, and `InlineError`.
 
 </FrameworkCase>
