@@ -66,6 +66,9 @@ export const defaultConfig = {
   canPlayTrack: canPlayTransmuxedTrack,
   reportUnsupportedTrackConditions: reportUnsupportedTransmuxedTrackConditions,
   sourceBufferMimeCodec: transmuxedSourceBufferMimeCodec,
+  // The transmuxer already assumes timestamps continue across a discontinuity
+  // (a Mux encoder reconnect); reload placement makes the same assumption.
+  continuousMediaAcrossDiscontinuities: true,
 } satisfies Partial<ResolveBehaviorConfig<ConfigReaders>>;
 
 /** The state values the feature seeds. */
