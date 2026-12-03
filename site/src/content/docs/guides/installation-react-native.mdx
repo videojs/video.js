@@ -1,12 +1,14 @@
 ---
 title: React Native Installation Guide
-description: Try the alpha Video.js player for React Native on iOS and Android
+description: Run the alpha Video.js player for React Native in the example app in the Video.js repository
 ---
 
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import JSPicker from '@/components/installation/JSPicker.astro';
 import HumanCase from '@/components/docs/HumanCase.astro';
 import DocsLink from '@/components/docs/DocsLink.astro';
+
+**`@videojs/react-native` is not published to npm, so you cannot add it to your own app yet.** The only way to try it is the example app in the Video.js repository, which builds the package from source. The steps below run that app.
 
 `@videojs/react-native` renders video through a native player view on iOS and Android and connects it to the same player store the web packages use.
 
@@ -22,28 +24,74 @@ import DocsLink from '@/components/docs/DocsLink.astro';
 
 ## What works today
 
-- `VideoPlayer` creates the player and its store.
-- `Video` renders one native video surface and takes a `src`.
-- `VideoSkin` lays out the surface with controls over it: a title, a play button between two 10-second seek buttons, the current time, and a time slider. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
-- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> are the components the skin is built from. Lay them out yourself in a `Container` for a different design.
-- `usePlayer` and `useMedia` read player state and reach the media from your own components.
+- <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink> creates the player and its store.
+- <DocsLink slug="reference/components/video">`Video`</DocsLink> renders one native video surface and takes a `src`.
+- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> lays out the surface with controls over it: a title, a play button between two 10-second seek buttons, the current time, and a time slider. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> are the components the skin is built from. Lay them out yourself in a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> for a different design.
+- <DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> builds your own player component from the `nativeVideoFeatures` bundle, or from some of its features.
+- <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> and <DocsLink slug="reference/api/use-media">`useMedia`</DocsLink> read player state and reach the media from your own components. A selector for each feature, such as `selectPlayback` or `selectTime`, picks one feature's state and actions.
 
 Volume, captions, quality selection, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet.
 
 ## Requirements
 
-- React Native 0.80 or later with the New Architecture, which the package requires. It is developed against React Native 0.86
-- `react-native-svg` 15.16 or later. The icons in the controls render through it
-- Android 7.0 (API level 24) or later
-- React 18 or 19
+These are what the package declares and what the example app runs. Anything else is untested, not known to fail.
 
-## Install
+- **React Native 0.80 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture. The example app runs React Native 0.86.2; older versions are untested.
+- **React 19.** The package accepts React 18 or 19, and the example app runs React 19.2. React 18 is untested.
+- **`react-native-svg` 15.16 or later.** The icons in the controls render through it.
+- **iOS 15.1 and Android 7.0 (API level 24)** are the oldest versions the example app builds for.
+- **Expo** is untested. The repository has no Expo setup, and the package includes its own native code.
 
-The package is not published to npm yet. To try it, clone the [Video.js repository](https://github.com/videojs/video.js) and run the example app in `apps/react-native`. Its [README](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md) lists the native toolchain each platform needs.
+The example app plays HLS streams. iOS plays them with `AVPlayer`, and Android with Media3 ExoPlayer and its HLS module. Other formats are untested.
+
+## Run the example app
+
+The example app is a React Native app in `apps/react-native`. Its [README](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md) lists the native toolchain each platform needs: Xcode and CocoaPods for iOS, which builds only on macOS, and the Android SDK and JDK 17 for Android. It uses [mise](https://mise.jdx.dev) to install Ruby, CocoaPods, and the JDK.
+
+Clone the repository, install its dependencies, and build the packages the example app depends on. Use the Node.js version in `.nvmrc` and the pnpm version in `package.json`:
+
+```bash
+git clone https://github.com/videojs/video.js.git
+cd video.js
+pnpm install
+pnpm build:packages
+```
+
+The remaining commands run in the example app's directory. With mise activated in your shell, as the README describes, install the app's toolchain:
+
+```bash
+cd apps/react-native
+mise trust && mise install
+```
+
+For iOS, install the Ruby gems and the CocoaPods dependencies. Run `pnpm pods` again whenever `pnpm-lock.yaml` changes:
+
+```bash
+bundle install
+pnpm pods
+```
+
+Start Metro:
+
+```bash
+pnpm start
+```
+
+In a second terminal in the same directory, build and launch the app:
+
+```bash
+pnpm ios --simulator "<device name>"
+pnpm android
+```
+
+For iOS, name a simulator your Xcode has installed; `xcrun simctl list devices available` prints them. Android needs an emulator running or a device attached. The first Android build downloads the Android SDK packages it needs and can take 10 to 20 minutes.
+
+The app opens with one `VideoPlayer` and a button that swaps its `src` between two streams. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
 
 ## Create a player
 
-Wrap the skin and the video in `VideoPlayer`. Give the skin a size; the video fills it.
+Wrap the skin and the video in `VideoPlayer`. Give the skin a size, and make the video fill it with `StyleSheet.absoluteFill`.
 
 ```tsx
 import { StyleSheet } from 'react-native';
@@ -60,11 +108,13 @@ export function Player() {
 }
 ```
 
+`{PLAYBACK_ID}` stands for the playback ID of a video hosted on [Mux](https://www.mux.com?utm_source=videojs&utm_campaign=vjs10). Replace the whole URL with the address of your own HLS stream, or replace `{PLAYBACK_ID}`, braces included, with a Mux playback ID. The example app's `App.tsx` has two that play.
+
 `Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin.
 
-The skin hides its controls after two seconds of playback without a touch. A tap on the video shows them again, and they stay visible while the video is paused.
+The skin hides its controls after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused.
 
-`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts:
+`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts. Mux serves a poster for each playback ID at `https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg`; use the same playback ID as in `src`, or any image URL:
 
 ```tsx
 <VideoPlayer title="My video" poster="https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg">
