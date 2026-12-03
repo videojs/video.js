@@ -239,6 +239,22 @@ describe('MenuLinkItemElement', () => {
     expect(menu.open).toBe(false);
   });
 
+  it('still follows its link when select propagation is stopped without canceling it', async () => {
+    const { player, menu } = await createContextMenu(
+      '<media-menu-link-item href="https://videojs.org/">Video.js</media-menu-link-item>'
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const item = menu.querySelector<HTMLElement>(MenuLinkItemElement.tagName)!;
+
+    item.addEventListener('select', (event) => event.stopPropagation());
+    rightClick(player);
+    await settle();
+    item.click();
+
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(menu.open).toBe(false);
+  });
+
   it('does not follow its link when select is canceled', async () => {
     const { player, menu } = await createContextMenu(
       '<media-menu-link-item href="https://videojs.org/">Video.js</media-menu-link-item>'

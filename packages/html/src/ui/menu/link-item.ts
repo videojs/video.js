@@ -22,23 +22,9 @@ export class MenuLinkItemElement extends MenuItemElement {
   target: string | undefined = undefined;
   rel: string | undefined = undefined;
 
-  #disconnect: AbortController | null = null;
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    this.#disconnect = new AbortController();
-    // Listen on the root so a `select` listener on the item or an ancestor can still cancel the navigation.
-    this.getRootNode().addEventListener('select', this.#handleSelect, { signal: this.#disconnect.signal });
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#disconnect?.abort();
-    this.#disconnect = null;
-  }
-
-  #handleSelect = (event: Event): void => {
-    if (event.target !== this || event.defaultPrevented || !this.href) return;
+  /** Follows the link on the same path that closes the menu, so only canceling `select` stops it. */
+  protected override selected(): void {
+    if (!this.href) return;
 
     const link = this.ownerDocument.createElement('a');
 
@@ -46,5 +32,5 @@ export class MenuLinkItemElement extends MenuItemElement {
     link.target = this.target ?? '';
     link.rel = this.rel ?? '';
     link.click();
-  };
+  }
 }

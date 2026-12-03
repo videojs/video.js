@@ -70,6 +70,7 @@ export class MenuItemElement extends UIElement {
                 return;
               }
 
+              this.selected();
               completeMenuItemSelection(currentCtx.menu);
             }
 
@@ -107,6 +108,9 @@ export class MenuItemElement extends UIElement {
       }),
     });
   }
+
+  /** Runs once a selection goes through, after an uncanceled `select` and before the menu closes. */
+  protected selected(): void {}
 
   #openSubmenu(id: string): void {
     const root = this.getRootNode() as Document | ShadowRoot;
