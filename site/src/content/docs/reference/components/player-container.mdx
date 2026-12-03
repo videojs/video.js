@@ -48,7 +48,7 @@ The `<media-container>` is the player's physical surface. It defines the visual 
 <VideoPlayer>
   <Container style={{ width: 320, height: 180 }}> {/* [!code focus] */}
     <Video src="..." style={StyleSheet.absoluteFill} />
-    <PlayButton />
+    <Controls>{/* ... */}</Controls>
   </Container> {/* [!code focus] */}
 </VideoPlayer>
 ```
@@ -120,7 +120,7 @@ The container is the visual box around your video and controls. Put size and pos
 ```tsx
 <Container style={{ width: '100%', aspectRatio: 16 / 9 }}>
   <Video src="..." style={StyleSheet.absoluteFill} />
-  <PlayButton />
+  <Controls>{/* ... */}</Controls>
 </Container>
 ```
 
@@ -198,6 +198,8 @@ Media discovery is handled by the player provider, not the container. Media comp
 ### Differences from the web
 
 On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store, so components behave the same inside and outside it.
+
+Touches that show and hide the controls are handled by <DocsLink slug="reference/components/controls">`Controls`</DocsLink> instead.
 
 </FrameworkCase>
 

@@ -60,9 +60,7 @@ While media with `autoplay` is trying to start, the button shows **pause**, and 
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The play button is a two-state button: **play** and **pause**. It shows the text "Play" while the media is paused and "Pause" while it plays. Pressing it toggles playback.
-
-There is no replay state. When media reaches the end, the button shows "Play", and pressing it restarts playback from the beginning.
+The play button is a three-state button: **play**, **pause**, and **replay**. It shows a play icon while the media is paused, a pause icon while it plays, and a restart icon once the media reaches the end. Pressing it toggles playback; pressing it after the end restarts playback from the beginning.
 
 A disabled button ignores presses.
 </FrameworkCase>
@@ -70,15 +68,19 @@ A disabled button ignores presses.
 ## Styling
 
 <FrameworkCase frameworks={["react-native"]}>
-`PlayButton` renders a `Pressable` with a `Text` label inside. It has no data attributes, CSS custom properties, or class names.
+`PlayButton` renders a `Pressable` holding a white icon, 36 points across. It has no data attributes, CSS custom properties, or class names.
 
-By default the button sits at the bottom left of its parent with `position: 'absolute'`, a translucent black background, and a white label. Pass `style` to change the button. Your styles apply after the defaults, so they override them:
+The button has 6 points of padding and dims while pressed or disabled. It does not position itself, so lay it out like any other view. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
 
 ```tsx
-<PlayButton style={{ bottom: 24, left: 24, backgroundColor: '#1f2937' }} />
+<PlayButton style={({ pressed }) => ({ backgroundColor: pressed ? '#374151' : '#1f2937', borderRadius: 28 })} />
 ```
 
-Pass a style object or array. `PlayButton` does not call the function form of `Pressable`'s `style`, so `style` can't depend on the pressed state. The label's text and text style are fixed, and the button takes no `children`.
+To replace the icon, pass a function as `children`. It receives the button's [state](#state):
+
+```tsx
+<PlayButton>{(state) => <Text>{state.ended ? 'Replay' : state.paused ? 'Play' : 'Pause'}</Text>}</PlayButton>
+```
 
 Other `Pressable` props pass through, except `onPress`.
 </FrameworkCase>
@@ -140,9 +142,11 @@ Renders a `<button>` element with an automatic `aria-label` that updates based o
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-Sets `accessibilityRole="button"` and an `accessibilityLabel` that updates based on state: "Play" or "Pause". The label is English only. `disabled` is also reported through `accessibilityState`.
+Sets `role="button"` and an automatic `aria-label` that updates based on state: "Play", "Pause", or "Replay". The automatic label is English only.
 
-There is no `label` prop. Passing `accessibilityLabel` replaces the automatic label with a fixed one that no longer follows the state.
+Override it with the `label` prop, which accepts a literal string, a text descriptor, or a function of the button state returning either. `disabled` is also reported through `aria-disabled`.
+
+The component sets `role`, `aria-label`, and `aria-disabled` after your props, so an `aria-label` you pass does not replace the label. Use `label`.
 </FrameworkCase>
 
 ## Examples
@@ -173,7 +177,7 @@ There is no `label` prop. Passing `accessibilityLabel` replaces the automatic la
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`PlayButton` positions itself absolutely, so place it beside `Video` inside `Container`, which is its positioning parent. `VideoSkin` already includes a play button; use `Container` when you lay out the controls yourself.
+Place `PlayButton` beside `Video` inside `Container`. This example centers it over the video. `VideoSkin` already includes a play button; use `Container` when you lay out the controls yourself.
 
 ```tsx title="Player.tsx"
 import { StyleSheet } from 'react-native';
@@ -182,13 +186,17 @@ import { Container, PlayButton, Video, VideoPlayer } from '@videojs/react-native
 export function Player() {
   return (
     <VideoPlayer>
-      <Container style={{ width: 320, height: 180 }}>
+      <Container style={styles.player}>
         <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
         <PlayButton />
       </Container>
     </VideoPlayer>
   );
 }
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: 'black' },
+});
 ```
 </FrameworkCase>
 

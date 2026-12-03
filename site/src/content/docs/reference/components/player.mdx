@@ -131,7 +131,7 @@ The features in `nativeVideoFeatures` are the only ones available. `@videojs/rea
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
-// The bundle's order: playback, time, buffer, error, metadata, playback rate.
+// The bundle's order: playback, time, buffer, error, metadata, playback rate, controls.
 const [playbackFeature, timeFeature] = nativeVideoFeatures;
 
 const { Player, usePlayer, useMedia } = createPlayer({
@@ -177,7 +177,7 @@ Everything that needs player state goes inside `VideoPlayer`: the skin or contai
 <FrameworkCase frameworks={["react-native"]}>
 ```tsx
 <VideoPlayer>
-  <VideoSkin style={{ width: 320, height: 180 }}> {/* skin — includes container + play button */}
+  <VideoSkin style={{ width: 320, height: 180 }}> {/* skin — includes container + controls */}
     <Video src="..." style={StyleSheet.absoluteFill} /> {/* media component */}
   </VideoSkin>
   <MyCustomOverlay /> {/* your own component — can use usePlayer() */}

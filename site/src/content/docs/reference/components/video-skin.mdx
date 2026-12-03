@@ -4,7 +4,7 @@ frameworkTitle:
   html: video-skin
 description: The video preset's default skin with the modern, frosted look
 frameworkDescription:
-  react-native: "The video preset's skin — a container with a play/pause button over the video"
+  react-native: "The video preset's skin — a container with a poster, controls, and error message over the video"
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
@@ -30,7 +30,7 @@ The default skin of the video preset: the control layout for on-demand video wit
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>, and the only one `@videojs/react-native` ships: a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> with a play button over the media. Play and pause are its only controls.
+The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>, and the only one `@videojs/react-native` ships: a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media.
 </FrameworkCase>
 
 ## Import
@@ -83,9 +83,25 @@ The skin goes between the player and the media component. It renders its control
 
 ## Layout
 
-`VideoSkin` renders a `Container` and passes its props to it. Give it a size with `style`. Its children render first and the play button after them, so the button draws over the media.
+`VideoSkin` renders a `Container` and passes its props to it. Give it a size with `style`. Its children render first and the skin's own layers after them, so they draw over the media. From bottom to top:
 
-`VideoSkin` has no prop to restyle or replace the play button. For other controls, render a `Container` with your own components instead.
+- <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, shown until playback starts.
+- <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, a centered spinner.
+- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, holding:
+  - a <DocsLink slug="reference/components/title">`Title`</DocsLink> bar across the top, drawn only when the player has a title.
+  - a 10-second backward <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, a <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, and a 10-second forward `SeekButton` in the center.
+  - a bar across the bottom with the current time, as a <DocsLink slug="reference/components/time">`Time.Value`</DocsLink>, beside a <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>.
+- <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>, above the controls.
+
+The poster, buffering indicator, and error ignore touches, so the controls beneath them stay usable.
+
+## Controls visibility
+
+The controls stay up while the media is paused. During playback they hide after two seconds without a touch, and a tap on the video shows them again. See <DocsLink slug="reference/components/controls" anchor="behavior">`Controls`</DocsLink> for the details.
+
+## Customizing
+
+`VideoSkin` has no prop to restyle, reorder, or replace its parts. For a different layout, render a `Container` and compose the same components yourself.
 
 ## Props
 
