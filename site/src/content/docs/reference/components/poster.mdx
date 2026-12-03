@@ -173,7 +173,7 @@ A skin can only style an `<img>` you slot directly. Wrap one in a `<picture>` or
 ## Styling
 
 <FrameworkCase frameworks={["react-native"]}>
-`Poster` renders an `Image` that fills its parent with `StyleSheet.absoluteFill` and scales with `resizeMode="contain"`. It has no data attributes, CSS custom properties, or class names.
+`Poster` renders an `Image` that fills its parent with `StyleSheet.absoluteFill` and scales with `resizeMode="contain"`. That matches how iOS fits the video. Android does no aspect-ratio fitting for the video, so there the two can differ in a box that isn't the video's shape. See <DocsLink slug="reference/components/video" anchor="scaling">`Video`</DocsLink>. It has no data attributes, CSS custom properties, or class names.
 
 Your `style` applies after the defaults and can override them. Other `Image` props pass through, except `source`, `onLoad`, and `onError`, which the component owns:
 

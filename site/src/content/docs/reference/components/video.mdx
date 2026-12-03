@@ -112,6 +112,15 @@ Set `src` to the URL of the media. The platform's native player loads it: AVPlay
 - An empty or omitted `src` loads nothing.
 - Clearing `src` after a source has loaded does not unload that source.
 
+## Scaling
+
+`Video` has no prop for how the picture fits its box, and the two platforms differ:
+
+- On iOS, the picture keeps its aspect ratio and is letterboxed inside the box, like `resizeMode="contain"`.
+- On Android, the picture is drawn to a surface that fills the box, and the code does no aspect-ratio fitting. A box whose shape differs from the video's will likely stretch the picture.
+
+Give the box the video's aspect ratio, for example with `aspectRatio: 16 / 9`, so both platforms show the whole picture undistorted.
+
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
