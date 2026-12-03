@@ -4,16 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createPlayerWrapper } from '../../../testing/mocks';
 import { VERSION } from '../../../version';
+import { MenuActionItem } from '../../menu/action-item';
 import { MenuContent } from '../../menu/content';
 import { MenuItem } from '../../menu/item';
-import { MenuLinkItem } from '../../menu/link-item';
 import { MenuPopup } from '../../menu/popup';
 import { MenuRoot } from '../../menu/root';
 import { MenuTrigger } from '../../menu/trigger';
-import { ContextMenuActionItem } from '../action-item';
+import { VideoJsVersion } from '../../videojs-version';
 import { ContextMenuPopup } from '../popup';
 import { ContextMenuRoot } from '../root';
-import { ContextMenuVersion } from '../version';
 
 afterEach(() => {
   cleanup();
@@ -146,9 +145,9 @@ describe('ContextMenuRoot', () => {
   });
 });
 
-describe('ContextMenuActionItem', () => {
+describe('MenuActionItem', () => {
   it('renders toggles as checkbox items reflecting player state', () => {
-    renderContextMenu(<ContextMenuActionItem action="toggleLoop">Loop</ContextMenuActionItem>, {}, { loop: true });
+    renderContextMenu(<MenuActionItem action="toggleLoop">Loop</MenuActionItem>, {}, { loop: true });
 
     const item = screen.getByRole('menuitemcheckbox', { name: 'Loop', hidden: true });
 
@@ -159,10 +158,9 @@ describe('ContextMenuActionItem', () => {
 
   it('runs its action and stays open when a toggle is selected', () => {
     const onOpenChange = vi.fn();
-    const { store, target } = renderContextMenu(
-      <ContextMenuActionItem action="toggleLoop">Loop</ContextMenuActionItem>,
-      { onOpenChange }
-    );
+    const { store, target } = renderContextMenu(<MenuActionItem action="toggleLoop">Loop</MenuActionItem>, {
+      onOpenChange,
+    });
 
     rightClick(target);
     onOpenChange.mockClear();
@@ -174,10 +172,9 @@ describe('ContextMenuActionItem', () => {
 
   it('renders play/pause as a plain item that closes the menu', () => {
     const onOpenChange = vi.fn();
-    const { store, target } = renderContextMenu(
-      <ContextMenuActionItem action="togglePaused">Play</ContextMenuActionItem>,
-      { onOpenChange }
-    );
+    const { store, target } = renderContextMenu(<MenuActionItem action="togglePaused">Play</MenuActionItem>, {
+      onOpenChange,
+    });
 
     rightClick(target);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Play', hidden: true }));
@@ -187,9 +184,7 @@ describe('ContextMenuActionItem', () => {
   });
 
   it('marks an action the player lacks as unsupported and inert', () => {
-    renderContextMenu(
-      <ContextMenuActionItem action="togglePictureInPicture">Picture in picture</ContextMenuActionItem>
-    );
+    renderContextMenu(<MenuActionItem action="togglePictureInPicture">Picture in picture</MenuActionItem>);
 
     const item = screen.getByRole('menuitemcheckbox', { name: 'Picture in picture', hidden: true });
 
@@ -198,11 +193,11 @@ describe('ContextMenuActionItem', () => {
   });
 });
 
-describe('ContextMenuVersion', () => {
+describe('VideoJsVersion', () => {
   it('renders the player version', () => {
     renderContextMenu(
       <MenuItem>
-        <ContextMenuVersion data-testid="version" />
+        <VideoJsVersion data-testid="version" />
       </MenuItem>
     );
 
@@ -210,26 +205,49 @@ describe('ContextMenuVersion', () => {
   });
 });
 
-describe('MenuLinkItem', () => {
-  it('renders an anchor menu item that closes the menu when followed', () => {
-    const onOpenChange = vi.fn();
+describe('MenuItem', () => {
+  function renderLinkItem(onOpenChange = vi.fn(), props: { disabled?: boolean } = {}) {
     const { target } = renderContextMenu(
-      <MenuLinkItem href="https://videojs.org/" target="_blank" rel="noopener">
-        Video.js
-      </MenuLinkItem>,
+      <MenuItem {...props}>
+        <a href="https://videojs.org/" target="_blank" rel="noopener">
+          Video.js
+        </a>
+      </MenuItem>,
       { onOpenChange }
     );
 
     rightClick(target);
 
-    const link = screen.getByRole('menuitem', { name: 'Video.js', hidden: true });
+    return {
+      item: screen.getByRole('menuitem', { name: 'Video.js', hidden: true }),
+      link: screen.getByText('Video.js'),
+    };
+  }
 
-    expect(link.tagName).toBe('A');
-    expect(link.getAttribute('href')).toBe('https://videojs.org/');
-    expect(link.getAttribute('target')).toBe('_blank');
+  it('leaves a click on a wrapped link to the browser and closes the menu', () => {
+    const onOpenChange = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+    const { link } = renderLinkItem(onOpenChange);
 
-    fireEvent.click(link);
-
+    expect(link.tabIndex).toBe(-1);
+    expect(fireEvent.click(link)).toBe(true);
+    expect(click).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'click' }));
+  });
+
+  it('follows a wrapped link when the item itself is activated', () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { item, link } = renderLinkItem();
+
+    fireEvent.click(item);
+
+    expect(click).toHaveBeenCalledOnce();
+    expect(click.mock.contexts[0]).toBe(link);
+  });
+
+  it('keeps a wrapped link from navigating while disabled', () => {
+    const { link } = renderLinkItem(vi.fn(), { disabled: true });
+
+    expect(fireEvent.click(link)).toBe(false);
   });
 });

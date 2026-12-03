@@ -1,3 +1,4 @@
+export { MenuActionItem as ActionItem, type MenuActionItemProps as ActionItemProps } from './action-item';
 export { MenuCheckboxItem as CheckboxItem, type MenuCheckboxItemProps as CheckboxItemProps } from './checkbox-item';
 export { MenuContent as Content, type MenuContentProps as ContentProps } from './content';
 export { MenuGroup as Group, type MenuGroupProps as GroupProps } from './group';
@@ -7,7 +8,6 @@ export {
   MenuItemIndicator as ItemIndicator,
   type MenuItemIndicatorProps as ItemIndicatorProps,
 } from './item-indicator';
-export { MenuLinkItem as LinkItem, type MenuLinkItemProps as LinkItemProps } from './link-item';
 export { MenuPopup as Popup, type MenuPopupProps as PopupProps } from './popup';
 export { MenuRadioGroup as RadioGroup, type MenuRadioGroupProps as RadioGroupProps } from './radio-group';
 export { MenuRadioItem as RadioItem, type MenuRadioItemProps as RadioItemProps } from './radio-item';

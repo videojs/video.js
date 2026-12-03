@@ -16,8 +16,6 @@ export type {
   CastButtonState,
   ChapterCueValue,
   ChapterImage,
-  ContextMenuAction,
-  ContextMenuActionItemState,
   ContextMenuProps,
   ContextMenuState,
   ControlsProps,
@@ -45,6 +43,8 @@ export type {
   InputIndicatorLabels,
   LiveButtonState,
   MediaSnapshot,
+  MenuAction,
+  MenuActionItemState,
   MenuInput,
   MenuOptionState,
   MenuProps,
@@ -418,6 +418,7 @@ export type { TimeSliderMarkerState, TimeSliderMarkersProps, TimeSliderMarkersSt
 export { Title } from './ui/title';
 export type { TitleProps } from './ui/title/component';
 export { Tooltip, type TooltipContent, type TooltipContextValue, useTooltipContext } from './ui/tooltip';
+export { VideoJsVersion, type VideoJsVersionProps } from './ui/videojs-version';
 export { VolumeIndicator } from './ui/volume-indicator';
 export type { VolumeIndicatorFillProps } from './ui/volume-indicator/fill';
 export type { VolumeIndicatorRootProps } from './ui/volume-indicator/root';
