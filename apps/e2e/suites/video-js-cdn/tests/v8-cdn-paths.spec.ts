@@ -87,8 +87,14 @@ async function expectV8Player(page: Page): Promise<void> {
   expect(await page.evaluate(() => window.videojs?.VERSION)).toMatch(/^8\./);
 }
 
+/** The icon font comes from the stylesheet itself, so `dist/font/` needs no redirect. */
 async function expectV8Styles(page: Page): Promise<void> {
   await expect(page.locator('.vjs-big-play-button')).toHaveCSS('position', 'absolute');
+  await expect
+    .poll(() =>
+      page.evaluate(() => [...document.fonts].some((font) => font.family === 'VideoJS' && font.status === 'loaded'))
+    )
+    .toBe(true);
 }
 
 test.describe('Video.js 8 CDN paths in video.js@10', () => {
