@@ -1,5 +1,10 @@
 import { rendererSupportsCdn } from './cdn-code';
-import { CDN_MEDIA_SUBPATHS, cdnBaseForVersion, INSTALLATION_DEMO_SOURCE_URL } from './defaults';
+import {
+  CDN_MEDIA_SUBPATHS,
+  cdnBaseForVersion,
+  INSTALLATION_DEMO_SOURCE_URL,
+  REACT_NATIVE_INSTALLATION_POINTER,
+} from './defaults';
 import {
   defaultInstallationExtensions,
   INSTALLATION_EXTENSIONS,
@@ -304,6 +309,12 @@ export function resolveInstallationSelection(
   const frameworkValue = defaultValue('framework', defaults.framework?.value ?? 'html');
   const frameworkValid = includes(INSTALLATION_FRAMEWORKS, frameworkValue);
   const framework = resolveChoice('framework', frameworkValue, INSTALLATION_FRAMEWORKS, 'html', errors);
+  const frameworkError = errors.at(-1);
+
+  // React Native has docs but no generated instructions yet, so the rejection says where its guide is.
+  if (!frameworkValid && frameworkValue === 'react-native' && frameworkError) {
+    frameworkError.hint = REACT_NATIVE_INSTALLATION_POINTER;
+  }
 
   if (input.framework === undefined && defaults.framework) defaultSources.framework = defaults.framework.source;
 

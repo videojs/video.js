@@ -4,12 +4,13 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vite-plus/test';
 
-import { INSTALLATION_DEMO_SOURCES } from '../defaults';
+import { INSTALLATION_DEMO_SOURCES, REACT_NATIVE_INSTALLATION_GUIDE_URL } from '../defaults';
 import {
   compareVersions,
   detectFramework,
   detectInstalledPlayerVersions,
   detectPackageManager,
+  detectReactNative,
   detectTemplate,
   LAST_RELEASE_WITHOUT_AGENTS_INIT,
   runAgentsInit,
@@ -29,6 +30,12 @@ import { defaultRegistryStyling } from '../shadcn';
 
 const reactProject = {
   framework: { value: 'react', source: 'package.json dependencies' },
+} as const satisfies AgentsInitDefaults;
+
+// A React Native app also depends on `react`, so framework detection reports React beside it.
+const reactNativeProject = {
+  ...reactProject,
+  reactNative: { source: 'package.json dependencies' },
 } as const satisfies AgentsInitDefaults;
 
 const yarnProject = {
@@ -1128,6 +1135,102 @@ describe('runAgentsInit', () => {
       );
     }
   });
+
+  it('points a React Native project to its guide instead of printing web instructions', () => {
+    for (const defaults of [reactNativeProject, { reactNative: reactNativeProject.reactNative }]) {
+      const result = runAgentsInit('10.0.0', ['agents', 'init', '--preset', 'video'], defaults);
+
+      expect(result.exitCode).toBe(1);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toBe(
+        'React Native project detected (from package.json dependencies). React Native is in alpha and is not yet ' +
+          'supported by the CLI. `@videojs/react` is for the web and will not work in a React Native app. Follow the ' +
+          `React Native installation guide at ${REACT_NATIVE_INSTALLATION_GUIDE_URL} (Markdown for coding agents: ` +
+          `${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md).\n\nNo installation instructions were printed. For a web target ` +
+          'in the same project, pass `--framework`, such as `npx @videojs/cli agents init --framework react`.\n'
+      );
+    }
+
+    const json = runAgentsInit('10.0.0', ['agents', 'init', '--media', 'hls', '--json'], reactNativeProject);
+
+    expect(json.exitCode).toBe(1);
+    expect(json.stderr).toBe('');
+    expect(JSON.parse(json.stdout)).toMatchObject({
+      schemaVersion: 1,
+      kind: 'error',
+      error: 'unsupported_project',
+      message: expect.stringContaining('React Native project detected'),
+      guide: 'https://videojs.org/docs/guides/installation/react-native',
+      guideMarkdown: 'https://videojs.org/docs/guides/installation/react-native.md',
+    });
+  });
+
+  it('writes web instructions in a React Native project when a framework is requested', () => {
+    const react = runAgentsInit('10.0.0', ['agents', 'init', '--framework', 'react', '--json'], reactNativeProject);
+    const html = runAgentsInit('10.0.0', ['agents', 'init', '--framework=html'], reactNativeProject);
+
+    expect(react.exitCode).toBe(0);
+    expect(JSON.parse(react.stdout)).toMatchObject({ kind: 'instructions', playerPackage: '@videojs/react' });
+    expect(html.exitCode).toBe(0);
+    expect(html.stderr).toBe('');
+    expect(html.stdout).toContain('# HTML installation instructions');
+    expect(html.stdout).not.toContain('React Native');
+  });
+
+  it('reports invalid arguments before the React Native guard', () => {
+    const result = runAgentsInit('10.0.0', ['agents', 'init', '--unknown'], reactNativeProject);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain('Unknown flag.');
+  });
+
+  it('says a React Native project has no framework default in the option reference', () => {
+    const markdown = runAgentsInit('10.0.0', ['agents', 'init'], reactNativeProject);
+    const json = runAgentsInit('10.0.0', ['agents', 'init', '--json'], reactNativeProject);
+    const discovery = JSON.parse(json.stdout);
+    // SAFETY: discovery JSON is produced by createInstallationDiscovery, whose options carry a flag and a default.
+    const options = discovery.options as { flag: string; default: string }[];
+    const framework = options.find(({ flag }) => flag === '--framework');
+
+    for (const result of [markdown, json]) {
+      expect(result.exitCode).toBe(0);
+      expect(result.stderr).toBe('');
+    }
+
+    expect(markdown.stdout).toContain(
+      '> React Native project detected (from package.json dependencies). React Native is in alpha'
+    );
+    expect(markdown.stdout).toContain(`${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md`);
+    expect(markdown.stdout).toContain(
+      'Default: none, because React Native was detected (from package.json dependencies); pass this flag for a web target in the same project.'
+    );
+    expect(markdown.stdout).not.toContain('Default: react');
+    expect(discovery.projectNotice).toContain(REACT_NATIVE_INSTALLATION_GUIDE_URL);
+    expect(framework?.default).not.toContain('react (from');
+    expect(JSON.parse(runAgentsInit('10.0.0', ['agents', 'init', '--json'], reactProject).stdout)).not.toHaveProperty(
+      'projectNotice'
+    );
+  });
+
+  it('points a requested react-native framework to its guide', () => {
+    const result = runAgentsInit('10.0.0', ['agents', 'init', '--framework', 'react-native']);
+    const json = runAgentsInit('10.0.0', ['agents', 'init', '--framework', 'react-native', '--json']);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe(
+      'Invalid installation options:\n- --framework "react-native": Expected one of: react, html, vue, svelte. ' +
+        'React Native is in alpha and is not yet supported by the CLI. `@videojs/react` is for the web and will not ' +
+        `work in a React Native app. Follow the React Native installation guide at ${REACT_NATIVE_INSTALLATION_GUIDE_URL} ` +
+        `(Markdown for coding agents: ${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md).\n`
+    );
+    expect(json.exitCode).toBe(2);
+    expect(JSON.parse(json.stdout).errors[0]).toMatchObject({
+      field: '--framework',
+      value: 'react-native',
+      hint: expect.stringContaining(REACT_NATIVE_INSTALLATION_GUIDE_URL),
+    });
+  });
 });
 
 describe('runAgentsSkills', () => {
@@ -1411,6 +1514,34 @@ describe('detectFramework', () => {
 
       writeFileSync(join(app, 'package.json'), JSON.stringify({ dependencies: { vite: '^7.0.0' } }));
       expect(detectFramework(app)).toBeNull();
+    });
+  });
+});
+
+describe('detectReactNative', () => {
+  it('finds React Native and Expo in the nearest project manifest', () => {
+    withTemporaryDirectory((root) => {
+      const app = join(root, 'apps', 'mobile');
+      const manifest = join(app, 'package.json');
+
+      mkdirSync(join(root, '.git'));
+      mkdirSync(app, { recursive: true });
+      writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies: { react: '^19.0.0' } }));
+
+      expect(detectReactNative(app)).toBeNull();
+
+      writeFileSync(manifest, JSON.stringify({ dependencies: { react: '^19.0.0', 'react-native': '^0.81.0' } }));
+      expect(detectReactNative(app)).toEqual({ source: 'package.json dependencies' });
+      expect(detectFramework(app)).toEqual({ value: 'react', source: 'package.json dependencies' });
+
+      writeFileSync(manifest, JSON.stringify({ devDependencies: { expo: '^54.0.0' } }));
+      expect(detectReactNative(app)).toEqual({ source: 'package.json devDependencies' });
+
+      writeFileSync(manifest, JSON.stringify({ peerDependencies: { 'react-native': '*' } }));
+      expect(detectReactNative(app)).toEqual({ source: 'package.json peerDependencies' });
+
+      writeFileSync(manifest, JSON.stringify({ dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' } }));
+      expect(detectReactNative(app)).toBeNull();
     });
   });
 });

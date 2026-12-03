@@ -32,6 +32,11 @@ reads the nearest `package.json`: React, Next.js, TanStack Start, and React Rout
 and Nuxt projects get Vue, Svelte and SvelteKit projects get Svelte, and anything else gets plain HTML. React
 instructions install `@videojs/react`; HTML, Vue, and Svelte instructions install `@videojs/html`.
 
+React Native is in alpha and the CLI doesn't support it yet. In a project that depends on `react-native` or `expo`, the
+command prints no instructions, points to the
+[React Native installation guide](https://videojs.org/docs/guides/installation/react-native), and exits with status 1.
+Pass `--framework` to get instructions for a web target in the same project.
+
 A global install (`npm install --global @videojs/cli`) adds the same commands as `videojs agents init` and
 `videojs agents skills`. The `docs` and `config` commands from earlier releases are deprecated: they print where to
 find installation instructions and docs.

@@ -95,6 +95,37 @@ describe('bin', () => {
     }
   });
 
+  it('stops in a React Native project unless a framework is requested', () => {
+    const project = mkdtempSync(join(tmpdir(), 'videojs-cli-'));
+    const init = (...args: string[]) =>
+      spawnSync(process.execPath, [bin, 'agents', 'init', ...args], { cwd: project, encoding: 'utf8' });
+
+    try {
+      for (const dependencies of [{ react: '^19.0.0', 'react-native': '^0.81.0' }, { expo: '^54.0.0' }]) {
+        writeFileSync(join(project, 'package.json'), JSON.stringify({ dependencies }));
+
+        const stopped = init('--preset', 'video');
+        const reference = init();
+        const web = init('--framework', 'react', '--json');
+
+        expect(stopped.status).toBe(1);
+        expect(stopped.stdout).toBe('');
+        expect(stopped.stderr).toContain('React Native project detected (from package.json dependencies).');
+        expect(stopped.stderr).toContain('https://videojs.org/docs/guides/installation/react-native.md');
+        expect(stopped.stderr).not.toContain('add @videojs/react');
+
+        expect(reference.status).toBe(0);
+        expect(reference.stdout).toContain('> React Native project detected');
+        expect(reference.stdout).not.toContain('Default: react');
+
+        expect(web.status).toBe(0);
+        expect(JSON.parse(web.stdout).playerPackage).toBe('@videojs/react');
+      }
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+
   it('lists both commands for a bare or top-level help run', () => {
     for (const args of [[], ['--help'], ['-h']]) {
       const result = runWithStderr(...args);
