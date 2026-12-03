@@ -17,7 +17,7 @@ React Native has its own implementation of this feature, with the same state and
 - `toggleControls()` for a tap on the video behind them. It shows hidden controls and hides visible ones.
 - `requestControlsLock()` for a sustained interaction, such as a slider drag. The controls stay visible until you call the function it returns.
 
-The `Controls` component makes the first two calls for you, and `TimeSlider` takes a lock for the length of a touch.
+The <DocsLink slug="reference/components/controls">`Controls`</DocsLink> component makes the first two calls for you, and <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink> takes a lock for the length of a touch.
 
 `userActive` turns `false` after two seconds without activity. `controlsVisible` stays `true` while the user is active, while the media is paused, and while a lock is held.
 </FrameworkCase>

@@ -55,7 +55,7 @@ export function Player() {
 
 The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
 
-For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. `Controls` fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
+For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
 
 ```tsx title="Player.tsx"
 import { StyleSheet, View } from 'react-native';
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-Components you place outside `Controls` do not hide with it. The skin keeps `Poster`, `BufferingIndicator`, and `InlineError` there.
+Components you place outside `Controls` do not hide with it. The skin keeps <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> there.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
