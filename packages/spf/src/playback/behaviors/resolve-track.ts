@@ -93,6 +93,8 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
+  /** Continuity-range placement for live reloads; see `ParseMediaPlaylistConfig`. Absent → off. */
+  continuousMediaAcrossDiscontinuities?: boolean;
 }
 
 /** Engine-config slice each `resolve*` behavior reads to build its failover- decorated playlist fetch. */
@@ -110,6 +112,8 @@ export interface ResolveTrackConfig extends RequestCredentialsConfig {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
+  /** Continuity-range placement for live reloads; see `ParseMediaPlaylistConfig`. Absent → off. */
+  continuousMediaAcrossDiscontinuities?: boolean;
 }
 
 function setupTrackResolution<K extends SelectedTrackKey>({
@@ -130,6 +134,7 @@ function setupTrackResolution<K extends SelectedTrackKey>({
     reschedule,
     reportUnsupportedTrackConditions,
     resolveKeyUri,
+    continuousMediaAcrossDiscontinuities,
   } = config;
 
   // Recurrence lives in the runner: with a `reschedule` (live) it re-runs the
@@ -241,7 +246,10 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   const previous = live ? findTrackToResolve(live, trackId) : undefined;
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
-                  const mediaTrack = parseMediaPlaylist(text, previous, { resolveKeyUri });
+                  const mediaTrack = parseMediaPlaylist(text, previous, {
+                    resolveKeyUri,
+                    continuousMediaAcrossDiscontinuities,
+                  });
 
                   // Report what the parse revealed about this rendition, before
                   // committing it. Causes only — one unplayable rendition doesn't
