@@ -3,15 +3,53 @@
 First off, thank you for taking the time to contribute to **Video.js 10** ❤️
 Your input helps shape the next generation of open web media players.
 
-Video.js is a free and open source library, and we appreciate any help you're willing to give - whether it's fixing bugs, improving documentation, or suggesting new features. Contributions and project decisions are overseen by the
+Video.js is a free and open source library. Contributions and project decisions are overseen by the
 [Video.js Technical Steering Committee (TSC)][vjs-gov].
 
 [vjs-gov]: https://github.com/videojs/admin/blob/main/GOVERNANCE.md
 
+> [!IMPORTANT]
+> **We don't accept pull requests from outside the core team.** Pull requests from anyone who isn't a
+> maintainer or collaborator are closed. The team writes the code, with AI agents that we steer using
+> the skills in this repo. That way we review code whose intent we know, and every gap we find
+> improves the skills you can use too. Your bug reports, ideas, and feedback still decide what we
+> build. [Read why we made this change][vjs-closing-prs].
+
 > [!NOTE]
 > Contributing to Video.js 8? It now lives in [videojs/videojs-v8](https://github.com/videojs/videojs-v8). Please open v8 issues and pull requests there.
 
-## 🎒 Contributing code
+## 💬 Getting in touch
+
+- **Bugs:** [open an issue][vjs-issue-choose]. A minimal reproduction (a CodeSandbox, StackBlitz, or small repo) gets a bug fixed fastest.
+- **Ideas, proposals, and questions:** start a thread in [GitHub Discussions][vjs-gh-discussions].
+- **Chat:** join us on [Discord][vjs-discord].
+- **Security vulnerabilities:** [report them privately][vjs-security], not in a public issue.
+
+### Sharing code without a pull request
+
+Sometimes code is the clearest way to describe a problem. If you've fixed something for yourself,
+link it from the issue:
+
+- a branch or commit on your fork,
+- a patch file, such as one made with [`pnpm patch`](https://pnpm.io/cli/patch), or
+- a sandbox that shows the fix working.
+
+We won't merge it, but it shows us exactly what you needed, and we'll often use it as a starting point.
+
+### Using a coding agent
+
+Agents are welcome to report problems too. Have yours open an issue rather than a pull request,
+include a reproduction, and say in the issue that an agent wrote it.
+
+### Collaborators
+
+If we're working with you on something specific, we'll add you as a collaborator so you can open
+pull requests directly. Ask us in an issue, discussion, or on Discord.
+
+## 🎒 Working on the code
+
+This section is for maintainers and collaborators, and for anyone who wants to run the project
+locally, debug a problem, or keep a fork.
 
 Video.js 10 is set up a monorepo using [`pnpm` workspaces](https://pnpm.io/workspaces). As such, most scripts run will be done from the project/workspace root. Unless otherwise specified, assume commands and similar should be run from the root directory.
 
@@ -373,12 +411,16 @@ We use two types of design documents:
 
 ## Creating a Pull Request
 
+> [!NOTE]
+> Only maintainers and collaborators can open pull requests. Everyone else, see
+> [Getting in touch](#-getting-in-touch).
+
 By submitting a pull request, you agree that your contribution is provided under the
 [Apache 2.0 License](./LICENSE) and may be included in future releases. No contributor license agreement (CLA) has ever been required for contributions to Video.js. See the [Developer's Certificate of Origin 1.1](#developers-certificate-of-origin-11).
 
 ### Step 1: Verify
 
-Whether you're adding something new, making something better, or fixing a bug, you'll first want to search the [GitHub issues](https://github.com/videojs/video.js/issues) to make sure you're aware of any previous discussion or work. If an unclaimed issue exists, claim it via a comment. If no issue exists for your change, [submit a new issue][vjs-issue-choose].
+Whether you're adding something new, making something better, or fixing a bug, you'll first want to search the [GitHub issues](https://github.com/videojs/video.js/issues) to make sure you're aware of any previous discussion or work. If no issue exists for your change, [submit a new issue][vjs-issue-choose].
 
 ### Step 2: Update remote
 
@@ -443,7 +485,7 @@ If your changes introduced new patterns or conventions, check if documentation n
 
 ### Step 7: Push
 
-When ready, push your branch up to your fork (or upstream if you are a core contributor):
+When ready, push your branch up to your fork (or upstream if you are a core team member):
 
 ```sh
 git push --set-upstream origin fix/my-issue
@@ -454,7 +496,6 @@ you thoroughly describe your changes and [link related issues or discussions][li
 
 - Keep PRs focused and small when possible.
 - Give reviewers time to provide feedback.
-- Even if a PR isn’t merged, your work helps shape the direction of Video.js 10 ❤️
 
 [link-pr-issue]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword
 
@@ -491,8 +532,12 @@ To discuss larger ideas or prototypes, or to help out with ongoing discussions, 
 - [Discord][vjs-discord]
 - [GitHub Discussions][vjs-gh-discussions]
 
+Helping other people in Discussions and Discord, and confirming or adding detail to other people's issues, are some of the most useful contributions you can make.
+
 [vjs-gh]: https://github.com/videojs/video.js
 [vjs-issue-choose]: https://github.com/videojs/video.js/issues/new/choose
 [vjs-gh-discussions]: https://github.com/videojs/video.js/discussions
 [vjs-discord]: https://discord.gg/JBqHh485uF
+[vjs-security]: https://github.com/videojs/video.js/security/advisories/new
+[vjs-closing-prs]: https://videojs.org/blog/closing-external-pull-requests
 [conventional-commit-style]: https://www.conventionalcommits.org/en/v1.0.0/#summary
