@@ -151,6 +151,8 @@ Pass a selector function to subscribe to specific state. The component re-render
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
+`usePlayer` takes no equality function, so shallow equality is the only comparison. A selector that returns a new object re-renders only when one of its top-level values changes.
+
 ```tsx title="App.tsx"
 import { StyleSheet, Text } from 'react-native';
 import { Container, usePlayer, Video, VideoPlayer } from '@videojs/react-native';

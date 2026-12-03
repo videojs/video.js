@@ -112,6 +112,8 @@ Set `src` to the URL of the media. The platform's native player loads it: AVPlay
 - An empty or omitted `src` loads nothing.
 - Clearing `src` after a source has loaded does not unload that source.
 
+`src` is the only media prop. To loop, set `loop` on the [media adapter](#media-adapter); `Video` has no `loop` prop.
+
 ## Scaling
 
 `Video` has no prop for how the picture fits its box, and the two platforms differ:
@@ -287,7 +289,7 @@ const ref = useRef<ReactNativeMedia>(null);
 ref.current?.play();
 ```
 
-The adapter has these methods: <span class="code-list">{['addEventListener', 'load', 'pause', 'play', 'removeEventListener'].map((name) => <CodeChip value={name} />)}</span>
+The adapter has these methods: <span class="code-list">{['addEventListener', 'dispatchEvent', 'load', 'pause', 'play', 'removeEventListener'].map((name) => <CodeChip value={name} />)}</span>
 
 And these properties: <span class="code-list">{['buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src'].map((name) => <CodeChip value={name} />)}</span>
 

@@ -179,4 +179,6 @@ A low-resolution stand-in to show while the poster loads is not part of this fea
 
 <FrameworkCase frameworks={["react-native"]}>
 The React Native media reports the `title` and `poster` that the content itself carries. `Video` has no `poster` prop.
+
+The player keeps the same media for as long as it is mounted, so detaching happens only on unmount. Loading a new source clears the media's values instead, until the new source reports its own.
 </FrameworkCase>

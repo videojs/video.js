@@ -292,7 +292,7 @@ The player's scope can extend beyond the fullscreen target. Playlists, transcrip
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The player's scope can extend beyond the video's layout box. Playlists, transcripts, and other supplementary UI can live inside `VideoPlayer` but outside `Container`. They still have full access to the store.
+The player's scope can extend beyond the video's layout box. Playlists, transcripts, and other supplementary UI can live inside `VideoPlayer` but outside `Container`. They still have full access to the store. The package has no transcript or playlist component; `Transcript` and `Playlist` below stand for components you write.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -328,11 +328,12 @@ The player's scope can extend beyond the video's layout box. Playlists, transcri
 <VideoPlayer>
   <Container style={{ width: 320, height: 180 }}>
     <Video src="..." style={StyleSheet.absoluteFill} />
-    <PlayPauseButton />
+    <PlayButton />
   </Container>
 
-  <Transcript /> {/* outside container — still has store access */}
-  <Playlist /> {/* outside container — still has store access */}
+  {/* Your own components, outside the container: they still have store access */}
+  <Transcript />
+  <Playlist />
 </VideoPlayer>
 ```
 </FrameworkCase>

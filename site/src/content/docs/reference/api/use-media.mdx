@@ -105,7 +105,7 @@ export function PlayFromStart() {
 
 `Player` creates one `ReactNativeMedia` the first time it renders and destroys it when it unmounts. Creating it creates a native player. A `Video` inside the `Player` renders the surface for that adapter and doesn't create one of its own.
 
-The adapter's properties read the native player's state synchronously, and `play()`, `pause()`, and `load()` and the `currentTime`, `playbackRate`, `src`, and `loop` setters send commands to it. `ReactNativeMedia` always has these members, so there are no capability guards to narrow it with.
+Most of the adapter's properties read the native player's state synchronously. `src`, `currentSrc`, `loop`, and `defaultPlaybackRate` return the value last set on the adapter instead. `play()`, `pause()`, and `load()` and the `currentTime`, `playbackRate`, `src`, and `loop` setters send commands to the native player. `ReactNativeMedia` always has these members, so there are no capability guards to narrow it with.
 
 It also has the `addEventListener`, `removeEventListener`, and `dispatchEvent` event methods. The adapter emits `loadstart`, `emptied`, `loadedmetadata`, `durationchange`, `progress`, `canplay`, `canplaythrough`, `error`, `play`, `pause`, `playing`, `waiting`, `ended`, `seeking`, `seeked`, `timeupdate`, `ratechange`, and `contentdatachange`.
 
