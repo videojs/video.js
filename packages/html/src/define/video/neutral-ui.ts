@@ -35,6 +35,7 @@ import { QualityRadioGroupElement } from '../../ui/quality-radio-group/element';
 import { SeekButtonElement } from '../../ui/seek-button/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 import '../i18n';
 
 // ── Registration (providers / parents first) ────────────────────────────
@@ -73,3 +74,4 @@ safeDefine(PopoverElement);
 safeDefine(PosterElement);
 safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
+safeDefine(VideoJsVersionElement);
