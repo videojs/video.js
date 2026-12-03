@@ -14,7 +14,7 @@ import type { ResolveKeyUri } from '../../media/hls/resolve-url';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
 import { deriveStreamType, getMediaPlaylistMetadata, isResolvedPresentation, isResolvedTrack } from '../../media/types';
 import type { GetCdnId } from '../../media/utils/cdn';
-import { applyContainerMimeType, findTrack, updateTrackInPresentation } from '../../media/utils/tracks';
+import { applyContainerMimeType, findTrack, getAllTracks, updateTrackInPresentation } from '../../media/utils/tracks';
 import {
   credentialsFetch,
   type RequestCredentialsConfig,
@@ -68,6 +68,30 @@ function playlistFetch<K extends SelectedTrackKey>(
 }
 
 /**
+ * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the freshest
+ * view of the stream's continuity ranges for a first parse to place against. Text tracks are left out, since their
+ * timing doesn't come from media timestamps.
+ */
+function findTimelineReference(presentation: MaybeResolvedPresentation, trackId: string): ResolvedTrack | undefined {
+  if (!isResolvedPresentation(presentation)) return undefined;
+
+  let reference: ResolvedTrack | undefined;
+  let latest = Number.NEGATIVE_INFINITY;
+
+  for (const track of getAllTracks(presentation.selectionSets)) {
+    if (track.id === trackId || track.type === 'text' || !isResolvedTrack(track)) continue;
+
+    const lastDate = track.segments.at(-1)?.startDate;
+    if (lastDate === undefined || lastDate <= latest) continue;
+
+    reference = track;
+    latest = lastDate;
+  }
+
+  return reference;
+}
+
+/**
  * Sibling-owned A/V selection signals, present at runtime iff a sibling behavior owns them. Deliberately not in the
  * typed slice / `stateKeys` (declaring them would force every composition to carry both selections); read only to build
  * the injected first-parse gate's selection context.
@@ -93,7 +117,7 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
-  /** Continuity-range placement for live reloads; see `ParseMediaPlaylistConfig`. Absent → off. */
+  /** Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. */
   continuousMediaAcrossDiscontinuities?: boolean;
 }
 
@@ -112,7 +136,7 @@ export interface ResolveTrackConfig extends RequestCredentialsConfig {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
-  /** Continuity-range placement for live reloads; see `ParseMediaPlaylistConfig`. Absent → off. */
+  /** Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. */
   continuousMediaAcrossDiscontinuities?: boolean;
 }
 
@@ -246,9 +270,16 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   const previous = live ? findTrackToResolve(live, trackId) : undefined;
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
+                  // A first parse in continuous mode lines up with the tracks
+                  // already playing, by their continuity ranges.
+                  const timelineReference =
+                    continuousMediaAcrossDiscontinuities && live && !isResolvedTrack(previous)
+                      ? findTimelineReference(live, trackId)
+                      : undefined;
                   const mediaTrack = parseMediaPlaylist(text, previous, {
                     resolveKeyUri,
                     continuousMediaAcrossDiscontinuities,
+                    timelineReference,
                   });
 
                   // Report what the parse revealed about this rendition, before
