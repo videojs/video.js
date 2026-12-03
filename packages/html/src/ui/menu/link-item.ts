@@ -5,8 +5,6 @@ import { MenuItemElement } from './item';
 /**
  * Menu item that opens a URL when activated, as an anchor would. It follows `href`, `target`, and `rel` once the item's
  * `select` event goes uncanceled, then closes the menu.
- *
- * @internal
  */
 export class MenuLinkItemElement extends MenuItemElement {
   static override readonly tagName = 'media-menu-link-item';

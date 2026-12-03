@@ -8,15 +8,10 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useMenuContext } from './context';
 
-/** @internal */
 export interface MenuLinkItemProps
   extends Omit<UIComponentProps<'a', MenuState>, keyof CoreMenuLinkItemProps>, CoreMenuLinkItemProps {}
 
-/**
- * A menu item that navigates to a URL. Renders an `<a>` with `role="menuitem"`.
- *
- * @internal
- */
+/** A menu item that navigates to a URL. Renders an `<a>` with `role="menuitem"`. */
 export const MenuLinkItem = forwardRef<HTMLAnchorElement, MenuLinkItemProps>(function MenuLinkItem(
   { render, className, style, disabled, onClick, ...elementProps },
   forwardedRef
@@ -71,7 +66,6 @@ export const MenuLinkItem = forwardRef<HTMLAnchorElement, MenuLinkItemProps>(fun
   );
 });
 
-/** @internal */
 export namespace MenuLinkItem {
   export type Props = MenuLinkItemProps;
   export type State = MenuState;

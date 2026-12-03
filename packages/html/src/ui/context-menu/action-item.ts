@@ -18,8 +18,6 @@ import { UIElement } from '../ui-element';
  * Menu item that runs a player action, such as `toggleMuted`, and reflects its state. Play/pause takes
  * `role="menuitem"`; every other action takes `role="menuitemcheckbox"` and stays open when activated, like a checkbox
  * item. The item hides from keyboard navigation while the player can't run its action.
- *
- * @internal
  */
 export class ContextMenuActionItemElement extends UIElement {
   static readonly tagName = 'media-context-menu-action-item';
