@@ -1158,6 +1158,24 @@ s11.ts`;
       expect(next!.segments.map((s) => s.startTime)).toEqual([40, 44]);
       expect(next!.startDate).toBe(t0);
     });
+
+    it('places a track first resolved after the scroll-out by the timeline reference', () => {
+      // Another rendition, or another audio language, selected once only
+      // post-reconnect segments remain: its shell carries the stamped anchor.
+      const [, timelineReference] = reloadAll([beforeGap, acrossGap], continuous);
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, { ...continuous, timelineReference });
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(r.startDate).toBe(t0);
+    });
+
+    it('places a first resolve by PDT when no timeline reference knows its range', () => {
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, continuous);
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
+    });
   });
 });
 
