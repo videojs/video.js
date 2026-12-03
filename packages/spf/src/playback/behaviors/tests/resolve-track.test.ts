@@ -990,13 +990,7 @@ http://example.com/v4.m4s`;
       sampleRate: 48_000,
       channels: 2,
     };
-    const audio = parseMediaPlaylist(
-      ACROSS_GAP,
-      { ...audioShell, startDate: T0 },
-      {
-        continuousMediaAcrossDiscontinuities: true,
-      }
-    );
+    const audio = parseMediaPlaylist(ACROSS_GAP, { ...audioShell, startDate: T0 });
     const video: PartiallyResolvedVideoTrack = {
       type: 'video',
       id: 'video-1',
@@ -1023,7 +1017,7 @@ http://example.com/v4.m4s`;
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(AFTER_GAP));
 
-    const reactor = resolveVideoTrack.setup({ state, config: { continuousMediaAcrossDiscontinuities: true } });
+    const reactor = resolveVideoTrack.setup({ state });
 
     await vi.waitFor(() => {
       expect(isResolvedTrack(findTrackById(state.presentation.get()!, 'video-1')!)).toBe(true);

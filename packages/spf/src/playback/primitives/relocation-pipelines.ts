@@ -16,6 +16,12 @@
  * - `stamp` — reads that track's derived origin back and relocates via `timestampOffset = −startMediaTime`. Steps read
  *   composition `state` from their call-time `deps` (no closures, no context).
  *
+ * Continuity ranges (`EXT-X-DISCONTINUITY`): the playlist parser places a new range right after the media before it.
+ * `discover` also reads the decode time of the first segment loaded from each range, and `stamp` adds that range's
+ * {@link discontinuityShift} to the offset, so media whose decode clock jumps at the discontinuity (wall-clock
+ * timestamps, stitched content) still lands where the playlist placed it. Media that continues (a Mux encoder
+ * reconnect) keeps the one offset.
+ *
  * The text half (`relocatingTextPipelines`) is the same idea for the text-segment loader: a `resolveWithMetadata →
  * relocateCues → dispatchCues` pipeline that shifts cues onto the same 0-based timeline, reading the primary A/V
  * track's `startMediaTime` (the reactor's consumed value) via `deps`.
@@ -65,6 +71,49 @@ function writeContainer(slot: ContainerSlot, trackType: string, patch: Partial<M
 }
 
 /**
+ * How far a continuity range's decode clock has moved from the origin range's, in seconds: compares where each range's
+ * first loaded segment was placed with the decode time it carried. Differences up to this much are timestamp rounding
+ * at a splice or clock drift, not a jump, and keep the origin's offset.
+ */
+export const DISCONTINUITY_SHIFT_TOLERANCE = 1;
+
+/**
+ * The extra `timestampOffset` a continuity range needs on top of the origin's `−startMediaTime`, so its media lands
+ * where the playlist placed it. `0` for the origin's own range and for a range whose decode clock continues (within
+ * {@link DISCONTINUITY_SHIFT_TOLERANCE}); `undefined` when no segment of the range has been read yet, or there is no
+ * origin to compare with.
+ */
+export function discontinuityShift(
+  container: MediaContainerData | undefined,
+  discontinuitySequence: number | undefined
+): number | undefined {
+  const { timescale, discontinuitySequence: originRange, rangeOrigins } = container ?? {};
+  if (timescale === undefined || originRange === undefined || discontinuitySequence === undefined) return undefined;
+
+  if (discontinuitySequence === originRange) return 0;
+
+  const origin = rangeOrigins?.[originRange];
+  const range = rangeOrigins?.[discontinuitySequence];
+  if (!origin || !range) return undefined;
+
+  // Each side is "placed start − native start" for that range's first segment;
+  // equal when the decode clock runs on from the origin's.
+  const shift =
+    range.segmentStartTime -
+    range.baseMediaDecodeTime / timescale -
+    (origin.segmentStartTime - origin.baseMediaDecodeTime / timescale);
+
+  return Math.abs(shift) <= DISCONTINUITY_SHIFT_TOLERANCE ? 0 : shift;
+}
+
+/** Whether any continuity range read so far needs its own offset — once one does, every append states its offset. */
+function hasShiftedRange(container: MediaContainerData | undefined): boolean {
+  return Object.keys(container?.rangeOrigins ?? {}).some(
+    (range) => (discontinuityShift(container, Number(range)) ?? 0) !== 0
+  );
+}
+
+/**
  * Resolve once `read()` returns a number. Shared by the A/V stamp (waits for the `derive`d origin — immediate for
  * per-type, the shared-`min` barrier for coordinated) and the text step (waits for the primary A/V origin). No bound:
  * for fMP4 the origin always establishes.
@@ -78,6 +127,31 @@ function awaitDefined(read: () => number | undefined): Promise<number> {
 
       if (value !== undefined) {
         stop?.();
+        resolve(value);
+      }
+    });
+  });
+}
+
+/** {@link awaitDefined}, but settling with `undefined` once `signal` aborts, so an abandoned wait doesn't linger. */
+function awaitDefinedUnlessAborted(read: () => number | undefined, signal: AbortSignal): Promise<number | undefined> {
+  if (signal.aborted) return Promise.resolve(undefined);
+
+  return new Promise((resolve) => {
+    let stop: (() => void) | undefined;
+
+    const onAbort = () => {
+      stop?.();
+      resolve(undefined);
+    };
+
+    signal.addEventListener('abort', onAbort, { once: true });
+    stop = effect(() => {
+      const value = read();
+
+      if (value !== undefined) {
+        stop?.();
+        signal.removeEventListener('abort', onAbort);
         resolve(value);
       }
     });
@@ -137,8 +211,9 @@ export function relocationStepsFor(trackType: 'video' | 'audio'): RelocationStep
   /**
    * Media-segment step: head-peek the `tfdt` baseMediaDecodeTime of the media track's `traf` (matched by the `track_id`
    * discovered from the init), recording the segment's 0-based `startTime` with it — the origin is `bmdt/ts −
-   * segmentStartTime`, so the first _loaded_ segment need not be the 0th. Without a discovered `track_id` (non-fMP4 /
-   * mock init) there's no media track to relocate, so the step no-ops and the append stays native.
+   * segmentStartTime`, so the first _loaded_ segment need not be the 0th. The first segment loaded from each later
+   * continuity range is read the same way, into `rangeOrigins`. Without a discovered `track_id` (non-fMP4 / mock init)
+   * there's no media track to relocate, so the step no-ops and the append stays native.
    */
   const readSegmentOrigin: LoadStep = async (frame, _signal, deps) => {
     const { op } = frame;
@@ -148,7 +223,9 @@ export function relocationStepsFor(trackType: 'video' | 'audio'): RelocationStep
     if (!slot) return;
 
     const container = peek(slot)?.[trackType];
-    if (container?.baseMediaDecodeTime !== undefined) return; // established
+    const established = container?.baseMediaDecodeTime !== undefined;
+    const { discontinuitySequence } = op.meta;
+    if (established && (discontinuitySequence === undefined || container.rangeOrigins?.[discontinuitySequence])) return;
 
     const { trackId } = container ?? {};
     if (trackId === undefined) return; // init didn't identify a media track — nothing to match
@@ -159,7 +236,19 @@ export function relocationStepsFor(trackType: 'video' | 'audio'): RelocationStep
       const baseMediaDecodeTime = readBaseMediaDecodeTime(bytes, trackId);
       if (baseMediaDecodeTime === undefined) return false;
 
-      writeContainer(slot, trackType, { baseMediaDecodeTime, segmentStartTime });
+      const rangeOrigins =
+        discontinuitySequence === undefined
+          ? peek(slot)?.[trackType]?.rangeOrigins
+          : {
+              ...peek(slot)?.[trackType]?.rangeOrigins,
+              [discontinuitySequence]: { baseMediaDecodeTime, segmentStartTime },
+            };
+
+      writeContainer(
+        slot,
+        trackType,
+        established ? { rangeOrigins } : { baseMediaDecodeTime, segmentStartTime, discontinuitySequence, rangeOrigins }
+      );
       return true;
     });
   };
@@ -170,8 +259,10 @@ export function relocationStepsFor(trackType: 'video' | 'audio'): RelocationStep
    * the buffer offset matches the model's stamped `startMediaTime`, and it's robust to `established` + late tracks (the
    * signal persists; the model value may not be re-stamped after the reactor goes sticky). Awaited: per-type resolves
    * at once (own origin discovered earlier in this pipeline); shared-`min` waits until every selected A/V origin is in
-   * — the barrier, filled by the other type's discover step. A derived `0` (0-PTS / below threshold) leaves the append
-   * native — setting `timestampOffset` at all can ripple.
+   * — the barrier, filled by the other type's discover step. The segment's continuity range adds its
+   * {@link discontinuityShift}. A total of `0` (0-PTS / below threshold) leaves the append native — setting
+   * `timestampOffset` at all can ripple — until some range needs its own offset; from then on every append states it,
+   * so going back to an unshifted range resets it.
    */
   const stampStartMediaTime: LoadStep = async (frame, signal, deps) => {
     if (frame.op.type !== 'append-segment') return;
@@ -204,9 +295,15 @@ export function relocationStepsFor(trackType: 'video' | 'audio'): RelocationStep
         selectedAudioTrackId: state.selectedAudioTrackId?.get(),
       })[trackType];
     });
-    if (signal.aborted || startMediaTime === 0) return;
 
-    frame.meta = { ...(frame.meta ?? frame.op.meta), timestampOffset: -startMediaTime };
+    if (signal.aborted) return;
+
+    const container = peek(slot)?.[trackType];
+    const shift = discontinuityShift(container, frame.op.meta.discontinuitySequence) ?? 0;
+    const timestampOffset = shift - startMediaTime;
+    if (timestampOffset === 0 && !hasShiftedRange(container)) return;
+
+    frame.meta = { ...(frame.meta ?? frame.op.meta), timestampOffset };
   };
 
   return { readInitTrackInfo, readSegmentOrigin, stampStartMediaTime };
@@ -241,12 +338,36 @@ const resolveWithMetadataStep = async <C extends Cue>(
 };
 
 /**
+ * The primary A/V track's {@link discontinuityShift} for a cue segment's continuity range. `0` when there's nothing to
+ * shift by: no relocating primary track, no range, or the origin's own range. Otherwise waits until the primary track
+ * has read a segment from that range.
+ */
+async function primaryDiscontinuityShift(
+  state: StateSignals<RelocationSlots>,
+  discontinuitySequence: number | undefined,
+  signal: AbortSignal
+): Promise<number> {
+  const primaryType = state.selectedVideoTrackId?.get() !== undefined ? 'video' : 'audio';
+  const slot = state.mediaContainerData;
+  const container = slot ? peek(slot)?.[primaryType] : undefined;
+  if (!slot || discontinuitySequence === undefined || container?.discontinuitySequence === undefined) return 0;
+
+  const shift = await awaitDefinedUnlessAborted(
+    () => discontinuityShift(slot.get()?.[primaryType], discontinuitySequence),
+    signal
+  );
+
+  return shift ?? 0;
+}
+
+/**
  * Relocate step — shifts each cue onto the 0-based presentation timeline: `cueFinal = cueNative − startMediaTime`,
  * where `startMediaTime` is the primary A/V track's origin (selected **video**, else **audio** — the single-anchor
  * rule, and defensive like the reactor's optional selection) and `cueNative` folds in the `X-TIMESTAMP-MAP` correction
  * (`mpegts/90000 − local`) for map-bearing VTT (Apple) or is the absolute cue time (no map, e.g. Mux). Text can resolve
  * before A/V establishes, so the origin is awaited; fMP4 always establishes it (0-PTS → 0), and a text-only source (no
- * A/V selected) simply gets offset 0.
+ * A/V selected) simply gets offset 0. A cue segment from a later continuity range also takes that primary track's
+ * {@link discontinuityShift} for the range, awaited until the primary track has loaded a segment from it.
  */
 const relocateCuesStep = async <C extends Cue>(
   frame: TextFrame<C>,
@@ -280,9 +401,13 @@ const relocateCuesStep = async <C extends Cue>(
 
   if (signal.aborted) return;
 
+  const shift = await primaryDiscontinuityShift(state, frame.op?.segment.discontinuitySequence, signal);
+
+  if (signal.aborted) return;
+
   const { timestampMap } = (frame.metadata as TextSegmentMetadata | undefined) ?? {};
   const mapCorrection = timestampMap ? timestampMap.mpegts / 90000 - timestampMap.local : 0;
-  const delta = mapCorrection - startMediaTime;
+  const delta = mapCorrection - startMediaTime + shift;
 
   if (delta !== 0) {
     for (const cue of frame.cues) {
