@@ -1,8 +1,8 @@
 import { defineComponent } from 'vjsc/components';
 
-import type { MenuItemIndicatorProps, MenuItemProps, MenuLinkItemProps, MenuPopupProps } from '../menu/core';
+import type { MenuActionItemProps } from '../menu/action-item';
+import type { MenuItemIndicatorProps, MenuItemProps, MenuPopupProps } from '../menu/core';
 import { MenuDataAttrs } from '../menu/data';
-import type { ContextMenuActionItemProps } from './action-item';
 import type { ContextMenuProps } from './core';
 
 export default defineComponent({
@@ -20,9 +20,7 @@ export default defineComponent({
     RadioItem: defineComponent<MenuItemProps>(),
     Separator: defineComponent(),
     CheckboxItem: defineComponent<MenuItemProps>(),
-    ActionItem: defineComponent<ContextMenuActionItemProps>(),
-    LinkItem: defineComponent<MenuLinkItemProps>(),
-    Version: defineComponent(),
+    ActionItem: defineComponent<MenuActionItemProps>(),
   },
   dataAttrs: MenuDataAttrs,
 });

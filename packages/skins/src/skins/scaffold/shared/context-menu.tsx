@@ -12,7 +12,7 @@ import {
   PlayIcon,
   VolumeOffIcon,
 } from '@videojs/icons/vjsc';
-import { Text } from 'vjsc/components';
+import { Link, Text } from 'vjsc/components';
 
 import popupStyles from '../../../styles/popups/popup.styles';
 import styles from './context-menu.styles';
@@ -73,15 +73,12 @@ export function ContextMenu() {
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.Separator className={menuStyles.separator} />
-          <$.ContextMenu.LinkItem
-            href={ABOUT_URL}
-            target="_blank"
-            rel="noopener"
-            className={[menuStyles.item, styles.item, styles.about]}
-          >
-            <Text>Video.js</Text>
-            <$.ContextMenu.Version className={styles.version} />
-          </$.ContextMenu.LinkItem>
+          <$.ContextMenu.Item className={[menuStyles.item, styles.item, styles.about]}>
+            <Link href={ABOUT_URL} target="_blank" rel="noopener" className={styles.link}>
+              <Text>Video.js</Text>
+              <$.VideoJsVersion className={styles.version} />
+            </Link>
+          </$.ContextMenu.Item>
         </$.ContextMenu.Content>
       </$.ContextMenu.Popup>
     </$.ContextMenu.Root>

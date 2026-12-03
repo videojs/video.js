@@ -58,7 +58,7 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
-    LinkItem: 'MenuLinkItem',
+    ActionItem: 'MenuActionItem',
   },
   // Pages and items render as the menu's own elements.
   ContextMenu: {
@@ -73,9 +73,7 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
-    ActionItem: 'ContextMenuActionItem',
-    LinkItem: 'MenuLinkItem',
-    Version: 'ContextMenuVersion',
+    ActionItem: 'MenuActionItem',
   },
   Popover: {
     Root: 'Popover',
@@ -161,6 +159,7 @@ const componentParts: ComponentPartNameMap = {
 const publicNames: PublicNameMap = {
   AirPlayButton: 'airplay-button',
   PiPButton: 'pip-button',
+  VideoJsVersion: 'videojs-version',
 };
 
 export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentTarget<CoreSchema>()(({
@@ -317,6 +316,7 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
     },
     primitives: {
       Box: Div,
+      Link: element('a'),
       Slot,
       Text: ({ props, children }) =>
         props.has('token') ? <I18nText {...props}>{children}</I18nText> : <Span {...props}>{children}</Span>,

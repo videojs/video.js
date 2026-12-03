@@ -13,7 +13,7 @@ import {
   PlayIcon,
   VolumeOffIcon,
 } from '@videojs/icons/vjsc';
-import { type ClassNameValue, type PropsWithChildren, Text } from 'vjsc/components';
+import { type ClassNameValue, type PropsWithChildren, Link, Text } from 'vjsc/components';
 
 import type { SkinComponentDescription } from '../../meta';
 import styles from '../../styles/menus/context-menu.styles';
@@ -83,15 +83,12 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
           </$.ContextMenu.ActionItem>
           {children}
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
-          <$.ContextMenu.LinkItem
-            href={ABOUT_URL}
-            target="_blank"
-            rel="noopener"
-            className={[menuStyles.item, styles.item, styles.about]}
-          >
-            <Text>Video.js</Text>
-            <$.ContextMenu.Version className={styles.version} />
-          </$.ContextMenu.LinkItem>
+          <$.ContextMenu.Item className={[menuStyles.item, styles.item, styles.about]}>
+            <Link href={ABOUT_URL} target="_blank" rel="noopener" className={styles.link}>
+              <Text>Video.js</Text>
+              <$.VideoJsVersion className={styles.version} />
+            </Link>
+          </$.ContextMenu.Item>
         </$.ContextMenu.Content>
       </$.ContextMenu.Popup>
     </$.ContextMenu.Root>

@@ -59,6 +59,10 @@ export default styles({
     about: {
       utilities: 'text-media-sm',
     },
+    // The item lays out the link's text and version; the link itself only carries the URL.
+    link: {
+      utilities: 'contents text-inherit no-underline',
+    },
     version: {
       utilities: [
         "ms-auto ps-4 tabular-nums text-(--media-context-menu-muted-foreground) before:content-['v']",

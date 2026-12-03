@@ -33,6 +33,7 @@ export { Time } from '../ui/time';
 export { TimeSlider } from '../ui/time-slider';
 export { Title } from '../ui/title';
 export { Tooltip } from '../ui/tooltip';
+export { VideoJsVersion } from '../ui/videojs-version';
 export { VolumeIndicator } from '../ui/volume-indicator';
 export { VolumePopover } from '../ui/volume-popover';
 export { VolumeSlider } from '../ui/volume-slider';
