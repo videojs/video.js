@@ -331,7 +331,7 @@ internal class PlayerEngine(
    * Pinning a rendition overrides adaptive selection for video. The snapshot's
    * `selected` flags change at once, `active` once the decoder switches.
    *
-   * @param indexInRenditionList An index into `PlayerState.videoRenditions`, which matches the
+   * @param indexInRenditionList An index into [PlayerState.videoRenditions], which matches the
    *   JS `VideoRenditionList`, or `-1` to clear the override.
    */
   fun selectVideoRendition(indexInRenditionList: Int) {
