@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { TableOfContentsDesktop } from './TableOfContents.desktop';
 import type { RailGeometry } from './utils';
-import { calculateRailGeometry } from './utils';
+import { railGeometryStyle } from './utils';
 
 interface TableOfContentsMobileProps {
   headings: MarkdownHeading[];
@@ -16,7 +16,7 @@ interface TableOfContentsMobileProps {
   className?: string;
 }
 
-type RailStyle = React.CSSProperties & Record<'--gap' | '--lg-gap', string>;
+type RailStyle = React.CSSProperties & Record<'--rail-available-height' | '--gap' | '--lg-gap', string>;
 type RailStripeStyle = React.CSSProperties & Record<'--w' | '--lg-w' | '--h' | '--lg-h', string>;
 
 // Standalone rails sit in the page margin beside body copy, so the lg breakpoint gets heavier marks.
@@ -31,19 +31,9 @@ const MARGIN_RAIL_LEFT = `max(0px, calc(${MARGIN} - ${RAIL_GAP} - 1.5rem))`;
 
 // Static viewport units keep the rail still while mobile browser toolbars show and hide during scroll.
 const RAIL_TOP = 'calc(50lvh + (var(--banner-height) + var(--nav-h)) / 2)';
+// The rail centers on the large viewport, so it gives up the toolbar difference to stay inside the small one.
+const RAIL_AVAILABLE_HEIGHT = 'calc(200svh - 100lvh - var(--banner-height) - var(--nav-h) - 2rem)';
 const POPUP_MAX_HEIGHT = 'calc(100svh - var(--banner-height) - var(--nav-h) - 2rem)';
-
-function measureViewportHeight(unit: 'svh' | 'lvh') {
-  const probe = document.createElement('div');
-
-  probe.style.cssText = `position:fixed;visibility:hidden;pointer-events:none;height:100${unit}`;
-  document.body.append(probe);
-  const height = probe.offsetHeight || window.innerHeight;
-
-  probe.remove();
-
-  return height;
-}
 
 function getStripeWidths(depth: number, railOnly: boolean) {
   const width = depth === 2 ? 10 : depth === 3 ? 8 : 4;
@@ -60,49 +50,16 @@ export function TableOfContentsMobile({
   railOnly = false,
   className,
 }: TableOfContentsMobileProps) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [availableHeight, setAvailableHeight] = useState(400);
 
-  const railGeometry = calculateRailGeometry(headings.length, availableHeight);
-  const largeRailGeometry = railOnly
-    ? calculateRailGeometry(headings.length, availableHeight, WIDE_RAIL_GEOMETRY)
-    : railGeometry;
+  const railGeometry = railGeometryStyle(headings.length);
+  const largeRailGeometry = railOnly ? railGeometryStyle(headings.length, WIDE_RAIL_GEOMETRY) : railGeometry;
   const railStyle: RailStyle = {
-    '--gap': `${railGeometry.gap}px`,
-    '--lg-gap': `${largeRailGeometry.gap}px`,
+    '--rail-available-height': RAIL_AVAILABLE_HEIGHT,
+    '--gap': railGeometry.gap,
+    '--lg-gap': largeRailGeometry.gap,
   };
-
-  useEffect(() => {
-    const updateViewportLayout = () => {
-      const computedStyle = triggerRef.current ? getComputedStyle(triggerRef.current) : null;
-      const bannerHeight = Number.parseFloat(computedStyle?.getPropertyValue('--banner-height') ?? '') || 0;
-      const parsedNavHeight = Number.parseFloat(computedStyle?.getPropertyValue('--nav-h') ?? '');
-      // --nav-h is 0px outside the docs layout. Docs leaves it as an unresolved calc(), which parses as NaN and falls back.
-      const navHeight = Number.isNaN(parsedNavHeight) ? 52 : parsedNavHeight;
-      const stickyHeaderHeight = bannerHeight + navHeight;
-      const smallHeight = measureViewportHeight('svh');
-      // The rail centers on the large viewport, so drop the toolbar difference to keep it inside the small one.
-      const toolbarHeight = measureViewportHeight('lvh') - smallHeight;
-
-      setAvailableHeight(Math.max(0, smallHeight - toolbarHeight - stickyHeaderHeight - 32));
-    };
-    const bannerContainer = document.querySelector('[data-banner-container]');
-    const bannerObserver =
-      bannerContainer && 'ResizeObserver' in window ? new ResizeObserver(updateViewportLayout) : null;
-
-    updateViewportLayout();
-
-    if (bannerObserver && bannerContainer) bannerObserver.observe(bannerContainer);
-
-    window.addEventListener('resize', updateViewportLayout);
-
-    return () => {
-      bannerObserver?.disconnect();
-      window.removeEventListener('resize', updateViewportLayout);
-    };
-  }, []);
 
   useEffect(() => {
     if (railOnly) return;
@@ -134,7 +91,6 @@ export function TableOfContentsMobile({
   return (
     <Popover.Root open={open} onOpenChange={setOpen} modal={false}>
       <Popover.Trigger
-        ref={triggerRef}
         aria-label="On this page"
         data-ph-capture-attribute-location="docs-toc"
         className={clsx(
@@ -161,8 +117,8 @@ export function TableOfContentsMobile({
             const stripeStyle: RailStripeStyle = {
               '--w': `${width}px`,
               '--lg-w': `${largeWidth}px`,
-              '--h': `${railGeometry.stripeHeight}px`,
-              '--lg-h': `${largeRailGeometry.stripeHeight}px`,
+              '--h': railGeometry.stripeHeight,
+              '--lg-h': largeRailGeometry.stripeHeight,
             };
 
             return (
