@@ -43,6 +43,15 @@ const loadFromPageCode = (src: string, attributes = '') => `<script ${attributes
   document.head.appendChild(script);
 </script>`;
 
+/** The warning each page logs once, pointing at the pinned URL of the first redirect it loaded. */
+function pinWarning(pinnedUrl: string): string {
+  return (
+    'Video.js: you are using an unversioned video.js CDN URL which will break in the next major version update. To ' +
+    `avoid a broken player, pin the CDN URL to your current major version, for example ${pinnedUrl}. Or upgrade to ` +
+    'the latest version: https://videojs.org/docs/framework/html/guides/migrate-from-video-js-8.'
+  );
+}
+
 /** The v8 README embed: stylesheet, player script, a language file, then page code that calls `videojs()`. */
 function readmeEmbed(base: string): V8Page {
   return {
@@ -106,28 +115,33 @@ test.describe('Video.js 8 CDN paths in video.js@10', () => {
       await expectV8Styles(page);
       expect(await page.evaluate(() => window.__sawVideojs)).toBe(true);
       expect(await page.evaluate(() => Boolean(window.videojs?.options.languages.es))).toBe(true);
-      expect(warnings.filter((warning) => warning.includes('Pin Video.js 8 in your CDN URLs'))).toHaveLength(1);
+      expect(warnings.filter((warning) => warning.startsWith('Video.js: you are using'))).toEqual([
+        pinWarning(base.replace(/video\.js(@latest)?\/dist\/$/, 'video.js@8/dist/video.min.js')),
+      ]);
       expect(v8Scripts.map((url) => url.replace(/^.*\/dist\//, ''))).toEqual(['video.min.js', 'lang/es.js']);
     });
   }
 
   const files = {
     'the alt build and its stylesheet': {
+      script: 'alt/video.novtt.min.js',
       head: `<link rel="stylesheet" href="${unpkg}alt/video-js-cdn.min.css">`,
       body: `${player}<script src="${unpkg}alt/video.novtt.min.js"></script>${init()}<script>__init();</script>`,
     },
     'the unminified build with data-setup': {
+      script: 'video.js',
       head: `<link rel="stylesheet" href="${unpkg}video-js.css"><script src="${unpkg}video.js"></script>`,
       body: '<video id="player" class="video-js" controls width="320" height="180" data-setup="{}"></video>',
     },
-  } satisfies Record<string, V8Page>;
+  } satisfies Record<string, V8Page & { script: string }>;
 
-  for (const [name, v8Page] of Object.entries(files)) {
+  for (const [name, { script, ...v8Page }] of Object.entries(files)) {
     test(`${name} load Video.js 8`, async ({ page }) => {
-      await openV8Page(page, v8Page);
+      const warnings = await openV8Page(page, v8Page);
 
       await expectV8Player(page);
       await expectV8Styles(page);
+      expect(warnings).toContain(pinWarning(`${cdn}/video.js@8/dist/${script}`));
     });
   }
 

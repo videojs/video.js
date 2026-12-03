@@ -17,9 +17,10 @@
   if (!window.__videojs8CdnRedirectWarned) {
     window.__videojs8CdnRedirectWarned = true;
     console.warn(
-      'Video.js: unversioned video.js CDN URLs now load Video.js 10, so this page loads Video.js 8 from video.js@8 ' +
-        'instead. Pin Video.js 8 in your CDN URLs, for example ' +
-        src
+      'Video.js: you are using an unversioned video.js CDN URL which will break in the next major version update. ' +
+        'To avoid a broken player, pin the CDN URL to your current major version, for example ' +
+        src +
+        '. Or upgrade to the latest version: https://videojs.org/docs/framework/html/guides/migrate-from-video-js-8.'
     );
   }
 
