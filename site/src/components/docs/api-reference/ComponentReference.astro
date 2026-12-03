@@ -9,7 +9,11 @@ import P from '@/components/typography/P.astro';
 import type { ComponentReference } from '@/types/component-reference';
 import { isValidFramework, isWebFramework } from '@/types/docs';
 import { resolveReferenceSlug } from '@/utils/api-reference-overrides';
-import { type ApiReferenceSection, createComponentReferenceModel } from '@/utils/componentReferenceModel';
+import {
+  type ApiReferenceSection,
+  createComponentReferenceModel,
+  hasSectionsForFramework,
+} from '@/utils/componentReferenceModel';
 import FrameworkCase from '../FrameworkCase.astro';
 import ApiCSSVarsTable from './ApiCSSVarsTable.astro';
 import ApiDataAttrsTable from './ApiDataAttrsTable.astro';
@@ -42,6 +46,9 @@ const hasReactNative = apiReferenceModel.hasParts
 if (framework === 'react-native' && !hasReactNative) {
   throw new Error(`No React Native component reference exists for "${component}".`);
 }
+
+// Nothing to tabulate for this framework, so no heading either. The page documents the component in prose.
+if (!apiReferenceModel.hasParts && !hasSectionsForFramework(apiReferenceModel, framework)) return;
 
 // The state lead describes how the DOM exposes state, so React Native has none.
 const showStateLead = isWebFramework(framework);

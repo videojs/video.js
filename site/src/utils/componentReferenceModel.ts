@@ -261,16 +261,33 @@ export function createComponentReferenceModel(
   };
 }
 
+/**
+ * Whether a single-part reference has a table to show for a framework. A React Native component that takes only its
+ * host view's props, and hands no state out, has none; its page documents those props in prose instead.
+ */
+export function hasSectionsForFramework(model: SingleModel, framework: SupportedFramework): boolean {
+  // The web frameworks keep their heading whatever the tables hold.
+  if (isWebFramework(framework)) return true;
+
+  return model.sections.some((section) => !section.frameworks || section.frameworks.includes(framework));
+}
+
 export function buildComponentReferenceTocHeadings(apiReferenceModel: ComponentReferenceModel | null): TocHeading[] {
   if (!apiReferenceModel) {
     return [];
   }
+
+  // A framework with no table gets no "API Reference" heading either.
+  const headingFrameworks = apiReferenceModel.hasParts
+    ? SUPPORTED_FRAMEWORKS
+    : SUPPORTED_FRAMEWORKS.filter((framework) => hasSectionsForFramework(apiReferenceModel, framework));
 
   const headings: TocHeading[] = [
     {
       depth: apiReferenceModel.heading.depth,
       text: apiReferenceModel.heading.text,
       slug: apiReferenceModel.heading.id,
+      ...(headingFrameworks.length < SUPPORTED_FRAMEWORKS.length ? { frameworks: [...headingFrameworks] } : {}),
     },
   ];
 

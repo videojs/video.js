@@ -236,6 +236,26 @@ describe('createComponentReferenceModel with a React Native counterpart', () => 
     expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'html'] });
   });
 
+  it('leaves React Native out of the heading when it has no table to show', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      props: { label: playButton.props.label },
+    });
+
+    expect(buildComponentReferenceTocHeadings(model)[0]).toEqual({
+      depth: 2,
+      text: 'API Reference',
+      slug: 'api-reference',
+      frameworks: ['react', 'html'],
+    });
+    // One shared prop is enough to bring the heading back.
+    expect(buildComponentReferenceTocHeadings(createComponentReferenceModel('PlayButton', playButton))[0]).toEqual({
+      depth: 2,
+      text: 'API Reference',
+      slug: 'api-reference',
+    });
+  });
+
   it('keeps the props section for React Native when its only row is a prop it types itself', () => {
     const model = createComponentReferenceModel('PlayButton', {
       ...playButton,
