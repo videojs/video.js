@@ -43,6 +43,7 @@ describe('createContextMenu', () => {
   let popup: HTMLElement;
   let contextMenu: ContextMenuApi;
   let disabled: boolean;
+  let closeOnOutsideClick: boolean;
   const onOpenChange = vi.fn();
 
   function rightClick(element: Element = target): MouseEvent {
@@ -62,6 +63,7 @@ describe('createContextMenu', () => {
 
   beforeEach(() => {
     disabled = false;
+    closeOnOutsideClick = true;
     onOpenChange.mockClear();
     target = document.createElement('div');
     popup = document.createElement('div');
@@ -74,7 +76,7 @@ describe('createContextMenu', () => {
         contextMenu.menu.syncOpen(open);
       },
       closeOnEscape: () => true,
-      closeOnOutsideClick: () => true,
+      closeOnOutsideClick: () => closeOnOutsideClick,
       disabled: () => disabled,
     });
     contextMenu.menu.setPopupElement(popup);
@@ -110,6 +112,42 @@ describe('createContextMenu', () => {
 
     expect(rightClick(other).defaultPrevented).toBe(false);
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the browser menu for a right-click inside a popover without the popup host marker', () => {
+    // React menu popups carry `popover` but not the popup host attribute.
+    const settings = document.createElement('div');
+    const item = document.createElement('div');
+
+    settings.setAttribute('popover', 'manual');
+    settings.append(item);
+    target.append(settings);
+
+    expect(rightClick(item).defaultPrevented).toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('closes on a second right-click even when outside clicks keep it open', () => {
+    closeOnOutsideClick = false;
+    rightClick();
+    onOpenChange.mockClear();
+
+    const event = rightClick();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'outside-click' }));
+  });
+
+  it('opens over the focused element for Shift+F10 right after a pointer press', () => {
+    const button = document.createElement('button');
+
+    target.append(button);
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 50, 40, 20));
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
+    button.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, composed: true, key: 'F10', shiftKey: true }));
+    button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true }));
+
+    expect(contextMenu.point).toEqual({ x: 120, y: 60 });
   });
 
   it('suppresses the browser menu for a right-click inside its own popup', () => {
