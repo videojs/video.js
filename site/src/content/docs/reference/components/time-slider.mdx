@@ -177,7 +177,7 @@ A slider with `disabled` ignores touches. So does one whose media has not report
 <FrameworkCase frameworks={["react-native"]}>
 `TimeSlider` renders a `View` 44 points tall, so the touch target is larger than the track. Inside it are a 4-point track with the buffered and played ranges, and a 14-point thumb that grows while dragging. The track, ranges, and thumb are white at different opacities, and their colors and sizes are fixed. A disabled slider dims.
 
-`TimeSlider` has no data attributes, CSS custom properties, or class names. Your `style` applies after the defaults on the outer view, so use it for layout:
+Your `style` applies after the defaults on the outer view, so use it for layout:
 
 ```tsx
 <TimeSlider style={{ flex: 1, marginHorizontal: 12 }} />
