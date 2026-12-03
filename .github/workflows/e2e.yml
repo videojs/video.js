@@ -409,6 +409,9 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.59.1-noble
       options: --init
     timeout-minutes: 15
+    env:
+      # Firefox refuses to launch as root when $HOME belongs to another user, and the container's default HOME is pwuser's.
+      HOME: /root
 
     steps:
       - name: Checkout code
