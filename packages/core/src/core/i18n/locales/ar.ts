@@ -106,5 +106,6 @@ export default {
     auto: 'تلقائي',
     autoWithLabel: 'تلقائي ({label})',
     subtitles: 'الترجمة',
+    loop: 'تكرار',
   },
 } as const satisfies Translations;

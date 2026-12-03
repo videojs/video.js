@@ -108,5 +108,6 @@ export default {
     auto: 'Fèin-obrachail',
     autoWithLabel: 'Fèin-obrachail ({label})',
     subtitles: 'Fo-thiotalan',
+    loop: 'Lùb',
   },
 } as const satisfies Translations;

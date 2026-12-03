@@ -108,5 +108,6 @@ export default {
     auto: 'Automat',
     autoWithLabel: 'Automat ({label})',
     subtitles: 'Subtitrări',
+    loop: 'Redare în buclă',
   },
 } as const satisfies Translations;

@@ -106,5 +106,6 @@ export default {
     auto: 'Otomatik',
     autoWithLabel: 'Otomatik ({label})',
     subtitles: 'Altyazılar',
+    loop: 'Döngü',
   },
 } as const satisfies Translations;

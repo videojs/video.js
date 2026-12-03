@@ -108,5 +108,6 @@ export default {
     auto: '自動',
     autoWithLabel: '自動 ({label})',
     subtitles: '字幕',
+    loop: 'ループ再生',
   },
 } as const satisfies Translations;

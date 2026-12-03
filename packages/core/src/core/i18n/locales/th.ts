@@ -106,5 +106,6 @@ export default {
     auto: 'อัตโนมัติ',
     autoWithLabel: 'อัตโนมัติ ({label})',
     subtitles: 'คำบรรยาย',
+    loop: 'เล่นวนซ้ำ',
   },
 } as const satisfies Translations;

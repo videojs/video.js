@@ -106,5 +106,6 @@ export default {
     auto: 'خودکار',
     autoWithLabel: 'خودکار ({label})',
     subtitles: 'زیرنویس‌ها',
+    loop: 'تکرار',
   },
 } as const satisfies Translations;
