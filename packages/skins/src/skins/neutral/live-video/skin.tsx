@@ -5,6 +5,7 @@ import { BufferingIndicator } from '../../../components/display/buffering-indica
 import { Poster } from '../../../components/display/poster';
 import { Title } from '../../../components/display/title';
 import { Container } from '../../../components/layout/container';
+import { ContextMenu } from '../../../components/menus/context-menu';
 import type { SkinDescription } from '../../../meta';
 import { LiveVideoGestures } from '../../shared/live-video/behaviors/gestures';
 import { LiveVideoHotkeys } from '../../shared/live-video/behaviors/hotkeys';
@@ -29,6 +30,7 @@ export function LiveVideoSkin({ children, className, renderPoster, ...props }: L
       <LiveVideoHotkeys />
       <LiveVideoGestures />
       <LiveVideoStatusIndicators />
+      <ContextMenu />
     </Container>
   );
 }

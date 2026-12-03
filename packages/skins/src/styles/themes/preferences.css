@@ -47,6 +47,8 @@
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .media-skin {
       --media-popover: var(--media-background);
+      --media-context-menu: rgb(0 0 0);
+      --media-context-menu-backdrop: none;
       --media-scrollbar-thumb-color: currentColor;
       --media-backdrop-filter-surface: none;
       --media-backdrop-filter-indicator: none;
@@ -54,6 +56,12 @@
       --media-shadow-surface-inset: inset 0 1px 0 0 rgb(255 255 255 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.125);
 
       scrollbar-width: auto;
+    }
+
+    @supports (color: light-dark(red, red)) {
+      .media-skin:not([data-theme="neutral"]) {
+        --media-context-menu: light-dark(oklch(1 0 0), oklch(0 0 0));
+      }
     }
 
     @supports (color: color-mix(in oklab, red, red)) {
@@ -75,6 +83,10 @@
       --media-frame-border: CanvasText;
       --media-popover: Canvas;
       --media-popover-foreground: CanvasText;
+      --media-context-menu: Canvas;
+      --media-context-menu-foreground: CanvasText;
+      --media-context-menu-muted-foreground: CanvasText;
+      --media-context-menu-border: CanvasText;
       --media-ring: CanvasText;
       --media-shadow-surface-inset: inset 0 1px 0 0 CanvasText, inset 0 0 0 1px CanvasText;
     }

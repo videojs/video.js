@@ -102,6 +102,38 @@ export const vars = {
     kind: 'internal',
     description: 'Scoped popup surface color.',
   },
+  '--media-context-menu': {
+    kind: 'internal',
+    description: 'Context menu surface color, following the page color scheme.',
+  },
+  '--media-context-menu-backdrop': {
+    kind: 'internal',
+    description: 'Context menu backdrop blur and saturation.',
+  },
+  '--media-context-menu-border': {
+    kind: 'internal',
+    description: 'Context menu hairline and separator color.',
+  },
+  '--media-context-menu-foreground': {
+    kind: 'internal',
+    description: 'Context menu text color.',
+  },
+  '--media-context-menu-shadow': {
+    kind: 'internal',
+    description: 'Context menu drop shadow.',
+  },
+  '--media-context-menu-highlight': {
+    kind: 'internal',
+    description: 'Context menu highlighted item background.',
+  },
+  '--media-context-menu-solid': {
+    kind: 'internal',
+    description: 'Opaque Context menu surface that highlighted text contrasts with when no accent color is set.',
+  },
+  '--media-context-menu-muted-foreground': {
+    kind: 'internal',
+    description: 'Context menu icon and secondary text color.',
+  },
   '--media-popover-foreground': {
     kind: 'internal',
     description: 'Scoped popup foreground color.',
@@ -449,6 +481,10 @@ export const vars = {
   '--media-icon-airplay-triangle-animation': {
     kind: 'runtime',
     description: 'Animation override supplied by the Skin and consumed by the AirPlay icon.',
+  },
+  '--media-context-menu-transform-origin': {
+    kind: 'runtime',
+    description: 'Pointer position within the Context Menu popup, published so the popup scales in from it.',
   },
   '--media-menu-available-height': {
     kind: 'runtime',
