@@ -7,7 +7,11 @@ import { POPUP_HOST_ATTR } from '../../../core/ui/popover/host';
 import { PopoverCSSVars } from '../../../core/ui/popover/vars';
 import { createMenu, type MenuApi, type MenuOpenChangeReason, type MenuOptions } from '../menu/menu';
 
-/** Viewport coordinates the menu opens at. */
+/**
+ * Viewport coordinates the menu opens at.
+ *
+ * @internal
+ */
 export interface ContextMenuPoint {
   /** Horizontal position in viewport coordinates, such as a pointer event's `clientX`. */
   x: number;
