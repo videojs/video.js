@@ -183,7 +183,7 @@ A slider with `disabled` ignores touches. So does one whose media has not report
 <TimeSlider style={{ flex: 1, marginHorizontal: 12 }} />
 ```
 
-Other `View` props pass through, except `children`.
+Other `View` props pass through, except `children`. They apply after the slider's own handlers and accessibility props, so passing one the slider sets replaces it rather than adding to it. In particular, an `onLayout` of yours stops the slider measuring its width, and every touch then seeks to the start. To observe the slider's layout, put `onLayout` on a `View` that wraps it.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>

@@ -42,6 +42,9 @@ const EMPTY_BUFFER = { buffered: [], seekable: [] };
  * Touches land on a full-size hit layer and bubble to the root's responder. Android's hit test passes over a view that
  * carries accessibility props (as the root must) when no child can take the touch, so the root cannot be the target
  * itself. The layer fills the root, so responder `locationX` is root-relative; the track and thumb ignore touches.
+ *
+ * View props spread last, so a consumer `onLayout` replaces the one that measures the track, and touches then seek to
+ * the start.
  */
 export function TimeSlider({ disabled, pauseOnDrag, changeThrottle, style, ...props }: TimeSliderProps): ReactNode {
   const time = usePlayer(selectTime);
