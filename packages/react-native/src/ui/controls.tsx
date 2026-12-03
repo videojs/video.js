@@ -10,8 +10,9 @@ import { useFadePresence } from './utils/use-fade-presence';
 import { useScreenReaderEnabled } from './utils/use-screen-reader-enabled';
 
 export interface ControlsProps extends ViewProps {
-  /** Whether the controls follow the player's `controls` state or stay visible. Defaults to `'auto'`. */
+  /** Whether the controls follow the player's `controls` state or stay visible. */
   visibility?: ControlsVisibility | undefined;
+  /** The controls to show and hide. */
   children?: ReactNode | undefined;
 }
 

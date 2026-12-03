@@ -18,6 +18,7 @@ const SCRIM_INSET = 10;
 const SCRIM_SIZE = ICON_SIZE + SCRIM_INSET * 2;
 
 export interface VideoSkinProps extends ContainerProps {
+  /** The media surface, rendered beneath the skin's controls. */
   children?: ReactNode | undefined;
 }
 

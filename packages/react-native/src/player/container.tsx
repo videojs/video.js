@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 export interface ContainerProps extends ViewProps {
+  /** The media surface and the components drawn over it. */
   children?: ReactNode | undefined;
 }
 

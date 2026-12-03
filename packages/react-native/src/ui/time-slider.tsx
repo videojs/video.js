@@ -20,10 +20,11 @@ import { toNativeA11yProps } from './utils/accessibility';
 import { createSliderGesture } from './utils/slider-gesture';
 
 export interface TimeSliderProps extends Omit<ViewProps, 'children'> {
+  /** Whether the slider ignores touches and screen reader adjustments. */
   disabled?: boolean | undefined;
   /** Pause while dragging, resuming on release if it was playing. */
   pauseOnDrag?: boolean | undefined;
-  /** Leading+trailing throttle (ms) for seeks while dragging. Read once, on mount. Defaults to the core's `100`. */
+  /** Leading+trailing throttle (ms) for seeks while dragging. Read once, on mount. */
   changeThrottle?: number | undefined;
 }
 
