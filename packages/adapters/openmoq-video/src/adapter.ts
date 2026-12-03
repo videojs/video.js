@@ -341,6 +341,15 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     if (player) this.#teardown = player.destroy().catch(noop);
 
+    // Back to the host template's state: Playa leaves the last LOC frame on the canvas.
+    if (this.#video) this.#video.hidden = false;
+
+    if (this.#canvas) {
+      this.#canvas.hidden = true;
+      this.#canvas.width = 0;
+      this.#canvas.height = 0;
+    }
+
     if (!streamTypeKnown) return;
 
     this.dispatchEvent(new Event('streamtypechange'));

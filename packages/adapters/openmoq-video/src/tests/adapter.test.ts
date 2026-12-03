@@ -346,6 +346,29 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.engine).not.toBe(previous);
     });
+
+    it.each([
+      { name: 'the source is cleared', end: (media: OpenMoqAdapter) => (media.source = null) },
+      { name: 'it detaches', end: (media: OpenMoqAdapter) => media.detach() },
+    ])('shows the video and hides a blank canvas when $name after LOC', async ({ end }) => {
+      const emit = stubPlaya();
+      const media = setup();
+      const video = media.target!;
+      const canvas = video.parentNode!.querySelector('canvas')!;
+
+      vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('canvas');
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([level(0, 'video-720p')]);
+      vi.spyOn(Player.prototype, 'currentLevel', 'get').mockReturnValue(0);
+      await loadMetadata(media, emit);
+
+      expect(video.hidden).toBe(true);
+      expect(canvas).toMatchObject({ hidden: false, width: 1280, height: 720 });
+
+      end(media);
+
+      expect(video.hidden).toBe(false);
+      expect(canvas).toMatchObject({ hidden: true, width: 0, height: 0 });
+    });
   });
 
   describe('error', () => {
