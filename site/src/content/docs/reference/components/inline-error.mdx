@@ -1,0 +1,83 @@
+---
+title: InlineError
+description: Shows the current playback error as an icon and a message over the video
+---
+
+import DocsLink from "@/components/docs/DocsLink.astro";
+
+`InlineError` shows a playback error in place, over the media: an icon and the error's message. It has no title, no dismiss button, and no focus handling, so it is not a dialog.
+
+## Import
+
+```tsx
+import { InlineError } from '@videojs/react-native';
+```
+
+## Anatomy
+
+```tsx
+<InlineError />
+```
+
+`InlineError` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-error">error feature</DocsLink>.
+
+## Behavior
+
+`InlineError` appears when the player's `error` state holds an error, and stays until that state clears, such as when a new source loads. The component has no control that clears it; call the error feature's `dismissError` action to do that yourself.
+
+It fades in and out. While it fades out it keeps the last message, so the text does not empty before the view is gone. With no error it renders nothing.
+
+The message comes from the error:
+
+- An error with a standard code and no message of its own gets a default phrase for that code, such as "This media could not be loaded due to a network or server issue."
+- An error with its own message shows that message.
+- Anything else shows "An unexpected error occurred."
+
+The default phrases are English only.
+
+## Styling
+
+`InlineError` renders a view that fills its parent with `position: 'absolute'`, a translucent black background, and 24 points of padding. It centers a white icon, 36 points across, above the message in white, 14-point type. It has no data attributes, CSS custom properties, or class names, and it takes no `children`.
+
+Your `style` applies after the defaults and can override them. Other `View` props pass through:
+
+```tsx
+<InlineError style={{ backgroundColor: 'rgba(0, 0, 0, 0.85)' }} />
+```
+
+The view ignores touches, so render it last to draw the message over your controls without blocking them.
+
+## Accessibility
+
+The view is a live region: it sets `aria-live="assertive"` and `accessibilityLiveRegion="assertive"`, so the message is announced when it appears. The icon is hidden from assistive technology.
+
+## Examples
+
+### Basic Usage
+
+Place `InlineError` after `Video` and your controls inside `Container`. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes one.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, InlineError, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.player}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <PlayButton />
+        <InlineError />
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: 'black' },
+});
+```
+
+## Props
+
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), except `children`, and passes them to the view it renders.

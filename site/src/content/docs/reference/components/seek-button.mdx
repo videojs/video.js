@@ -3,10 +3,13 @@ title: SeekButton
 frameworkTitle:
   html: media-seek-button
 description: Accessible seek button for skipping forward or backward by a configurable number of seconds
+frameworkDescription:
+  react-native: 'Accessible seek button built on a React Native Pressable, for skipping forward or backward by a number of seconds'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -40,13 +43,56 @@ import basicUsageHtmlTs from "@/components/docs/demos/seek-button/html/css/Basic
   ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<SeekButton />
+```
+
+`SeekButton` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-time">time feature</DocsLink>.
+</FrameworkCase>
+
 ## Behavior
 
 Seeks media by a configurable number of `seconds` (default 30). Positive values seek forward, negative values seek backward. The seek is clamped to media bounds (0 to duration).
 
+<FrameworkCase frameworks={["react-native"]}>
+A disabled button ignores presses.
+
+## Styling
+
+`SeekButton` renders a `Pressable` holding a white seek icon, 36 points across, with the number of seconds drawn over it. A backward button mirrors the icon. It has no data attributes, CSS custom properties, or class names.
+
+The button has 6 points of padding and dims while pressed or disabled. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
+
+```tsx
+<SeekButton
+  seconds={-10}
+  style={({ pressed }) => ({ backgroundColor: pressed ? '#374151' : '#1f2937', borderRadius: 28 })}
+/>
+```
+
+To replace the icon and number, pass a function as `children`. It receives the button's [state](#state):
+
+```tsx
+<SeekButton seconds={10}>{(state) => <Text>{state.direction === 'forward' ? '+10' : '-10'}</Text>}</SeekButton>
+```
+
+Other `Pressable` props pass through, except `onPress`.
+</FrameworkCase>
+
 ## Accessibility
 
+<FrameworkCase frameworks={["react", "html"]}>
 Renders a `<button>` with an automatic `aria-label` describing the action, e.g. "Seek forward 30 seconds" or "Seek backward 10 seconds". Override with the `label` prop. Keyboard activation: <kbd>Enter</kbd> / <kbd>Space</kbd>.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Sets `role="button"` and an automatic `aria-label` describing the action, e.g. "Seek forward 30 seconds" or "Seek backward 10 seconds". The automatic label is English only.
+
+Override it with the `label` prop, which accepts a literal string, a text descriptor, or a function of the button state returning either. `disabled` is also reported through `aria-disabled`.
+
+The component sets `role`, `aria-label`, and `aria-disabled` after your props, so an `aria-label` you pass does not replace the label. Use `label`.
+</FrameworkCase>
 
 ## Examples
 
@@ -77,6 +123,35 @@ Renders a `<button>` with an automatic `aria-label` describing the action, e.g. 
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes a pair of seek buttons. Render your own inside a `Container` when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet, View } from 'react-native';
+import { Container, PlayButton, SeekButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.player}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <View style={styles.buttons}>
+          <SeekButton seconds={-10} />
+          <PlayButton />
+          <SeekButton seconds={10} />
+        </View>
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, backgroundColor: 'black' },
+  buttons: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 },
+});
+```
 </FrameworkCase>
 
 <ComponentReference component="SeekButton" />

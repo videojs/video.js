@@ -3,10 +3,13 @@ title: Poster
 frameworkTitle:
   html: media-poster
 description: Poster image component that displays a thumbnail until video playback starts
+frameworkDescription:
+  react-native: 'Poster image that covers the video until playback starts'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -44,15 +47,39 @@ import basicUsageHtmlTs from "@/components/docs/demos/poster/html/css/BasicUsage
   ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Poster />
+```
+
+`Poster` is one component with no parts: it renders the image itself. It reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player lacks the <DocsLink slug="reference/api/feature-playback">playback</DocsLink> or <DocsLink slug="reference/api/feature-metadata">metadata</DocsLink> feature.
+</FrameworkCase>
+
 ## Behavior
 
+<FrameworkCase frameworks={["react", "html"]}>
 The poster shows before playback starts. Once the user plays or seeks, it hides; pausing does not bring it back. Loading a new source shows it again.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The poster shows before playback starts and hides once it has; pausing does not bring it back.
+
+The image fades in once it has loaded and fades out when playback starts. An image that fails to load is never shown. With no poster URL, `Poster` renders nothing.
+
+The URL comes from two places, and the player uses the first that has a value: the `poster` you set on the player, then the poster the media reports about itself.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 The `<img>` child is optional. Leave it out and `<media-poster>` draws one of its own in its shadow DOM.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 You can set the poster URL on the player. This is useful when you want to change the poster from inside a skin, or keep all your media metadata in one place:
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Set the poster URL on the player:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -65,6 +92,14 @@ You can set the poster URL on the player. This is useful when you want to change
 <video-player poster="poster.jpg"></video-player>
 ```
 </FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer poster="https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg" />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 ## Supply your own image
 
@@ -133,7 +168,23 @@ Inside a skin, slot your image instead. The skin carries a plain one that yours 
 A skin can only style an `<img>` you slot directly. Wrap one in a `<picture>` or a framework component and its sizing is yours.
 </FrameworkCase>
 
+</FrameworkCase>
+
 ## Styling
+
+<FrameworkCase frameworks={["react-native"]}>
+`Poster` renders an `Image` that fills its parent with `StyleSheet.absoluteFill` and scales with `resizeMode="contain"`. It has no data attributes, CSS custom properties, or class names.
+
+Your `style` applies after the defaults and can override them. Other `Image` props pass through, except `source`, `onLoad`, and `onError`, which the component owns:
+
+```tsx
+<Poster resizeMode="cover" />
+```
+
+The image ignores touches, so controls beneath it stay usable.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 | Attribute | Values | Description |
 |-----------|--------|-------------|
@@ -143,6 +194,8 @@ A skin can only style an `<img>` you slot directly. Wrap one in a `<picture>` or
 | `data-error` | Present / absent | Present when the image failed |
 
 The three load attributes track the image on screen, including one you supplied yourself.
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -187,9 +240,17 @@ React renders a root `<div>` around the `<img>`. The state attributes are on `Po
 
 ## Accessibility
 
+<FrameworkCase frameworks={["react-native"]}>
+The image is decorative. It is hidden from assistive technology with `aria-hidden`.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
+
 Unlike the native `<video poster>` attribute, this component lets you describe the poster for screen readers.
 
 The image is decorative by default (`alt=""`), since a URL says nothing about what the image shows. When the poster carries meaning, say so:
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -207,7 +268,9 @@ The image is decorative by default (`alt=""`), since a URL says nothing about wh
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 Whether a poster is informative or decorative is your judgment, per the [WAI guidelines](https://www.w3.org/WAI/tutorials/images/decorative/).
+</FrameworkCase>
 
 ## Examples
 
@@ -238,6 +301,30 @@ Whether a poster is informative or decorative is your judgment, per the [WAI gui
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Place `Poster` after `Video` inside `Container`, so it draws over the video. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes one.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, Poster, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer poster="https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg">
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Poster />
+      </Container>
+    </VideoPlayer>
+  );
+}
+```
+
+## Props
+
+Accepts React Native's [`Image` props](https://reactnative.dev/docs/image#props), except `source`, `onLoad`, and `onError`, and passes them to the `Image` it renders. `resizeMode` defaults to `'contain'`.
 </FrameworkCase>
 
 <ComponentReference component="Poster" />

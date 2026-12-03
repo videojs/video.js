@@ -235,7 +235,7 @@ export const sidebar: Sidebar = [
         contents: [
           { slug: 'reference/components/player', frameworks: ALL },
           { slug: 'reference/components/player-container', frameworks: ALL },
-          { slug: 'reference/components/controls', frameworks: WEB },
+          { slug: 'reference/components/controls', frameworks: ALL },
         ],
       },
       {
@@ -324,7 +324,7 @@ export const sidebar: Sidebar = [
         contents: [
           { slug: 'reference/components/play-button', frameworks: ALL },
           { slug: 'reference/components/mute-button', frameworks: WEB },
-          { slug: 'reference/components/seek-button', frameworks: WEB },
+          { slug: 'reference/components/seek-button', frameworks: ALL },
           { slug: 'reference/components/fullscreen-button', frameworks: WEB },
           { slug: 'reference/components/pip-button', frameworks: WEB },
           { slug: 'reference/components/captions-button', frameworks: WEB },
@@ -336,11 +336,11 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Sliders',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for the slider components that scrub time and adjust volume.',
         contents: [
           { slug: 'reference/components/slider', frameworks: WEB },
-          { slug: 'reference/components/time-slider', frameworks: WEB },
+          { slug: 'reference/components/time-slider', frameworks: ALL },
           { slug: 'reference/components/time-slider-markers', frameworks: WEB },
           { slug: 'reference/components/volume-slider', frameworks: WEB },
         ],
@@ -362,15 +362,16 @@ export const sidebar: Sidebar = [
       },
       {
         sidebarLabel: 'Display',
-        frameworks: WEB,
+        frameworks: ALL,
         llmsDescription: 'API reference for components that display player state, media metadata, and previews.',
         contents: [
-          { slug: 'reference/components/time', frameworks: WEB },
-          { slug: 'reference/components/title', frameworks: WEB },
-          { slug: 'reference/components/poster', frameworks: WEB },
+          { slug: 'reference/components/time', frameworks: ALL },
+          { slug: 'reference/components/title', frameworks: ALL },
+          { slug: 'reference/components/poster', frameworks: ALL },
           { slug: 'reference/components/thumbnail', frameworks: WEB },
           { slug: 'reference/components/tooltip', frameworks: WEB },
-          { slug: 'reference/components/buffering-indicator', frameworks: WEB },
+          { slug: 'reference/components/buffering-indicator', frameworks: ALL },
+          { slug: 'reference/components/inline-error', frameworks: ['react-native'] },
           { slug: 'reference/components/seek-indicator', frameworks: WEB },
           { slug: 'reference/components/status-indicator', frameworks: WEB },
           { slug: 'reference/components/volume-indicator', frameworks: WEB },
