@@ -211,12 +211,22 @@ ${init(`nonce="${nonce}"`)}
     await expect.poll(() => page.evaluate(() => window.videojs?.VERSION)).toMatch(/^8\./);
   });
 
-  test('every Video.js 8 script and stylesheet path has a redirect', async ({ browserName, request }) => {
+  test('every Video.js 8 dist file has a redirect unless it is listed as not redirected', async ({
+    browserName,
+    request,
+  }) => {
     test.skip(browserName !== 'chromium', 'The check reads files over HTTP, so one engine is enough.');
 
+    const notRedirected = {
+      'TypeScript declarations, which only bundlers read': /^types\//,
+      'example pages and their captions': /^examples\//,
+      'bundler builds, which bundlers resolve through exports': /^video\.(cjs|es)\.js$/,
+      'language JSON, which no script can redirect': /^lang\/[^/]+\.json$/,
+      'font files, which no script can redirect and the stylesheet already embeds': /^font\//,
+    };
     const v8Dist = join(dirname(createRequire(import.meta.url).resolve('video.js-8/package.json')), 'dist');
-    const files = globSync(['*.js', '*.css', 'alt/*.js', 'alt/*.css', 'lang/*.js'], { cwd: v8Dist }).filter(
-      (file) => file !== 'video.cjs.js' && file !== 'video.es.js'
+    const files = globSync('**/*.*', { cwd: v8Dist }).filter(
+      (file) => !Object.values(notRedirected).some((pattern) => pattern.test(file))
     );
 
     expect(files.length).toBeGreaterThan(60);
