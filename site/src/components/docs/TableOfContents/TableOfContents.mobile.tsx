@@ -29,6 +29,22 @@ const MARGIN = '(50% - 24rem)';
 const RAIL_GAP = `clamp(2.5rem, (${MARGIN} - 1.5rem) / 2, 5rem)`;
 const MARGIN_RAIL_LEFT = `max(0px, calc(${MARGIN} - ${RAIL_GAP} - 1.5rem))`;
 
+// Static viewport units keep the rail still while mobile browser toolbars show and hide during scroll.
+const RAIL_TOP = 'calc(50lvh + (var(--banner-height) + var(--nav-h)) / 2)';
+const POPUP_MAX_HEIGHT = 'calc(100svh - var(--banner-height) - var(--nav-h) - 2rem)';
+
+function measureViewportHeight(unit: 'svh' | 'lvh') {
+  const probe = document.createElement('div');
+
+  probe.style.cssText = `position:fixed;visibility:hidden;pointer-events:none;height:100${unit}`;
+  document.body.append(probe);
+  const height = probe.offsetHeight || window.innerHeight;
+
+  probe.remove();
+
+  return height;
+}
+
 function getStripeWidths(depth: number, railOnly: boolean) {
   const width = depth === 2 ? 10 : depth === 3 ? 8 : 4;
 
@@ -47,14 +63,11 @@ export function TableOfContentsMobile({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [viewportLayout, setViewportLayout] = useState({
-    availableHeight: 400,
-    railTop: null as number | null,
-  });
+  const [availableHeight, setAvailableHeight] = useState(400);
 
-  const railGeometry = calculateRailGeometry(headings.length, viewportLayout.availableHeight);
+  const railGeometry = calculateRailGeometry(headings.length, availableHeight);
   const largeRailGeometry = railOnly
-    ? calculateRailGeometry(headings.length, viewportLayout.availableHeight, WIDE_RAIL_GEOMETRY)
+    ? calculateRailGeometry(headings.length, availableHeight, WIDE_RAIL_GEOMETRY)
     : railGeometry;
   const railStyle: RailStyle = {
     '--gap': `${railGeometry.gap}px`,
@@ -69,12 +82,11 @@ export function TableOfContentsMobile({
       // --nav-h is 0px outside the docs layout. Docs leaves it as an unresolved calc(), which parses as NaN and falls back.
       const navHeight = Number.isNaN(parsedNavHeight) ? 52 : parsedNavHeight;
       const stickyHeaderHeight = bannerHeight + navHeight;
-      const contentHeight = Math.max(0, window.innerHeight - stickyHeaderHeight);
+      const smallHeight = measureViewportHeight('svh');
+      // The rail centers on the large viewport, so drop the toolbar difference to keep it inside the small one.
+      const toolbarHeight = measureViewportHeight('lvh') - smallHeight;
 
-      setViewportLayout({
-        availableHeight: Math.max(0, contentHeight - 32),
-        railTop: stickyHeaderHeight + contentHeight / 2,
-      });
+      setAvailableHeight(Math.max(0, smallHeight - toolbarHeight - stickyHeaderHeight - 32));
     };
     const bannerContainer = document.querySelector('[data-banner-container]');
     const bannerObserver =
@@ -85,12 +97,10 @@ export function TableOfContentsMobile({
     if (bannerObserver && bannerContainer) bannerObserver.observe(bannerContainer);
 
     window.addEventListener('resize', updateViewportLayout);
-    window.visualViewport?.addEventListener('resize', updateViewportLayout);
 
     return () => {
       bannerObserver?.disconnect();
       window.removeEventListener('resize', updateViewportLayout);
-      window.visualViewport?.removeEventListener('resize', updateViewportLayout);
     };
   }, []);
 
@@ -135,7 +145,7 @@ export function TableOfContentsMobile({
         )}
         style={{
           left: railOnly ? MARGIN_RAIL_LEFT : undefined,
-          top: viewportLayout.railTop ?? 'calc(50dvh + (var(--banner-height) + var(--nav-h)) / 2)',
+          top: RAIL_TOP,
           transform: 'translateY(-50%)',
           cursor: 'pointer',
         }}
@@ -194,7 +204,7 @@ export function TableOfContentsMobile({
             )}
             style={{
               width: 'min(20rem, calc(100vw - 3rem))',
-              maxHeight: viewportLayout.availableHeight,
+              maxHeight: POPUP_MAX_HEIGHT,
             }}
           >
             <TableOfContentsDesktop headings={headings} activeId={activeId} onNavigate={handleNavigate} />
