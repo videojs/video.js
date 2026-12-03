@@ -15,6 +15,7 @@ import { useSafeId } from '../../utils/use-safe-id';
 import { MenuContextProvider } from '../menu/context';
 import { ContextMenuContextProvider } from './context';
 
+/** @internal */
 export interface ContextMenuRootProps extends ContextMenuProps {
   /** Called when the menu open state changes (fires immediately, before animations). */
   onOpenChange?: (open: boolean, details: MenuChangeDetails) => void;
@@ -26,6 +27,8 @@ export interface ContextMenuRootProps extends ContextMenuProps {
 /**
  * Replaces the browser's context menu over the player container with a menu that opens at the pointer. A second
  * right-click while it is open closes it and lets the browser's own menu through.
+ *
+ * @internal
  */
 export function ContextMenuRoot({
   open: controlledOpen,
@@ -118,6 +121,7 @@ export function ContextMenuRoot({
   );
 }
 
+/** @internal */
 export namespace ContextMenuRoot {
   export type Props = ContextMenuRootProps;
 }
