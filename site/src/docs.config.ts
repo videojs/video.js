@@ -272,9 +272,10 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Menus',
         llmsDescription:
-          'API reference for menus, popovers, and the radio groups that pick tracks, quality, and speed.',
+          'API reference for menus, the context menu, popovers, and the radio groups that pick tracks, quality, and speed.',
         contents: [
           { slug: 'reference/components/menu' },
+          { slug: 'reference/components/context-menu' },
           { slug: 'reference/components/popover' },
           { slug: 'reference/components/volume-popover' },
           { slug: 'reference/components/audio-track-radio-group' },

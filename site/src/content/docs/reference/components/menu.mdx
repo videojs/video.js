@@ -25,7 +25,7 @@ import basicUsageHtmlTs from "@/components/docs/demos/menu/html/css/BasicUsage.t
 
 ## Import
 
-<ComponentImports component="Menu" html={["menu", "menu-content", "menu-item", "menu-group", "menu-group-label", "menu-separator", "menu-radio-group", "menu-radio-item", "menu-checkbox-item", "menu-item-indicator"]} />
+<ComponentImports component="Menu" html={["menu", "menu-content", "menu-item", "menu-group", "menu-group-label", "menu-separator", "menu-radio-group", "menu-radio-item", "menu-checkbox-item", "menu-link-item", "menu-item-indicator"]} />
 
 ## Anatomy
 
@@ -67,6 +67,7 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
         </Menu.Group>
         <Menu.Separator />
         <Menu.Item />
+        <Menu.LinkItem href="https://videojs.org" />
       </Menu.Content>
     </Menu.Popup>
   </Menu.Root>
@@ -93,6 +94,7 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
       </media-menu-group>
       <media-menu-separator></media-menu-separator>
       <media-menu-item></media-menu-item>
+      <media-menu-link-item href="https://videojs.org"></media-menu-link-item>
     </media-menu-content>
 
     <!-- Sibling Content opened by the parent item -->
@@ -121,6 +123,14 @@ Create a submenu by nesting another `Menu.Root` in the parent `Menu.Content`; it
 
 <FrameworkCase frameworks={["html"]}>
 To create a submenu, add another `<media-menu-content>` as a sibling, give it an `id`, and point the parent `<media-menu-item>` at it with `commandfor`.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+`Menu.LinkItem` renders an `<a>` with `role="menuitem"`. Pass `href`, `target`, and `rel` as you would to an anchor; activating it follows the link and closes the menu.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+`<media-menu-link-item>` opens its `href` with its `target` and `rel` when selected, as an anchor would, then closes the menu. Cancel its `select` event to keep it from navigating.
 </FrameworkCase>
 
 Media option groups share their option state with the enclosing menu: the selected value, and whether the options are disabled, hidden, or available. The menu's trigger inherits the disabled and hidden state and exposes `data-availability`, and the menu closes if its options disappear while open. See <DocsLink slug="reference/components/playback-rate-radio-group">PlaybackRateRadioGroup</DocsLink>, <DocsLink slug="reference/components/quality-radio-group">QualityRadioGroup</DocsLink>, <DocsLink slug="reference/components/audio-track-radio-group">AudioTrackRadioGroup</DocsLink>, and <DocsLink slug="reference/components/captions-radio-group">CaptionsRadioGroup</DocsLink>.

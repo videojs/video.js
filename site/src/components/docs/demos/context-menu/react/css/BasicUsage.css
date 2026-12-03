@@ -1,0 +1,93 @@
+.react-context-menu-basic {
+  position: relative;
+}
+
+.react-context-menu-basic video {
+  width: 100%;
+}
+
+.react-context-menu-basic__hint {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  margin: 0;
+  padding: 6px 16px;
+  font-size: 14px;
+  color: black;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+.react-context-menu-basic__popup {
+  box-sizing: border-box;
+  min-width: 200px;
+  max-height: var(--media-menu-available-height);
+  padding: 4px;
+  margin: 0;
+  overflow: auto;
+  font-size: 14px;
+  color: white;
+  background: rgba(0, 0, 0, 0.88);
+  border: 0;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  transform-origin: var(--media-context-menu-transform-origin);
+  transition-property: scale, opacity;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+
+.react-context-menu-basic__popup[data-starting-style],
+.react-context-menu-basic__popup[data-ending-style] {
+  opacity: 0;
+  scale: 0.9;
+}
+
+.react-context-menu-basic__content {
+  display: grid;
+  gap: 2px;
+  outline: none;
+}
+
+.react-context-menu-basic__item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.react-context-menu-basic__item[data-highlighted] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Items whose action the player can't run, such as fullscreen where it's unsupported */
+.react-context-menu-basic__item[data-availability]:not([data-availability="available"]) {
+  display: none;
+}
+
+.react-context-menu-basic__check {
+  opacity: 0;
+}
+
+.react-context-menu-basic__item[aria-checked="true"] .react-context-menu-basic__check {
+  opacity: 1;
+}
+
+.react-context-menu-basic__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.react-context-menu-basic__version {
+  color: rgba(255, 255, 255, 0.64);
+  font-variant-numeric: tabular-nums;
+}
