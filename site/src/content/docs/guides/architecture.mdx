@@ -62,7 +62,9 @@ State is handled by `VideoPlayer`, which creates a central state store that all 
 </VideoPlayer> {/* [!code focus] */}
 ```
 
-You can access state and actions from anywhere within `VideoPlayer` with the `usePlayer` hook.
+`{PLAYBACK_ID}` in the examples stands for a Mux playback ID. Replace it, or the whole URL with your own HLS stream.
+
+You can access state and actions from anywhere within `VideoPlayer` with the <DocsLink slug="reference/api/use-player">`usePlayer` hook</DocsLink>.
 </FrameworkCase>
 
 <DocsLinkCard slug="guides/features">Learn more about state and actions</DocsLinkCard>
@@ -163,7 +165,7 @@ If you want more control than the packaged skin offers, lay out the components i
 </VideoPlayer>
 ```
 
-The components are <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>. Each runs the same core logic as its web counterpart and renders React Native views in place of DOM elements: `PlayButton` runs `PlayButtonCore` and renders a `Pressable` in place of a `<button>`.
+The components are <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>. Each runs a component core from the shared `@videojs/core` and renders React Native views in place of DOM elements: `PlayButton` runs `PlayButtonCore`, as the web play button does, and renders a `Pressable` in place of a `<button>`. All of them except `InlineError` have a web counterpart that runs the same core.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>

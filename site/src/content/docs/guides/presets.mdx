@@ -69,6 +69,8 @@ export function Player() {
   );
 }
 ```
+
+Replace `{PLAYBACK_ID}` with a Mux playback ID, or the whole URL with your own HLS stream.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
@@ -171,7 +173,7 @@ export function MyPlayer() {
 }
 ```
 
-`@videojs/react-native` exports the feature bundle but not the features inside it, and `Video` is its only media component, so there is nothing to add to the bundle and no other media to swap in.
+Passing the whole bundle gives you the same player as `VideoPlayer`. `@videojs/react-native` exports the feature bundle but not the features inside it, so you cannot add a feature to it, but you can pass some of its features instead. See <DocsLink slug="guides/features" anchor="individual-features">Individual features</DocsLink>. `Video` is the only media component, so there is no other media to swap in.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>

@@ -53,6 +53,8 @@ export function Player() {
 }
 ```
 
+Replace `{PLAYBACK_ID}` with a Mux playback ID, or the whole URL with your own HLS stream.
+
 The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
 
 For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
