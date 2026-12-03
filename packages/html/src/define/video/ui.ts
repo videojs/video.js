@@ -37,6 +37,7 @@ import { SeekButtonElement } from '../../ui/seek-button/element';
 import { TextElement } from '../../ui/text/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -76,3 +77,4 @@ safeDefine(PosterElement);
 safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
 safeDefine(TextElement);
+safeDefine(VideoJsVersionElement);

@@ -6,13 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { playerContext } from '../../../player/context';
 import { VERSION } from '../../../version';
+import { MenuActionItemElement } from '../../menu/action-item';
 import { MenuContentElement } from '../../menu/content';
 import { MenuItemElement } from '../../menu/item';
-import { MenuLinkItemElement } from '../../menu/link-item';
 import { UIElement } from '../../ui-element';
-import { ContextMenuActionItemElement } from '../action-item';
+import { VideoJsVersionElement } from '../../videojs-version/element';
 import { ContextMenuElement } from '../element';
-import { ContextMenuVersionElement } from '../version';
 
 const playback = {
   play: vi.fn(async () => {}),
@@ -49,11 +48,10 @@ function defineElement(tagName: string, Base: CustomElementConstructor): void {
 
 defineElement('test-context-menu-player', TestPlayerElement);
 defineElement(ContextMenuElement.tagName, ContextMenuElement);
-defineElement(ContextMenuActionItemElement.tagName, ContextMenuActionItemElement);
-defineElement(ContextMenuVersionElement.tagName, ContextMenuVersionElement);
+defineElement(MenuActionItemElement.tagName, MenuActionItemElement);
+defineElement(VideoJsVersionElement.tagName, VideoJsVersionElement);
 defineElement(MenuContentElement.tagName, MenuContentElement);
 defineElement(MenuItemElement.tagName, MenuItemElement);
-defineElement(MenuLinkItemElement.tagName, MenuLinkItemElement);
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -151,12 +149,12 @@ describe('ContextMenuElement', () => {
   });
 });
 
-describe('ContextMenuActionItemElement', () => {
+describe('MenuActionItemElement', () => {
   it('renders a toggle as a checkbox item reflecting player state', async () => {
     const { menu } = await createContextMenu(
-      '<media-context-menu-action-item action="toggleLoop">Loop</media-context-menu-action-item>'
+      '<media-menu-action-item action="toggleLoop">Loop</media-menu-action-item>'
     );
-    const item = menu.querySelector(ContextMenuActionItemElement.tagName)!;
+    const item = menu.querySelector(MenuActionItemElement.tagName)!;
 
     expect(item.getAttribute('role')).toBe('menuitemcheckbox');
     expect(item.getAttribute('aria-checked')).toBe('true');
@@ -166,11 +164,11 @@ describe('ContextMenuActionItemElement', () => {
 
   it('runs a toggle and leaves the menu open', async () => {
     const { player, menu } = await createContextMenu(
-      '<media-context-menu-action-item action="toggleLoop">Loop</media-context-menu-action-item>'
+      '<media-menu-action-item action="toggleLoop">Loop</media-menu-action-item>'
     );
 
     rightClick(player);
-    menu.querySelector<HTMLElement>(ContextMenuActionItemElement.tagName)!.click();
+    menu.querySelector<HTMLElement>(MenuActionItemElement.tagName)!.click();
 
     expect(playback.setLoop).toHaveBeenCalledWith(false);
     expect(menu.open).toBe(true);
@@ -178,9 +176,9 @@ describe('ContextMenuActionItemElement', () => {
 
   it('renders play/pause as a plain item that closes the menu', async () => {
     const { player, menu } = await createContextMenu(
-      '<media-context-menu-action-item action="togglePaused">Play</media-context-menu-action-item>'
+      '<media-menu-action-item action="togglePaused">Play</media-menu-action-item>'
     );
-    const item = menu.querySelector<HTMLElement>(ContextMenuActionItemElement.tagName)!;
+    const item = menu.querySelector<HTMLElement>(MenuActionItemElement.tagName)!;
 
     expect(item.getAttribute('role')).toBe('menuitem');
     expect(item.hasAttribute('aria-checked')).toBe(false);
@@ -195,9 +193,9 @@ describe('ContextMenuActionItemElement', () => {
 
   it('marks an action the player lacks as unsupported and ignores activation', async () => {
     const { player, menu } = await createContextMenu(
-      '<media-context-menu-action-item action="toggleFullscreen">Fullscreen</media-context-menu-action-item>'
+      '<media-menu-action-item action="toggleFullscreen">Fullscreen</media-menu-action-item>'
     );
-    const item = menu.querySelector<HTMLElement>(ContextMenuActionItemElement.tagName)!;
+    const item = menu.querySelector<HTMLElement>(MenuActionItemElement.tagName)!;
 
     expect(item.getAttribute('data-availability')).toBe('unsupported');
     expect(item.getAttribute('aria-disabled')).toBe('true');
@@ -209,21 +207,21 @@ describe('ContextMenuActionItemElement', () => {
   });
 });
 
-describe('ContextMenuVersionElement', () => {
+describe('VideoJsVersionElement', () => {
   it('renders the player version', async () => {
     const { menu } = await createContextMenu(
-      '<media-menu-item><media-context-menu-version></media-context-menu-version></media-menu-item>'
+      '<media-menu-item><media-videojs-version></media-videojs-version></media-menu-item>'
     );
 
-    expect(menu.querySelector(ContextMenuVersionElement.tagName)!.textContent).toBe(VERSION);
+    expect(menu.querySelector(VideoJsVersionElement.tagName)!.textContent).toBe(VERSION);
   });
 });
 
-describe('MenuLinkItemElement', () => {
-  it('follows its link and closes the menu when selected', async () => {
-    const { player, menu } = await createContextMenu(
-      '<media-menu-link-item href="https://videojs.org/" target="_blank" rel="noopener">Video.js</media-menu-link-item>'
-    );
+describe('MenuItemElement', () => {
+  const link = '<a href="https://videojs.org/" target="_blank" rel="noopener">Video.js</a>';
+
+  it('follows a link it wraps and closes the menu when selected', async () => {
+    const { player, menu } = await createContextMenu(`<media-menu-item>${link}</media-menu-item>`);
     const followed: HTMLAnchorElement[] = [];
 
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
@@ -232,19 +230,36 @@ describe('MenuLinkItemElement', () => {
 
     rightClick(player);
     await settle();
-    menu.querySelector<HTMLElement>(MenuLinkItemElement.tagName)!.click();
+    menu.querySelector<HTMLElement>(MenuItemElement.tagName)!.click();
 
-    expect(followed).toHaveLength(1);
-    expect(followed[0]).toMatchObject({ href: 'https://videojs.org/', target: '_blank', rel: 'noopener' });
+    expect(followed).toEqual([menu.querySelector('a')]);
     expect(menu.open).toBe(false);
   });
 
+  it('leaves a click on the wrapped link to the browser', async () => {
+    const { player, menu } = await createContextMenu(`<media-menu-item>${link}</media-menu-item>`);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    rightClick(player);
+    await settle();
+    menu.querySelector('a')!.addEventListener('click', (linkEvent) => linkEvent.preventDefault(), { once: true });
+    menu.querySelector('a')!.dispatchEvent(event);
+
+    expect(click).not.toHaveBeenCalled();
+    expect(menu.open).toBe(false);
+  });
+
+  it('keeps the wrapped link out of the tab order', async () => {
+    const { menu } = await createContextMenu(`<media-menu-item>${link}</media-menu-item>`);
+
+    expect(menu.querySelector('a')!.tabIndex).toBe(-1);
+  });
+
   it('still follows its link when select propagation is stopped without canceling it', async () => {
-    const { player, menu } = await createContextMenu(
-      '<media-menu-link-item href="https://videojs.org/">Video.js</media-menu-link-item>'
-    );
+    const { player, menu } = await createContextMenu(`<media-menu-item>${link}</media-menu-item>`);
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const item = menu.querySelector<HTMLElement>(MenuLinkItemElement.tagName)!;
+    const item = menu.querySelector<HTMLElement>(MenuItemElement.tagName)!;
 
     item.addEventListener('select', (event) => event.stopPropagation());
     rightClick(player);
@@ -256,16 +271,26 @@ describe('MenuLinkItemElement', () => {
   });
 
   it('does not follow its link when select is canceled', async () => {
-    const { player, menu } = await createContextMenu(
-      '<media-menu-link-item href="https://videojs.org/">Video.js</media-menu-link-item>'
-    );
+    const { player, menu } = await createContextMenu(`<media-menu-item>${link}</media-menu-item>`);
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const item = menu.querySelector<HTMLElement>(MenuLinkItemElement.tagName)!;
+    const item = menu.querySelector<HTMLElement>(MenuItemElement.tagName)!;
 
     item.addEventListener('select', (event) => event.preventDefault());
     rightClick(player);
     item.click();
 
     expect(click).not.toHaveBeenCalled();
+  });
+
+  it('keeps a wrapped link from navigating while disabled', async () => {
+    const { player, menu } = await createContextMenu(`<media-menu-item disabled>${link}</media-menu-item>`);
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    rightClick(player);
+    await settle();
+    menu.querySelector('a')!.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(menu.open).toBe(true);
   });
 });

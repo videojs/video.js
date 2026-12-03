@@ -1,7 +1,5 @@
 import { AlertDialogElement } from '../ui/alert-dialog/element';
-import { ContextMenuActionItemElement } from '../ui/context-menu/action-item';
 import { ContextMenuElement } from '../ui/context-menu/element';
-import { ContextMenuVersionElement } from '../ui/context-menu/version';
 import { ControlsBackdropElement } from '../ui/controls/backdrop';
 import { ControlsContentElement } from '../ui/controls/content';
 import { ControlsElement } from '../ui/controls/element';
@@ -12,6 +10,7 @@ import { DialogDescriptionElement } from '../ui/dialog/description';
 import { DialogPopupElement } from '../ui/dialog/popup';
 import { DialogTitleElement } from '../ui/dialog/title';
 import { ErrorDialogElement } from '../ui/error-dialog/element';
+import { MenuActionItemElement } from '../ui/menu/action-item';
 import { MenuCheckboxItemElement } from '../ui/menu/checkbox-item';
 import { MenuContentElement } from '../ui/menu/content';
 import { MenuElement } from '../ui/menu/element';
@@ -19,7 +18,6 @@ import { MenuGroupElement } from '../ui/menu/group';
 import { MenuGroupLabelElement } from '../ui/menu/group-label';
 import { MenuItemElement } from '../ui/menu/item';
 import { MenuItemIndicatorElement } from '../ui/menu/item-indicator';
-import { MenuLinkItemElement } from '../ui/menu/link-item';
 import { MenuRadioGroupElement } from '../ui/menu/radio-group';
 import { MenuRadioItemElement } from '../ui/menu/radio-item';
 import { MenuSeparatorElement } from '../ui/menu/separator';
@@ -63,16 +61,14 @@ export function defineMenu(): void {
   safeDefine(MenuRadioGroupElement);
   safeDefine(MenuRadioItemElement);
   safeDefine(MenuCheckboxItemElement);
-  safeDefine(MenuLinkItemElement);
   safeDefine(MenuItemIndicatorElement);
 }
 
-/** Defines the context menu and the menu parts its pages share with `<media-menu>`. */
+/** Defines the context menu, the action item for its player toggles, and the menu parts its pages share. */
 export function defineContextMenu(): void {
   defineMenu();
   safeDefine(ContextMenuElement);
-  safeDefine(ContextMenuActionItemElement);
-  safeDefine(ContextMenuVersionElement);
+  safeDefine(MenuActionItemElement);
 }
 
 export function defineControls(): void {

@@ -1,18 +1,18 @@
-import { type ContextMenuAction, ContextMenuActionItemDataAttrs, getContextMenuActionItemAttrs } from '@videojs/core';
+import { type MenuAction, MenuActionItemDataAttrs, getMenuActionItemAttrs } from '@videojs/core';
 import {
   applyElementProps,
   applyStateDataAttrs,
   completeMenuItemSelection,
-  getContextMenuActionItemState,
-  runContextMenuAction,
+  getMenuActionItemState,
+  runMenuAction,
 } from '@videojs/core/dom';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
 
 import { playerContext } from '../../player/context';
 import { PlayerController } from '../../player/controller';
-import { type MenuContextValue, menuContext } from '../menu/context';
 import { UIElement } from '../ui-element';
+import { type MenuContextValue, menuContext } from './context';
 
 /**
  * Menu item that runs a player action, such as `toggleMuted`, and reflects its state. Play/pause takes
@@ -21,22 +21,22 @@ import { UIElement } from '../ui-element';
  *
  * @internal
  */
-export class ContextMenuActionItemElement extends UIElement {
-  static readonly tagName = 'media-context-menu-action-item';
+export class MenuActionItemElement extends UIElement {
+  static readonly tagName = 'media-menu-action-item';
 
   static override properties = {
     action: { type: String },
     disabled: { type: Boolean },
   } satisfies PropertyDeclarationMap<'action' | 'disabled'>;
 
-  action: ContextMenuAction = 'togglePaused';
+  action: MenuAction = 'togglePaused';
   disabled = false;
 
   readonly #ctx = new ContextConsumer(this, { context: menuContext, subscribe: true });
   readonly #store = new PlayerController(this, playerContext);
   // Subscribes so the item updates as the player state its action reflects changes.
   readonly #actionState = new PlayerController(this, playerContext, (state) =>
-    getContextMenuActionItemState(this.action, state)
+    getMenuActionItemState(this.action, state)
   );
 
   #disconnect: AbortController | null = null;
@@ -76,10 +76,10 @@ export class ContextMenuActionItemElement extends UIElement {
     // Read the store directly: the subscription's value can predate a change to `action`.
     void this.#actionState.value;
     const store = this.#store.value;
-    const state = getContextMenuActionItemState(this.action, store?.state ?? {}, this.disabled);
+    const state = getMenuActionItemState(this.action, store?.state ?? {}, this.disabled);
 
-    applyElementProps(this, getContextMenuActionItemAttrs(state));
-    applyStateDataAttrs(this, state, ContextMenuActionItemDataAttrs);
+    applyElementProps(this, getMenuActionItemAttrs(state));
+    applyStateDataAttrs(this, state, MenuActionItemDataAttrs);
   }
 
   #handleClick = (event: MouseEvent): void => {
@@ -88,7 +88,7 @@ export class ContextMenuActionItemElement extends UIElement {
     if (!ctx || !store || this.getAttribute('aria-disabled') === 'true') return;
 
     event.preventDefault();
-    runContextMenuAction(this.action, store);
+    runMenuAction(this.action, store);
 
     // Checkbox items stay open so the result shows; play/pause is a command, so it completes the menu.
     if (this.action === 'togglePaused') completeMenuItemSelection(ctx.menu);

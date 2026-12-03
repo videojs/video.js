@@ -1,7 +1,7 @@
 import type { MediaFeatureAvailability } from '@videojs/media';
 import { isCaptionOrSubtitleTrack } from '@videojs/utils/dom';
 
-import type { ContextMenuAction, ContextMenuActionItemState } from '../../../core/ui/context-menu/action-item';
+import type { MenuAction, MenuActionItemState } from '../../../core/ui/menu/action-item';
 import { MEDIA_INPUT_ACTION_OVERRIDES } from '../../media-actions';
 import type { AnyPlayerStore } from '../../player';
 import { selectFullscreen, selectPiP, selectPlayback, selectTextTrack, selectVolume } from '../../store/selectors';
@@ -12,18 +12,14 @@ import { selectFullscreen, selectPiP, selectPlayback, selectTextTrack, selectVol
  *
  * @internal
  */
-export function getContextMenuActionItemState(
-  action: ContextMenuAction,
-  state: object,
-  disabled = false
-): ContextMenuActionItemState {
+export function getMenuActionItemState(action: MenuAction, state: object, disabled = false): MenuActionItemState {
   const { active, availability } = getActionState(action, state);
 
   return { action, active, availability, disabled };
 }
 
 function getActionState(
-  action: ContextMenuAction,
+  action: MenuAction,
   state: object
 ): { active: boolean; availability: MediaFeatureAvailability } {
   switch (action) {
@@ -74,11 +70,11 @@ function unsupported(): { active: boolean; availability: MediaFeatureAvailabilit
 }
 
 /**
- * Run a context menu action against the player store.
+ * Run a menu action against the player store.
  *
  * @internal
  */
-export function runContextMenuAction(action: ContextMenuAction, store: AnyPlayerStore): void {
+export function runMenuAction(action: MenuAction, store: AnyPlayerStore): void {
   switch (action) {
     case 'toggleLoop': {
       const playback = selectPlayback(store.state);
