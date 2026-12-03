@@ -144,7 +144,7 @@ Renders a `<button>` element with an automatic `aria-label` that updates based o
 <FrameworkCase frameworks={["react-native"]}>
 Sets `role="button"` and an automatic `aria-label` that updates based on state: "Play", "Pause", or "Replay". The automatic label is English only.
 
-Override it with the `label` prop, which accepts a literal string, a text descriptor, or a function of the button state returning either. `disabled` is also reported through `aria-disabled`.
+Override it with the `label` prop, which accepts a literal string, a text descriptor, or a function of the button state returning either. A text descriptor is the `{ key: string; text: string }` object, written `Text` in the [props](#props) table. React Native has no translator, so the button uses the descriptor's `text` and ignores its `key`. `disabled` is also reported through `aria-disabled`.
 
 The component sets `role`, `aria-label`, and `aria-disabled` after your props, so an `aria-label` you pass does not replace the label. Use `label`.
 </FrameworkCase>
