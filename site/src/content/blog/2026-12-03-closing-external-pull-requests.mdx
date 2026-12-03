@@ -1,0 +1,43 @@
+---
+title: "Why we're closing pull requests on Video.js"
+description: 'Video.js now only accepts pull requests from the core team. Here is what we saw in our first two months, why we made this change, and how to keep shaping the project through issues, discussions, and Discord.'
+authors: [darius-cepulis]
+---
+
+import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from '@/consts';
+import A from '@/components/typography/A.astro';
+
+Video.js 10 has been out for two months, and the community has been busy. You've filed issues, started discussions, joined us on Discord, and opened a lot of pull requests.
+
+Starting today, we're closing pull requests from outside the Video.js team. This post explains what we saw, why we're making the change, and how you can keep shaping the project.
+
+## What we saw
+
+Almost every external pull request we've received was written with AI. That isn't a problem on its own, but the results varied a lot. Some were clearly guided by someone who knew what they wanted, and some weren't. Some addressed an issue we'd filed, and some addressed friction we'd never heard about. Some used our skills, and some didn't. Even the ones that did usually weren't what we would have written — our skills are still a long way off from encoding all of our preferences.
+
+In practice, we've been running an awkward software factory. We file an issue, someone's agent picks it up, and we review the result without knowing what the agent was asked to do.
+
+## What we lose
+
+We know this approach has trade-offs. For example, we saw some genuinely useful contributions in the last few months. [@GiriAakula](https://github.com/GiriAakula) built our Google Analytics 4 extension, docs and all. [@Codinplus31](https://github.com/Codinplus31) added adaptive orientation locking. [@siam923](https://github.com/siam923) made fatal hls.js errors surface when they happen while media is attaching. Others fixed bugs that they or other users had run into, and we merged those fixes too. Thank you. Closing pull requests makes that kind of help harder, and we don't take that lightly.
+
+## Why we're doing it
+
+Writing code with AI is cheap now. Knowing what the code should do is not.
+
+When we're the ones prompting, we can be more confident that the output will be more closely aligned with our intent. And when our agents get something wrong, we see exactly where our skills fall short and can proactively improve them.
+
+We're not the first project to make a change like this. [tldraw](https://tldraw.dev/blog/stay-away-from-my-trash) closed external pull requests in January, and [Ghostty](https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md) and [Godot](https://godotengine.org/article/contribution-policy-2026/) have adopted their own policies.
+
+## How to reach us
+
+The Video.js community is still critical to its success; we still want to hear from you:
+
+- **Report a bug** by <A href={`${GITHUB_REPO_URL}issues/new/choose`}>opening an issue</A> with a reproduction. If you've already fixed it for yourself, link your fork, a patch, or a sandbox. We won't merge it, but it's often the clearest description of the problem.
+- **Share an idea or ask a question** in <A href={`${GITHUB_REPO_URL}discussions`}>GitHub Discussions</A>.
+- **Talk with us and other developers** on <A href={DISCORD_INVITE_URL}>Discord</A>.
+- **If you use a coding agent**, have it open an issue instead of a pull request, and say that an agent wrote it. Our [contributing guide](https://github.com/videojs/video.js/blob/main/CONTRIBUTING.md) and `AGENTS.md` have the details.
+
+**This change raises the bar for us.** If you can't send us code, we owe you prompt, thoughtful responses on issues and discussions. Please hold us to that.
+
+We'll keep watching how this works for the community and the project. If it isn't working for you, tell us. Your reports, ideas, and feedback are still what decide what we build next.
