@@ -7,6 +7,9 @@ import { VERSION } from '../../../version';
 import { MenuContent } from '../../menu/content';
 import { MenuItem } from '../../menu/item';
 import { MenuLinkItem } from '../../menu/link-item';
+import { MenuPopup } from '../../menu/popup';
+import { MenuRoot } from '../../menu/root';
+import { MenuTrigger } from '../../menu/trigger';
 import { ContextMenuActionItem } from '../action-item';
 import { ContextMenuPopup } from '../popup';
 import { ContextMenuRoot } from '../root';
@@ -92,6 +95,37 @@ describe('ContextMenuRoot', () => {
 
     expect(rightClick(screen.getByTestId('bare-target')).defaultPrevented).toBe(true);
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ reason: 'click' }));
+  });
+
+  it('keeps the browser menu for a right-click inside an open settings menu', () => {
+    const onContextMenuOpenChange = vi.fn();
+    const onSettingsOpenChange = vi.fn();
+    const { Wrapper } = createPlayerWrapper(createPlaybackState());
+
+    render(
+      <div data-testid="player">
+        <MenuRoot defaultOpen onOpenChange={onSettingsOpenChange}>
+          <MenuTrigger>Settings</MenuTrigger>
+          <MenuPopup>
+            <MenuContent>
+              <MenuItem data-testid="settings-item">Quality</MenuItem>
+            </MenuContent>
+          </MenuPopup>
+        </MenuRoot>
+        <ContextMenuRoot onOpenChange={onContextMenuOpenChange}>
+          <ContextMenuPopup>
+            <MenuContent>
+              <MenuItem>Item</MenuItem>
+            </MenuContent>
+          </ContextMenuPopup>
+        </ContextMenuRoot>
+      </div>,
+      { wrapper: Wrapper }
+    );
+
+    expect(rightClick(screen.getByTestId('settings-item')).defaultPrevented).toBe(false);
+    expect(onContextMenuOpenChange).not.toHaveBeenCalled();
+    expect(onSettingsOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
   });
 
   it('leaves the browser menu alone while disabled', () => {
