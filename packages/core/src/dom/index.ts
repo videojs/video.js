@@ -17,6 +17,8 @@ export * from './store/features';
 export * from './store/selectors';
 export * from './ui/button';
 export * from './ui/container';
+export * from './ui/context-menu/action';
+export * from './ui/context-menu/context-menu';
 export * from './ui/dialog';
 export * from './ui/dismiss-layer';
 export * from './ui/event';
