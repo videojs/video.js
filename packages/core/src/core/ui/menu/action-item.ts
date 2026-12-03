@@ -1,7 +1,7 @@
 import type { StateAttrMap } from '../types';
 
-/** A player action a context menu item can run and reflect. */
-export type ContextMenuAction =
+/** A player action a menu item can run and reflect. */
+export type MenuAction =
   | 'togglePaused'
   | 'toggleMuted'
   | 'toggleLoop'
@@ -9,16 +9,16 @@ export type ContextMenuAction =
   | 'togglePictureInPicture'
   | 'toggleFullscreen';
 
-export interface ContextMenuActionItemProps {
+export interface MenuActionItemProps {
   /** The player action the item runs when selected. */
-  action: ContextMenuAction;
+  action: MenuAction;
   /** Whether the item is disabled. */
   disabled?: boolean | undefined;
 }
 
-export interface ContextMenuActionItemState {
+export interface MenuActionItemState {
   /** The player action the item runs. */
-  action: ContextMenuAction;
+  action: MenuAction;
   /**
    * Whether the state the action toggles is on: playing, muted, looping, showing captions, in picture-in-picture, or
    * fullscreen.
@@ -34,12 +34,12 @@ export interface ContextMenuActionItemState {
 }
 
 /**
- * Data attributes set on context menu action items.
+ * Data attributes set on menu action items.
  *
  * @parts action-item
  * @internal
  */
-export const ContextMenuActionItemDataAttrs = {
+export const MenuActionItemDataAttrs = {
   /** The action the item runs. */
   action: 'data-action',
   /**
@@ -51,14 +51,14 @@ export const ContextMenuActionItemDataAttrs = {
   availability: 'data-availability',
   /** Present when the item is disabled. */
   disabled: 'data-disabled',
-} as const satisfies StateAttrMap<ContextMenuActionItemState>;
+} as const satisfies StateAttrMap<MenuActionItemState>;
 
 /**
  * Play/pause reads as a command, so it stays a plain item; every other action is a checkbox reporting its state.
  *
  * @internal
  */
-export function getContextMenuActionItemAttrs(state: ContextMenuActionItemState) {
+export function getMenuActionItemAttrs(state: MenuActionItemState) {
   const checkable = state.action !== 'togglePaused';
 
   return {

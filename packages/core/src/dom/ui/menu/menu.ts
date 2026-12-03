@@ -124,6 +124,30 @@ export function completeMenuItemSelection(menu: MenuApi): void {
   menu.close();
 }
 
+/**
+ * The anchor a menu item wraps as its immediate child. Selecting the item follows it, so the item keeps the browser's
+ * link behavior, such as opening in a new tab, without a separate link item.
+ *
+ * @internal
+ */
+export function getMenuItemLink(item: Element): HTMLAnchorElement | null {
+  return item.querySelector<HTMLAnchorElement>(':scope > a[href]');
+}
+
+/**
+ * Follow the link a menu item wraps when the item is selected some other way than clicking the link itself, such as by
+ * keyboard. A click on the link already navigates, so following it again would open the URL twice.
+ *
+ * @internal
+ */
+export function followMenuItemLink(link: HTMLAnchorElement, event: Event): void {
+  if (event.target instanceof Node && link.contains(event.target)) return;
+
+  // Keep the forwarded click from bubbling back into the item and selecting it twice.
+  link.addEventListener('click', (click) => click.stopPropagation(), { once: true });
+  link.click();
+}
+
 /** @internal */
 export function createMenu(options: MenuOptions): MenuApi {
   // Items are stored in DOM order. Framework/component lifecycle ordering is

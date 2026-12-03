@@ -1,4 +1,4 @@
-import { Container, ContextMenu, createPlayer } from '@videojs/react';
+import { Container, ContextMenu, createPlayer, VideoJsVersion } from '@videojs/react';
 import { Video, videoFeatures } from '@videojs/react/video';
 
 const { Player } = createPlayer({ features: videoFeatures });
@@ -37,15 +37,12 @@ export default function BasicUsage() {
                 </span>
               </ContextMenu.ActionItem>
               <ContextMenu.Separator className="react-context-menu-basic__separator" />
-              <ContextMenu.LinkItem
-                href="https://videojs.org"
-                target="_blank"
-                rel="noopener"
-                className="react-context-menu-basic__item"
-              >
-                Video.js
-                <ContextMenu.Version className="react-context-menu-basic__version" />
-              </ContextMenu.LinkItem>
+              <ContextMenu.Item className="react-context-menu-basic__item">
+                <a href="https://videojs.org" target="_blank" rel="noopener" className="react-context-menu-basic__link">
+                  Video.js
+                  <VideoJsVersion className="react-context-menu-basic__version" />
+                </a>
+              </ContextMenu.Item>
             </ContextMenu.Content>
           </ContextMenu.Popup>
         </ContextMenu.Root>
