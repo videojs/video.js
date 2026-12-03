@@ -101,25 +101,25 @@ export function Player() {
   return (
     <VideoPlayer>
       <VideoSkin style={{ width: 320, height: 180 }}>
-        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
       </VideoSkin>
     </VideoPlayer>
   );
 }
 ```
 
-`{PLAYBACK_ID}` stands for the playback ID of a video hosted on [Mux](https://www.mux.com?utm_source=videojs&utm_campaign=vjs10). Replace the whole URL with the address of your own HLS stream, or replace `{PLAYBACK_ID}`, braces included, with a Mux playback ID. The example app's `App.tsx` has two that play.
+The `src` is a demo stream hosted on [Mux](https://www.mux.com?utm_source=videojs&utm_campaign=vjs10), so the example plays as written. Replace it with the URL of your own HLS stream.
 
 `Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin.
 
 The skin hides its controls after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused.
 
-`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts. Mux serves a poster for each playback ID at `https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg`; use the same playback ID as in `src`, or any image URL:
+`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts. The poster can be any image URL; this one is the thumbnail Mux serves for the demo stream:
 
 ```tsx
-<VideoPlayer title="My video" poster="https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg">
+<VideoPlayer title="My video" poster="https://image.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM/thumbnail.jpg">
   <VideoSkin style={{ width: 320, height: 180 }}>
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
   </VideoSkin>
 </VideoPlayer>
 ```

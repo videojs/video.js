@@ -63,14 +63,12 @@ export function Player() {
   return (
     <VideoPlayer>
       <VideoSkin style={{ width: 320, height: 180 }}>
-        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
       </VideoSkin>
     </VideoPlayer>
   );
 }
 ```
-
-Replace `{PLAYBACK_ID}` with a Mux playback ID, or the whole URL with your own HLS stream.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
@@ -163,7 +161,7 @@ export function MyPlayer() {
   return (
     <Player>
       <Container style={{ width: 320, height: 180 }}>
-        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
         <Controls>
           <PlayButton />
         </Controls>

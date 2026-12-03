@@ -46,14 +46,12 @@ export function Player() {
   return (
     <VideoPlayer>
       <VideoSkin style={{ width: 320, height: 180 }}>
-        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
       </VideoSkin>
     </VideoPlayer>
   );
 }
 ```
-
-Replace `{PLAYBACK_ID}` with a Mux playback ID, or the whole URL with your own HLS stream.
 
 The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
 
@@ -67,7 +65,7 @@ export function Player() {
   return (
     <VideoPlayer>
       <Container style={styles.container}>
-        <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
         <Controls>
           <View style={styles.bar}>
             <PlayButton />

@@ -57,12 +57,10 @@ State is handled by `VideoPlayer`, which creates a central state store that all 
 {/* All components inside automatically connect to state */} {/* [!code focus] */}
 <VideoPlayer> {/* [!code focus] */}
   <VideoSkin style={{ width: 320, height: 180 }}>
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
   </VideoSkin>
 </VideoPlayer> {/* [!code focus] */}
 ```
-
-`{PLAYBACK_ID}` in the examples stands for a Mux playback ID. Replace it, or the whole URL with your own HLS stream.
 
 You can access state and actions from anywhere within `VideoPlayer` with the <DocsLink slug="reference/api/use-player">`usePlayer` hook</DocsLink>.
 </FrameworkCase>
@@ -84,7 +82,7 @@ A skin packages UI components and their styles into one component. React Native 
 ```tsx
 <VideoPlayer>
   <VideoSkin style={{ width: 320, height: 180 }}> {/* [!code focus] */}
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
   </VideoSkin> {/* [!code focus] */}
 </VideoPlayer>
 ```
@@ -155,7 +153,7 @@ If you want more control than the packaged skin offers, lay out the components i
 ```tsx
 <VideoPlayer>
   <Container style={{ width: 320, height: 180 }}> {/* [!code focus] */}
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
     <Controls> {/* [!code focus] */}
       <PlayButton /> {/* [!code focus] */}
       <TimeSlider /> {/* [!code focus] */}
@@ -195,7 +193,7 @@ React Native has one media component, `Video`. It renders a single native video 
 ```tsx
 <VideoPlayer>
   <VideoSkin style={{ width: 320, height: 180 }}>
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} /> {/* [!code focus] */}
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} /> {/* [!code focus] */}
   </VideoSkin>
 </VideoPlayer>
 ```
