@@ -111,6 +111,9 @@ export class ReactNativeMedia
 
       this.#handleNativeEvent(event.type);
     });
+
+    // when adopting a handle, native may already have renditions loaded so pick them up
+    this.#videoRenditions.refresh();
   }
 
   /** The native player handle. `EngineAdapter`'s engine reference. */
