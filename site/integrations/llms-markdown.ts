@@ -20,7 +20,15 @@ import TurndownService from 'turndown';
 import { FIRST_V10_BLOG_MONTH, SITE_DESCRIPTION } from '../src/consts';
 import { sidebar } from '../src/docs.config';
 import type { Section, Sidebar, SupportedFramework } from '../src/types/docs';
-import { FRAMEWORK_LABELS, isLink, isSection, isValidFramework, isWebFramework } from '../src/types/docs';
+import {
+  FRAMEWORK_LABELS,
+  FRAMEWORK_STABILITY,
+  FRAMEWORK_STABILITY_LABELS,
+  isLink,
+  isSection,
+  isValidFramework,
+  isWebFramework,
+} from '../src/types/docs';
 import { INSTALLATION_PACKAGE_VERSION, renderInstallationMarkdownSelection } from '../src/utils/installation/markdown';
 import {
   getInstallationRoutePath,
@@ -307,6 +315,8 @@ export function generateInstallationIndex(siteUrl = 'https://videojs.org'): stri
         `## ${title}\n\n${guides.map(({ label, path }) => `- [${label}](${origin}${path})`).join('\n')}`
     )
     .join('\n\n');
+  // React Native's guide is hand-written and outside this flow, so it gets a pointer instead of a picker route.
+  const reactNativeGuide = `${origin}${getInstallationRoutePath('react-native')}.md`;
 
   return `# Video.js installation guides
 
@@ -314,13 +324,19 @@ Choose the guide for the framework and installation path you intend to use. Each
 
 ## AI Quickstart
 
-Install the [Video.js skill](https://github.com/videojs/skills), then ask the Video.js CLI for version-matched installation choices for every framework. The command only prints instructions and never modifies a project.
+Install the [Video.js skill](https://github.com/videojs/skills), then ask the Video.js CLI for version-matched installation choices for every web framework. The command only prints instructions and never modifies a project.
 
 \`\`\`sh
 ${discovery.command}
 \`\`\`
 
 ${guides}
+
+## React Native (alpha)
+
+React Native support is in alpha, and its package is not published to npm yet. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.
+
+- [React Native](${reactNativeGuide})
 
 ## Query parameters
 
@@ -760,6 +776,14 @@ export interface RootIndexOptions {
   siteUrl: string;
 }
 
+/**
+ * React Native's docs are an alpha for a package that is not on npm, so every file that introduces them says so. Remove
+ * this with the rest of the alpha exception listed in `site/AGENTS.md`.
+ */
+export function reactNativeAlphaNote(siteUrl: string): string {
+  return `> React Native support is in alpha: APIs will change, most features are missing, and \`@videojs/react-native\` is not published to npm yet. To try it, follow the hand-written installation guide: ${siteUrl}${getInstallationRoutePath('react-native')}.md\n`;
+}
+
 export function generateRootIndex({
   frameworks,
   fullTokens,
@@ -778,6 +802,8 @@ export function generateRootIndex({
 
   content += `> The \`video.js\` package on npm contains no player; install \`video.js@8\` to stay on Video.js 8. Video.js 10 ships as \`@videojs/react\` and \`@videojs/html\`.\n\n`;
 
+  if (frameworks.includes('react-native')) content += `${reactNativeAlphaNote(siteUrl)}\n`;
+
   content += `> Print version-matched installation options without changing files: \`npx @videojs/cli agents init\`. Installation guide index: ${siteUrl}/docs/guides/installation.md\n\n`;
 
   content += `## Documentation\n\n`;
@@ -785,8 +811,11 @@ export function generateRootIndex({
   for (const fw of sortedFrameworks) {
     const label = frameworkLabel(fw);
 
+    const stability = isValidFramework(fw) ? FRAMEWORK_STABILITY[fw] : undefined;
+
     content += `- [${label} documentation](${siteUrl}/docs/framework/${fw}/llms.txt): `;
-    content += `Every ${label} guide and reference page, each with a one-line description.\n`;
+    content += `Every ${label} guide and reference page, each with a one-line description.`;
+    content += stability ? ` In ${FRAMEWORK_STABILITY_LABELS[stability].toLowerCase()}.\n` : '\n';
   }
 
   content += `\n`;
@@ -862,6 +891,8 @@ export function generateDocsIndex(
     }
 
     content += `> Print version-matched installation options without changing files: \`npx @videojs/cli agents init\`, then pass \`--framework ${framework}\` with the other choices. Installation guide index: ${siteUrl}/docs/guides/installation.md\n\n`;
+  } else if (framework === 'react-native') {
+    content += `${reactNativeAlphaNote(siteUrl)}\n`;
   }
 
   // Get sidebar filtered for this framework (production only)
@@ -911,7 +942,11 @@ export function buildSectionFiles(framework: string, pages: PageEntry[], siteUrl
     let full = `# ${title} (complete)\n\n`;
 
     full += `> Every ${label} ${sectionNoun(section.sidebarLabel)} page in one file (${formatTokens(tokens)}). `;
-    full += `Index with descriptions: ${indexUrl}\n${body}`;
+    full += `Index with descriptions: ${indexUrl}\n`;
+
+    if (framework === 'react-native') full += `\n${reactNativeAlphaNote(siteUrl)}`;
+
+    full += body;
 
     let index = `# ${title}\n\n> `;
 
@@ -973,6 +1008,8 @@ export function generateDocsCorpus(framework: string, pages: PageEntry[], siteUr
 
   content += `> Every ${frameworkLabel(framework)} docs page in one file${size}. `;
   content += `Index with descriptions: ${siteUrl}/docs/framework/${framework}/llms.txt\n`;
+
+  if (framework === 'react-native') content += `\n${reactNativeAlphaNote(siteUrl)}`;
 
   return { content: content + body, tokens };
 }
