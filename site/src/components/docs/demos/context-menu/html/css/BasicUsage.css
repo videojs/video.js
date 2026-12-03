@@ -98,6 +98,21 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
+/* The link fills its item, so a click anywhere on the item lands on it */
+.html-context-menu-basic__link {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
+  margin: 0 -10px;
+  padding: 0 10px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
 .html-context-menu-basic__version {
   color: rgba(255, 255, 255, 0.64);
   font-variant-numeric: tabular-nums;

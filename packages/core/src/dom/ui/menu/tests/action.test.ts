@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { AnyPlayerStore } from '../../../player';
-import { getContextMenuActionItemState, runContextMenuAction } from '../action';
+import { getMenuActionItemState, runMenuAction } from '../action';
 
 function createState(overrides: Record<string, unknown> = {}) {
   return {
@@ -26,23 +26,23 @@ function createStore(state: object): AnyPlayerStore {
   return { state } as unknown as AnyPlayerStore;
 }
 
-describe('getContextMenuActionItemState', () => {
+describe('getMenuActionItemState', () => {
   it('reports play/pause active while playing or autoplaying', () => {
-    expect(getContextMenuActionItemState('togglePaused', createState({ paused: false })).active).toBe(true);
-    expect(getContextMenuActionItemState('togglePaused', createState({ autoplaying: true })).active).toBe(true);
-    expect(getContextMenuActionItemState('togglePaused', createState()).active).toBe(false);
+    expect(getMenuActionItemState('togglePaused', createState({ paused: false })).active).toBe(true);
+    expect(getMenuActionItemState('togglePaused', createState({ autoplaying: true })).active).toBe(true);
+    expect(getMenuActionItemState('togglePaused', createState()).active).toBe(false);
   });
 
   it('reports mute active at volume zero', () => {
-    expect(getContextMenuActionItemState('toggleMuted', createState({ volume: 0 })).active).toBe(true);
+    expect(getMenuActionItemState('toggleMuted', createState({ volume: 0 })).active).toBe(true);
   });
 
   it('reports captions unavailable without a caption or subtitle track', () => {
-    expect(getContextMenuActionItemState('toggleSubtitles', createState()).availability).toBe('unavailable');
+    expect(getMenuActionItemState('toggleSubtitles', createState()).availability).toBe('unavailable');
   });
 
   it('reports an action unsupported when the player lacks its feature', () => {
-    expect(getContextMenuActionItemState('togglePictureInPicture', createState())).toEqual({
+    expect(getMenuActionItemState('togglePictureInPicture', createState())).toEqual({
       action: 'togglePictureInPicture',
       active: false,
       availability: 'unsupported',
@@ -51,11 +51,11 @@ describe('getContextMenuActionItemState', () => {
   });
 });
 
-describe('runContextMenuAction', () => {
+describe('runMenuAction', () => {
   it('toggles loop', () => {
     const state = createState({ loop: true });
 
-    runContextMenuAction('toggleLoop', createStore(state));
+    runMenuAction('toggleLoop', createStore(state));
 
     expect(state.setLoop).toHaveBeenCalledWith(false);
   });
@@ -63,7 +63,7 @@ describe('runContextMenuAction', () => {
   it('toggles captions', () => {
     const state = createState();
 
-    runContextMenuAction('toggleSubtitles', createStore(state));
+    runMenuAction('toggleSubtitles', createStore(state));
 
     expect(state.toggleSubtitles).toHaveBeenCalled();
   });
@@ -71,8 +71,8 @@ describe('runContextMenuAction', () => {
   it('runs the shared media actions', () => {
     const state = createState();
 
-    runContextMenuAction('togglePaused', createStore(state));
-    runContextMenuAction('toggleMuted', createStore(state));
+    runMenuAction('togglePaused', createStore(state));
+    runMenuAction('toggleMuted', createStore(state));
 
     expect(state.play).toHaveBeenCalled();
     expect(state.setMuted).toHaveBeenCalledWith(true);

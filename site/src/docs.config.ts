@@ -297,6 +297,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/seek-indicator' },
           { slug: 'reference/components/status-indicator' },
           { slug: 'reference/components/volume-indicator' },
+          { slug: 'reference/components/videojs-version' },
         ],
       },
       {

@@ -6,10 +6,10 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { VERSION } from '../../version';
 
-export interface ContextMenuVersionProps extends UIComponentProps<'span', object> {}
+export interface VideoJsVersionProps extends UIComponentProps<'span', object> {}
 
-/** Text of the player's version, such as `10.0.0`, for an about item in a context menu. */
-export const ContextMenuVersion = forwardRef<HTMLSpanElement, ContextMenuVersionProps>(function ContextMenuVersion(
+/** Text of the Video.js version, such as `10.0.0`, for an about item in a menu. */
+export const VideoJsVersion = forwardRef<HTMLSpanElement, VideoJsVersionProps>(function VideoJsVersion(
   { render, className, style, ...elementProps },
   forwardedRef
 ) {
@@ -20,6 +20,6 @@ export const ContextMenuVersion = forwardRef<HTMLSpanElement, ContextMenuVersion
   );
 });
 
-export namespace ContextMenuVersion {
-  export type Props = ContextMenuVersionProps;
+export namespace VideoJsVersion {
+  export type Props = VideoJsVersionProps;
 }

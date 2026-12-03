@@ -48,18 +48,10 @@ export interface MenuOptionState {
   availability: 'available' | 'unavailable' | 'unsupported';
 }
 
+/** @internal */
 export interface MenuItemProps {
   /** Whether the item is disabled. */
   disabled?: boolean | undefined;
-}
-
-export interface MenuLinkItemProps extends MenuItemProps {
-  /** URL the item opens when selected. */
-  href: string;
-  /** Browsing context to open the URL in, as for an anchor's `target`. */
-  target?: string | undefined;
-  /** Relationship of the linked page, as for an anchor's `rel`. */
-  rel?: string | undefined;
 }
 
 /** @internal */

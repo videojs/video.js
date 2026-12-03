@@ -30,6 +30,7 @@ import { PlayButtonElement } from '../../ui/play-button/element';
 import { PopoverElement } from '../../ui/popover/element';
 import { PosterElement } from '../../ui/poster/element';
 import { TextElement } from '../../ui/text/element';
+import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 // ── Registration (providers / parents first) ────────────────────────────
 
 safeDefine(ContainerElement);
@@ -61,3 +62,4 @@ safeDefine(PlayButtonElement);
 safeDefine(PopoverElement);
 safeDefine(PosterElement);
 safeDefine(TextElement);
+safeDefine(VideoJsVersionElement);
