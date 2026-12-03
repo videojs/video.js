@@ -23,8 +23,11 @@ type RailStripeStyle = React.CSSProperties & Record<'--w' | '--lg-w' | '--h' | '
 // Breakpoint sizes stay in CSS so server-rendered rails match hydrated ones.
 const WIDE_RAIL_GEOMETRY: RailGeometry = { stripeHeight: 2, gap: 6 };
 
-// Keep a standalone rail 2.5rem outside the centered max-w-3xl column, or at the viewport edge once the margin runs out.
-const MARGIN_RAIL_LEFT = 'max(0px, calc(50% - 24rem - 2.5rem - 1.5rem))';
+// Keep a standalone rail outside the centered max-w-3xl column, or at the viewport edge once the margin runs out.
+// The gap holds at 2.5rem in tight margins and grows with wider ones, up to 5rem, so it doesn't crowd the post.
+const MARGIN = '(50% - 24rem)';
+const RAIL_GAP = `clamp(2.5rem, (${MARGIN} - 1.5rem) / 2, 5rem)`;
+const MARGIN_RAIL_LEFT = `max(0px, calc(${MARGIN} - ${RAIL_GAP} - 1.5rem))`;
 
 function getStripeWidths(depth: number, railOnly: boolean) {
   const width = depth === 2 ? 10 : depth === 3 ? 8 : 4;
