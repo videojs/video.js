@@ -44,7 +44,7 @@ members:
 
 ## Contributing
 
-**We don't accept pull requests from outside the core team.** The team writes the code, with AI agents that we steer using our own [skills](./.agents/skills). We still want to hear from you, and your bug reports, ideas, and feedback decide what we work on. [Read why we made this change][closing-prs-post].
+**We don't accept pull requests from outside the core team.** We still want to hear from you, and your bug reports, ideas, and feedback decide what we work on. [Read why we made this change][closing-prs-post].
 
 Here's how to reach us:
 

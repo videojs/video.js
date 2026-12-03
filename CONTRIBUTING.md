@@ -10,9 +10,7 @@ Video.js is a free and open source library. Contributions and project decisions 
 
 > [!IMPORTANT]
 > **We don't accept pull requests from outside the core team.** Pull requests from anyone who isn't a
-> maintainer or collaborator are closed. The team writes the code, with AI agents that we steer using
-> the skills in this repo. That way we review code whose intent we know, and every gap we find
-> improves the skills you can use too. Your bug reports, ideas, and feedback still decide what we
+> maintainer or collaborator are closed. Your bug reports, ideas, and feedback still decide what we
 > build. [Read why we made this change][vjs-closing-prs].
 
 > [!NOTE]
