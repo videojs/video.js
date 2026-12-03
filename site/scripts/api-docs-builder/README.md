@@ -106,7 +106,9 @@ site/src/
 subpath exports, tag names, attributes, DOM events, or CSS custom properties. Two handlers read it:
 
 - `preset-handler.ts` attaches each `native<Name>Features` bundle to the web preset of the same name as `reactNative`,
-  so `<PresetFeatures>` renders the bundle that matches the page's framework.
+  so `<PresetFeatures>` renders the bundle that matches the page's framework. A bundle member is named by the `name`
+  its definition declares, so a feature React Native implements itself (`nativeControlsFeature`, `name: 'controls'`)
+  shares the web feature's reference page.
 - `react-native-media-handler.ts` writes one file per media component to its own collection, rendered by
   `<ReactNativeMediaReference media="Video" />`. Keeping it out of the media collection leaves that schema's required
   HTML platform data intact.

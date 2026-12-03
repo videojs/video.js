@@ -30,7 +30,8 @@
  * React Native: `@videojs/react-native` has no preset subpaths, so it is not part of discovery. Its root entry exports
  * `native<Name>Features` bundles instead, and each one attaches to the web preset of the same name as `reactNative`
  * (`nativeVideoFeatures` → `video`). The bundle's features are read from its own array, wherever the entry re-exports
- * it from.
+ * it from. Each member is named by the `name` its definition declares, because a feature React Native implements itself
+ * is exported under another identifier (`nativeControlsFeature` is the `controls` feature).
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -40,7 +41,14 @@ import { parseSync } from 'oxc-parser';
 
 import { featureDocsSlug } from './feature-handler.js';
 import type { SourceFile } from './oxc-project.js';
-import { getJSDocDescription, OxcProject, staticName, unwrapExpression } from './oxc-project.js';
+import {
+  getJSDocDescription,
+  literalValue,
+  OxcProject,
+  staticName,
+  unwrapExpression,
+  unwrapObjectExpression,
+} from './oxc-project.js';
 import type { PresetFeatureRef, PresetReference, PresetSkinDef } from './types.js';
 import { log, pascalToKebab } from './utils.js';
 
@@ -386,18 +394,49 @@ function resolveFeatureRef(name: string, monorepoRoot: string): PresetFeatureRef
   return { name, slug, hasReference: featureReferenceExists(monorepoRoot, slug) };
 }
 
-/** Feature names from a bundle's array literal: `[playbackFeature, volumeFeature]` → `['playback', 'volume']`. */
-function featureNamesFromArray(init: Expression): string[] | undefined {
+/**
+ * Feature names from a bundle's array literal: `[playbackFeature, volumeFeature]` → `['playback', 'volume']`.
+ *
+ * `declaredName` looks up the name a member's definition declares. Without one, or when it finds none, the name is the
+ * identifier without its `Feature` suffix.
+ */
+function featureNamesFromArray(
+  init: Expression,
+  declaredName?: (identifier: string) => string | undefined
+): string[] | undefined {
   const initializer = unwrapExpression(init);
   if (initializer.type !== 'ArrayExpression') return undefined;
 
   const features: string[] = [];
 
   for (const element of initializer.elements) {
-    if (element?.type === 'Identifier') features.push(element.name.replace(/Feature$/, ''));
+    if (element?.type !== 'Identifier') continue;
+
+    features.push(declaredName?.(element.name) ?? element.name.replace(/Feature$/, ''));
   }
 
   return features;
+}
+
+/** The `name` a feature definition declares: `defineFeature({ name: 'controls', … })` → `'controls'`. */
+function declaredFeatureName(project: OxcProject, filePath: string, identifier: string): string | undefined {
+  const resolved = project.resolveName(filePath, identifier);
+  if (resolved?.declaration.type !== 'VariableDeclarator' || !resolved.declaration.init) return undefined;
+
+  const initializer = unwrapExpression(resolved.declaration.init);
+  if (initializer.type !== 'CallExpression') return undefined;
+
+  const argument = initializer.arguments[0];
+  if (!argument || argument.type === 'SpreadElement') return undefined;
+
+  const nameProperty = unwrapObjectExpression(argument)?.properties.find(
+    (property) => property.type === 'Property' && property.kind === 'init' && staticName(property.key) === 'name'
+  );
+  if (nameProperty?.type !== 'Property') return undefined;
+
+  const name = literalValue(nameProperty.value);
+
+  return typeof name === 'string' ? name : undefined;
 }
 
 function parseFeatureBundles(presetsFilePath: string): Map<string, string[]> {
@@ -448,7 +487,10 @@ function discoverReactNativeBundles(monorepoRoot: string): Map<string, ReactNati
     const resolved = project.resolveExport(entryPath, name);
     if (resolved?.declaration.type !== 'VariableDeclarator' || !resolved.declaration.init) continue;
 
-    const features = featureNamesFromArray(resolved.declaration.init);
+    const bundleFile = resolved.file.filePath;
+    const features = featureNamesFromArray(resolved.declaration.init, (identifier) =>
+      declaredFeatureName(project, bundleFile, identifier)
+    );
 
     if (features) bundles.set(pascalToKebab(match[1]!), { featureBundle: name, features });
   }

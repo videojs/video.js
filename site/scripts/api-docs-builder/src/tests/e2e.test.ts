@@ -72,7 +72,9 @@
  *     index.tsx  — Root entry, the package's only export path. Exercises:
  *                  bundle discovery by `native<Name>Features` naming with
  *                  no preset subpath, attachment to the web preset of the
- *                  same name, and a bundle no web preset matches.
+ *                  same name, a bundle no web preset matches, and a bundle
+ *                  member named by its definition's `name`
+ *                  (store/features/volume.ts).
  *
  * Media components (packages/html/src/define/media/ + packages/media/src/dom/):
  *   simple-video  — Simple media component. Exercises: discovery via static
@@ -1987,10 +1989,16 @@ describe('Preset pipeline (end-to-end)', () => {
     it('resolves features from the bundle array, not from the web preset', () => {
       const ref = findPreset('video')!.reference;
 
-      expect(ref.reactNative?.features).toEqual([
-        { name: 'playback', slug: 'reference/api/feature-playback', hasReference: true },
-      ]);
-      expect(ref.features.map((f) => f.name)).toContain('volume');
+      // The fixture's native bundle lists its features in the opposite order to the web `videoFeatures`.
+      expect(ref.reactNative?.features.map((f) => f.name)).toEqual(['volume', 'playback']);
+      expect(ref.features.map((f) => f.name)).toEqual(['playback', 'volume']);
+    });
+
+    it('names a feature the package implements itself by the name its definition declares', () => {
+      const ref = findPreset('video')!.reference;
+
+      // `nativeVolumeFeature` declares `name: 'volume'`, so it shares the web feature's name and reference slug.
+      expect(ref.reactNative?.features[0]).toMatchObject({ name: 'volume', slug: 'reference/api/feature-volume' });
     });
 
     it('leaves presets without a React Native bundle unchanged', () => {
