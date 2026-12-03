@@ -12,12 +12,17 @@ import { renderElement } from '../../utils/use-render';
 import { MenuPopupContextProvider, useMenuContext } from '../menu/context';
 import { useContextMenuContext } from './context';
 
+/** @internal */
 export interface ContextMenuPopupProps extends UIComponentProps<'div', ContextMenuState> {
   /** Keep the popup mounted, hidden, and inert while closed. */
   keepMounted?: boolean;
 }
 
-/** Menu surface placed at the pointer. Contains one or more sibling `ContextMenu.Content` pages. */
+/**
+ * Menu surface placed at the pointer. Contains one or more sibling `ContextMenu.Content` pages.
+ *
+ * @internal
+ */
 export const ContextMenuPopup = forwardRef<HTMLDivElement, ContextMenuPopupProps>(function ContextMenuPopup(
   { render, className, style, onBlur, keepMounted = false, ...elementProps },
   forwardedRef
@@ -76,6 +81,7 @@ export const ContextMenuPopup = forwardRef<HTMLDivElement, ContextMenuPopupProps
   return <MenuPopupContextProvider value={{ popup, element: popupElement }}>{popupNode}</MenuPopupContextProvider>;
 });
 
+/** @internal */
 export namespace ContextMenuPopup {
   export type Props = ContextMenuPopupProps;
   export type State = ContextMenuState;
