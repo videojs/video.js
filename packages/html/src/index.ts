@@ -20,6 +20,11 @@ export type {
   CastButtonState,
   ChapterCueValue,
   ChapterImage,
+  ContextMenuAction,
+  ContextMenuActionItemProps,
+  ContextMenuActionItemState,
+  ContextMenuProps,
+  ContextMenuState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -52,6 +57,8 @@ export type {
   MediaSnapshot,
   MediaUIComponent,
   MenuInput,
+  MenuItemProps,
+  MenuLinkItemProps,
   MenuOptionState,
   MenuProps,
   MenuState,
@@ -349,6 +356,9 @@ export { CaptionsButtonElement } from './ui/captions-button/element';
 export { CaptionsRadioGroupElement } from './ui/captions-radio-group/element';
 export { CastButtonElement } from './ui/cast-button/element';
 export { ContainerElement } from './ui/container/element';
+export { ContextMenuActionItemElement } from './ui/context-menu/action-item';
+export { ContextMenuElement } from './ui/context-menu/element';
+export { ContextMenuVersionElement } from './ui/context-menu/version';
 export { ContextPartElement, type PartContextValue } from './ui/context-part-element';
 export { ControlsBackdropElement } from './ui/controls/backdrop';
 export { ControlsContentElement } from './ui/controls/content';
@@ -384,6 +394,7 @@ export { MenuGroupElement } from './ui/menu/group';
 export { MenuGroupLabelElement } from './ui/menu/group-label';
 export { MenuItemElement } from './ui/menu/item';
 export { MenuItemIndicatorElement } from './ui/menu/item-indicator';
+export { MenuLinkItemElement } from './ui/menu/link-item';
 export { MenuRadioGroupElement } from './ui/menu/radio-group';
 export { MenuRadioItemElement } from './ui/menu/radio-item';
 export { MenuSeparatorElement } from './ui/menu/separator';

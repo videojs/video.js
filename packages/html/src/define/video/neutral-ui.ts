@@ -4,6 +4,7 @@
 
 import { safeDefine } from '../../registration/safe-define';
 import {
+  defineContextMenu,
   defineControls,
   defineErrorDialog,
   defineInputIndicators,
@@ -50,6 +51,7 @@ safeDefine(TimeSliderChapterTitleElement);
 defineVolumeSlider();
 defineTime();
 defineMenu();
+defineContextMenu();
 defineTooltip();
 
 // Standalone elements.

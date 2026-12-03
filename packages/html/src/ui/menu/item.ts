@@ -10,7 +10,7 @@ import { type MenuContextValue, menuContext } from './context';
  * the menu, unless `commandfor` names a nested `<media-menu-content>` page to open instead.
  */
 export class MenuItemElement extends UIElement {
-  static readonly tagName = 'media-menu-item';
+  static readonly tagName: string = 'media-menu-item';
 
   static override properties = {
     disabled: { type: Boolean },

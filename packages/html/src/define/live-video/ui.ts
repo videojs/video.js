@@ -5,6 +5,7 @@
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
+  defineContextMenu,
   defineControls,
   defineErrorDialog,
   defineInputIndicators,
@@ -41,6 +42,7 @@ defineInputIndicators();
 defineSliders();
 defineTime();
 defineMenu();
+defineContextMenu();
 defineTooltip();
 
 // Standalone elements.
