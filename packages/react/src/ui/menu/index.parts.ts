@@ -7,6 +7,7 @@ export {
   MenuItemIndicator as ItemIndicator,
   type MenuItemIndicatorProps as ItemIndicatorProps,
 } from './item-indicator';
+export { MenuLinkItem as LinkItem, type MenuLinkItemProps as LinkItemProps } from './link-item';
 export { MenuPopup as Popup, type MenuPopupProps as PopupProps } from './popup';
 export { MenuRadioGroup as RadioGroup, type MenuRadioGroupProps as RadioGroupProps } from './radio-group';
 export { MenuRadioItem as RadioItem, type MenuRadioItemProps as RadioItemProps } from './radio-item';
