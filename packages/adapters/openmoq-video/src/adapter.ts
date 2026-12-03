@@ -8,6 +8,7 @@ import {
   type Video,
 } from '@videojs/media';
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
+import { abortable } from '@videojs/utils/events';
 import { noop } from '@videojs/utils/function';
 
 import { OpenMoqMediaTracksMixin } from './media-tracks';
@@ -56,6 +57,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #pausedProgressInterval: ReturnType<typeof setInterval> | null = null;
   // Last `play()`/`pause()` call, so a `pause()` while `load()` is in flight wins over an earlier `play()`.
   #wantsPlay = false;
+  // Aborted on every load and detach, so a pending `play()` rejects as on a media element's load.
+  #playAbort = new AbortController();
   // Guards async player creation across source changes and attach/detach cycles.
   #generation = 0;
   #loading: Promise<void> = Promise.resolve();
@@ -90,6 +93,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (!this.#video) return;
 
     this.#generation++;
+    this.#abortPlay();
     this.#release();
     this.#error = null;
     this.#video = null;
@@ -174,9 +178,12 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   async play(): Promise<void> {
+    const { signal } = this.#playAbort;
+
     this.#wantsPlay = true;
 
-    await this.#loading;
+    await abortable(this.#loading, signal);
+    signal.throwIfAborted();
 
     const player = this.#player;
     if (!this.#wantsPlay || (player?.state !== 'loading' && player?.state !== 'paused')) return;
@@ -260,6 +267,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #reload(): void {
     const generation = ++this.#generation;
 
+    this.#abortPlay();
     this.#loading = this.#rebuild(generation).catch((cause) => {
       if (generation !== this.#generation) return;
 
@@ -309,6 +317,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('loadstart'));
 
     await player.load();
+  }
+
+  #abortPlay(): void {
+    this.#playAbort.abort(new DOMException('The play() request was interrupted by a new load request.', 'AbortError'));
+    this.#playAbort = new AbortController();
   }
 
   #release(): void {

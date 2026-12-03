@@ -1,6 +1,6 @@
 import { type Level, Player, type PlayerEventMap } from '@openmoq/playa';
 import { isMediaVolumeCapable, MediaError } from '@videojs/media';
-import { createPublicPromise, type PublicPromise } from '@videojs/utils/function';
+import { createPublicPromise, noop, type PublicPromise } from '@videojs/utils/function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OpenMoqAdapter, type OpenMoqSource } from '../index';
@@ -650,6 +650,99 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.duration).toBe(Number.POSITIVE_INFINITY);
       expect(events).toEqual([]);
+    });
+  });
+
+  describe('play', () => {
+    beforeEach(() => {
+      vi.spyOn(Player.prototype, 'state', 'get').mockReturnValue('loading');
+    });
+
+    it('rejects a pending play with AbortError when the source changes', async () => {
+      deferLoads();
+
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const playing = media.play();
+
+      media.source = { ...SOURCE, url: OTHER_URL };
+
+      await expect(playing).rejects.toThrow(expect.objectContaining({ name: 'AbortError' }));
+      await expect(playing).rejects.toBeInstanceOf(DOMException);
+    });
+
+    it('does not start the new source until play is called again', async () => {
+      const loads = deferLoads();
+      const play = vi.spyOn(Player.prototype, 'play').mockImplementation(noop);
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+      media.play().catch(noop);
+      media.source = { ...SOURCE, url: OTHER_URL };
+      await nextEvent(media, 'loadstart');
+
+      for (const load of loads) load.resolve();
+
+      await flush();
+
+      expect(play).not.toHaveBeenCalled();
+
+      await media.play();
+
+      expect(play).toHaveBeenCalledOnce();
+    });
+
+    it.each(['load', 'detach'] as const)('rejects a pending play with AbortError on %s', async (method) => {
+      deferLoads();
+
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const playing = media.play();
+
+      media[method]();
+
+      await expect(playing).rejects.toThrow(expect.objectContaining({ name: 'AbortError' }));
+    });
+
+    it('rejects a play on a loaded source with AbortError when the source changes in the same task', async () => {
+      stubPlaya();
+
+      const play = vi.spyOn(Player.prototype, 'play').mockImplementation(noop);
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+      await flush();
+
+      const playing = media.play();
+
+      media.source = { ...SOURCE, url: OTHER_URL };
+
+      await expect(playing).rejects.toThrow(expect.objectContaining({ name: 'AbortError' }));
+      expect(play).not.toHaveBeenCalled();
+    });
+
+    it('plays the source it was called for once it loads', async () => {
+      const loads = deferLoads();
+      const play = vi.spyOn(Player.prototype, 'play').mockImplementation(noop);
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const playing = media.play();
+
+      loads[0]!.resolve();
+      await playing;
+
+      expect(play).toHaveBeenCalledOnce();
     });
   });
 
