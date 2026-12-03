@@ -18,8 +18,9 @@ export const PropDefSchema = PropDefFieldsSchema.extend({
   /** Frameworks that accept the prop. Left out when every framework the component is built for accepts it. */
   frameworks: z.array(z.enum(['html', 'react', 'react-native'])).optional(),
   /**
-   * The React Native component's own definition, when it declares the prop under the same name with another type. React
-   * Native then reads this row in place of the web one, whatever `frameworks` lists.
+   * The React Native component's own definition, when it declares the prop under the same name with another type or
+   * documents it in its own words. React Native then reads this row in place of the web one, whatever `frameworks`
+   * lists.
    */
   reactNative: PropDefFieldsSchema.optional(),
 });

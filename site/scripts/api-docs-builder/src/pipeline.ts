@@ -149,6 +149,9 @@ function scopePropsToElement(props: Record<string, PropDef>, htmlData: HtmlExtra
  * A part other than the primary one has no core props: its table holds the React part's own. Those are shared only when
  * both frameworks declare the same type under the same name. When the types differ, the web row keeps its frameworks
  * and carries the native definition as `reactNative`, so each framework reads its own type under the one name.
+ *
+ * A shared prop the native interface documents in its own words also carries `reactNative`: the web row's type and
+ * default with the native description, so React Native readers are not told about a web-only detail.
  */
 function scopePropsToReactNative(
   props: Record<string, PropDef>,
@@ -172,6 +175,14 @@ function scopePropsToReactNative(
     }
 
     if (prop.frameworks) prop.frameworks = [...prop.frameworks, 'react-native'];
+
+    // A native interface that redeclares a shared prop documents its own behavior, such as a throttle read once on
+    // mount. One that inherits the prop from the core props carries the core's wording, so nothing differs.
+    if (nativeProp.description && nativeProp.description !== prop.description) {
+      const { frameworks: _frameworks, reactNative: _reactNative, ...definition } = prop;
+
+      prop.reactNative = { ...definition, description: nativeProp.description };
+    }
   }
 
   for (const [name, nativeProp] of Object.entries(nativeProps)) {

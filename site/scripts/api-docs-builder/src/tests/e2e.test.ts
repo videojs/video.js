@@ -787,6 +787,19 @@ describe('Component pipeline (end-to-end)', () => {
       expect(parts.thumb!.platforms['react-native']).toBeUndefined();
     });
 
+    it('shared prop: carries the description the native interface writes for it', () => {
+      const step = findComponent('VolumeSlider')!.reference.parts!.root!.props.step!;
+      const { frameworks: _frameworks, reactNative, ...web } = step;
+
+      // The web row is unchanged; React Native reads the same type and default under its own description.
+      expect(reactNative).toEqual({ ...web, description: 'Volume change for one accessibility action.' });
+      expect(web.description).not.toBe(reactNative!.description);
+      // Inherited from the core props, so the wording is the core's and nothing is carried.
+      expect(findComponent('Gauge')!.reference.parts!.indicator!.props.min!.reactNative).toBeUndefined();
+      // Declared by the native interface without a description of its own.
+      expect(findComponent('ToggleButton')!.reference.props.disabled!.reactNative).toBeUndefined();
+    });
+
     it('leaves a component with no React Native counterpart untouched', () => {
       const root = findComponent('Slider')!.reference.parts!.root!;
 
