@@ -525,6 +525,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/api/get-active-text-cues', frameworks: WEB },
           { slug: 'reference/api/chapters-track', frameworks: WEB },
           { slug: 'reference/api/hls-metadata-track', frameworks: WEB },
+          { slug: 'reference/api/mux-storyboard', frameworks: WEB },
         ],
       },
       {

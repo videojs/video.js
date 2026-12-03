@@ -96,9 +96,14 @@ export class TimeElement extends UIElement {
     this.#core.setFormatLocale(this.#i18n.locale);
     const state = this.#core.getState();
 
-    this.#signSpan.hidden = !state.negative;
-    this.#signSpan.textContent = state.negative ? this.negativeSign : '';
-    this.#textNode.textContent = state.text;
+    const sign = state.negative ? this.negativeSign : '';
+
+    // Rewriting unchanged text still replaces the sign's text node, which costs a layout on every playback frame.
+    if (this.#signSpan.hidden === state.negative) this.#signSpan.hidden = !state.negative;
+
+    if (this.#signSpan.textContent !== sign) this.#signSpan.textContent = sign;
+
+    if (this.#textNode.data !== state.text) this.#textNode.data = state.text;
 
     const attrs = this.#core.getAttrs(state, this.type);
     const label = translateText(attrs['aria-label'], this.#i18n.value, this.#getLabelParams(state));
