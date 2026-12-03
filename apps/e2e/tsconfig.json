@@ -13,6 +13,7 @@
   "include": ["shared/**/*.ts", "suites/**/*.ts", "suites/**/*.tsx", "scripts/**/*.ts"],
   "exclude": [
     "suites/registry/.generated/**",
+    "suites/video-js-cdn/.generated/**",
     "suites/registry/overlays/**",
     "suites/player/app/src/_generated/**",
     "suites/player/app/src/pages/**",
