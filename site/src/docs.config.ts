@@ -230,7 +230,7 @@ export const sidebar: Sidebar = [
           react: 'API reference for the components that establish a player and lay out its interface.',
           html: 'API reference for the components that establish a player and lay out its interface.',
           'react-native':
-            'API reference for the player provider and the container view that holds its media and controls.',
+            'API reference for the player provider, the container view that holds its media and controls, and the view that shows and hides the controls.',
         },
         contents: [
           { slug: 'reference/components/player', frameworks: ALL },
@@ -244,7 +244,8 @@ export const sidebar: Sidebar = [
         llmsDescription: {
           react: 'API reference for the packaged skins each preset ships.',
           html: 'API reference for the packaged skins each preset ships.',
-          'react-native': 'API reference for VideoSkin, the one skin in the alpha React Native package.',
+          'react-native':
+            'API reference for VideoSkin, the skin of the alpha React Native package: a container with a poster, controls, and an error message over the video.',
         },
         contents: [
           { slug: 'reference/components/video-skin', frameworks: ALL },
@@ -319,7 +320,7 @@ export const sidebar: Sidebar = [
         llmsDescription: {
           react: 'API reference for the button components that trigger playback actions.',
           html: 'API reference for the button components that trigger playback actions.',
-          'react-native': 'API reference for PlayButton, the one button in the alpha React Native package.',
+          'react-native': 'API reference for PlayButton and SeekButton, the buttons in the alpha React Native package.',
         },
         contents: [
           { slug: 'reference/components/play-button', frameworks: ALL },
@@ -337,7 +338,11 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Sliders',
         frameworks: ALL,
-        llmsDescription: 'API reference for the slider components that scrub time and adjust volume.',
+        llmsDescription: {
+          react: 'API reference for the slider components that scrub time and adjust volume.',
+          html: 'API reference for the slider components that scrub time and adjust volume.',
+          'react-native': 'API reference for TimeSlider, the touch slider that seeks through playback time.',
+        },
         contents: [
           { slug: 'reference/components/slider', frameworks: WEB },
           { slug: 'reference/components/time-slider', frameworks: ALL },
@@ -363,7 +368,12 @@ export const sidebar: Sidebar = [
       {
         sidebarLabel: 'Display',
         frameworks: ALL,
-        llmsDescription: 'API reference for components that display player state, media metadata, and previews.',
+        llmsDescription: {
+          react: 'API reference for components that display player state, media metadata, and previews.',
+          html: 'API reference for components that display player state, media metadata, and previews.',
+          'react-native':
+            'API reference for the components that display the time, title, poster, buffering state, and playback errors.',
+        },
         contents: [
           { slug: 'reference/components/time', frameworks: ALL },
           { slug: 'reference/components/title', frameworks: ALL },
