@@ -23,14 +23,16 @@ import HumanCase from '@/components/docs/HumanCase.astro';
 
 - `VideoPlayer` creates the player and its store.
 - `Video` renders one native video surface and takes a `src`.
-- `VideoSkin` lays out the surface with a play button over it. Play and pause are the only controls so far.
+- `VideoSkin` lays out the surface with controls over it: a title, a play button between two 10-second seek buttons, the current time, and a time slider. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+- `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`, and `InlineError` are the components the skin is built from. Lay them out yourself in a `Container` for a different design.
 - `usePlayer` and `useMedia` read player state and reach the media from your own components.
 
-Captions, quality selection, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet.
+Volume, captions, quality selection, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet.
 
 ## Requirements
 
-- React Native with the New Architecture, which the package requires. It is developed and tested with React Native 0.86
+- React Native 0.80 or later with the New Architecture, which the package requires. It is developed against React Native 0.86
+- `react-native-svg` 15.16 or later. The icons in the controls render through it
 - Android 7.0 (API level 24) or later
 - React 18 or 19
 
@@ -58,3 +60,15 @@ export function Player() {
 ```
 
 `Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin.
+
+The skin hides its controls after two seconds of playback without a touch. A tap on the video shows them again, and they stay visible while the video is paused.
+
+`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts:
+
+```tsx
+<VideoPlayer title="My video" poster="https://image.mux.com/{PLAYBACK_ID}/thumbnail.jpg">
+  <VideoSkin style={{ width: 320, height: 180 }}>
+    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
+  </VideoSkin>
+</VideoPlayer>
+```

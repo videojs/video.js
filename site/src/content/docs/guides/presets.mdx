@@ -110,8 +110,9 @@ The React Native preset exports a preconfigured player component and typed hooks
 
 - **Player** — `VideoPlayer`, already configured with the preset's feature bundle.
 - **Typed hooks** — `usePlayer`, whose state and actions match the preset, and `useMedia`, which returns the player's media.
-- **Feature bundle** — `nativeVideoFeatures`, an array of <DocsLink slug="guides/features">features</DocsLink> that define the player's state and actions: playback, time, buffer, error, metadata, and playback rate.
-- **Skin** — `VideoSkin`, a container with a play button.
+- **Feature bundle** — `nativeVideoFeatures`, an array of <DocsLink slug="guides/features">features</DocsLink> that define the player's state and actions: playback, time, buffer, error, metadata, playback rate, and controls.
+- **Skin** — `VideoSkin`, a container with the controls over the video.
+- **UI components** — `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`, and `InlineError`, which the skin is built from.
 - **Media component** — `Video`, a single native video surface.
 </FrameworkCase>
 
@@ -146,11 +147,11 @@ A complete player imports `video/player` and one skin. Each skin registration in
 ## Customizing a preset
 
 <FrameworkCase frameworks={["react-native"]}>
-The preset's parts also work on their own. Pass `nativeVideoFeatures` to `createPlayer` for your own player component and typed hooks, and lay out `Container`, `Video`, and `PlayButton` yourself in place of `VideoSkin`:
+The preset's parts also work on their own. Pass `nativeVideoFeatures` to `createPlayer` for your own player component and typed hooks, and lay out `Container`, `Video`, and the UI components yourself in place of `VideoSkin`:
 
 ```tsx title="Player.tsx"
 import { StyleSheet } from 'react-native';
-import { Container, createPlayer, nativeVideoFeatures, PlayButton, Video } from '@videojs/react-native';
+import { Container, Controls, createPlayer, nativeVideoFeatures, PlayButton, Video } from '@videojs/react-native';
 
 const { Player } = createPlayer({ // [!code focus]
   features: nativeVideoFeatures, // [!code focus]
@@ -161,7 +162,9 @@ export function MyPlayer() {
     <Player>
       <Container style={{ width: 320, height: 180 }}>
         <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
-        <PlayButton />
+        <Controls>
+          <PlayButton />
+        </Controls>
       </Container>
     </Player>
   );

@@ -2,7 +2,7 @@
 title: Skins
 description: Packaged player designs that include both UI components and their styles.
 frameworkDescription:
-  react-native: 'The packaged player design — a container and a play/pause button with their styles.'
+  react-native: 'The packaged player design — a container and the controls over the video, with their styles.'
 ---
 
 import PresetReference from '@/components/docs/api-reference/PresetReference.astro';
@@ -27,7 +27,14 @@ A skin wraps the media component and provides the player's interface. It combine
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-React Native has one skin, `VideoSkin`. It is a container that renders the `Video` you pass it with a play button over it. Play and pause are the only controls so far.
+React Native has one skin, `VideoSkin`. It is a container that renders the `Video` you pass it with the player's interface over it:
+
+- A bar across the top with the title, when there is one.
+- A play button in the center, between buttons that seek back and forward 10 seconds.
+- A bar across the bottom with the current time and a time slider.
+- The poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+
+The controls hide after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused or a screen reader is running.
 
 `VideoSkin` accepts the props of a React Native `View` and has no size of its own. Set its size through `style`, and make the video fill it:
 
@@ -46,23 +53,49 @@ export function Player() {
 }
 ```
 
-For a different layout, build the interface from the parts the skin uses: `Container`, `Video`, and `PlayButton`. `Container` is the layout root, a `View` that clips its children. `PlayButton` sits in the bottom-left corner, and its `style` prop overrides that position and its background:
+The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
+
+For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. `Controls` fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
 
 ```tsx title="Player.tsx"
-import { StyleSheet } from 'react-native';
-import { Container, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+import { StyleSheet, View } from 'react-native';
+import { Container, Controls, PlayButton, Time, TimeSlider, Video, VideoPlayer } from '@videojs/react-native';
 
 export function Player() {
   return (
     <VideoPlayer>
-      <Container style={{ width: 320, height: 180 }}>
+      <Container style={styles.container}>
         <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
-        <PlayButton style={{ bottom: 24, left: 24, backgroundColor: 'black' }} />
+        <Controls>
+          <View style={styles.bar}>
+            <PlayButton />
+            <TimeSlider style={styles.slider} />
+            <Time.Value type="remaining" />
+          </View>
+        </Controls>
       </Container>
     </VideoPlayer>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+  bar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
+  slider: { flex: 1 },
+});
 ```
+
+Components you place outside `Controls` do not hide with it. The skin keeps `Poster`, `BufferingIndicator`, and `InlineError` there.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
