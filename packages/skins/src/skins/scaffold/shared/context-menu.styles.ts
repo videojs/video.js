@@ -18,7 +18,8 @@ export default styles({
     },
     item: {
       utilities: [
-        'group/context-menu-item justify-start! gap-3!',
+        // Shorter than the settings menu's items, closer to a native context menu.
+        'group/context-menu-item justify-start! gap-3! min-h-7!',
         'data-[availability=unavailable]:hidden data-[availability=unsupported]:hidden',
       ],
     },

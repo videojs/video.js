@@ -27,8 +27,8 @@ export function ContextMenu() {
       <$.ContextMenu.Popup keepMounted className={[popupStyles.popup, menuStyles.popup, styles.popup]}>
         <$.ContextMenu.Content className={[menuStyles.content, styles.content]}>
           <$.ContextMenu.ActionItem action="togglePaused" className={[menuStyles.item, styles.item]}>
-            <PlayIcon className={[menuStyles.triggerIcon, styles.playLabel]} />
-            <PauseIcon className={[menuStyles.triggerIcon, styles.pauseLabel]} />
+            <PlayIcon className={[styles.icon, styles.playLabel]} />
+            <PauseIcon className={[styles.icon, styles.pauseLabel]} />
             <Text className={styles.playLabel} token={playText.key}>
               {playText.text}
             </Text>
@@ -38,38 +38,38 @@ export function ContextMenu() {
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.Separator className={menuStyles.separator} />
           <$.ContextMenu.ActionItem action="toggleMuted" className={[menuStyles.radioItem, styles.item]}>
-            <VolumeOffIcon className={menuStyles.triggerIcon} />
+            <VolumeOffIcon className={styles.icon} />
             <Text token={muteText.key}>{muteText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
+              <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.ActionItem action="toggleLoop" className={[menuStyles.radioItem, styles.item]}>
-            <LoopIcon className={menuStyles.triggerIcon} />
+            <LoopIcon className={styles.icon} />
             <Text token={loopText.key}>{loopText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
+              <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.ActionItem action="toggleSubtitles" className={[menuStyles.radioItem, styles.item]}>
-            <CaptionsOnIcon className={menuStyles.triggerIcon} />
+            <CaptionsOnIcon className={styles.icon} />
             <Text token={captionsText.key}>{captionsText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
+              <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.ActionItem action="togglePictureInPicture" className={[menuStyles.radioItem, styles.item]}>
-            <PipEnterIcon className={menuStyles.triggerIcon} />
+            <PipEnterIcon className={styles.icon} />
             <Text token={pipText.key}>{pipText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
+              <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.ActionItem action="toggleFullscreen" className={[menuStyles.radioItem, styles.item]}>
-            <FullscreenEnterIcon className={menuStyles.triggerIcon} />
+            <FullscreenEnterIcon className={styles.icon} />
             <Text token={fullscreenText.key}>{fullscreenText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
+              <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.ContextMenu.ActionItem>
           <$.ContextMenu.Separator className={menuStyles.separator} />

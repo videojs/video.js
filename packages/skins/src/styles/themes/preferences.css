@@ -59,7 +59,7 @@
     }
 
     @supports (color: light-dark(red, red)) {
-      .media-skin:not([data-theme="neutral"]) {
+      .media-skin:not([data-theme="neutral"], [data-theme="compat"]) {
         --media-context-menu: light-dark(oklch(1 0 0), oklch(0 0 0));
       }
     }
