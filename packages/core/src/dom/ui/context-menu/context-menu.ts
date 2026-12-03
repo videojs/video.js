@@ -53,9 +53,21 @@ export interface ContextMenuApi {
   destroy: () => void;
 }
 
-// A `contextmenu` this soon after a pointer press came from that press. Without one it came from the keyboard, and
-// browsers disagree on where they place it, so the menu opens over the focused element instead.
+// A `contextmenu` this soon after a pointer press came from that press, unless a menu key was pressed since. Browsers
+// disagree on where they place a keyboard request, so it opens the menu over the focused element instead.
 const POINTER_GESTURE_WINDOW = 1500;
+
+function isContextMenuKey(event: KeyboardEvent): boolean {
+  return event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
+}
+
+// Other popups, such as the settings menu, keep the browser's menu. HTML hosts carry the popup host attribute; React
+// popups only carry `popover`.
+function isOtherPopup(node: EventTarget, popup: HTMLElement | null): boolean {
+  return (
+    node !== popup && node instanceof Element && (node.hasAttribute(POPUP_HOST_ATTR) || node.hasAttribute('popover'))
+  );
+}
 
 const RESTORE_FOCUS_REASONS: ReadonlySet<MenuOpenChangeReason> = new Set(['click', 'escape']);
 
@@ -103,6 +115,7 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
   let returnFocus: HTMLElement | null = null;
   let closeReason: MenuOpenChangeReason | null = null;
   let pointerDownTime = Number.NEGATIVE_INFINITY;
+  let menuKeyTime = Number.NEGATIVE_INFINITY;
   let openAtPointerDown = false;
   let resizeObserver: ResizeObserver | null = null;
 
@@ -206,6 +219,10 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
     openAtPointerDown = isOpen();
   }
 
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (isContextMenuKey(event)) menuKeyTime = event.timeStamp;
+  }
+
   function handleContextMenu(event: MouseEvent): void {
     if (event.defaultPrevented || options.disabled()) return;
 
@@ -217,13 +234,14 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
       return;
     }
 
-    // Other popups, such as the settings menu, keep the browser's menu.
-    if (path.some((node) => node !== popup && node instanceof Element && node.hasAttribute(POPUP_HOST_ATTR))) return;
+    if (path.some((node) => isOtherPopup(node, popup))) return;
 
-    const fromPointer = event.timeStamp - pointerDownTime < POINTER_GESTURE_WINDOW;
+    const fromPointer = event.timeStamp - pointerDownTime < POINTER_GESTURE_WINDOW && menuKeyTime < pointerDownTime;
 
     if (fromPointer && openAtPointerDown) {
       openAtPointerDown = false;
+      // The press usually closed the menu as an outside click already, but not when outside clicks are kept open.
+      menu.close('outside-click');
       return;
     }
 
@@ -245,6 +263,7 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
     const { signal } = targetAbort;
 
     listen(element.ownerDocument, 'pointerdown', handlePointerDown, { capture: true, signal });
+    listen(element.ownerDocument, 'keydown', handleKeyDown, { capture: true, signal });
     listen(element, 'contextmenu', handleContextMenu, { signal });
   }
 
