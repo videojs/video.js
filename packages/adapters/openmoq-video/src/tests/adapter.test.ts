@@ -848,6 +848,24 @@ describe('OpenMoqAdapter', () => {
       expect(events).toEqual([]);
     });
 
+    it('rejects a pending play with AbortError and does not start the Player', async () => {
+      const loads = deferLoads();
+      const play = vi.spyOn(Player.prototype, 'play').mockImplementation(noop);
+      const media = setup();
+
+      vi.spyOn(Player.prototype, 'state', 'get').mockReturnValue('loading');
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const playing = media.play();
+
+      media.pause();
+      loads[0]!.resolve();
+
+      await expect(playing).rejects.toThrow(expect.objectContaining({ name: 'AbortError' }));
+      expect(play).not.toHaveBeenCalled();
+    });
+
     it('leaves a Player that is still loading alone', async () => {
       const media = setup();
 

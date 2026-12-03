@@ -55,9 +55,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #catalogTrack: CatalogVideoTrack | undefined;
   #liveEdgeAnchor: LiveEdgeAnchor | null = null;
   #pausedProgressInterval: ReturnType<typeof setInterval> | null = null;
-  // Last `play()`/`pause()` call, so a `pause()` while `load()` is in flight wins over an earlier `play()`.
-  #wantsPlay = false;
-  // Aborted on every load and detach, so a pending `play()` rejects as on a media element's load.
+  // Aborted on every load, detach and pause, so a pending `play()` rejects as on a media element.
   #playAbort = new AbortController();
   // Guards async player creation across source changes and attach/detach cycles.
   #generation = 0;
@@ -180,19 +178,17 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   async play(): Promise<void> {
     const { signal } = this.#playAbort;
 
-    this.#wantsPlay = true;
-
     await abortable(this.#loading, signal);
     signal.throwIfAborted();
 
     const player = this.#player;
-    if (!this.#wantsPlay || (player?.state !== 'loading' && player?.state !== 'paused')) return;
+    if (player?.state !== 'loading' && player?.state !== 'paused') return;
 
     player.play();
   }
 
   pause(): void {
-    this.#wantsPlay = false;
+    this.#abortPlay('The play() request was interrupted by a call to pause().');
 
     // Playa throws when pausing from any state but `playing`.
     if (this.#player?.state === 'playing') this.#player.pause();
@@ -319,8 +315,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     await player.load();
   }
 
-  #abortPlay(): void {
-    this.#playAbort.abort(new DOMException('The play() request was interrupted by a new load request.', 'AbortError'));
+  #abortPlay(message = 'The play() request was interrupted by a new load request.'): void {
+    this.#playAbort.abort(new DOMException(message, 'AbortError'));
     this.#playAbort = new AbortController();
   }
 
