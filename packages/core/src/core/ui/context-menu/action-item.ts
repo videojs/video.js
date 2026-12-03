@@ -1,6 +1,10 @@
 import type { StateAttrMap } from '../types';
 
-/** A player action a context menu item can run and reflect. */
+/**
+ * A player action a context menu item can run and reflect.
+ *
+ * @internal
+ */
 export type ContextMenuAction =
   | 'togglePaused'
   | 'toggleMuted'
@@ -9,6 +13,7 @@ export type ContextMenuAction =
   | 'togglePictureInPicture'
   | 'toggleFullscreen';
 
+/** @internal */
 export interface ContextMenuActionItemProps {
   /** The player action the item runs when selected. */
   action: ContextMenuAction;
@@ -16,6 +21,7 @@ export interface ContextMenuActionItemProps {
   disabled?: boolean | undefined;
 }
 
+/** @internal */
 export interface ContextMenuActionItemState {
   /** The player action the item runs. */
   action: ContextMenuAction;
