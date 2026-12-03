@@ -23,6 +23,7 @@ type RailStripeStyle = React.CSSProperties & Record<'--w' | '--lg-w' | '--h' | '
 // Breakpoint sizes stay in CSS so server-rendered rails match hydrated ones.
 const WIDE_RAIL_GEOMETRY: RailGeometry = { stripeHeight: 2, gap: 6 };
 
+// Rails sit on the left because Safari's overlay scrollbar hides a rail on the right edge.
 // Keep a standalone rail outside the centered max-w-3xl column, or at the viewport edge once the margin runs out.
 // The gap holds at 2.5rem in tight margins and grows with wider ones, up to 5rem, so it doesn't crowd the post.
 const MARGIN = '(50% - 24rem)';
