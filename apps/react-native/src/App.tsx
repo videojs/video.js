@@ -34,7 +34,7 @@ function SkinnedPlayer() {
     <View style={styles.section}>
       <Text style={[styles.heading, { color: theme.text }]}>{'<VideoPlayer> + <VideoSkin>'}</Text>
 
-      <VideoPlayer>
+      <VideoPlayer title="Video.js RN Example">
         <VideoSkin style={styles.video}>
           <Video src={src} style={styles.surface} />
         </VideoSkin>

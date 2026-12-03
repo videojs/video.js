@@ -8,14 +8,14 @@ import { Pressable, type PressableStateCallbackType, StyleSheet, View } from 're
 import { Container, type ContainerProps, useContainerQuery } from '../player/container';
 import { usePlayer } from '../player/context';
 import { selectControls } from '../store/selectors';
-import { BottomSheet } from '../ui/bottom-sheet';
 import { BufferingIndicator } from '../ui/buffering-indicator';
 import { Controls } from '../ui/controls';
 import { InlineError } from '../ui/inline-error';
 import { PlayButton } from '../ui/play-button';
 import { Poster } from '../ui/poster';
 import { SeekButton } from '../ui/seek-button';
-import { SettingsSheetContent } from '../ui/settings-sheet-content';
+import { BottomSheet } from '../ui/settings/bottom-sheet';
+import { SettingsSheetContent } from '../ui/settings/settings-sheet-content';
 import { ThemeScope, useTheme } from '../ui/theme/theme';
 import { Time } from '../ui/time';
 import { TimeSlider } from '../ui/time-slider';
@@ -118,30 +118,33 @@ function SkinControls(): ReactNode {
           </ThemeScope>
         </View>
       </View>
-      <View
-        pointerEvents="box-none"
-        style={[styles.bottom, surface, { bottom: inset, left: inset }, narrow ? null : { right: inset }]}
-      >
-        <ThemeScope iconSize={BAR_ICON_SIZE}>
-          <PlayButton style={styles.barButton} />
-          <View
-            pointerEvents="box-none"
-            style={[
-              styles.timeSliderGroup,
-              narrow && styles.timeSliderGroupNarrow,
-              atLeast('lg') && styles.timeSliderGroupLg,
-              !showSettings && styles.timeSliderGroupEnd,
-            ]}
-          >
-            {showCurrentTime && <Time.Value type="current" />}
-            {!narrow && <TimeSlider style={styles.slider} />}
-            {/* Tapping flips between the remaining time and the duration, as on web. */}
-            {showRemaining && <Time.Value type="remaining" toggle />}
-          </View>
-          {showSettings && <SettingsButton />}
-          {merged && <PlaceholderButton Icon={FullscreenEnterIcon} />}
-        </ThemeScope>
-      </View>
+      {!narrow && (
+        <View
+          pointerEvents="box-none"
+          style={[styles.bottom, surface, { bottom: inset, left: inset }, narrow ? null : { right: inset }]}
+        >
+          <ThemeScope iconSize={BAR_ICON_SIZE}>
+            <PlayButton style={styles.barButton} />
+            <View
+              pointerEvents="box-none"
+              style={[
+                styles.timeSliderGroup,
+                narrow && styles.timeSliderGroupNarrow,
+                atLeast('lg') && styles.timeSliderGroupLg,
+                !showSettings && styles.timeSliderGroupEnd,
+              ]}
+            >
+              {showCurrentTime && <Time.Value type="current" />}
+              {!narrow && <TimeSlider style={styles.slider} />}
+              {/* Tapping flips between the remaining time and the duration, as on web. */}
+              {showRemaining && <Time.Value type="remaining" toggle />}
+            </View>
+            {showSettings && <SettingsButton />}
+            {merged && <PlaceholderButton Icon={FullscreenEnterIcon} />}
+          </ThemeScope>
+        </View>
+      )}
+
       {/* Below lg the web Default floats these in a second frosted pill at the top right. */}
       {showTopControls && !merged && (
         <View pointerEvents="box-none" style={[styles.topControls, surface]}>

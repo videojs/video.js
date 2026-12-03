@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useFadePresence } from './utils/use-fade-presence';
+import { useFadePresence } from '../utils/use-fade-presence';
 
 const DURATION = 250;
 
