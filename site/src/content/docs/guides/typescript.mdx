@@ -2,7 +2,7 @@
 title: TypeScript
 description: TypeScript version and module resolution requirements for Video.js packages
 frameworkDescription:
-  react-native: 'TypeScript version and configuration for the alpha React Native package'
+  react-native: 'The TypeScript setup the alpha React Native package and its example app use'
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
@@ -13,7 +13,7 @@ Video.js packages require **TypeScript 5.0 or newer**. TypeScript must also foll
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` and its example app are built with **TypeScript 6**. TypeScript must also follow the import paths that each package publishes.
+`@videojs/react-native` is not published to npm yet, so you cannot type-check it in your own project. This page describes the TypeScript setup of the package and its example app in the Video.js repository, which is the only setup that exists today.
 </FrameworkCase>
 
 ## TypeScript version
@@ -44,11 +44,11 @@ If Node.js runs files emitted directly by TypeScript, use `node16` for both `mod
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` and the Video.js packages it depends on define their supported import paths using package exports. `@react-native/typescript-config`, the configuration a React Native project extends, sets `moduleResolution` to `bundler`, which follows them.
+`@videojs/react-native` and the Video.js packages it depends on define their supported import paths using package exports. `@react-native/typescript-config`, the configuration a React Native project extends, sets `moduleResolution` to `bundler`, which follows them. Keep that setting. The older `node` setting, now called `node10`, does not understand package exports, and TypeScript rejects the base configuration's `customConditions` under it.
 
-The package is not published yet, so the example app in `apps/react-native` type-checks against its source. The `react-native-source` condition selects the package's source export, and the `paths` entry points TypeScript at that source in the repository:
+The example app in `apps/react-native` type-checks against the package's source in the repository, not against built type files. Its `tsconfig.json` extends the React Native base configuration with these settings:
 
-```json title="tsconfig.json"
+```json title="apps/react-native/tsconfig.json"
 {
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
@@ -60,8 +60,16 @@ The package is not published yet, so the example app in `apps/react-native` type
   }
 }
 ```
+
+- `paths` points `@videojs/react-native` at the package source by a path relative to the app. It only works inside the repository.
+- The `react-native-source` condition selects the package's source export in place of its built files, as the app's Metro bundler does, so changes to the source need no package build.
+- The `react-native-strict-api` condition switches `react-native` to its strict type definitions. The package source is written against them and does not type-check against the default ones.
+- `types` is empty because the base configuration loads Jest's types and the example app has no tests.
+
+To check the types, run `pnpm -F @videojs/react-native-example typecheck` from the repository root after `pnpm build:packages`.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 Do not use the older `node` setting, now called `node10`. It does not understand package exports and can report valid Video.js imports or types as missing.
 
 ## Errors from other dependencies
@@ -69,6 +77,7 @@ Do not use the older `node` setting, now called `node10`. It does not understand
 The older `node` setting allowed applications to import almost any file inside a dependency. Modern settings allow only the paths that dependency publishes. Changing the setting can therefore reveal an existing import into another package's private files.
 
 If the error names a package outside `@videojs/*`, update that dependency or use one of its supported import paths. A TypeScript `paths` override can be a temporary bridge when no supported replacement exists. Do not switch back to the older resolver because that also breaks Video.js type resolution.
+</FrameworkCase>
 
 ## Related guides
 
