@@ -10,6 +10,7 @@ import {
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
 import { abortable } from '@videojs/utils/events';
 import { noop } from '@videojs/utils/function';
+import { isUndefined } from '@videojs/utils/predicate';
 
 import { OpenMoqMediaTracksMixin } from './media-tracks';
 
@@ -25,6 +26,13 @@ type CatalogVideoTrack = Player['videoGroups'][number]['tracks'][number];
 interface LiveEdgeAnchor {
   currentTime: number;
   wallTime: number;
+}
+
+// LOC play time runs through stalls, so a LOC stall holds `currentTime` and ends on the next drawn frame instead.
+interface Stall {
+  currentTime: number;
+  onCanvas: boolean;
+  renderedAtUs: number | undefined;
 }
 
 /** @internal */
@@ -54,6 +62,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #muted = false;
   #catalogTrack: CatalogVideoTrack | undefined;
   #liveEdgeAnchor: LiveEdgeAnchor | null = null;
+  #stall: Stall | null = null;
   #pausedProgressInterval: ReturnType<typeof setInterval> | null = null;
   // Aborted on every load, detach and pause, so a pending `play()` rejects as on a media element.
   #playAbort = new AbortController();
@@ -244,9 +253,12 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     }
   }
 
-  // CMAF: <video>.currentTime; LOC: elapsed playback time.
+  // CMAF: <video>.currentTime; LOC: elapsed playback time, held through a stall.
   get currentTime(): number {
-    return (this.#player?.currentTime ?? 0) / 1000;
+    const stall = this.#stall;
+    const time = stall?.onCanvas ? stall.currentTime : this.#player?.currentTime;
+
+    return (time ?? 0) / 1000;
   }
   // Seeking is not supported yet. A settled seek is still announced, so callers awaiting `seeked` resume.
   set currentTime(_value: number) {
@@ -303,7 +315,9 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
       player.on('play', () => this.#onPlay()),
       player.on('pause', () => this.#onPause()),
       player.on('playing', () => this.#onPlaying()),
-      player.on('timeupdate', () => this.dispatchEvent(new Event('timeupdate'))),
+      player.on('timeupdate', () => this.#onTimeUpdate(player)),
+      player.on('stall', () => this.#onStall(player)),
+      player.on('unstall', () => this.#endStall()),
       player.on('volumechange', ({ volume }) => this.#onVolumeChange(volume)),
       player.on('statechange', ({ state }) => this.#onStateChange(state)),
       player.on('ended', () => this.dispatchEvent(new Event('ended'))),
@@ -333,6 +347,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.#readyState = MediaReadyState.HAVE_NOTHING;
     this.#catalogTrack = undefined;
     this.#liveEdgeAnchor = null;
+    this.#stall = null;
     this.#stopPausedProgress();
 
     if (player) this.#teardown = player.destroy().catch(noop);
@@ -398,6 +413,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     if (state !== 'ended') return;
 
+    this.#stall = null;
     this.dispatchEvent(new Event('timeupdate'));
 
     if (previous === 'playing') this.dispatchEvent(new Event('pause'));
@@ -457,6 +473,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   // Playa reports its first rendered frame, which the MSE path presents before `play()`. Starting after it is announced
   // by `#onPlay`.
   #onPlaying(): void {
+    if (this.#stall) {
+      this.#endStall();
+      return;
+    }
+
     if (this.#readyState === MediaReadyState.HAVE_ENOUGH_DATA) return;
 
     this.#readyState = MediaReadyState.HAVE_ENOUGH_DATA;
@@ -466,6 +487,39 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     }
 
     if (!this.paused) this.#dispatchPlaying();
+  }
+
+  // Before the first frame the store already shows waiting from `play`, and while paused there is nothing to show.
+  #onStall(player: Player): void {
+    if (this.#readyState < MediaReadyState.HAVE_FUTURE_DATA || this.paused) return;
+
+    const onCanvas = player.activeMediaType === 'canvas';
+
+    this.#stall = { currentTime: player.currentTime, onCanvas, renderedAtUs: player.videoPresentation?.renderedAtUs };
+    this.#readyState = MediaReadyState.HAVE_CURRENT_DATA;
+    this.dispatchEvent(new Event('timeupdate'));
+    this.dispatchEvent(new Event('waiting'));
+  }
+
+  // Time-based, since Playa sends no `unstall` for a stall it cancels or skips (jump to live, gap-jump).
+  #onTimeUpdate(player: Player): void {
+    const stall = this.#stall;
+
+    if (stall && hasResumed(player, stall)) this.#endStall();
+
+    this.dispatchEvent(new Event('timeupdate'));
+  }
+
+  #endStall(): void {
+    if (!this.#stall) return;
+
+    this.#stall = null;
+    this.#readyState = MediaReadyState.HAVE_ENOUGH_DATA;
+    this.dispatchEvent(new Event('canplay'));
+
+    if (!this.paused) this.#dispatchPlaying();
+
+    this.dispatchEvent(new Event('canplaythrough'));
   }
 
   #dispatchPlaying(): void {
@@ -508,6 +562,14 @@ function isSameField(a: unknown, b: unknown): boolean {
   const bytesB = new Uint8Array(b);
 
   return bytesA.every((byte, index) => byte === bytesB[index]);
+}
+
+function hasResumed(player: Player, stall: Stall): boolean {
+  if (!stall.onCanvas) return player.currentTime > stall.currentTime;
+
+  const renderedAtUs = player.videoPresentation?.renderedAtUs;
+
+  return !isUndefined(renderedAtUs) && renderedAtUs !== stall.renderedAtUs;
 }
 
 // Playa draws each frame scaled to the canvas bitmap and never resizes it. Assigning a dimension clears the bitmap,
