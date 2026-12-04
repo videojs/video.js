@@ -21,4 +21,9 @@ internal data class PlayerState(
   val readyState: Int = 0,
   val playbackRate: Double = 1.0,
   val contentData: PlayerContentData = PlayerContentData(),
+  /**
+   * In track order; a media element's `videoRenditions`. Corresponds to the list of tracks in
+   * the VideoRenditionList on the JS side
+   */
+  val videoRenditions: List<PlayerVideoRendition> = emptyList(),
 )

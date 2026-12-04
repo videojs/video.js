@@ -4,6 +4,7 @@ import {
   metadataFeature,
   playbackFeature,
   playbackRateFeature,
+  qualityFeature,
   timeFeature,
 } from '@videojs/core';
 import type { ComponentProps } from 'react';
@@ -23,6 +24,7 @@ export type NativeVideoFeatures = [
   typeof errorFeature,
   typeof metadataFeature,
   typeof playbackRateFeature,
+  typeof qualityFeature,
   typeof nativeControlsFeature,
 ];
 
@@ -38,6 +40,7 @@ export const nativeVideoFeatures: NativeVideoFeatures = [
   errorFeature,
   metadataFeature,
   playbackRateFeature,
+  qualityFeature,
   nativeControlsFeature,
 ];
 

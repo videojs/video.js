@@ -87,6 +87,13 @@ RCT_EXPORT_MODULE(VideoJSEngineStore)
   return @(engine != nil);
 }
 
+- (NSNumber *)selectVideoRendition:(NSInteger)handle index:(NSInteger)index
+{
+  VideoJSPlayerEngine *engine = [self engineForHandle:handle];
+  [engine selectVideoRendition:index];
+  return @(engine != nil);
+}
+
 - (NSNumber *)getCurrentTime:(NSInteger)handle
 {
   return @([self stateForHandle:handle].currentTime);
@@ -145,6 +152,11 @@ RCT_EXPORT_MODULE(VideoJSEngineStore)
 - (NSNumber *)getPlaybackRate:(NSInteger)handle
 {
   return @([self stateForHandle:handle].playbackRate);
+}
+
+- (NSArray<NSDictionary *> *)getVideoRenditions:(NSInteger)handle
+{
+  return [self stateForHandle:handle].videoRenditions;
 }
 
 - (VideoJSPlayerEngine *_Nullable)engineForHandle:(NSInteger)handle
