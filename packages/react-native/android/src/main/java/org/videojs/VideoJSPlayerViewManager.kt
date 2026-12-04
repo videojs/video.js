@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.SimpleViewManager

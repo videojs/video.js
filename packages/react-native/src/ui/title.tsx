@@ -6,6 +6,7 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { usePlayer } from '../player/context';
 import { selectMetadata } from '../store/selectors';
+import { useTheme } from './theme/theme';
 
 export interface TitleProps extends Omit<TextProps, 'children'> {}
 
@@ -17,6 +18,7 @@ export interface TitleProps extends Omit<TextProps, 'children'> {}
  */
 export function Title({ style, ...props }: TitleProps): ReactNode {
   const metadata = usePlayer(selectMetadata);
+  const theme = useTheme();
   const [core] = useState(() => new TitleCore());
 
   if (isUndefined(metadata)) return null;
@@ -25,7 +27,7 @@ export function Title({ style, ...props }: TitleProps): ReactNode {
   if (state.hidden) return null;
 
   return (
-    <Text numberOfLines={1} role="heading" style={[styles.title, style]} {...props}>
+    <Text numberOfLines={1} role="heading" style={[styles.title, theme.text, style]} {...props}>
       {state.title}
     </Text>
   );
@@ -37,7 +39,6 @@ export namespace Title {
 
 const styles = StyleSheet.create({
   title: {
-    color: 'white',
     fontSize: 16,
     fontWeight: '600',
   },
