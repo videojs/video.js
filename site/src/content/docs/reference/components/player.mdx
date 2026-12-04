@@ -131,7 +131,7 @@ The features in `nativeVideoFeatures` are the only ones available. `@videojs/rea
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
-// The bundle's order: playback, time, buffer, error, metadata, playback rate, controls.
+// The bundle's order: playback, time, buffer, error, metadata, playback rate, quality, audio track, controls.
 const [playbackFeature, timeFeature] = nativeVideoFeatures;
 
 const { Player, usePlayer, useMedia } = createPlayer({

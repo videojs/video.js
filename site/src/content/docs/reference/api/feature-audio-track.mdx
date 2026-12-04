@@ -8,7 +8,15 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks available audio tracks and selects the enabled track.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Tracks the source's audio tracks and selects the one that plays. The tracks come from the native player: on iOS, the options of the source's audible media selection group, such as the languages of an HLS stream, and on Android, the audio track groups Media3 ExoPlayer reports as playable on the device. The native player plays one track at a time. This is read from the native code, not observed.
+
+The settings sheet of <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> offers these tracks when the source has more than one.
+</FrameworkCase>
 
 ## Import
 
@@ -24,6 +32,28 @@ Pass `selectAudioTrack` to <DocsLink slug="reference/api/use-player">`usePlayer`
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectAudioTrack` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to audio track state. Returns `undefined` if the audio track feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` does not export a `selectAudioTrack` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
+
+```tsx title="AudioTrackInfo.tsx"
+import { Text } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
+
+function AudioTrackInfo() {
+  const tracks = usePlayer((state) => state.audioTrackList);
+  const enabled = tracks.find((track) => track.enabled);
+
+  return (
+    <Text>
+      {tracks.length} audio tracks{enabled ? `, playing ${enabled.label || enabled.language}` : ''}
+    </Text>
+  );
+}
+```
+
+Call `selectAudioTrack` from the store that `usePlayer()` returns, with a track's `id`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
