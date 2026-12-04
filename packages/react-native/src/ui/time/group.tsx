@@ -9,7 +9,7 @@ export interface GroupProps extends ViewProps {
 }
 
 /**
- * Lays out composed time displays in a row, like the web `Time.Group`.
+ * Lays out time values and separators in a row.
  *
  * Each value stays its own accessibility element, so a toggling value remains pressable on its own.
  *

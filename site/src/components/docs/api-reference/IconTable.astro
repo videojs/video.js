@@ -16,9 +16,15 @@ import Td from '@/components/typography/Td.astro';
 import Th from '@/components/typography/Th.astro';
 import Thead from '@/components/typography/Thead.astro';
 import Tr from '@/components/typography/Tr.astro';
-import { resolveDocsFramework } from '@/types/docs';
+import { isWebFramework, resolveDocsFramework } from '@/types/docs';
 
 const framework = resolveDocsFramework(Astro.params.framework);
+
+// The rows name the `@videojs/html` and `@videojs/react` icon exports; no other package has a column here.
+if (!isWebFramework(framework)) {
+  throw new Error(`<IconTable> supports React and HTML only; got framework "${framework}".`);
+}
+
 const neutral = new Map<string, string>(Object.entries(neutralIcons));
 const scaffold = new Map<string, string>(Object.entries(scaffoldIcons));
 const compat = new Map<string, string>(Object.entries(compatIcons));

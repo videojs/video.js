@@ -7,6 +7,7 @@ import {
   isInstallationFramework,
   PRIVATE_INSTALLATION_QUERY_PARAMETERS,
   QUERY_OPTION_SYNTAX,
+  REACT_NATIVE_INSTALLATION_GUIDE_URL,
   renderArgumentErrors,
   renderInstallationPlanSections,
   resolveInstallationSelection,
@@ -49,6 +50,12 @@ function inputFromQuery(route: InstallationRouteSegment, params: URLSearchParams
   };
 }
 
+/**
+ * React Native's installation guide is hand-written and outside this flow (see `site/AGENTS.md`), so a request for it
+ * here says where that guide is. The CLI's `REACT_NATIVE_INSTALLATION_POINTER` is worded for a command line.
+ */
+const REACT_NATIVE_QUERY_HINT = `React Native is in alpha and has no generated installation guide, so these routes cannot render it. Read its hand-written guide instead, which takes no query parameters: ${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md`;
+
 /** Query values the route itself rules out. The selection resolver never sees them, so they cannot cascade. */
 function routeQueryErrors(route: InstallationRouteSegment, params: URLSearchParams): SelectionError[] {
   const { method, pickerFramework } = INSTALLATION_ROUTES[route];
@@ -73,6 +80,7 @@ function routeQueryErrors(route: InstallationRouteSegment, params: URLSearchPara
       field: 'framework',
       value: requestedFramework,
       message: `Expected one of: ${INSTALLATION_FRAMEWORKS.join(', ')}`,
+      ...(requestedFramework === 'react-native' && { hint: REACT_NATIVE_QUERY_HINT }),
     });
   } else if (method !== 'shadcn' && requestedFramework && requestedFramework !== pickerFramework) {
     errors.push({

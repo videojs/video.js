@@ -7,6 +7,7 @@ import type { Breakpoint, PlayerTheme } from '../ui/theme/resolve-theme';
 import { ThemeProvider, useTheme } from '../ui/theme/theme';
 
 export interface ContainerProps extends ViewProps {
+  /** The media surface and the components drawn over it. */
   children?: ReactNode | undefined;
   /** Colors and type for the controls inside, such as `accentColor`. */
   theme?: PlayerTheme | undefined;

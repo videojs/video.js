@@ -1,6 +1,8 @@
 ---
 title: Video preset
 description: The general-purpose video preset — a player, feature bundle, skins, and media for on-demand video
+frameworkDescription:
+  react-native: 'The video preset — a player, feature bundle, skin, and media component'
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
@@ -13,6 +15,10 @@ import PresetFeatures from '@/components/docs/api-reference/PresetFeatures.astro
 
 <FrameworkCase frameworks={["html"]}>
 `@videojs/html/video` is the general-purpose preset for on-demand video. It bundles the `<video-player>` element, the `videoFeatures` bundle it is configured with, and four skins, and plays through the browser's native `<video>`. See <DocsLink slug="guides/presets">Presets</DocsLink> for how presets fit together and how to customize one.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The video preset is the only preset `@videojs/react-native` ships. It bundles `VideoPlayer`, the `nativeVideoFeatures` bundle it is configured with, two skins, and the `Video` media component. The package has no `/video` subpath: everything is exported from its root.
 </FrameworkCase>
 
 ## Import
@@ -39,6 +45,12 @@ Import `@videojs/html/video/neutral-skin`, `compat-skin`, or `scaffold-skin` ins
 ```
 
 `video-neutral.js`, `video-compat.js`, and `video-scaffold.js` register the other skins instead, and `video-player.js` registers `<video-player>` alone.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+```
 </FrameworkCase>
 
 ## Usage
@@ -75,6 +87,23 @@ export function App() {
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+</FrameworkCase>
+
 ## Player
 
 <FrameworkCase frameworks={["react"]}>
@@ -107,9 +136,30 @@ The preset also exports a `usePlayer` hook typed to `videoFeatures`. Use it from
 The preset root also exports a `PlayerController` bound to the video player's store. Use it from any custom element inside `<video-player>`; see <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink>.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+`VideoPlayer` is a <DocsLink slug="reference/components/player">`Player`</DocsLink> created by `createPlayer` with `nativeVideoFeatures`. It provides the player store and the media adapter to its descendants and renders no view of its own.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `children` | `ReactNode` | Content placed inside the player context: a skin, the media, and your own components. |
+| `title` | `string \| null` | The title of the content. Takes precedence over the title the media reports; `null` clears your value, so the title falls back to the one the media reports. |
+| `poster` | `string \| null` | The poster of the content. Takes precedence over the poster the media reports; `null` clears your value, so the poster falls back to the one the media reports. |
+| `defaultPlaybackRates` | `readonly number[] \| string \| null` | The rates the store lists in `playbackRates` for controls to offer, as an array or a space-separated string. Defaults to `[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]`; `null` or an empty value restores the defaults. |
+
+`title` and `poster` come from the <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink> and `defaultPlaybackRates` from the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>. They set state in the player store, which `selectMetadata` and `selectPlaybackRate` read. `VideoSkin` shows the title and the poster, and lists the playback rates in its settings sheet.
+
+The package also exports `usePlayer` and `useMedia` hooks typed to `nativeVideoFeatures`. Use them from any component inside `VideoPlayer`.
+</FrameworkCase>
+
 ## Feature bundle
 
+<FrameworkCase frameworks={["react", "html"]}>
 `videoFeatures` is the array of <DocsLink slug="guides/features">features</DocsLink> the player is configured with:
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`nativeVideoFeatures` is the array of features the player is configured with. It is a shorter list than the web `videoFeatures`, and its controls feature is React Native's own implementation of the web one:
+</FrameworkCase>
 
 <PresetFeatures preset="video" />
 
@@ -129,7 +179,24 @@ import type { VideoFeatures } from '@videojs/html';
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 To add or remove a feature, pass your own array to `createPlayer`. The skins expect the features they render controls for.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The features in this bundle are the only ones available. `@videojs/react-native` exports the bundle, not the individual features, and has no way to define a new one. To use a smaller set, pass some of the bundle's features to `createPlayer`:
+
+```tsx
+import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
+
+// The bundle's order: playback, time, buffer, error, metadata, playback rate, quality, audio track, controls.
+const [playbackFeature, timeFeature] = nativeVideoFeatures;
+
+const { Player, usePlayer } = createPlayer({
+  features: [playbackFeature, timeFeature],
+});
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -157,12 +224,23 @@ customElements.define('my-video-player', PlayerElement);
 
 ## Skins
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 - <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the default skin, with the modern, frosted look.
 - <DocsLink slug="reference/components/video-neutral-skin">NeutralVideoSkin</DocsLink> — the visually lighter variant, closer to a classic control bar.
 - <DocsLink slug="reference/components/video-compat-skin">CompatVideoSkin</DocsLink> — the plain, unbranded variant that avoids newer visual effects, so it looks consistent across browsers.
 - <DocsLink slug="reference/components/video-scaffold-skin">ScaffoldVideoSkin</DocsLink> — the minimally styled variant of Compat, a foundation for your own design.
 
 See <DocsLink slug="guides/skins" anchor="choose-a-skin">Choose a skin</DocsLink> to compare them.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the React Native version of the web's default skin: a title, play and seek buttons, a bar with the times, a time slider, and a settings sheet over the media, plus a poster, a buffering spinner, and an error message.
+- <DocsLink slug="reference/components/video-skin" anchor="protovideoskin">ProtoVideoSkin</DocsLink> — a simpler prototype skin, meant as a starting point for your own, that may be removed.
+
+</FrameworkCase>
 
 ## Media
 
@@ -172,6 +250,10 @@ The preset exports <DocsLink slug="reference/components/video">`Video`</DocsLink
 
 <FrameworkCase frameworks={["html"]}>
 The preset plays through a native <DocsLink slug="reference/components/video">`<video>`</DocsLink>, so it registers no media component of its own. Swap it for any compatible <DocsLink slug="guides/media-sources">media component</DocsLink>, such as <DocsLink slug="reference/components/hlsjs-video">`<hlsjs-video>`</DocsLink> for HLS.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The preset exports <DocsLink slug="reference/components/video">`Video`</DocsLink>, which renders a native video surface. It is the only media component in the package.
 </FrameworkCase>
 
 ## Exports
@@ -217,4 +299,21 @@ Registration entry points are side-effect-only:
 | `@videojs/html/video/scaffold-skin` | `<video-scaffold-skin>`, `<media-container>`, and the UI elements the scaffold skin composes |
 | `@videojs/html/video/ui` | `<media-container>` and the UI elements of the default skin, without the skin, for a layout you write yourself |
 | `@videojs/html/video/neutral-ui` | `<media-container>` and the UI elements of the neutral skin, without the skin |
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` exports the preset from its root:
+
+{/* A list, not a table: check:api-stability reads Exports tables as names exported by the published web packages. */}
+
+- `VideoPlayer` — the preconfigured [player](#player).
+- `usePlayer` — the player-store hook, typed to `nativeVideoFeatures`.
+- `useMedia` — the hook that returns the player's media adapter.
+- `nativeVideoFeatures` — the [feature bundle](#feature-bundle).
+- `VideoSkin` — the default [skin](#skins).
+- `ProtoVideoSkin` — the prototype [skin](#skins).
+- `Video` — the [media](#media) component.
+
+The root also exports `createPlayer`, <DocsLink slug="reference/components/player-container">`Container`</DocsLink> and its `PlayerTheme` type, a selector for each feature except quality and audio track, and the UI components the skin is built from: <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>.
+
 </FrameworkCase>

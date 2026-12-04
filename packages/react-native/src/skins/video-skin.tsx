@@ -31,6 +31,7 @@ const BAR_ICON_SIZE = 18;
 const BAR_CONTROL_SIZE = 36;
 
 export interface VideoSkinProps extends ContainerProps {
+  /** The media surface, rendered beneath the skin's controls. */
   children?: ReactNode | undefined;
 }
 

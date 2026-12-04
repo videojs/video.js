@@ -3,20 +3,28 @@ import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import DocsPage from '@/components/docs/DocsPage.astro';
 import type { SupportedFramework } from '@/types/docs';
-import { INSTALLATION_ROUTES } from '@/utils/installation/routes';
+import { INSTALLATION_ROUTES, STATIC_INSTALLATION_ROUTES } from '@/utils/installation/routes';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
 
-  return Object.entries(INSTALLATION_ROUTES).map(([route, config]) => {
-    const doc = docs.find((entry) => entry.id === config.slug);
-    if (!doc) throw new Error(`Missing installation document: ${config.slug}`);
+  function findDoc(slug: string) {
+    const doc = docs.find((entry) => entry.id === slug);
+    if (!doc) throw new Error(`Missing installation document: ${slug}`);
 
-    return {
-      params: { framework: route },
-      props: { doc, ...config },
-    };
-  });
+    return doc;
+  }
+
+  const pickerRoutes = Object.entries(INSTALLATION_ROUTES).map(([route, config]) => ({
+    params: { framework: route },
+    props: { doc: findDoc(config.slug), picker: true, ...config },
+  }));
+  const staticRoutes = Object.entries(STATIC_INSTALLATION_ROUTES).map(([route, config]) => ({
+    params: { framework: route },
+    props: { doc: findDoc(config.slug), picker: false, frameworks: [config.framework], ...config },
+  }));
+
+  return [...pickerRoutes, ...staticRoutes];
 }
 
 interface Props {
@@ -24,10 +32,12 @@ interface Props {
   description: string;
   framework: SupportedFramework;
   frameworks: readonly SupportedFramework[];
+  /** Whether the page is driven by the `@videojs/installation` pickers, as opposed to written by hand. */
+  picker: boolean;
   slug: string;
 }
 
-const { doc, description, framework, frameworks, slug } = Astro.props;
+const { doc, description, framework, frameworks, picker, slug } = Astro.props;
 ---
 
 <DocsPage
@@ -36,7 +46,7 @@ const { doc, description, framework, frameworks, slug } = Astro.props;
   framework={framework}
   frameworks={frameworks}
   slug={slug}
-  stabilizeHeader
+  stabilizeHeader={picker}
   registryFrameworkSelection={frameworks.length > 1}
   conciseMetadata
 />

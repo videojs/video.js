@@ -16,6 +16,15 @@ export const INSTALLATION_DEMO_SOURCES = {
 /** The `--source-url` value that explicitly selects the demo source for the selected media. */
 export const INSTALLATION_DEMO_SOURCE_URL = 'demo';
 
+/** The hand-written React Native installation guide. Its Markdown twin for coding agents is the same URL plus `.md`. */
+export const REACT_NATIVE_INSTALLATION_GUIDE_URL = 'https://videojs.org/docs/guides/installation/react-native';
+
+/**
+ * Why React Native has no generated instructions, and where to go instead. React Native is not an installation
+ * framework yet, so this is all the CLI can say about it.
+ */
+export const REACT_NATIVE_INSTALLATION_POINTER = `React Native is in alpha and is not yet supported by the CLI. \`@videojs/react\` is for the web and will not work in a React Native app. Follow the React Native installation guide at ${REACT_NATIVE_INSTALLATION_GUIDE_URL} (Markdown for coding agents: ${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md).`;
+
 /** Media subpaths currently published by `@videojs/cdn`. */
 export const CDN_MEDIA_SUBPATHS = [
   'background-video',

@@ -28,7 +28,7 @@ const { columns, toggle = false } = Astro.props;
       {columns.map((column) => <Th class="whitespace-nowrap">{column}</Th>)}
       {
         toggle && (
-          <Th class="w-0 p-0" data-llms-ignore>
+          <Th class="relative w-0 p-0" data-llms-ignore>
             <span class="sr-only">Details</span>
           </Th>
         )

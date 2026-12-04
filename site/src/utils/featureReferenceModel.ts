@@ -92,3 +92,40 @@ export function buildFeatureReferenceTocHeadings(model: FeatureReferenceModel | 
 
   return headings;
 }
+
+/**
+ * Row descriptions a page replaces or drops for one framework, keyed by section and then by row name. A string replaces
+ * the generated description; `null` drops it and leaves the row.
+ */
+export type FeatureDescriptionOverrides = Partial<Record<FeatureReferenceSectionKey, Record<string, string | null>>>;
+
+/**
+ * Apply a page's description overrides to a feature reference. The generated descriptions come from JSDoc shared by
+ * every framework, so a framework that behaves differently states its own beside the prose that explains the
+ * difference. A name the section does not have is an error, so an override cannot outlive its row.
+ */
+export function applyFeatureDescriptionOverrides(
+  ref: FeatureReference,
+  overrides: FeatureDescriptionOverrides | undefined
+): FeatureReference {
+  if (!overrides) return ref;
+
+  const result = { ...ref };
+
+  for (const key of ['config', 'state', 'actions'] as const) {
+    const rows: Record<string, { description?: string | undefined }> = { ...ref[key] };
+
+    for (const [name, description] of Object.entries(overrides[key] ?? {})) {
+      const row = rows[name];
+      if (!row) throw new Error(`The "${ref.name}" feature has no ${key} row named "${name}".`);
+
+      const { description: _generated, ...rest } = row;
+
+      rows[name] = description === null ? rest : { ...rest, description };
+    }
+
+    Object.assign(result, { [key]: rows });
+  }
+
+  return result;
+}

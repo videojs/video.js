@@ -75,8 +75,40 @@ export const INSTALLATION_ROUTES = {
   },
 } as const satisfies Record<InstallationRouteSegment, InstallationRouteConfig>;
 
+export interface StaticInstallationRouteConfig {
+  description: string;
+  framework: SupportedFramework;
+  slug: string;
+}
+
+/**
+ * Installation guides written by hand, for frameworks that are not in `@videojs/installation` yet. They share the
+ * installation URL and the framework cards with the routes above and nothing else: no pickers, generated code, query
+ * state, agent prompt, or CLI support, so `getInstallationRouteSegment` does not match them.
+ *
+ * This is a temporary exception. A framework moves from here to `INSTALLATION_ROUTES` when it joins that package, which
+ * is also the requirement for it to leave alpha. `site/AGENTS.md` lists everything the exception covers.
+ */
+export const STATIC_INSTALLATION_ROUTES = {
+  'react-native': {
+    description: 'Run the alpha Video.js player for React Native in the example app in the Video.js repository',
+    framework: 'react-native',
+    slug: 'guides/installation-react-native',
+  },
+} as const satisfies Record<string, StaticInstallationRouteConfig>;
+
+export type StaticInstallationRouteSegment = keyof typeof STATIC_INSTALLATION_ROUTES;
+
+export const STATIC_INSTALLATION_ROUTE_SEGMENTS = Object.keys(
+  STATIC_INSTALLATION_ROUTES
+) as StaticInstallationRouteSegment[];
+
+export function isStaticInstallationRouteSegment(value: string | undefined): value is StaticInstallationRouteSegment {
+  return STATIC_INSTALLATION_ROUTE_SEGMENTS.some((route) => route === value);
+}
+
 export const CANONICAL_INSTALLATION_SLUGS: ReadonlySet<string> = new Set(
-  Object.values(INSTALLATION_ROUTES).map(({ slug }) => slug)
+  [...Object.values(INSTALLATION_ROUTES), ...Object.values(STATIC_INSTALLATION_ROUTES)].map(({ slug }) => slug)
 );
 
 export function isInstallationRouteSegment(value: string | undefined): value is InstallationRouteSegment {
@@ -86,21 +118,50 @@ export function isInstallationRouteSegment(value: string | undefined): value is 
 /** Parent path of every installation guide; it redirects to the reader's framework. */
 export const INSTALLATION_ROUTE_PREFIX = '/docs/guides/installation';
 
-export function getInstallationRoutePath(route: InstallationRouteSegment): string {
+export function getInstallationRoutePath(route: InstallationRouteSegment | StaticInstallationRouteSegment): string {
   return `${INSTALLATION_ROUTE_PREFIX}/${route}`;
+}
+
+/** The installation guide a framework's readers start from. */
+export function getInstallationRoutePathForFramework(framework: SupportedFramework): string {
+  if (isInstallationRouteSegment(framework)) return getInstallationRoutePath(framework);
+
+  const route = STATIC_INSTALLATION_ROUTE_SEGMENTS.find(
+    (candidate) => STATIC_INSTALLATION_ROUTES[candidate].framework === framework
+  );
+  if (!route) throw new Error(`No installation guide is registered for "${framework}".`);
+
+  return getInstallationRoutePath(route);
 }
 
 export const SHADCN_INSTALLATION_PATH = getInstallationRoutePath('shadcn');
 
-/** Resolve a canonical installation route from its HTML or Markdown pathname. */
-export function getInstallationRouteSegment(pathname: string): InstallationRouteSegment | null {
+function installationPathSegment(pathname: string): string | null {
   const normalized = pathname.replace(/\.md$/, '').replace(/\/$/, '');
   const prefix = `${INSTALLATION_ROUTE_PREFIX}/`;
-  if (!normalized.startsWith(prefix)) return null;
 
-  const route = normalized.slice(prefix.length);
+  return normalized.startsWith(prefix) ? normalized.slice(prefix.length) : null;
+}
+
+/** Resolve a canonical installation route from its HTML or Markdown pathname. */
+export function getInstallationRouteSegment(pathname: string): InstallationRouteSegment | null {
+  const route = installationPathSegment(pathname) ?? undefined;
 
   return isInstallationRouteSegment(route) ? route : null;
+}
+
+/** Resolve a hand-written installation route from its HTML or Markdown pathname. */
+export function getStaticInstallationRouteSegment(pathname: string): StaticInstallationRouteSegment | null {
+  const route = installationPathSegment(pathname) ?? undefined;
+
+  return isStaticInstallationRouteSegment(route) ? route : null;
+}
+
+/** The hand-written installation route that renders a guide slug. */
+export function getStaticInstallationRouteForSlug(
+  slug: string | null | undefined
+): StaticInstallationRouteSegment | null {
+  return STATIC_INSTALLATION_ROUTE_SEGMENTS.find((route) => STATIC_INSTALLATION_ROUTES[route].slug === slug) ?? null;
 }
 
 const INSTALLATION_FRAMEWORK_TITLES = {
@@ -167,7 +228,7 @@ export function getInstallationRouteForSlug(
   slug: string | null | undefined,
   framework: SupportedFramework
 ): InstallationRouteSegment | null {
-  if (slug === INSTALLATION_ROUTES[framework].slug) return framework;
+  if (isInstallationRouteSegment(framework) && slug === INSTALLATION_ROUTES[framework].slug) return framework;
 
   return (
     INSTALLATION_ROUTE_SEGMENTS.find(

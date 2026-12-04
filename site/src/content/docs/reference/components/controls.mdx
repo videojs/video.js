@@ -3,10 +3,13 @@ title: Controls
 frameworkTitle:
   html: media-controls
 description: Container component for composing and auto-hiding video player controls on user interaction
+frameworkDescription:
+  react-native: 'A view that fills the player and fades the controls inside it in and out on touch'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -28,7 +31,9 @@ import basicUsageHtmlTs from "@/components/docs/demos/controls/html/css/BasicUsa
 
 ## Anatomy
 
+<FrameworkCase frameworks={["react", "html"]}>
 Import the component and assemble its parts:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
   ```tsx
@@ -52,7 +57,19 @@ Import the component and assemble its parts:
   ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Controls />
+```
+
+`Controls` is one component with no parts. Put your controls inside it as children.
+
+It reads the player from context, so render it inside `VideoPlayer`; it throws without a player.
+</FrameworkCase>
+
 ## Behavior
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 If the user is active, or if the video is paused, this component will show controls. Otherwise, it will hide them after a short delay.
 
@@ -61,6 +78,33 @@ User activity is tracked via pointer movement, keyboard input, and focus events 
 The controls also report whether playback has started, with `data-started`. A pending autoplay counts as started, matching the play button. Pausing does not clear it.
 
 `visibility` selects between the two modes. The default, `auto`, follows the player's controls visibility state as described above. `always` keeps the controls visible and reports the user as active regardless of playback or idle state, and works without the controls feature. The idle delay itself is not configurable.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+`Controls` shows its children while the media is paused. During playback it hides them after two seconds without a touch. The delay is not configurable.
+
+Touches drive the visibility:
+
+- A tap on the empty area behind the controls toggles them.
+- A touch on the visible controls, including one a button or slider handles, restarts the two-second timer.
+- Hidden controls ignore touches, so the first tap only reveals them.
+- <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink> holds the controls visible for as long as a touch on it lasts.
+
+The children fade in and out, and unmount once the fade-out finishes.
+
+The controls stay visible while a screen reader is running.
+
+`visibility` selects between two modes. The default, `auto`, follows the player's controls state as described above. `always` keeps the children visible:
+
+```tsx
+<Controls visibility="always">{/* ... */}</Controls>
+```
+
+The controls state comes from the `controls` feature, which the <DocsLink slug="reference/api/preset-video">video preset</DocsLink> includes. In a player created without it, the children always show and a tap on the empty area does nothing.
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -80,6 +124,12 @@ The controls also report whether playback has started, with `data-started`. A pe
 
 ## Styling
 
+<FrameworkCase frameworks={["react-native"]}>
+`Controls` renders a `View` that fills its parent with `StyleSheet.absoluteFill`, so place it inside a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> beside the `Video`. Your `style` applies after that default and can override it. Other `View` props pass through to that view.
+
+The view itself takes no touches; only its children and the empty area behind them do. Children are laid out inside a second view that fills `Controls`, so position each control within the full player box.
+</FrameworkCase>
+
 <FrameworkCase frameworks={["html"]}>
 `<media-controls>` is a state and context provider that also reflects the controls state data attributes. `<media-controls-content>` is the interactive controls surface and receives the same controls state data attributes.
 
@@ -92,7 +142,9 @@ The controls also report whether playback has started, with `data-started`. A pe
 `Controls.Backdrop` is an optional presentational sibling of `Controls.Content`. It receives the same controls state data attributes, allowing its styling and transitions to be authored independently from the controls surface.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 The controls parts ship no styles. These example rules provide click-through and fade behavior, and keep the controls hidden until playback starts. Use `visibility` rather than `opacity` for that last rule, so the hidden controls can't receive focus:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -182,6 +234,12 @@ No ARIA role is applied to `<media-controls>` or `<media-controls-content>` — 
 `Controls.Root` renders no element. No ARIA role is applied to `Controls.Content` because it is a layout surface, not a landmark. `Controls.Backdrop` is always hidden from assistive technology. `Controls.Group` automatically receives `role="group"` when an `aria-label` or `aria-labelledby` attribute is provided; otherwise no role is assigned.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+`Controls` sets no accessibility role or label. The tap target behind the controls is hidden from assistive technology.
+
+While VoiceOver or TalkBack is running, the controls stay visible whatever `visibility` is set to, so there is always something to focus.
+</FrameworkCase>
+
 ## Examples
 
 ### Basic Usage
@@ -211,6 +269,39 @@ No ARIA role is applied to `<media-controls>` or `<media-controls-content>` — 
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The children fill the player box, so each control is positioned inside it. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes `Controls`; use it directly when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet, View } from 'react-native';
+import { Container, Controls, PlayButton, TimeSlider, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.player}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <Controls>
+          <View pointerEvents="box-none" style={styles.center}>
+            <PlayButton />
+          </View>
+          <TimeSlider style={styles.slider} />
+        </Controls>
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, backgroundColor: 'black' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  slider: { position: 'absolute', left: 12, right: 12, bottom: 0 },
+});
+```
+
+The wrapper around `PlayButton` sets `pointerEvents="box-none"` so a tap beside the button reaches the area behind the controls and toggles them.
 </FrameworkCase>
 
 <ComponentReference component="Controls" />

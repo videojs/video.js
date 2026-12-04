@@ -3,6 +3,8 @@ title: Title
 frameworkTitle:
   html: media-title
 description: Displays the resolved content title for the current media
+frameworkDescription:
+  react-native: 'A single line of text showing the resolved content title for the current media'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
@@ -41,6 +43,14 @@ import basicUsageHtmlTs from "@/components/docs/demos/title/html/css/BasicUsage.
   ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Title />
+```
+
+`Title` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink>.
+</FrameworkCase>
+
 ## Behavior
 
 <FrameworkCase frameworks={["react"]}>
@@ -51,6 +61,11 @@ not accept `children`. Set the title on the player instead.
 <FrameworkCase frameworks={["html"]}>
 The element renders the resolved title directly as text and owns that text: it replaces
 any authored content whenever the title updates. Set the title on the player instead.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The component renders the resolved title as one line of text and owns that text: it does
+not accept `children`. Set the title on the player instead.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -73,17 +88,43 @@ any authored content whenever the title updates. Set the title on the player ins
   ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer title="Big Buck Bunny">
+  <Container style={{ width: 320, height: 180 }}>
+    <Video src="..." style={StyleSheet.absoluteFill} />
+    <Title />
+  </Container>
+</VideoPlayer>
+```
+</FrameworkCase>
+
 A title can come from two places. The player uses the first one that has a value:
 
 1. The title you set on the player.
 2. The title the media reports about itself.
 
+<FrameworkCase frameworks={["react", "html"]}>
 If neither has a value, there is nothing to show and the title hides itself.
+</FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+If neither has a value, there is nothing to show and `Title` renders nothing.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 The title is player input, not player state, so change it the way you set it in the
 first place. The store exposes the resolved `title` to read, and nothing to write.
 That resolution belongs to the <DocsLink slug="reference/api/feature-metadata">metadata
 feature</DocsLink>, which the video and audio presets include.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The title is player input, not player state, so change it the way you set it in the
+first place. The store exposes the resolved `title` to read, and nothing to write.
+That resolution belongs to the <DocsLink slug="reference/api/feature-metadata">metadata
+feature</DocsLink>, which the <DocsLink slug="reference/api/preset-video">video preset</DocsLink> includes.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
   ```tsx
@@ -91,6 +132,14 @@ feature</DocsLink>, which the video and audio presets include.
 
   <Player title={title}>...</Player>;
   ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+const [title, setTitle] = useState("Big Buck Bunny");
+
+<VideoPlayer title={title}>...</VideoPlayer>;
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
@@ -106,10 +155,28 @@ feature</DocsLink>, which the video and audio presets include.
 
 Set it to `null` to hand the title back to the media.
 
+<FrameworkCase frameworks={["react", "html"]}>
 The component exposes `data-visible` while controls are visible. Use that hook to animate
 the title with the controls.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`Title` does not follow the controls on its own. Render it inside
+<DocsLink slug="reference/components/controls">`Controls`</DocsLink> to show and hide it with them.
+</FrameworkCase>
 
 ## Styling
+
+<FrameworkCase frameworks={["react-native"]}>
+`Title` renders a `Text` limited to one line, in white, 16-point, semibold type. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `fontFamily`, it uses that font.
+
+Your `style` applies after the defaults and can override them. Other `Text` props pass
+through, except `children`:
+
+```tsx
+<Title style={{ fontSize: 20, padding: 12 }} numberOfLines={2} />
+```
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 When no title resolves, the element sets the native `hidden` attribute and `data-hidden`,
@@ -158,6 +225,8 @@ branch in JavaScript than in CSS:
 
 ## Accessibility
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 The title is ordinary text, so it reaches assistive technology as content with no ARIA
 of its own. The native `hidden` attribute it sets when there is no title also removes it
 from the accessibility tree, so nothing is announced when there is nothing to announce.
@@ -168,6 +237,18 @@ the controls happen to be on screen.
 
 The component does not name the player. To give the player region an accessible name,
 set `aria-label` or `aria-labelledby` on the container yourself.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+The title is text with `role="heading"`. When there is no title, nothing is rendered, so
+nothing is announced.
+
+The component does not name the player. To give the player an accessible name, set
+`aria-label` on the container yourself.
+
+</FrameworkCase>
 
 ## Examples
 
@@ -198,6 +279,37 @@ set `aria-label` or `aria-labelledby` on the container yourself.
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`Title` takes its place in the layout like any `Text`. This example pins it to the top of the
+player. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes a title.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, Title, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer title="Big Buck Bunny">
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <Title style={styles.title} />
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { position: 'absolute', top: 0, left: 0, right: 0, padding: 12 },
+});
+```
+
+## API Reference
+
+### Props
+
+Accepts React Native's [`Text` props](https://reactnative.dev/docs/text#props), except `children`, and passes them to the `Text` it renders.
 </FrameworkCase>
 
 <ComponentReference component="Title" />

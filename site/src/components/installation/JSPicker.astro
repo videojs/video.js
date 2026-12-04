@@ -1,11 +1,19 @@
 ---
 import JSPickerClient from './JSPickerClient';
-import { INSTALLATION_ROUTES, isInstallationRouteSegment } from '@/utils/installation/routes';
+import {
+  INSTALLATION_ROUTES,
+  isInstallationRouteSegment,
+  isStaticInstallationRouteSegment,
+} from '@/utils/installation/routes';
 
 const { framework } = Astro.params;
-if (!isInstallationRouteSegment(framework)) throw new Error(`Unsupported installation route: ${framework}`);
+const isStaticRoute = isStaticInstallationRouteSegment(framework);
 
-const routeFramework = INSTALLATION_ROUTES[framework].pickerFramework;
+if (!isStaticRoute && !isInstallationRouteSegment(framework)) {
+  throw new Error(`Unsupported installation route: ${framework}`);
+}
+
+const routeFramework = isStaticRoute ? framework : INSTALLATION_ROUTES[framework].pickerFramework;
 ---
 
 <div>

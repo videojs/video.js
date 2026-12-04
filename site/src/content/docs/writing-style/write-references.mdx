@@ -44,10 +44,13 @@ The builder relies on file naming conventions to discover components:
 | HTML element | `element.ts` | `packages/html/src/ui/play-button/element.ts` |
 | React component | `packages/react/src/ui/{name}/` | `packages/react/src/ui/play-button/` |
 | Multi-part detection | `index.parts.ts` | `packages/react/src/ui/slider/index.parts.ts` |
+| React Native component | `{name}.tsx`, or `{name}/index.parts.ts` | `packages/react-native/src/ui/play-button.tsx` |
 
 Every file in a component directory uses a simple role name; helpers drop the folder prefix, such as
 `slider/segments.ts`. Additional part-scoped data attribute files also use a simple name, such as `menu/item.ts`, and
 are discovered by the `@parts` JSDoc tag on an exported const whose name ends in `DataAttrs`.
+
+A React Native component is optional. When one exists, the builder records it as a platform and scopes the props table to the core props its `{Name}Props` interface declares or inherits. Data attributes, CSS custom properties, and events stay with the web frameworks. The State table is shown for React Native only when the component's namespace exports `State` (`export namespace PlayButton { export type State = PlayButtonState }`), which is how a native component declares that it hands its state to consumers. To show the page for React Native, list `react-native` on its sidebar entry and every section above it, wrap everything that only holds on the web in `<FrameworkCase frameworks={["react", "html"]}>`, and add `react-native` branches. There is no live demo for React Native, so show code only.
 
 If the builder output is missing or incomplete, check that your files match these conventions. See `.agents/skills/write-api-reference/references/builder-conventions.md` for the full list.
 
@@ -252,7 +255,7 @@ The component automatically handles single-part and multi-part layouts.
 
 ## Create a util reference page
 
-Util reference pages document React hooks/utilities and HTML controllers/mixins. Unlike component pages, they don't have demos or anatomy sections.
+Util reference pages document React and React Native hooks/utilities and HTML controllers/mixins. Unlike component pages, they don't have demos or anatomy sections.
 
 ### Structure
 
@@ -279,7 +282,7 @@ Explain usage patterns, overloads, and code examples.
 
 ### Key differences from component pages
 
-- No `frameworkTitle` — util pages are framework-specific (React-only or HTML-only)
+- No `frameworkTitle` — a util has the same name in every framework that exports it. A page React and React Native share branches its imports, prose, and examples with `<FrameworkCase>`; React Native examples are code blocks, not live demos
 - No demos or anatomy — focus on import, usage examples, and the generated reference tables
 - Use `<UtilReference util="..." />` instead of `<ComponentReference component="..." />`
 - The `util` prop takes the PascalCase or camelCase name (e.g., `"usePlayer"`, `"PlayerController"`)
@@ -302,11 +305,27 @@ If your export matches a naming convention, skip the `@public` tag.
 
 ### The slug prop
 
-The `util` prop takes the export name (`"usePlayer"`, `"PlayerController"`). The default slug uses kebab case while preserving the `i18n` abbreviation, so `registerI18n` resolves to `register-i18n`. If the generated JSON uses a framework-specific slug, like the HTML `createPlayer` whose slug is `html-create-player`, pass `slug` explicitly:
+The `util` prop takes the export name (`"usePlayer"`, `"PlayerController"`). The default slug uses kebab case while preserving the `i18n` abbreviation, so `registerI18n` resolves to `register-i18n`.
+
+When several packages export the same name, the first one the builder scans keeps the bare slug and the others get a framework prefix: `createPlayer` is `create-player` for React, `html-create-player` for HTML, and `react-native-create-player` for React Native. `<UtilReference>` reads the page's framework and picks that framework's file, so a page React and React Native share needs one unwrapped element:
+
+```mdx
+<UtilReference util="createPlayer" />
+```
+
+It renders nothing for a framework the util has no reference for. Pass `slug` to pin one file regardless of the page's framework, as the HTML `createPlayer` page does:
 
 ```mdx
 <UtilReference util="createPlayer" slug="html-create-player" />
 ```
+
+When the return value is a class, the table lists its public members, including inherited ones. To leave out members a reader should not call, name them per framework. A name the reference does not have fails the build:
+
+```mdx
+<UtilReference util="useMedia" omitReturnFields={{ "react-native": ["destroy"] }} />
+```
+
+On a React Native page, `<UtilReference>` fails the build when it finds no generated reference.
 
 ### Generated JSON
 
@@ -354,6 +373,22 @@ Feature reference pages document the feature modules passed to `createPlayer`. T
 
 `feature` takes the same key as `<FeatureReference>`. The component derives the export name (`playbackFeature`, importable from `@videojs/react` or `@videojs/html`) and reads the generated preset references to state which preset bundles include the feature, so membership never drifts from the build. A unit test enforces the section on every page that renders `<FeatureReference />`.
 
+Row descriptions come from JSDoc in `packages/core` and `packages/media`, and every framework's page shows them. Keep that JSDoc true for all of them: name a DOM element, an attribute, or a browser only when the row is about one. When a feature behaves differently on one framework, such as `autoplaying`, which is always `false` on React Native, leave the JSDoc alone and replace or drop the description from the page, next to the prose that explains the difference. A string replaces the description and `null` drops it. Rows are keyed by section (`config`, `state`, `actions`), and a row the feature does not have fails the build:
+
+```mdx
+<FeatureReference
+  feature="playback"
+  descriptions={{
+    "react-native": {
+      state: {
+        autoplay: "Always `false`. The React Native media has no `autoplay` setting.",
+        autoplaying: "Always `false`, because the React Native media never autoplays.",
+      },
+    },
+  }}
+/>
+```
+
 ## Create a preset reference page
 
 Preset reference pages, `reference/api/preset-{name}.mdx`, document one preset: its player, feature bundle, skins, and media. They are hand-authored. The sections are Import, Usage, Player, Feature bundle, Skins, Media, and Exports, and the Feature bundle section renders the bundle's membership from the generated preset references:
@@ -389,14 +424,15 @@ The **API** tab holds `reference/api/` pages:
 - **Utils** — lower-level building blocks for custom components
 - **Error codes** — the legacy error-code pages
 
-Groups are flat by design. Do not add nested subsections to them. Mark framework-specific entries with `frameworks: ['react']` or `frameworks: ['html']` on the entry itself.
+Groups are flat by design. Do not add nested subsections to them. Every entry and every group lists its `frameworks` explicitly, using `WEB` or `ALL` from the top of the file or a single framework such as `['react']`. A page appears only for frameworks that both it and every group above it list, so a React Native page needs `react-native` on its group too.
 
 ```ts
 {
   sidebarLabel: 'Buttons',
+  frameworks: ALL,
   contents: [
-    { slug: 'reference/components/play-button' },
-    { slug: 'reference/components/your-component' }, // add here
+    { slug: 'reference/components/play-button', frameworks: ALL },
+    { slug: 'reference/components/your-component', frameworks: WEB }, // add here
   ],
 },
 ```
@@ -404,7 +440,7 @@ Groups are flat by design. Do not add nested subsections to them. Mark framework
 ## Verify
 
 1. Run `pnpm dev` from the repo root
-2. Navigate to your reference page in both HTML and React framework modes
+2. Navigate to your reference page in every framework its sidebar entry lists
 3. Confirm the anatomy, demos, and API reference tables render correctly
 4. Check that the page appears in the sidebar
 

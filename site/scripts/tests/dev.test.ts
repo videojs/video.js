@@ -16,7 +16,7 @@ function createSiteRoot(): string {
 }
 
 function populate(root: string): void {
-  for (const kind of ['component', 'util', 'feature', 'media', 'preset']) {
+  for (const kind of ['component', 'util', 'feature', 'media', 'preset', 'react-native-media']) {
     const directory = join(root, `src/content/generated-${kind}-reference`);
 
     mkdirSync(directory, { recursive: true });
@@ -42,6 +42,7 @@ describe('missingPrerequisites', () => {
       'src/content/generated-feature-reference',
       'src/content/generated-media-reference',
       'src/content/generated-preset-reference',
+      'src/content/generated-react-native-media-reference',
       '@videojs/html build',
       '@videojs/installation build',
       '@videojs/react build',

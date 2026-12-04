@@ -8,7 +8,17 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks video renditions and selects a manual rendition or automatic adaptive bitrate.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Tracks the source's video renditions and selects one, or returns to automatic adaptive bitrate. The renditions come from the native player: on iOS, the video variants of the HLS multivariant playlist, and on Android, the video tracks Media3 ExoPlayer reports.
+
+Selecting a rendition pins it on Android. On iOS, AVPlayer can't switch to a variant directly, so selecting one caps playback at that variant's bitrate and size, and AVPlayer may still play a smaller one. `activeVideoRendition` follows the rendition actually playing, which on iOS updates once the player's access log reports the switch. Both are read from the native code, not observed.
+
+The settings sheet of <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> offers these renditions when the source has more than one.
+</FrameworkCase>
 
 ## Import
 
@@ -24,6 +34,28 @@ Pass `selectQuality` to <DocsLink slug="reference/api/use-player">`usePlayer`</D
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectQuality` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to quality state. Returns `undefined` if the quality feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` does not export a `selectQuality` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
+
+```tsx title="QualityInfo.tsx"
+import { Text } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
+
+function QualityInfo() {
+  const renditions = usePlayer((state) => state.videoRenditionList);
+  const active = usePlayer((state) => state.activeVideoRendition);
+
+  return (
+    <Text>
+      {renditions.length} renditions{active?.height ? `, playing ${active.height}p` : ''}
+    </Text>
+  );
+}
+```
+
+Call `selectVideoRendition` from the store that `usePlayer()` returns, with a rendition's `id` or `"auto"`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

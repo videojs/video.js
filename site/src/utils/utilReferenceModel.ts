@@ -205,3 +205,37 @@ export function buildUtilReferenceTocHeadings(
 
   return headings;
 }
+
+/**
+ * Drop named fields from every overload's return table. A page uses this to leave out members its readers should not
+ * call, such as plumbing a class exposes for the library's own use. A name no overload returns is an error, so the list
+ * cannot outlive the member it hides.
+ */
+export function omitUtilReturnFields(ref: UtilReference, names: readonly string[] | undefined): UtilReference {
+  if (!names || names.length === 0) return ref;
+
+  const found = new Set<string>();
+  const overloads = ref.overloads.map((overload) => {
+    const { fields } = overload.returnValue;
+    if (!fields) return overload;
+
+    const kept = Object.fromEntries(
+      Object.entries(fields).filter(([name]) => {
+        if (!names.includes(name)) return true;
+
+        found.add(name);
+        return false;
+      })
+    );
+
+    return { ...overload, returnValue: { ...overload.returnValue, fields: kept } };
+  });
+
+  const unknown = names.filter((name) => !found.has(name));
+
+  if (unknown.length > 0) {
+    throw new Error(`${ref.name} returns no field named ${unknown.map((name) => `"${name}"`).join(', ')}.`);
+  }
+
+  return { ...ref, overloads };
+}
