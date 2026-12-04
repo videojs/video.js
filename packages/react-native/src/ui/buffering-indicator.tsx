@@ -9,7 +9,7 @@ import { AccessibilityInfo, Animated, StyleSheet, View, type ViewProps } from 'r
 import { usePlayer } from '../player/context';
 import { selectPlayback } from '../store/selectors';
 import { useDestroy } from '../utils/use-destroy';
-import { ICON_COLOR } from './utils/button';
+import { useTheme } from './theme/theme';
 
 export interface BufferingIndicatorProps extends Omit<ViewProps, 'children'>, CoreBufferingIndicatorProps {}
 
@@ -55,6 +55,7 @@ export namespace BufferingIndicator {
 function Spinner(): ReactNode {
   const [rotation] = useState(() => new Animated.Value(0));
   const reduceMotion = useReduceMotion();
+  const theme = useTheme();
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -80,7 +81,7 @@ function Spinner(): ReactNode {
 
   return (
     <Animated.View style={{ transform: [{ rotate }, { scaleX: -1 }] }}>
-      <SpinnerIcon color={ICON_COLOR} width={SPINNER_SIZE} height={SPINNER_SIZE} />
+      <SpinnerIcon color={theme.foreground} width={SPINNER_SIZE} height={SPINNER_SIZE} />
     </Animated.View>
   );
 }
