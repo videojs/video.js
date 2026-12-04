@@ -164,7 +164,14 @@ describe('installationCompatibility', () => {
   });
 
   it('exposes the exact media choices for every preset', () => {
-    expect(installationCompatibility.mediaByPreset.audio).toEqual(['html5-audio', 'mux-audio', 'spotify']);
+    expect(installationCompatibility.mediaByPreset.audio).toEqual([
+      'html5-audio',
+      'hls-audio',
+      'mux-audio',
+      'spotify',
+      'soundcloud',
+      'mixcloud',
+    ]);
     expect(installationCompatibility.mediaByPreset['live-video']).toEqual(['hls', 'mux-video']);
     expect(installationCompatibility.mediaByPreset['background-video']).toEqual([
       'background-video',
