@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   articleFor,
+  isDailymotionUrlWithoutPlayer,
   isRendererValidForUseCase,
   type Renderer,
   resolveRenderer,
@@ -102,6 +103,15 @@ describe('resolveRendererCandidates', () => {
 
   it('returns no candidates for player.js, which has no renderer yet', () => {
     expect(resolveRendererCandidates('https://play.gumlet.io/embed/64bfb0913ed6e5096d66dc1e?playerjs')).toEqual([]);
+  });
+});
+
+describe('isDailymotionUrlWithoutPlayer', () => {
+  it('flags Dailymotion links that name no Player ID', () => {
+    expect(isDailymotionUrlWithoutPlayer('https://dai.ly/x84sh87')).toBe(true);
+    expect(isDailymotionUrlWithoutPlayer('https://www.dailymotion.com/video/x84sh87')).toBe(true);
+    expect(isDailymotionUrlWithoutPlayer('https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87')).toBe(false);
+    expect(isDailymotionUrlWithoutPlayer('https://www.youtube.com/watch?v=aqz-KE-bpKQ')).toBe(false);
   });
 });
 

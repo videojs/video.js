@@ -2,8 +2,11 @@ import { Input } from '@base-ui/react/input';
 import {
   articleFor,
   getInstallationPreset,
+  DAILYMOTION_PLAYER_URL_FORMAT,
   getInstallationRenderer,
+  isDailymotionUrlWithoutPlayer,
   type Renderer,
+  rendererAllowsSkin,
   resolveRenderer,
 } from '@videojs/installation';
 import type { ReactNode } from 'react';
@@ -86,9 +89,11 @@ const COMMIT_DELAY_MS = 500;
 
 interface Props {
   supportedRenderers?: Renderer[];
+  /** Leave out media that renders without a skin, for installation paths that always install one. */
+  skinRequired?: boolean;
 }
 
-function MediaSourcePicker({ supportedRenderers }: Props) {
+function MediaSourcePicker({ supportedRenderers, skinRequired = false }: Props) {
   const $renderer = useSelection('media');
   const $useCase = useSelection('useCase');
   const $sourceUrl = useSelection('sourceUrl');
@@ -127,9 +132,10 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
   }
 
   const presetRenderers = getInstallationPreset($useCase).renderers;
-  const renderers = supportedRenderers
-    ? presetRenderers.filter((value) => supportedRenderers.includes(value))
-    : presetRenderers;
+  const renderers = presetRenderers.filter(
+    (value) =>
+      (!supportedRenderers || supportedRenderers.includes(value)) && (!skinRequired || rendererAllowsSkin(value))
+  );
   const firstRenderer = renderers[0];
   const rendererSupported = renderers.includes($renderer);
   const sourceRenderer = resolveRenderer($sourceUrl, $useCase);
@@ -148,6 +154,7 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
   const hasUrl = $sourceUrl.trim().length > 0;
   const showSourceMatch = hasUrl && sourceRenderer && sourceRenderer === $renderer;
   const showSourceSuggestion = hasUrl && supportedSourceRenderer && sourceRenderer !== $renderer;
+  const showMissingPlayer = hasUrl && isDailymotionUrlWithoutPlayer($sourceUrl.trim());
   const showNoMatch = hasUrl && !sourceRenderer;
 
   return (
@@ -201,6 +208,11 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
               >
                 Select {sourceLabel}
               </button>
+            </>
+          ) : showMissingPlayer ? (
+            <>
+              Dailymotion only embeds through a player, and this link has no Player ID. Use a player embed URL such as{' '}
+              <code>{DAILYMOTION_PLAYER_URL_FORMAT}</code>.
             </>
           ) : showNoMatch ? (
             "We couldn't detect the source type. Pick one below."

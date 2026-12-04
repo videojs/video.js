@@ -376,6 +376,36 @@ describe('generateHTMLUsageCode', () => {
     }
   });
 
+  it('adds controls to the SoundCloud and Mixcloud widgets, which only show with them', () => {
+    for (const media of ['soundcloud', 'mixcloud'] as const) {
+      const tag = getRendererTag(media);
+
+      for (const installMethod of ['npm', 'cdn'] as const) {
+        const result = generateHTMLUsageCode({
+          ...baseHTML,
+          useCase: 'default-audio',
+          skin: 'audio',
+          media,
+          installMethod,
+        });
+
+        expect(result.html, `${media}/${installMethod}`).toMatch(new RegExp(`<${tag} src="[^"]*" controls>`));
+      }
+
+      expect(generateSourceHTMLUsageCode({ useCase: 'default-audio', media, sourceUrl: '' }).media).toMatch(
+        new RegExp(`<${tag} src="[^"]*" controls>`)
+      );
+    }
+
+    for (const media of ['html5-audio', 'hls-audio', 'mux-audio', 'spotify'] as const) {
+      const result = generateHTMLUsageCode({ ...baseHTML, useCase: 'default-audio', skin: 'audio', media });
+
+      expect(result.html, media).not.toContain(' controls');
+    }
+
+    expect(generateHTMLUsageCode({ ...baseHTML, media: 'youtube' }).html).not.toContain(' controls');
+  });
+
   it('uses the mux-audio tag without playsinline for the audio use case', () => {
     const result = generateHTMLUsageCode({
       ...baseHTML,
@@ -784,6 +814,24 @@ describe('generateReactCreateCode', () => {
       expect(code).toContain(`import { ${component} } from '@videojs/react/media/${subpath}'`);
       expect(code).toContain(`<${component} src={"`);
       expect(code).not.toContain('playsInline');
+    }
+  });
+
+  it('adds controls to the SoundCloud and Mixcloud widgets, which only show with them', () => {
+    for (const media of ['soundcloud', 'mixcloud'] as const) {
+      const code = generateReactCreateCode({ ...baseReact, useCase: 'default-audio', skin: 'audio', media })[
+        'app/page.tsx'
+      ];
+
+      expect(code, media).toMatch(new RegExp(`<${getRendererComponent(media)} src=\\{"[^"]*"\\} controls />`));
+    }
+
+    for (const media of ['html5-audio', 'hls-audio', 'spotify'] as const) {
+      const code = generateReactCreateCode({ ...baseReact, useCase: 'default-audio', skin: 'audio', media })[
+        'app/page.tsx'
+      ];
+
+      expect(code, media).not.toContain(' controls');
     }
   });
 

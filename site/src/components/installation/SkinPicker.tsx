@@ -1,4 +1,4 @@
-import { getInstallationPreset, type Skin } from '@videojs/installation';
+import { getInstallationPreset, getInstallationRenderer, rendererAllowsSkin, type Skin } from '@videojs/installation';
 import { useEffect } from 'react';
 
 import CardRadioGroup, { type CardRadioOption } from '@/components/CardRadioGroup';
@@ -34,9 +34,14 @@ interface Props {
 export default function SkinPicker({ includeNoSkin = true }: Props) {
   const $skin = useSelection('skin');
   const $useCase = useSelection('useCase');
+  const $media = useSelection('media');
 
   const allOptions = getInstallationPreset($useCase).mediaType === 'audio' ? AUDIO_SKINS : VIDEO_SKINS;
-  const options = includeNoSkin ? allOptions : allOptions.filter(({ value }) => value !== 'none');
+  const skinAllowed = rendererAllowsSkin($media);
+  const options = (includeNoSkin ? allOptions : allOptions.filter(({ value }) => value !== 'none')).map((option) => ({
+    ...option,
+    disabled: !skinAllowed && option.value !== 'none',
+  }));
   const firstSkin = options[0]!.value;
 
   useEffect(() => {
@@ -44,12 +49,20 @@ export default function SkinPicker({ includeNoSkin = true }: Props) {
   }, [$skin, firstSkin, includeNoSkin]);
 
   return (
-    <CardRadioGroup
-      value={$skin}
-      onChange={(value) => skin.set(value)}
-      options={options}
-      aria-label="Select skin"
-      minColumnWidth="12rem"
-    />
+    <>
+      <CardRadioGroup
+        value={$skin}
+        onChange={(value) => skin.set(value)}
+        options={options}
+        aria-label="Select skin"
+        minColumnWidth="12rem"
+      />
+      {!skinAllowed && (
+        <p className="text-p4 dark:text-muted mt-3">
+          {getInstallationRenderer($media).label} plays without a skin, because its terms don't allow covering its
+          player.
+        </p>
+      )}
+    </>
   );
 }

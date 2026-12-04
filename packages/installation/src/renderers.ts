@@ -9,6 +9,10 @@ export interface InstallationRendererDefinition {
   readonly reactComponent: string;
   readonly defaultSource: string;
   readonly playsInline: boolean;
+  /** Whether a skin may cover the media. An embed whose terms forbid covering its player renders without one. */
+  readonly skin: boolean;
+  /** Whether the media needs `controls` to show its widget, such as an embed that only renders with them. */
+  readonly controls: boolean;
   readonly preset: boolean;
   readonly muxData: boolean;
 }
@@ -29,6 +33,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'BackgroundVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoMp4,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: true,
     muxData: false,
   },
@@ -41,6 +47,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'HlsBackgroundVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -53,6 +61,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'CloudflareVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.cloudflare,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -65,6 +75,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'DailymotionVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.dailymotion,
     playsInline: false,
+    skin: false,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -77,6 +89,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'DashVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.dash,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -89,6 +103,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'HlsJsVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -101,6 +117,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'HlsAudio',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -113,6 +131,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'Audio',
     defaultSource: INSTALLATION_DEMO_SOURCES.audio,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: true,
     muxData: false,
   },
@@ -125,6 +145,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'Video',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoMp4,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: true,
     muxData: false,
   },
@@ -137,6 +159,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'MixcloudAudio',
     defaultSource: INSTALLATION_DEMO_SOURCES.mixcloud,
     playsInline: false,
+    skin: true,
+    controls: true,
     preset: false,
     muxData: false,
   },
@@ -149,6 +173,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'MuxAudio',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: true,
   },
@@ -161,6 +187,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'MuxBackgroundVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -173,6 +201,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'MuxVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.videoHls,
     playsInline: true,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: true,
   },
@@ -185,6 +215,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'SoundCloudAudio',
     defaultSource: INSTALLATION_DEMO_SOURCES.soundcloud,
     playsInline: false,
+    skin: true,
+    controls: true,
     preset: false,
     muxData: false,
   },
@@ -197,6 +229,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'SpotifyAudio',
     defaultSource: INSTALLATION_DEMO_SOURCES.spotify,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -209,6 +243,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'TikTokVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.tiktok,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -221,6 +257,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'TwitchVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.twitch,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -233,6 +271,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'VimeoVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.vimeo,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -245,6 +285,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'WistiaVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.wistia,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -257,6 +299,8 @@ export const INSTALLATION_RENDERERS = {
     reactComponent: 'YouTubeVideo',
     defaultSource: INSTALLATION_DEMO_SOURCES.youtube,
     playsInline: false,
+    skin: true,
+    controls: false,
     preset: false,
     muxData: false,
   },
@@ -293,4 +337,12 @@ export function isPresetRenderer(renderer: Renderer): boolean {
 
 export function isVideoLikeRenderer(renderer: Renderer): boolean {
   return INSTALLATION_RENDERERS[renderer].playsInline;
+}
+
+export function rendererAllowsSkin(renderer: Renderer): boolean {
+  return INSTALLATION_RENDERERS[renderer].skin;
+}
+
+export function rendererRequiresControls(renderer: Renderer): boolean {
+  return INSTALLATION_RENDERERS[renderer].controls;
 }

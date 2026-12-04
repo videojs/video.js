@@ -74,12 +74,12 @@ describe('installationOptionDefinitionsFor', () => {
       definitions.flatMap((option) => (option.appliesWhen ? [option.appliesWhen] : []));
 
     expect(appliesWhen(installationOptionDefinitionsFor(context))).toEqual([
-      '--preset is not background-video',
+      '--preset is not background-video and --media is not dailymotion',
       '--method is not cdn with --template none',
       '--method shadcn',
     ]);
     expect(appliesWhen(installationOptionDefinitionsFor(context, QUERY_OPTION_SYNTAX))).toEqual([
-      'preset is not background-video',
+      'preset is not background-video and media is not dailymotion',
       'method is not cdn with template none',
       'method=shadcn',
     ]);

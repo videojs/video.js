@@ -24,6 +24,7 @@ import {
   installationCommand,
 } from '../plan';
 import { INSTALLATION_FRAMEWORKS } from '../projects';
+import { rendererAllowsSkin } from '../renderers';
 import { installationMethodsForFramework, installationTemplatesForMethod, sourceFrameworkFor } from '../selection';
 import { defaultRegistryStyling } from '../shadcn';
 
@@ -631,7 +632,7 @@ describe('runAgentsInit', () => {
           'existing',
           '--preset',
           preset,
-          ...(preset === 'background-video' ? [] : ['--skin', 'default']),
+          ...(preset === 'background-video' ? [] : ['--skin', rendererAllowsSkin(renderer) ? 'default' : 'none']),
           '--media',
           renderer,
           '--extensions',
