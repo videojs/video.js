@@ -115,7 +115,7 @@ function Commits({ card }: { card: Card<'commits'> }) {
   );
 }
 
-function BusiestDay({ card }: { card: Card<'busiest-day'> }) {
+function Languages({ card }: { card: Card<'languages'> }) {
   return (
     <Clip card={card}>
       <div className="wrapped-decor wrapped-greetings" aria-hidden="true">
@@ -467,8 +467,8 @@ function renderCard(card: TimedCard): ReactNode {
       return <FivePlayers key={card.id} card={card} />;
     case 'adapters':
       return <Adapters key={card.id} card={card} />;
-    case 'busiest-day':
-      return <BusiestDay key={card.id} card={card} />;
+    case 'languages':
+      return <Languages key={card.id} card={card} />;
     case 'tests':
       return <Tests key={card.id} card={card} />;
     case 'commits':

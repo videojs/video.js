@@ -262,8 +262,8 @@
   text-transform: uppercase;
 }
 
-/* Busiest day */
-.wrapped-card--busiest-day {
+/* Languages */
+.wrapped-card--languages {
   background: var(--wrapped-yellow);
 }
 
@@ -285,16 +285,16 @@
   white-space: nowrap;
 }
 
-.wrapped-card--busiest-day {
+.wrapped-card--languages {
   justify-content: flex-start;
   padding-top: 250px;
 }
 
-.wrapped-card--busiest-day .wrapped-title {
+.wrapped-card--languages .wrapped-title {
   font-size: 150px;
 }
 
-.wrapped-card--busiest-day .wrapped-body {
+.wrapped-card--languages .wrapped-body {
   font-size: 64px;
 }
 

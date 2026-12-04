@@ -27,7 +27,7 @@ Press play.
 
 ## Who showed up?
 
-You did. jsDelivr served Video.js 10 10.6 billion times this year. (Billion. With a b.) Its npm packages were downloaded another 4.9 million times.
+jsDelivr served Video.js 10 10.6 billion times this year. (Billion. With a b!) Its npm packages were downloaded another 4.9 million times.
 
 In March, Heff's [Show HN](https://news.ycombinator.com/item?id=47506713) pulled 648 points and 137 comments, and the next day was our biggest day for new GitHub stars all year. In October the repo passed 40,000.
 
@@ -39,33 +39,31 @@ And somewhere in there, [we got a documentary](/blog/videojs-documentary). Thank
 
 ## What did we build?
 
-In January, Video.js 10 was a preview in a separate repo and a promise: GA in mid-2026.
+In January, Video.js 10 was a preview and a promise: GA in mid-2026.
 
-It was never just one player. As the [GA post](/blog/videojs-10) put it, v10 is "a ground-up rebuild, not just of one player, but of five": Video.js, [Plyr](https://plyr.io), [Vidstack](https://www.vidstack.io), [Media Chrome](https://www.media-chrome.org), and Mux Player. The people behind them built it together, and Plyr, Vidstack, and Media Chrome now point their users here.
+As the [GA post](/blog/videojs-10) put it, v10 is "a ground-up rebuild, not just of one player, but of five": Video.js, [Plyr](https://plyr.io), [Vidstack](https://www.vidstack.io), [Media Chrome](https://www.media-chrome.org), and Mux Player. [The engineers behind them built it together](https://www.mux.com/blog/five-players-one-future-how-we-re-building-video-js-v10): "not merging codebases, but rebuilding from scratch with everything we've collectively learned."
 
-On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Our beta retro summed it up: "Built an entire library from ground up with docs and new site in two months - an incredible accomplishment." Then came 32 more betas. Thirty-two! If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you. A lot of v10 is shaped like your feedback.
+On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Then came 32 more betas. If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you.
 
-We kept adding things. Eighteen media adapters' worth of things, from YouTube to Twitch to TikTok to HyperFrames. A player that speaks 54 languages. Live, DRM, and the dreaded Google Cast. Our busiest day of the year was September 16: 65 commits, 48 of which retranslated the player one language at a time. **TK: one line on why that day happened, or cut.**
+We kept adding things. Eighteen media adapters' worth of things, from YouTube to Twitch to TikTok to HyperFrames. Live, DRM, and the dreaded Google Cast. A player that speaks 54 languages, which made September 16 our busiest day of the year: 48 of its 65 commits retranslated the player one language at a time.
 
 We also wrote about 9,230 tests. In the streaming engine, there's more test code than code. And if you printed our docs, changelogs, design notes, and agent skills, you'd have a 900-page book. Please don't print them.
 
 The release candidate landed on September 9. We'd promised GA in mid-2026, and as the [RC post](/blog/videojs-v10-release-candidate) put it, if you _really squint…_ September is still closer to the middle of the year than the end.
 
-On October 1, [Video.js 10 went GA](/blog/videojs-10). Then we kept going: 10.1 through 10.7.1 shipped by December 1. That's eight releases in eight weeks. Along the way, [one PR](https://github.com/videojs/video.js/pull/9243) with 1,744 commits brought v10 home to videojs/video.js.
+On October 1, [Video.js 10 went GA](/blog/videojs-10). Then we kept going: 10.1 through 10.7.1 shipped by December 1. That's eight releases in eight weeks. Along the way, [one PR](https://github.com/videojs/video.js/pull/9243) with 1,744 commits brought v10 home to [videojs/video.js](https://github.com/videojs/video.js).
 
 ## How did we build it?
 
-This year, 36 people merged 1,603 pull requests, about one every five hours: Rahim, Sam, Wes, Christian, Heff, Santi, and a long tail of folks who fixed a thing and moved on. **TK: anyone missing?** Since October, most PRs merged within a day.
+This year, 36 people merged 1,603 pull requests, about one every five hours: Rahim, Sam, Wes, Christian, Heff, Santi, and a long tail of folks who fixed a thing and moved on. Since October, most PRs merged within a day.
 
 We added a million lines, which is twice what Video.js 1 through 8 added in sixteen years. We deleted half a million of them too, which is about how rewrites go.
 
-We talked about it a lot. Our project channel saw 17,337 messages this year. The loudest day was March 9, the eve of beta, with 562.
+We talked about it a lot. Our project channel saw 17,337 messages this year. Our loudest day was March 9, the eve of beta, with 562.
 
-We also met about it: about 8,000 minutes across 129 meetings. Our 55-minute meetings averaged 76 minutes. In September a new block showed up on the calendar right after the Monday kickoff: "[Hold for overflow]."
+We also met about it: about 8,000 minutes across 129 meetings. Our 55-minute meetings averaged 76 minutes, and the longest ran 124. In September a new block showed up on the calendar right after the Monday kickoff: "[Hold for overflow]."
 
-And one collaborator doesn't have a GitHub avatar. About one in four commits this year had Claude listed as a co-author, and one in three since October. In September I had Fable, one of the Claude models, orchestrate "a lil swarm." It opened 49 PRs. **TK: your one-liner.**
-
-**TK: one line on what building it felt like.**
+And one collaborator doesn't have a GitHub avatar. About one in four commits this year had Claude listed as a co-author, and one in three since October. In September I had Fable, one of the Claude models, orchestrate "a lil swarm." It opened 49 PRs.
 
 ## What's next?
 
@@ -75,6 +73,6 @@ In 2027… **TK**
 
 ## About that player
 
-About that player. It's not a video file. It's a [HyperFrames](https://github.com/heygen-com/hyperframes) composition: plain HTML with some timing attributes, played by `@videojs/hyperframes-video` (new in 10.6). The chapters on the time slider are an app text track. The play button, scrubbing, and fullscreen are all just Video.js. Which felt like the right way to wrap a year of building a player.
+About that player. It's not a video file. It's a [HyperFrames](https://github.com/heygen-com/hyperframes) composition: plain HTML with some timing attributes, played by `@videojs/hyperframes-video` ([new in 10.6](/changelog/10.6.0#play-hyperframes-compositions)). The chapters on the time slider are an app text track. The play button, scrubbing, and fullscreen are all just Video.js. Which felt like the right way to wrap a year of building a player.
 
 Thanks for listening. See you in 2027.
