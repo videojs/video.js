@@ -291,7 +291,7 @@ These options need a migration decision. Each row links to the relevant guidance
 | `spatialNavigation` | no equivalent; see [Known gaps](#known-gaps) |
 | `inactivityTimeout` | delay not configurable yet ([#1728](https://github.com/videojs/v10/issues/1728)); `inactivityTimeout: 0` maps to `visibility="always"` on the controls component |
 | `errorDisplay`, `notSupportedMessage` | the skins include an error dialog |
-| `ModalDialog` | compose a <DocsLink slug="reference/components/dialog">dialog</DocsLink>; when the dialog opens or closes, your application handles any playback changes |
+| `ModalDialog` | compose a <DocsLink slug="reference/components/dialog">dialog</DocsLink>; a player inside it can exist only while the dialog is open, so playback stops when the dialog closes |
 
 ## Techs become media components
 

@@ -9,8 +9,9 @@ import { type DialogContextValue, type DialogPopupContent, dialogContext } from 
 /**
  * Semantic popup that owns focus management and dialog transition completion.
  *
- * A direct `<template>` child holds contents that exist only while the dialog is open. They are cloned in after the
- * template before `open-change` fires, or as soon as the popup connects when the dialog starts open, and removed after
+ * In `media-dialog` and `media-alert-dialog`, a direct `<template>` child holds contents that exist only while the
+ * dialog is open; `media-error-dialog` leaves it unrendered. The contents are cloned in after the template before
+ * `open-change` fires, or as soon as the popup connects when the dialog starts open, and removed after
  * `open-change-complete` reports the close. Media inside starts fresh on each open and stops once the dialog closes.
  * Reopening during the close transition keeps the current contents.
  */

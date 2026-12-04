@@ -183,8 +183,12 @@ export class DialogElementBase extends UIElement {
   #setPopupContent(content: DialogPopupContent | null): void {
     this.#popupContent = content;
 
-    // The popup registers after the dialog's first update, so it misses an open from `open` or `default-open`.
-    if (content && this.#dialog?.input.current.active) content.render();
+    if (!content) return;
+
+    // The popup registers after the dialog's first update, so it misses an open from `open` or `default-open`. It also
+    // registers again after a move, which drops a closing transition without `open-change-complete`.
+    if (this.#dialog?.input.current.active) content.render();
+    else if (!this.open) content.release();
   }
 
   #syncTrigger(triggerElement: HTMLElement | null): void {

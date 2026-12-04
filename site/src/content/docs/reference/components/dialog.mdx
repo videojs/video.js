@@ -98,7 +98,7 @@ Use <DocsLink slug="reference/components/alert-dialog">`<media-alert-dialog>`</D
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-Content placed directly in `media-dialog-popup` stays in the page while the dialog is closed. The popup is only hidden, so media inside it keeps playing until your application pauses it.
+Content placed directly in `media-dialog-popup` stays in the page while the dialog is closed. Styles such as `:not([data-open]) { display: none }` only hide it, so media inside keeps playing until your application pauses it.
 
 To render content only while the dialog is open, wrap it in a `<template>` that is a direct child of the popup:
 
@@ -116,7 +116,7 @@ To render content only while the dialog is open, wrap it in a `<template>` that 
 </media-dialog-popup>
 ```
 
-When the dialog opens, the popup clones the template's content in its place before `open-change` fires, so listeners and initial focus can reach it. A dialog that starts open renders the content as soon as the popup connects, which can be after its first `open-change`. The content is removed after `open-change-complete` reports the close, which stops playback and releases the player. Reopening during the closing transition keeps the current content. Add `autoplay` with `muted` to start playback on open, since browsers can block autoplay with sound.
+When the dialog opens, the popup inserts a clone of the template's content after the template, before `open-change` fires, so listeners and initial focus can reach it. A dialog that starts open renders the content once the popup connects, after its first `open-change`. The content is removed after `open-change-complete` reports the close, which stops playback and releases the player. Reopening during the closing transition keeps the current content. Add `autoplay` with `muted` to start playback on open, since browsers can block autoplay with sound.
 
 Each open creates a new player, so playback starts from the beginning. To resume where the viewer left off, keep the player outside a template and call `play()` and `pause()` from `open-change`. Handle the promise returned by `play()`, since browsers can reject it.
 </FrameworkCase>

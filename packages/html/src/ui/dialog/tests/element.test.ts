@@ -364,6 +364,27 @@ describe('DialogPopupElement', () => {
     expect(rendered('media')[0]).toBe(media);
   });
 
+  it('removes the contents when the dialog moves during the close transition', async () => {
+    const { dialog, rendered } = await renderWithTemplate({ open: true });
+    const media = rendered('media')[0];
+    const host = document.createElement('div');
+
+    document.body.append(host);
+    dialog.open = false;
+    await dialog.updateComplete;
+
+    expect(dialog.hasAttribute('data-ending-style')).toBe(true);
+
+    host.append(dialog);
+    await vi.waitFor(() => expect(rendered('media')).toHaveLength(0));
+
+    dialog.open = true;
+    await dialog.updateComplete;
+
+    expect(rendered('media')).toHaveLength(1);
+    expect(rendered('media')[0]).not.toBe(media);
+  });
+
   it('renders fresh contents on each open', async () => {
     const { dialog, rendered } = await renderWithTemplate({ open: true });
     const firstMedia = rendered('media')[0];
