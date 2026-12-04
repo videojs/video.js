@@ -160,11 +160,11 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.detach();
   }
 
-  get MuxDataSdk() {
+  get MuxDataSdk(): MuxDataSdk | undefined {
     return this.#MuxDataSdk;
   }
 
-  set MuxDataSdk(value) {
+  set MuxDataSdk(value: MuxDataSdk | undefined) {
     if (this.#MuxDataSdk === value) return;
 
     this.#MuxDataSdk = value;
