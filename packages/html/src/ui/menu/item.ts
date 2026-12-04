@@ -1,4 +1,4 @@
-import { applyElementProps, completeMenuItemSelection } from '@videojs/core/dom';
+import { applyElementProps, completeMenuItemSelection, followMenuItemLink, getMenuItemLink } from '@videojs/core/dom';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
 
@@ -7,7 +7,8 @@ import { type MenuContextValue, menuContext } from './context';
 
 /**
  * Menu action; the element itself takes `role="menuitem"`. Activation fires a cancelable `select` event and then closes
- * the menu, unless `commandfor` names a nested `<media-menu-content>` page to open instead.
+ * the menu, unless `commandfor` names a nested `<media-menu-content>` page to open instead. An `<a href>` placed as the
+ * item's immediate child is followed when the item is selected.
  */
 export class MenuItemElement extends UIElement {
   static readonly tagName = 'media-menu-item';
@@ -56,24 +57,34 @@ export class MenuItemElement extends UIElement {
         {
           onClick: (event: MouseEvent) => {
             const currentCtx = this.#ctx.value;
-            if (!currentCtx || this.#isDisabled()) return;
+
+            // Also keeps a wrapped link from navigating while the item is disabled.
+            if (!currentCtx || this.#isDisabled()) {
+              event.preventDefault();
+              return;
+            }
 
             const target = this.commandfor;
 
             if (target) {
               this.#openSubmenu(target);
-            } else {
-              const select = new CustomEvent('select', { bubbles: true, cancelable: true });
-
-              if (!this.dispatchEvent(select)) {
-                event.preventDefault();
-                return;
-              }
-
-              completeMenuItemSelection(currentCtx.menu);
+              event.preventDefault();
+              return;
             }
 
-            event.preventDefault();
+            const select = new CustomEvent('select', { bubbles: true, cancelable: true });
+
+            if (!this.dispatchEvent(select)) {
+              event.preventDefault();
+              return;
+            }
+
+            const link = getMenuItemLink(this);
+
+            if (link) followMenuItemLink(link, event);
+            else event.preventDefault();
+
+            completeMenuItemSelection(currentCtx.menu);
           },
           onKeyDown: (event: KeyboardEvent) => {
             const currentCtx = this.#ctx.value;
@@ -94,6 +105,11 @@ export class MenuItemElement extends UIElement {
         { signal: this.#disconnect.signal }
       );
     }
+
+    // The item holds focus while highlighted, so a wrapped link stays out of the tab order.
+    const link = getMenuItemLink(this);
+
+    if (link && link.tabIndex !== -1) link.tabIndex = -1;
 
     const hasSubmenu = Boolean(this.commandfor);
 
