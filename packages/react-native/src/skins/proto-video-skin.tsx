@@ -18,6 +18,7 @@ import { ICON_SIZE } from '../ui/utils/button';
 const SCRIM_INSET = 10;
 const SCRIM_SIZE = ICON_SIZE + SCRIM_INSET * 2;
 
+/** @internal */
 export interface ProtoVideoSkinProps extends ContainerProps {
   children?: ReactNode | undefined;
 }
@@ -26,7 +27,8 @@ export interface ProtoVideoSkinProps extends ContainerProps {
  * Chrome for a video player: a container holding the media surface and the controls as siblings.
  *
  * This skin is just a prototype, and doesn't match any of the skins from the web package. It is intended to be a
- * starting point for building a custom skin, and may be removed in the future. It kind of resembles the 'Minimal' skin
+ * starting point for building a custom skin, and may be removed in the future. It kind of resembles the 'Minimal'
+ * skin.
  *
  * `children` renders first so the media sits beneath the chrome, matching the generated web skin. Overlays that only
  * display state (poster, buffering, error) ignore touches so the controls beneath them stay usable. The error renders
@@ -35,10 +37,12 @@ export interface ProtoVideoSkinProps extends ContainerProps {
  * The controls hide after a moment of playback without touches; a tap on the video toggles them.
  *
  * ```tsx
- * <VideoSkin>
+ * <ProtoVideoSkin>
  *   <Video src="…" />
- * </VideoSkin>;
+ * </ProtoVideoSkin>;
  * ```
+ *
+ * @internal
  */
 export function ProtoVideoSkin({ children, ...props }: ProtoVideoSkinProps): ReactNode {
   return (
