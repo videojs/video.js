@@ -1,0 +1,152 @@
+---
+title: HyperFramesVideo
+frameworkTitle:
+  html: hyperframes-video
+description: Video component that plays HyperFrames compositions, HTML clips animated by a seekable timeline
+stability: unstable
+---
+
+import MediaImports from "@/components/docs/api-reference/MediaImports.astro";
+import MediaReference from "@/components/docs/api-reference/MediaReference.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/hyperframes-video/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/hyperframes-video/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/hyperframes-video/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.ts?raw";
+
+A [HyperFrames](https://github.com/heygen-com/hyperframes) composition is HTML clips timed with `data-start` and `data-duration`, animated by a seekable timeline, usually [GSAP](https://gsap.com/docs/v3/GSAP/Timelines/). `HyperFramesVideo` plays one in an iframe under the HyperFrames runtime and drives it as media, so a <DocsLink slug="guides/skins">player skin</DocsLink>'s controls, time slider, and keyboard shortcuts work against it. A composition has no chrome of its own, so place it inside a skin.
+
+## Import
+
+<MediaImports media="hyperframes-video" package="@videojs/hyperframes-video" react="HyperFramesVideo" />
+
+## Load a composition file
+
+`src` takes the URL of a composition document, the HTML file HyperFrames tooling writes. It's fetched, so a cross-origin file needs CORS. The document plays in an opaque, sandboxed frame that keeps its scripts away from the page, with the runtime injected ahead of them and its relative URLs resolved against `src`. It registers its own timeline on `window.__timelines`, as HyperFrames compositions do.
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<HyperFramesVideo src="/compositions/intro.html" />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<hyperframes-video src="/compositions/intro.html"></hyperframes-video>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+To play a document you already hold as a string, pass it as `html` instead.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+To play a document you already hold as a string, set it as the `source` property's `html`.
+
+```ts
+const media = document.querySelector('hyperframes-video');
+media.source = { html: compositionHtml };
+```
+</FrameworkCase>
+
+## Write a composition inline
+
+An inline composition is markup the page owns. It plays in a same-origin frame, so its timeline is built by the page, from the page's own GSAP: `timeline` receives the composition root once the markup is in the frame, and returns the timeline. Scope selectors to `root` so they only reach this composition. Any object with `duration()`, `seek(time)`, and `pause()` works in place of a GSAP timeline. The runtime pauses it and seeks it to the playhead on every frame, and its `duration()` is the composition's duration.
+
+The markup renders inside the composition frame, so the page's styles don't reach it; carry its styles with it. Its root is 1920×1080 unless the markup declares `data-width` and `data-height`.
+
+<FrameworkCase frameworks={["react"]}>
+Write the composition as children; they render into the composition frame through a portal. A re-render updates the composition in place without restarting playback. A new `compositionId` loads a new composition. `width` and `height` set the root's size when the markup doesn't.
+
+```tsx
+<HyperFramesVideo
+  timeline={(root) =>
+    gsap.timeline().from(root.querySelector('.title'), { y: 80, opacity: 0, duration: 1 }, 0)
+  }
+>
+  <style>{`.title { position: absolute; top: 320px; left: 160px; font-size: 140px; color: #fff; }`}</style>
+  <h1 className="clip title" data-start="0" data-duration="5" data-track-index="1">
+    Hello
+  </h1>
+</HyperFramesVideo>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Write the composition as a `<template>` child, which keeps it inert in the page until the element writes it into the composition frame, and set `timeline` as a property. Edits to the template reload the composition. A `src` attribute or a `source` set by the page takes precedence over the template.
+
+```html
+<hyperframes-video>
+  <template>
+    <style>
+      .title { position: absolute; top: 320px; left: 160px; font-size: 140px; color: #fff; }
+    </style>
+    <h1 class="clip title" data-start="0" data-duration="5" data-track-index="1">Hello</h1>
+  </template>
+</hyperframes-video>
+```
+
+```ts
+const media = document.querySelector('hyperframes-video');
+media.timeline = (root) =>
+  gsap.timeline().from(root.querySelector('.title'), { y: 80, opacity: 0, duration: 1 }, 0);
+```
+
+The `source` property takes inline markup without a template, as an HTML string or a function that mounts it into the root, along with an `id` and the root's `width` and `height`. A source with the same `id` as the one playing is an update to it.
+
+```ts
+media.source = {
+  id: 'intro',
+  content: '<h1 class="clip" data-start="0" data-duration="5" data-track-index="1">Hello</h1>',
+  timeline: (root) => gsap.timeline().from(root.querySelector('h1'), { opacity: 0, duration: 1 }),
+};
+```
+</FrameworkCase>
+
+## Behavior
+
+- The composition stays hidden until the runtime reports its timeline, so clips don't flash. A composition that reports none within 15 seconds fails with `MEDIA_ERR_SRC_NOT_SUPPORTED`.
+- The iframe takes no pointer events; the skin above it handles them.
+- `autoplay`, `muted`, and `loop` reach the composition. `controls` is ignored, and `playsInline`, `preload`, and `poster` are stored without effect.
+- The composition reports no text tracks; it draws its own captions.
+- HyperFrames variables, chapters from the runtime's scenes, and unmuted media playback on mobile aren't supported.
+- The runtime loads from a pinned jsDelivr copy of `@hyperframes/core`, with subresource integrity. Set `runtimeSrc` to load another build, such as a self-hosted copy; it loads without integrity, and applies from the next composition.
+
+## Examples
+
+### Basic Usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<MediaReference media="HyperFramesVideo" />
