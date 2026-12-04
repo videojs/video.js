@@ -84,6 +84,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A counter and a hidden copy of its final value share one cell, so the number is full width from its first frame. */
+.wrapped-count {
+  display: grid;
+  justify-items: start;
+}
+
+.wrapped-count > * {
+  grid-area: 1 / 1;
+}
+
+.wrapped-count-sizer {
+  visibility: hidden;
+}
+
 .wrapped-unit {
   font-family: var(--wrapped-display);
   font-size: 88px;

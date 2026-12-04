@@ -21,9 +21,32 @@ function enter(kind: Entrance, at = 0, dur?: number) {
   return { 'data-enter': kind, 'data-at': at, 'data-dur': dur };
 }
 
-/** Data attributes for a number that counts up `at` seconds into the card. */
-function count(to: number, at = 0, { from = 0, dur = 1.4, decimals = 0 } = {}) {
-  return { 'data-count-to': to, 'data-count-from': from, 'data-at': at, 'data-dur': dur, 'data-decimals': decimals };
+interface CountProps {
+  value: number;
+  /** Seconds into the card when counting starts. */
+  at?: number;
+  from?: number;
+  dur?: number;
+  decimals?: number;
+}
+
+/**
+ * A big number that counts up `at` seconds into the card. A hidden copy of the final value holds its width, so the copy
+ * around it doesn't reflow as digits are added.
+ */
+function Count({ value, at = 0, from = 0, dur = 1.4, decimals = 0 }: CountProps) {
+  const final = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+  return (
+    <p className="wrapped-huge wrapped-count">
+      <span className="wrapped-count-sizer" aria-hidden="true">
+        {final}
+      </span>
+      <span data-count-to={value} data-count-from={from} data-at={at} data-dur={dur} data-decimals={decimals}>
+        {final}
+      </span>
+    </p>
+  );
 }
 
 function Clip({ card, row = false, children }: { card: TimedCard; row?: boolean; children: ReactNode }) {
@@ -87,9 +110,7 @@ function Commits({ card }: { card: Card<'commits'> }) {
         {card.eyebrow}
       </p>
       <div className="wrapped-head">
-        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.8 })}>
-          {card.value.toLocaleString('en-US')}
-        </p>
+        <Count value={card.value} at={0.2} dur={1.8} />
         <p className="wrapped-unit" {...enter('rise', 0.4)}>
           {card.unit}
         </p>
@@ -157,9 +178,7 @@ function Stat({ card }: { card: Card<'pace' | 'channel' | 'meetings'> }) {
         {card.eyebrow}
       </p>
       <div className="wrapped-head">
-        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.8 })}>
-          {card.value.toLocaleString('en-US')}
-        </p>
+        <Count value={card.value} at={0.2} dur={1.8} />
         <p className="wrapped-unit" {...enter('rise', 0.5)}>
           {card.unit}
         </p>
@@ -208,9 +227,7 @@ function Tests({ card }: { card: Card<'tests'> }) {
         {card.eyebrow}
       </p>
       <div className="wrapped-head">
-        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.6 })}>
-          {card.value.toLocaleString('en-US')}
-        </p>
+        <Count value={card.value} at={0.2} dur={1.6} />
         <p className="wrapped-unit" {...enter('rise', 0.5)}>
           {card.unit}
         </p>
@@ -233,9 +250,7 @@ function Adapters({ card }: { card: Card<'adapters'> }) {
         {card.eyebrow}
       </p>
       <div className="wrapped-head">
-        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1 })}>
-          {card.value}
-        </p>
+        <Count value={card.value} at={0.2} dur={1} />
         <p className="wrapped-unit" {...enter('rise', 0.4)}>
           {card.unit}
         </p>
@@ -303,9 +318,7 @@ function HackerNews({ card }: { card: Card<'hacker-news'> }) {
       <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
         {card.eyebrow}
       </p>
-      <p className="wrapped-huge" {...count(card.value, 0.3, { dur: 1.6 })}>
-        {card.value}
-      </p>
+      <Count value={card.value} at={0.3} dur={1.6} />
       <p className="wrapped-unit" {...enter('rise', 0.6)}>
         {card.unit}
       </p>
@@ -342,9 +355,7 @@ function Stars({ card }: { card: Card<'stars'> }) {
       <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
         {card.eyebrow}
       </p>
-      <p className="wrapped-huge" {...count(card.value, 0.2, { from: card.from, dur: 2 })}>
-        {card.value.toLocaleString('en-US')}
-      </p>
+      <Count value={card.value} at={0.2} from={card.from} dur={2} />
       <p className="wrapped-unit" {...enter('rise', 0.5)}>
         {card.unit}
       </p>
@@ -361,9 +372,7 @@ function Downloads({ card }: { card: Card<'downloads'> }) {
       <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
         {card.eyebrow}
       </p>
-      <p className="wrapped-huge" {...count(card.value, 0.3, { dur: 1.6, decimals: 1 })}>
-        {card.value}
-      </p>
+      <Count value={card.value} at={0.3} dur={1.6} decimals={1} />
       <p className="wrapped-unit" {...enter('rise', 0.6)}>
         {card.unit}
       </p>
