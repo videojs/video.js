@@ -997,33 +997,8 @@ http://example.com/video-seg1.m4s
     engine.destroy();
   });
 
-  it('resolves presentation and tracks but not MediaSource without mediaElement', async () => {
-    const mockFetch = vi.fn().mockImplementation((input: RequestInfo | URL) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
-
-      if (url.includes('playlist.m3u8')) {
-        return Promise.resolve(
-          new Response(`#EXTM3U
-#EXT-X-VERSION:7
-#EXT-X-STREAM-INF:BANDWIDTH=1000000,CODECS="avc1.42E01E",RESOLUTION=640x360
-http://example.com/video-360p.m3u8`)
-        );
-      }
-
-      if (url.includes('video-360p.m3u8')) {
-        return Promise.resolve(
-          new Response(`#EXTM3U
-#EXT-X-VERSION:7
-#EXT-X-TARGETDURATION:10
-#EXT-X-MAP:URI="http://example.com/init-video.mp4"
-#EXTINF:10.0,
-http://example.com/video-seg1.m4s
-#EXT-X-ENDLIST`)
-        );
-      }
-
-      return unmockedFetchFallback(url);
-    });
+  it('fetches nothing and sets up no MediaSource without mediaElement', async () => {
+    const mockFetch = vi.fn();
 
     globalThis.fetch = mockFetch;
 
@@ -1033,29 +1008,13 @@ http://example.com/video-seg1.m4s
     engine.state.presentation.set({ url: 'http://example.com/playlist.m3u8' });
     engine.state.preload.set('auto');
 
-    // Wait for presentation and track resolution
-    await vi.waitFor(
-      () => {
-        const state = snapshot(engine.state);
-
-        expect(state.presentation?.selectionSets).toBeDefined();
-        expect(state.selectedVideoTrackId).toBeDefined();
-
-        // Track should be resolved
-        const videoTrack = state.presentation?.selectionSets
-          ?.find((s: any) => s.type === 'video')
-          ?.switchingSets?.[0]?.tracks?.find((t: any) => t.id === state.selectedVideoTrackId);
-
-        expect(videoTrack?.segments).toBeDefined();
-      },
-      { timeout: 2000 }
-    );
-
-    // Give time for MediaSource setup (which shouldn't happen)
+    // Give time for resolution and MediaSource setup (neither should happen)
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     const owners = snapshot(engine.context);
 
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(engine.state.presentation.get()).toEqual({ url: 'http://example.com/playlist.m3u8' });
     // Should NOT create MediaSource or SourceBuffers without mediaElement
     expect(owners.mediaElement).toBeUndefined();
     expect(owners.mediaSource).toBeUndefined();

@@ -410,12 +410,16 @@ describe('HlsAudioAdapterCore', () => {
     it('is null by default, leaving requests at the platform default', async () => {
       const media = new HlsAudioAdapterCore();
 
+      media.attach(document.createElement('audio'));
+
       expect(media.crossOrigin).toBeNull();
       expect(await manifestCredentials(media)).toBe('same-origin');
     });
 
     it('sends credentials for use-credentials, and follows a later change on the same engine', async () => {
       const media = new HlsAudioAdapterCore();
+
+      media.attach(document.createElement('audio'));
 
       media.crossOrigin = 'use-credentials';
       expect(media.crossOrigin).toBe('use-credentials');
