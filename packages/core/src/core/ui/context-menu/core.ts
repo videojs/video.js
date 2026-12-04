@@ -1,17 +1,12 @@
 import type { MenuProps, MenuState } from '../menu/core';
 import { MenuCore } from '../menu/core';
 
-/** @internal */
 export interface ContextMenuProps extends Omit<MenuProps, 'side' | 'align' | 'boundary'> {
   /** Leave the browser's own context menu in place instead of opening this one. */
   disabled?: boolean | undefined;
 }
 
-/**
- * Context menu state. It matches menu state, but `side` and `align` are always `undefined`.
- *
- * @internal
- */
+/** Context menu state. It matches menu state, but `side` and `align` are always `undefined`. */
 export type ContextMenuState = MenuState;
 
 /**

@@ -25,7 +25,7 @@ import basicUsageHtmlTs from "@/components/docs/demos/menu/html/css/BasicUsage.t
 
 ## Import
 
-<ComponentImports component="Menu" html={["menu", "menu-content", "menu-item", "menu-group", "menu-group-label", "menu-separator", "menu-radio-group", "menu-radio-item", "menu-checkbox-item", "menu-item-indicator"]} />
+<ComponentImports component="Menu" html={["menu", "menu-content", "menu-item", "menu-group", "menu-group-label", "menu-separator", "menu-radio-group", "menu-radio-item", "menu-checkbox-item", "menu-action-item", "menu-item-indicator"]} />
 
 ## Anatomy
 
@@ -67,6 +67,10 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
         </Menu.Group>
         <Menu.Separator />
         <Menu.Item />
+        <Menu.ActionItem action="toggleLoop" />
+        <Menu.Item>
+          <a href="https://videojs.org" />
+        </Menu.Item>
       </Menu.Content>
     </Menu.Popup>
   </Menu.Root>
@@ -93,6 +97,10 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
       </media-menu-group>
       <media-menu-separator></media-menu-separator>
       <media-menu-item></media-menu-item>
+      <media-menu-action-item action="toggleLoop"></media-menu-action-item>
+      <media-menu-item>
+        <a href="https://videojs.org"></a>
+      </media-menu-item>
     </media-menu-content>
 
     <!-- Sibling Content opened by the parent item -->
@@ -122,6 +130,37 @@ Create a submenu by nesting another `Menu.Root` in the parent `Menu.Content`; it
 <FrameworkCase frameworks={["html"]}>
 To create a submenu, add another `<media-menu-content>` as a sibling, give it an `id`, and point the parent `<media-menu-item>` at it with `commandfor`.
 </FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+To make an item a link, pass an `<a href>` as the immediate child of `Menu.Item`. Selecting the item by pointer or keyboard follows the link with its `target` and `rel`, then closes the menu. The link keeps browser behavior such as opening in a new tab, and stays out of the tab order so focus remains on the item.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+To make an item a link, place an `<a href>` as the immediate child of `<media-menu-item>`. Selecting the item by pointer or keyboard follows the link with its `target` and `rel`, then closes the menu; cancel the item's `select` event to keep it from navigating. The link keeps browser behavior such as opening in a new tab, and stays out of the tab order so focus remains on the item.
+</FrameworkCase>
+
+### Action items
+
+<FrameworkCase frameworks={["react"]}>
+`Menu.ActionItem` runs a player action and reflects the state it toggles. It's a separate part so menus that don't use it don't ship the player action code.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+`<media-menu-action-item>` runs a player action and reflects the state it toggles. It's a separate element, imported from `@videojs/html/ui/menu-action-item`, so menus that don't use it don't ship the player action code.
+</FrameworkCase>
+
+| `action` | Runs | Active while |
+|----------|------|--------------|
+| `togglePaused` | Play or pause | Playing, or waiting to autoplay |
+| `toggleMuted` | Mute or unmute | Muted, or volume is 0 |
+| `toggleLoop` | Turn looping on or off | Looping |
+| `toggleSubtitles` | Show or hide captions and subtitles | Captions or subtitles are showing |
+| `togglePictureInPicture` | Enter or exit picture-in-picture | In picture-in-picture |
+| `toggleFullscreen` | Enter or exit fullscreen | Fullscreen |
+
+`togglePaused` is a command: it closes the menu when selected, with `role="menuitem"`. Every other action is a checkbox item with `role="menuitemcheckbox"` and `aria-checked`, and stays open so the new state shows.
+
+An item's `data-availability` is `unavailable` or `unsupported` when the player can't run its action, for example `toggleSubtitles` with no caption or subtitle tracks, or `togglePictureInPicture` where the browser doesn't support it. The item sets `aria-disabled="true"`, and keyboard navigation skips it; hide it with CSS. Action items also receive `data-action`, `data-active`, and `data-disabled`.
 
 Media option groups share their option state with the enclosing menu: the selected value, and whether the options are disabled, hidden, or available. The menu's trigger inherits the disabled and hidden state and exposes `data-availability`, and the menu closes if its options disappear while open. See <DocsLink slug="reference/components/playback-rate-radio-group">PlaybackRateRadioGroup</DocsLink>, <DocsLink slug="reference/components/quality-radio-group">QualityRadioGroup</DocsLink>, <DocsLink slug="reference/components/audio-track-radio-group">AudioTrackRadioGroup</DocsLink>, and <DocsLink slug="reference/components/captions-radio-group">CaptionsRadioGroup</DocsLink>.
 

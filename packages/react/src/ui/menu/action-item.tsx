@@ -19,14 +19,11 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useMenuContext } from './context';
 
-/** @internal */
 export interface MenuActionItemProps extends UIComponentProps<'div', MenuActionItemState>, CoreMenuActionItemProps {}
 
 /**
  * Menu item that runs a player action, such as `toggleMuted`, and reflects its state. Play/pause renders
  * `role="menuitem"`; every other action renders `role="menuitemcheckbox"` and leaves the menu open when activated.
- *
- * @internal
  */
 export const MenuActionItem = forwardRef<HTMLDivElement, MenuActionItemProps>(function MenuActionItem(
   { render, className, style, action, disabled = false, onClick, ...elementProps },
@@ -86,7 +83,6 @@ export const MenuActionItem = forwardRef<HTMLDivElement, MenuActionItemProps>(fu
   );
 });
 
-/** @internal */
 export namespace MenuActionItem {
   export type Props = MenuActionItemProps;
   export type State = MenuActionItemState;
