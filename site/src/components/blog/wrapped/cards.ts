@@ -198,7 +198,7 @@ export const WRAPPED_CARDS = [
     eyebrow: 'We met for about',
     value: 8000,
     unit: 'minutes',
-    body: '129 meetings. The 55-minute ones averaged 76.',
+    body: '129 meetings. The 55\u2011minute ones averaged 76.',
   },
 
   {

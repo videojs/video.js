@@ -330,12 +330,12 @@ function HackerNews({ card }: { card: Card<'hacker-news'> }) {
 }
 
 const STAR_POSITIONS = [
-  [1500, 140],
-  [1700, 380],
-  [1400, 690],
-  [1660, 780],
-  [1180, 860],
-  [1200, 220],
+  [1560, 130],
+  [1800, 300],
+  [1800, 560],
+  [1660, 820],
+  [1380, 880],
+  [1180, 820],
 ] as const;
 
 function Stars({ card }: { card: Card<'stars'> }) {

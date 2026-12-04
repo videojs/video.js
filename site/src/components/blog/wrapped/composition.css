@@ -62,10 +62,12 @@
 }
 
 .wrapped-eyebrow {
-  font-size: 56px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--wrapped-display);
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.15;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .wrapped-title {
@@ -73,7 +75,9 @@
   font-size: 168px;
   font-weight: 700;
   line-height: 0.95;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .wrapped-huge {
@@ -81,6 +85,7 @@
   font-size: 380px;
   font-weight: 700;
   line-height: 0.85;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -103,6 +108,7 @@
   font-size: 88px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -111,12 +117,14 @@
   font-size: 72px;
   font-weight: 500;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .wrapped-note {
   font-size: 56px;
   font-weight: 500;
   line-height: 1.2;
+  text-wrap: pretty;
 }
 
 .wrapped-shape {
@@ -151,8 +159,8 @@
 .wrapped-intro-ring {
   width: 900px;
   height: 900px;
-  right: -360px;
-  top: -380px;
+  right: -440px;
+  top: -460px;
   border: 120px solid var(--wrapped-orange);
 }
 
@@ -202,11 +210,12 @@
 .wrapped-steps li:last-child {
   margin-top: 12px;
   font-size: 56px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--wrapped-manila);
   background: var(--wrapped-black);
-  padding: 12px 28px;
+  padding: 12px 36px;
+  border-radius: 999px;
   align-self: flex-start;
 }
 
@@ -261,7 +270,7 @@
 
 .wrapped-bar-label {
   margin-top: 12px;
-  font-size: 40px;
+  font-size: 48px;
   font-weight: 600;
 }
 
@@ -269,22 +278,22 @@
   position: absolute;
   top: -64px;
   font-family: var(--wrapped-display);
-  font-size: 40px;
+  font-size: 48px;
   font-weight: 700;
   white-space: nowrap;
-  color: var(--wrapped-orange);
+  color: var(--wrapped-black);
   text-transform: uppercase;
 }
 
 /* Languages */
 .wrapped-card--languages {
   justify-content: flex-start;
-  padding-top: 250px;
+  padding-top: 300px;
   background: var(--wrapped-yellow);
 }
 
 .wrapped-greetings {
-  top: 40px;
+  top: 96px;
   left: 160px;
   right: 160px;
   display: flex;
@@ -296,8 +305,8 @@
 .wrapped-greeting {
   font-size: 60px;
   font-weight: 600;
-  color: var(--wrapped-black);
-  opacity: 0.3;
+  /* Not opacity: the entrance animation fills to opacity 1. */
+  color: rgb(30 29 29 / 0.3);
   white-space: nowrap;
 }
 
@@ -333,7 +342,7 @@
   padding: 8px 28px;
   border: 4px solid var(--wrapped-manila);
   border-radius: 999px;
-  font-size: 42px;
+  font-size: 46px;
   font-weight: 600;
 }
 
@@ -345,7 +354,7 @@
 
 .wrapped-chip-note {
   align-self: center;
-  font-size: 42px;
+  font-size: 46px;
   font-style: italic;
   color: var(--wrapped-orange);
 }
@@ -354,7 +363,7 @@
 .wrapped-card--collaborator {
   background: var(--wrapped-soot);
   color: var(--wrapped-manila);
-  gap: 100px;
+  gap: 80px;
 }
 
 .wrapped-collab-copy {
@@ -365,20 +374,20 @@
 }
 
 .wrapped-card--collaborator .wrapped-title {
-  font-size: 180px;
+  font-size: 150px;
   color: var(--wrapped-orange);
 }
 
 .wrapped-dots {
   display: grid;
-  grid-template-columns: repeat(10, 56px);
-  gap: 20px;
+  grid-template-columns: repeat(10, 44px);
+  gap: 16px;
   flex: none;
 }
 
 .wrapped-dot {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgb(243 231 210 / 0.2);
 }
@@ -447,6 +456,7 @@
   white-space: nowrap;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--wrapped-magenta-dark);
   text-transform: uppercase;
 }
@@ -470,6 +480,7 @@
   font-size: 96px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -479,7 +490,7 @@
 
 /* Documentary */
 .wrapped-card--documentary {
-  background: #000;
+  background: var(--wrapped-black);
   color: var(--wrapped-manila);
   align-items: center;
   text-align: center;
@@ -527,17 +538,19 @@
 .wrapped-summary-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 32px;
+  gap: 8px;
+  padding: 24px 36px 28px;
+  border-radius: 24px;
+  corner-shape: squircle;
   background: var(--wrapped-black);
   color: var(--wrapped-manila);
 }
 
 .wrapped-summary-label {
-  font-size: 36px;
-  font-weight: 600;
+  font-family: var(--wrapped-display);
+  font-size: 32px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--wrapped-gold);
 }
 
@@ -545,6 +558,7 @@
   font-family: var(--wrapped-display);
   font-size: 68px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .wrapped-signoff {
@@ -553,6 +567,7 @@
   font-size: 72px;
   line-height: 1.05;
   font-weight: 700;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -572,7 +587,7 @@
 }
 
 .wrapped-card--channel .wrapped-eyebrow {
-  color: var(--wrapped-yellow);
+  color: var(--wrapped-manila);
 }
 
 /* Meetings */
@@ -630,7 +645,6 @@
 /* Tests */
 .wrapped-card--tests {
   background: var(--wrapped-manila);
-  justify-content: flex-start;
   gap: 24px;
 }
 
