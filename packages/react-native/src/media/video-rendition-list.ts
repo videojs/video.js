@@ -1,9 +1,7 @@
 import type { VideoRenditionLike, VideoRenditionListLike } from '@videojs/media';
 
-import { NativeEventTarget } from './native-event-target';
+import { Event, EventTarget } from './event-target';
 import type { PlayerVideoRendition } from './NativeEngineStore';
-
-type ListEvent = 'addrendition' | 'removerendition' | 'change' | 'activechange';
 
 /** One rendition as the list last read it from native. Setting `selected` selects it, or returns to automatic. */
 class NativeVideoRendition implements VideoRenditionLike {
@@ -42,15 +40,16 @@ class NativeVideoRendition implements VideoRenditionLike {
 }
 
 /**
- * The react-native player's `videoRenditions`: a DOM-free `VideoRenditionListLike` over the native rendition snapshot.
+ * The react-native player's `videoRenditions`: a `VideoRenditionListLike` over the native rendition snapshot, built on
+ * React Native's `EventTarget` polyfill.
  *
- * `@videojs/media`'s `VideoRenditionList` builds on the DOM's `EventTarget` and an `HTMLMediaElement`, neither of which
- * exists here. This one holds the renditions native last reported, re-read by `ReactNativeMedia` when native announces
- * a change and after a selection, so the indices stay stable between those points while a reader iterates.
+ * `@videojs/media`'s `VideoRenditionList` builds on an `HTMLMediaElement`, which doesn't exist here. This one holds the
+ * renditions native last reported, re-read by `ReactNativeMedia` when native announces a change and after a selection,
+ * so the indices stay stable between those points while a reader iterates.
  *
  * @internal
  */
-export class NativeVideoRenditionList extends NativeEventTarget<ListEvent> implements VideoRenditionListLike {
+export class NativeVideoRenditionList extends EventTarget implements VideoRenditionListLike {
   [index: number]: VideoRenditionLike;
 
   #renditions: NativeVideoRendition[] = [];
@@ -90,7 +89,7 @@ export class NativeVideoRenditionList extends NativeEventTarget<ListEvent> imple
 
     this.#select(index);
     this.refresh();
-    this.notify('change');
+    this.dispatchEvent(new Event('change'));
   }
 
   /** Re-reads the native snapshot, replacing the renditions and their indices. */
@@ -108,6 +107,6 @@ export class NativeVideoRenditionList extends NativeEventTarget<ListEvent> imple
   /** Re-reads the snapshot, then announces what native reported changed. */
   sync(type: 'change' | 'activechange'): void {
     this.refresh();
-    this.notify(type);
+    this.dispatchEvent(new Event(type));
   }
 }
