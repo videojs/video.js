@@ -22,6 +22,7 @@ jobs:
       player: ${{ steps.filter.outputs.player }}
       skins: ${{ steps.filter.outputs.skins }}
       skin_projects: ${{ steps.filter.outputs.skin_projects }}
+      videojs: ${{ steps.filter.outputs.videojs }}
     steps:
       - name: Detect e2e-relevant changes
         id: filter
@@ -32,7 +33,7 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: |
           if [ "$HEAD_REF" = 'release-please--branches--main' ]; then
-            printf 'player=false\nskins=false\nskin_projects=false\n' >> "$GITHUB_OUTPUT"
+            printf 'player=false\nskins=false\nskin_projects=false\nvideojs=false\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(gh api "repos/$GH_REPO/pulls/$NUMBER/files" --paginate --jq '.[].filename')
@@ -44,6 +45,8 @@ jobs:
           flag skins '^(apps/e2e/(shared|suites/skin-parity)/|apps/sandbox/|packages/(skins|vjsc|html|react)/|\.github/workflows/e2e\.yml$|pnpm-lock\.yaml$)'
           # `skin create` projects meet the CLI and its templates, the installation schema, and the registry build.
           flag skin_projects '^(packages/(cli|installation|skins|vjsc)/|\.github/workflows/e2e\.yml$|pnpm-lock\.yaml$)'
+          # The video.js CDN suite serves the packed video.js tarball next to the pinned Video.js 8 release.
+          flag videojs '^(apps/e2e/(shared|suites/video-js-cdn)/|packages/video\.js/|\.github/workflows/e2e\.yml$|pnpm-lock\.yaml$)'
 
   # Every browser job replays this run's Vite Task cache, so the packages, CDN bundles, generated skins, and sandbox
   # setup compile once per run instead of once per job. The build needs no browser, so it runs on the runner itself:
@@ -396,6 +399,66 @@ jobs:
         with:
           path: node_modules/.vite/task-cache
           key: ${{ steps.vite-task-cache.outputs.cache-primary-key }}
+
+  video-js-cdn:
+    name: video.js CDN paths
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.changes.outputs.videojs == 'true' || contains(github.event.pull_request.labels.*.name, 'test:e2e')) }}
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-noble
+      options: --init
+    timeout-minutes: 15
+    env:
+      # Firefox refuses to launch as root when $HOME belongs to another user, and the container's default HOME is pwuser's.
+      HOME: /root
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install zstd
+        # actions/cache falls back to gzip without zstd, which keys a separate cache from the runner jobs that build it.
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends zstd
+
+      - name: Restore Vite Task cache
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules/.vite/task-cache
+          key: vite-task-${{ runner.os }}-${{ runner.arch }}-video-js-cdn-${{ github.sha }}
+          restore-keys: |
+            vite-task-${{ runner.os }}-${{ runner.arch }}-packages-
+
+      - name: Load Video.js 8 embeds through video.js@10 CDN paths
+        run: pnpm exec vp run '@videojs/e2e#test:video-js-cdn'
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-video-js-cdn
+          path: apps/e2e/playwright-report/video-js-cdn/
+          retention-days: 14
+
+      - name: Upload test traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces-video-js-cdn
+          path: apps/e2e/test-results/video-js-cdn/
+          retention-days: 7
 
   registry:
     name: Registry consumers

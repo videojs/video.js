@@ -26,4 +26,8 @@ Run `agents init` without flags to list every option and the order to decide the
 
 The code means v8 code ran against `video.js@10`. Either pin `video.js@8`, or migrate the call site. Development builds print the HTML and React replacements, and every code links to its page at `https://videojs.org/docs/reference/api/<code-slug>`. The full migration guide is at https://videojs.org/docs/framework/html/guides/migrate-from-video-js-8 (swap `html` for `react`).
 
-`video.js/dist/video-js.css` is an empty file. Remove its import when migrating.
+Importing `video.js/dist/video-js.css` resolves to an empty file. Remove its import when migrating.
+
+## Unversioned CDN URLs
+
+The Video.js 8 script and stylesheet paths in `dist/`, such as `dist/video.min.js` and `dist/video-js.css`, are redirects that load the same file from `video.js@8` on the same CDN, kept only so pages that load an unversioned URL such as `https://unpkg.com/video.js/dist/video.min.js` keep working. Never link them. For Video.js 8 on a CDN, pin the major version: `https://unpkg.com/video.js@8/dist/video.min.js`.

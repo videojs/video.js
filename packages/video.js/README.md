@@ -57,6 +57,9 @@ Video.js 8 is alive and well. Brightcove maintains it as the legacy release line
 npm install video.js@8
 ```
 
+Pin it in CDN URLs too, such as `https://unpkg.com/video.js@8/dist/video.min.js`. A URL without a version, such as
+`https://unpkg.com/video.js/dist/video.min.js`, follows npm's `latest` tag, which is now Video.js 10.
+
 For v8 setup, releases, and issues, see the [Video.js 8 repository][v8-repo] and the [v8 docs][v8-docs].
 
 Ready to move a v8 player to Video.js 10? Follow the migration guide for [HTML][html-migrate] or [React][react-migrate].
@@ -75,8 +78,13 @@ fails with a searchable code instead of "undefined is not a function":
   builds add the explanation and the HTML and React equivalents; production builds throw only the code and link.
 - **`video.js/errors`.** The registry behind those codes: one entry per code with an explanation, the HTML and React
   equivalents, and the stay-on-v8 line.
-- **`video.js/dist/video-js.css`.** The v8 stylesheet path, resolving to an empty file so a leftover import doesn't fail
-  the build.
+- **`video.js/dist/video-js.css`.** The v8 stylesheet import, resolving to an empty file so a leftover import doesn't
+  fail the build.
+
+Pages that load Video.js 8 from a CDN URL without a version now get this package. So they keep working, every Video.js 8
+script and stylesheet path in `dist/` holds a small redirect that loads the same file from `video.js@8` on the same CDN,
+and logs one warning to pin `video.js@8`. Bundlers never load these redirects: the package exports don't include the
+scripts, and the stylesheet imports resolve to the empty file.
 
 ## Community
 
