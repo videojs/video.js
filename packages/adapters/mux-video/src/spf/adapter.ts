@@ -1,12 +1,25 @@
 import { HTMLVideoAdapter } from '@videojs/media/dom';
 import type { MuxSourceBase } from '@videojs/mux';
+import { defineCompositionFactory, flattenFeatures } from '@videojs/spf';
 import { HlsVideoMpegTsAdapter } from '@videojs/spf/adapters/hls-video-mpeg-ts';
+import { features } from '@videojs/spf/engines/hls-video-mpeg-ts';
+import { bufferHoleRecoveryFeature } from '@videojs/spf/features/buffer-hole-recovery';
 
 import { MUX_ALTERNATIVE_MEDIA_SUGGESTION, MuxMixin } from './mixin';
 import { type SpfPlaybackProps, type SpfPlaybackSource, SpfPlaybackMixin } from './playback';
 
+// The MPEG-TS engine plus buffer-hole recovery: a live encoder reconnect
+// leaves a splice gap of about a frame, which Chromium stalls at.
+const engine = flattenFeatures([...features, bufferHoleRecoveryFeature] as const);
+const createEngine = defineCompositionFactory(engine.behaviors, {
+  defaultConfig: engine.defaultConfig,
+  initialState: engine.initialState,
+});
+
 /** The SPF Media `SpfVideoAdapter` plays through, with the Mux error copy pointing at the hls.js-backed flavor. */
 class SpfVideoDelegate extends HlsVideoMpegTsAdapter {
+  static override readonly createEngine = createEngine;
+
   static override get alternativeMediaSuggestion(): string | undefined {
     return MUX_ALTERNATIVE_MEDIA_SUGGESTION;
   }
