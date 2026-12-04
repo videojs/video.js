@@ -16,13 +16,6 @@ export const WRAPPED_CARDS = [
 
   // Part 1: who showed up. The public response leads, because it is the hook.
   {
-    id: 'act-1',
-    chapter: 'Part 1',
-    duration: 2.5,
-    eyebrow: 'Part 1',
-    title: 'Who showed up',
-  },
-  {
     id: 'downloads',
     chapter: 'Downloads',
     duration: 5,
@@ -62,13 +55,6 @@ export const WRAPPED_CARDS = [
 
   // Part 2: what we built.
   {
-    id: 'act-2',
-    chapter: 'Part 2',
-    duration: 2.5,
-    eyebrow: 'Part 2',
-    title: 'What we built',
-  },
-  {
     id: 'version',
     chapter: 'A new number',
     duration: 5,
@@ -87,7 +73,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'adapters',
     chapter: 'New instruments',
-    duration: 5.5,
+    duration: 6.5,
     eyebrow: 'We learned',
     value: 18,
     unit: 'new ways to play',
@@ -116,7 +102,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'languages',
     chapter: 'Languages',
-    duration: 5.5,
+    duration: 6.5,
     eyebrow: 'The player speaks',
     title: '54 languages',
     body: 'On September 16, 48 commits retranslated it.',
@@ -139,7 +125,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'tests',
     chapter: 'Tests',
-    duration: 5.5,
+    duration: 7,
     eyebrow: 'We wrote',
     value: 9230,
     unit: 'tests',
@@ -154,7 +140,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'commits',
     chapter: 'Commits',
-    duration: 5.5,
+    duration: 7,
     eyebrow: 'We shipped',
     value: 1675,
     unit: 'commits',
@@ -177,13 +163,6 @@ export const WRAPPED_CARDS = [
 
   // Part 3: behind the scenes. Team-level totals only; no per-person numbers.
   {
-    id: 'act-3',
-    chapter: 'Part 3',
-    duration: 2.5,
-    eyebrow: 'Part 3',
-    title: 'Behind the scenes',
-  },
-  {
     id: 'pace',
     chapter: 'Pull requests',
     duration: 5,
@@ -196,7 +175,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'collaborator',
     chapter: 'Collaborator',
-    duration: 6,
+    duration: 7,
     eyebrow: 'Our most-played collaborator',
     title: 'Claude',
     body: 'About 1 in 4 commits had a Claude co-author. 1 in 3 since October.',

@@ -149,20 +149,6 @@ function Languages({ card }: { card: Card<'languages'> }) {
   );
 }
 
-function Act({ card }: { card: Card<'act-1' | 'act-2' | 'act-3'> }) {
-  return (
-    <Clip card={card}>
-      <div className="wrapped-decor wrapped-shape wrapped-act-ring" {...enter('drift')} />
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-title" {...enter('pop', 0.3, 0.8)}>
-        {card.title}
-      </p>
-    </Clip>
-  );
-}
-
 /** A single big number that counts up, with its unit and a line or two of context. */
 function Stat({ card }: { card: Card<'pace' | 'channel' | 'meetings'> }) {
   return (
@@ -333,7 +319,7 @@ function HackerNews({ card }: { card: Card<'hacker-news'> }) {
 const STAR_POSITIONS = [
   [1500, 140],
   [1700, 380],
-  [1380, 560],
+  [1400, 690],
   [1660, 780],
   [1180, 860],
   [1200, 220],
@@ -457,10 +443,6 @@ function renderCard(card: TimedCard): ReactNode {
   switch (card.id) {
     case 'intro':
       return <Intro key={card.id} card={card} />;
-    case 'act-1':
-    case 'act-2':
-    case 'act-3':
-      return <Act key={card.id} card={card} />;
     case 'downloads':
       return <Downloads key={card.id} card={card} />;
     case 'hacker-news':

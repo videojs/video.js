@@ -264,6 +264,8 @@
 
 /* Languages */
 .wrapped-card--languages {
+  justify-content: flex-start;
+  padding-top: 250px;
   background: var(--wrapped-yellow);
 }
 
@@ -283,11 +285,6 @@
   color: var(--wrapped-black);
   opacity: 0.3;
   white-space: nowrap;
-}
-
-.wrapped-card--languages {
-  justify-content: flex-start;
-  padding-top: 250px;
 }
 
 .wrapped-card--languages .wrapped-title {
@@ -421,11 +418,8 @@
 
 /* Downloads */
 .wrapped-card--downloads {
-  background: var(--wrapped-manila);
-}
-
-.wrapped-card--downloads {
   gap: 24px;
+  background: var(--wrapped-manila);
 }
 
 .wrapped-card--downloads .wrapped-huge {
@@ -499,12 +493,9 @@
 
 /* Outro */
 .wrapped-card--outro {
-  background: var(--wrapped-orange);
   justify-content: flex-start;
-}
-
-.wrapped-card--outro {
   gap: 28px;
+  background: var(--wrapped-orange);
 }
 
 .wrapped-card--outro .wrapped-title {
@@ -544,37 +535,11 @@
 
 .wrapped-signoff {
   align-self: flex-end;
-}
-
-.wrapped-signoff {
   font-family: var(--wrapped-display);
   font-size: 72px;
   line-height: 1.05;
   font-weight: 700;
   text-transform: uppercase;
-}
-
-/* Act dividers */
-.wrapped-card--act-1 {
-  background: var(--wrapped-yellow);
-}
-
-.wrapped-card--act-2 {
-  background: var(--wrapped-magenta);
-  color: var(--wrapped-manila);
-}
-
-.wrapped-card--act-3 {
-  background: var(--wrapped-orange);
-}
-
-.wrapped-act-ring {
-  width: 760px;
-  height: 760px;
-  right: -200px;
-  bottom: -260px;
-  border: 100px solid currentcolor;
-  opacity: 0.18;
 }
 
 /* Pull requests, channel, meetings: one big number */
