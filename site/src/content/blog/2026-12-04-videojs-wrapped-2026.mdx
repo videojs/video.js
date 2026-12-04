@@ -13,8 +13,14 @@ It's Wrapped season. Your music app has opinions about your year, your bank app 
 
 Press play.
 
+{/* The player renders only in the browser, so the box holds its 16:9 space and shows the intro card's color (with the skin's default 28px corners) until it loads. */}
+
 <Figure>
-  <WrappedPlayer client:only="react" />
+  <div class="aspect-video w-full">
+    <WrappedPlayer client:only="react">
+      <div slot="fallback" class="size-full" style={{ borderRadius: '28px', background: '#1e1d1d' }} />
+    </WrappedPlayer>
+  </div>
 </Figure>
 
 (Fun fact: that's not a video. It's a web page, and Video.js is playing it like one. More on that at the end.)
