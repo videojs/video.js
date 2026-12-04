@@ -1384,6 +1384,9 @@ importers:
       '@videojs/mux-video':
         specifier: workspace:*
         version: link:../adapters/mux-video
+      '@videojs/openmoq-video':
+        specifier: workspace:*
+        version: link:../adapters/openmoq-video
       '@videojs/playerjs-video':
         specifier: workspace:*
         version: link:../adapters/playerjs-video

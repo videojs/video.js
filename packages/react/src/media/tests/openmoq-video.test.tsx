@@ -1,0 +1,107 @@
+import { render } from '@testing-library/react';
+import type { OpenMoqAdapter, OpenMoqSource } from '@videojs/openmoq-video';
+import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { OpenMoqVideo } from '../openmoq-video';
+
+const url = 'https://relay.example.com/moq';
+const certHash = () => new Uint8Array([0x3b, 0x59, 0x05, 0x2b]).buffer;
+
+describe('OpenMoqVideo', () => {
+  beforeEach(() => {
+    // Playa opens a WebTransport session on load; one that never connects keeps the load pending.
+    vi.stubGlobal(
+      'WebTransport',
+      class {
+        ready = new Promise(() => {});
+        closed = new Promise(() => {});
+        close() {}
+      }
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders a video with its fallback and a hidden canvas with no bitmap beside it', () => {
+    const { container } = render(<OpenMoqVideo className="frame" style={{ borderRadius: 8 }} />);
+    const video = container.querySelector('video')!;
+    const canvas = video.parentElement!.querySelector('canvas')!;
+
+    expect(video.className).toBe('frame');
+    expect(video.style.borderRadius).toBe('8px');
+    expect(video.querySelector('a')?.getAttribute('href')).toBe('https://videojs.org/help');
+    expect(canvas.hidden).toBe(true);
+    expect([canvas.width, canvas.height]).toEqual([0, 0]);
+  });
+
+  it('loads the source it is given and hands out the media that plays it', async () => {
+    const source: OpenMoqSource = { url, namespace: 'live/room', certHash: certHash(), draftVersion: 18 };
+    const ref = createRef<HTMLVideoElement>();
+    const mediaRef = createRef<OpenMoqAdapter>();
+    const onLoadStart = vi.fn();
+    const { container } = render(
+      <OpenMoqVideo ref={ref} mediaRef={mediaRef} source={source} onLoadStart={onLoadStart} />
+    );
+    const video = container.querySelector('video')!;
+
+    expect(ref.current).toBe(video);
+    expect(mediaRef.current?.source).toEqual(source);
+    expect(video.hasAttribute('source')).toBe(false);
+
+    await vi.waitFor(() => expect(onLoadStart).toHaveBeenCalledOnce());
+
+    expect(mediaRef.current?.engine).not.toBeNull();
+  });
+
+  it('keeps the stream when a re-render passes an equal source as a new object', async () => {
+    const mediaRef = createRef<OpenMoqAdapter>();
+    const onLoadStart = vi.fn();
+    const onEmptied = vi.fn();
+    const props = { mediaRef, onLoadStart, onEmptied };
+    const { rerender } = render(
+      <OpenMoqVideo {...props} source={{ url, namespace: 'live/room', certHash: certHash() }} />
+    );
+
+    await vi.waitFor(() => expect(mediaRef.current?.engine).not.toBeNull());
+
+    const engine = mediaRef.current?.engine;
+
+    rerender(<OpenMoqVideo {...props} source={{ url, namespace: 'live/room', certHash: certHash() }} />);
+
+    expect(mediaRef.current?.engine).toBe(engine);
+    expect(onEmptied).not.toHaveBeenCalled();
+    expect(onLoadStart).toHaveBeenCalledOnce();
+  });
+
+  it('moves to another namespace, and releases the stream when the source is removed or it unmounts', async () => {
+    const mediaRef = createRef<OpenMoqAdapter>();
+    const onLoadStart = vi.fn();
+    const onEmptied = vi.fn();
+    const props = { mediaRef, onLoadStart, onEmptied };
+    const { rerender, unmount } = render(<OpenMoqVideo {...props} source={{ url, namespace: 'live/room' }} />);
+
+    await vi.waitFor(() => expect(onLoadStart).toHaveBeenCalledOnce());
+
+    rerender(<OpenMoqVideo {...props} source={{ url, namespace: 'live/other' }} />);
+
+    expect(onEmptied).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(onLoadStart).toHaveBeenCalledTimes(2));
+    expect(mediaRef.current?.engine).not.toBeNull();
+
+    rerender(<OpenMoqVideo {...props} />);
+
+    expect(mediaRef.current?.engine).toBeNull();
+
+    rerender(<OpenMoqVideo {...props} source={{ url, namespace: 'live/room' }} />);
+    await vi.waitFor(() => expect(mediaRef.current?.engine).not.toBeNull());
+
+    const media = mediaRef.current!;
+
+    unmount();
+
+    expect(media.engine).toBeNull();
+  });
+});
