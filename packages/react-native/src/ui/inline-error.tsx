@@ -8,7 +8,8 @@ import { Animated, StyleSheet, Text, type ViewProps } from 'react-native';
 
 import { usePlayer } from '../player/context';
 import { selectError } from '../store/selectors';
-import { ICON_COLOR, ICON_SIZE } from './utils/button';
+import { useTheme } from './theme/theme';
+import { ICON_SIZE } from './utils/button';
 import { useFadePresence } from './utils/use-fade-presence';
 
 export interface InlineErrorProps extends Omit<ViewProps, 'children'> {}
@@ -21,6 +22,7 @@ export interface InlineErrorProps extends Omit<ViewProps, 'children'> {}
  */
 export function InlineError({ style, ...props }: InlineErrorProps): ReactNode {
   const error = usePlayer(selectError);
+  const theme = useTheme();
   const [core] = useState(() => new InlineErrorCore());
 
   if (!isUndefined(error)) core.setMedia(error);
@@ -34,11 +36,11 @@ export function InlineError({ style, ...props }: InlineErrorProps): ReactNode {
       pointerEvents="none"
       aria-live="assertive"
       accessibilityLiveRegion="assertive"
-      style={[styles.root, { opacity }, style]}
+      style={[styles.root, { opacity, backgroundColor: theme.backdrop(0.6) }, style]}
       {...props}
     >
-      <ErrorIcon color={ICON_COLOR} width={ICON_SIZE} height={ICON_SIZE} aria-hidden />
-      <Text style={styles.description}>{translateText(core.getDescription())}</Text>
+      <ErrorIcon color={theme.foreground} width={ICON_SIZE} height={ICON_SIZE} aria-hidden />
+      <Text style={[styles.description, theme.text]}>{translateText(core.getDescription())}</Text>
     </Animated.View>
   );
 }
@@ -55,10 +57,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   description: {
-    color: 'white',
     fontSize: 14,
     textAlign: 'center',
     maxWidth: 360,
