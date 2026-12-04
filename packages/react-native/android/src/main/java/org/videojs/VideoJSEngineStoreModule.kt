@@ -43,6 +43,9 @@ class VideoJSEngineStoreModule internal constructor(
 
   override fun setLoop(handle: Double, loop: Boolean): Boolean = command(handle) { it.setLoop(loop) }
 
+  override fun selectAudioTrack(handle: Double, index: Double): Boolean =
+    command(handle) { it.selectAudioTrack(index.toInt()) }
+
   override fun selectVideoRendition(handle: Double, index: Double): Boolean =
     command(handle) { it.selectVideoRendition(index.toInt()) }
 
@@ -69,6 +72,9 @@ class VideoJSEngineStoreModule internal constructor(
   override fun getContentData(handle: Double): WritableMap = toContentDataMap(state(handle).contentData)
 
   override fun getPlaybackRate(handle: Double): Double = state(handle).playbackRate
+
+  override fun getAudioTracks(handle: Double): WritableArray =
+    Arguments.createArray().apply { state(handle).audioTracks.forEach { pushMap(toAudioTrackMap(it)) } }
 
   override fun getVideoRenditions(handle: Double): WritableArray =
     Arguments.createArray().apply { state(handle).videoRenditions.forEach { pushMap(toVideoRenditionMap(it)) } }
@@ -137,4 +143,13 @@ private fun toVideoRenditionMap(rendition: PlayerVideoRendition): WritableMap =
     rendition.codec?.let { putString("codec", it) }
     putBoolean("selected", rendition.selected)
     putBoolean("active", rendition.active)
+  }
+
+private fun toAudioTrackMap(track: PlayerAudioTrack): WritableMap =
+  Arguments.createMap().apply {
+    putString("id", track.id)
+    putString("kind", track.kind)
+    putString("label", track.label)
+    putString("language", track.language)
+    putBoolean("enabled", track.enabled)
   }
