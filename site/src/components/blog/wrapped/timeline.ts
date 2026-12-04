@@ -63,8 +63,8 @@ interface Counter {
 }
 
 /**
- * The number a counter shows at `time`, formatted with grouping. Counters ease out from `data-count-from` (default 0) to
- * `data-count-to`.
+ * The number a counter shows at `time`, formatted with grouping. Counters ease out from `data-count-from` (default 0)
+ * to `data-count-to`.
  */
 export function formatCount(counter: Omit<Counter, 'element'>, time: number): string {
   const progress = counter.duration > 0 ? Math.min(1, Math.max(0, (time - counter.start) / counter.duration)) : 1;
@@ -77,8 +77,8 @@ export function formatCount(counter: Omit<Counter, 'element'>, time: number): st
 }
 
 /**
- * Copy the page's `@font-face` rules into the composition's document, which doesn't inherit the page's styles. URLs
- * are resolved against each stylesheet so they keep working from inside the frame.
+ * Copy the page's `@font-face` rules into the composition's document, which doesn't inherit the page's styles. URLs are
+ * resolved against each stylesheet so they keep working from inside the frame.
  */
 export function adoptFonts(from: Document, to: Document): void {
   const rules: string[] = [];
@@ -108,6 +108,7 @@ export function adoptFonts(from: Document, to: Document): void {
   if (rules.length === 0) return;
 
   const style = to.createElement('style');
+
   style.textContent = rules.join('\n');
   to.head.append(style);
 }

@@ -53,7 +53,20 @@ export const WRAPPED_CARDS = [
     title: 'September 16',
     body: '66 commits. 50 of them retranslated the player, one language at a time.',
     note: 'You speak 54 languages now.',
-    greetings: ['Labas', 'Hola', 'Bonjour', 'Hallo', 'Merhaba', 'Hej', 'Ahoj', 'Cześć', 'こんにちは', 'Привіт', 'Xin chào', 'Shwmae'],
+    greetings: [
+      'Labas',
+      'Hola',
+      'Bonjour',
+      'Hallo',
+      'Merhaba',
+      'Hej',
+      'Ahoj',
+      'Cześć',
+      'こんにちは',
+      'Привіт',
+      'Xin chào',
+      'Shwmae',
+    ],
   },
   {
     id: 'genre',
@@ -205,6 +218,7 @@ export function getCardTimings<Card extends { duration: number }>(cards: readonl
 
   return cards.map((card) => {
     const timed = { ...card, start };
+
     start += card.duration;
     return timed;
   });

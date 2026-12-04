@@ -13,8 +13,8 @@
   --wrapped-magenta-dark: #922e4f;
   --wrapped-soot: #32302f;
   --wrapped-black: #1e1d1d;
-  --wrapped-display: 'Eurostile LT Pro Extended', 'Eurostile LT Pro Extended Fallback', sans-serif;
-  --wrapped-text: var(--wrapped-sans, 'Instrument Sans', sans-serif);
+  --wrapped-display: "Eurostile LT Pro Extended", "Eurostile LT Pro Extended Fallback", sans-serif;
+  --wrapped-text: var(--wrapped-sans, "Instrument Sans", sans-serif);
 
   position: relative;
   width: 1920px;

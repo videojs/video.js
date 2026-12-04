@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { getCardTimings, type TimedCard, WRAPPED_CARDS, type WrappedCard, type WrappedCardId } from './cards';
+
 import css from './composition.css?raw';
 
 type Card<Id extends WrappedCardId> = TimedCard<Extract<WrappedCard, { id: Id }>>;
@@ -388,10 +389,7 @@ function ShipDay({ card }: { card: Card<'ship-day'> }) {
       </p>
       <div className="wrapped-pinned wrapped-days">
         {card.days.map((day, index) => (
-          <div
-            key={day.label}
-            className={`wrapped-bar wrapped-day${day.value === max ? ' wrapped-day--top' : ''}`}
-          >
+          <div key={day.label} className={`wrapped-bar wrapped-day${day.value === max ? ' wrapped-day--top' : ''}`}>
             <div
               className="wrapped-bar-fill"
               style={{ height: `${(day.value / max) * 100}%` }}
