@@ -27,14 +27,15 @@ A skin wraps the media component and provides the player's interface. It combine
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-React Native has one skin, `VideoSkin`. It is a container that renders the `Video` you pass it with the player's interface over it:
+React Native has one skin, `VideoSkin`, the native version of the web's Default skin. It is a container that renders the `Video` you pass it with the player's interface over it:
 
-- A bar across the top with the title, when there is one.
-- A play button in the center, between buttons that seek back and forward 10 seconds.
-- A bar across the bottom with the current time and a time slider.
+- The title across the top, when there is one.
+- A play button in the center, between buttons that seek back and forward 10 seconds, each on a solid round fill.
+- A floating bar along the bottom with a play button, the current time, a time slider, the remaining time, and a settings button. A tap on the remaining time switches it to the duration and back.
+- A gradient at the top and the bottom that darkens the video behind the controls, so they stay legible over bright frames.
 - The poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
 
-The controls hide after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused or a screen reader is running.
+The controls hide after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused, the settings sheet is open, or a screen reader is running.
 
 `VideoSkin` accepts the props of a React Native `View` and has no size of its own. Set its size through `style`, and make the video fill it:
 
@@ -55,7 +56,55 @@ export function Player() {
 
 The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
 
-For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
+## Player width
+
+Like the web's Default skin, `VideoSkin` fits its layout to its own width rather than the screen's. It measures itself on its first layout and renders no controls until then. A narrow player drops parts in this order:
+
+| Player width | What the skin leaves out |
+|---|---|
+| Under 384 points | The remaining time |
+| Under 280 points | The seek buttons and the current time |
+| Under 240 points | The title and the settings button |
+| Under 200 points | The bottom bar and the fullscreen button, leaving the center play button |
+
+The center play button also gets smaller below 360 points. The skin draws a fullscreen button in a small floating bar at the top right, or at the end of the bottom bar from 512 points. React Native has no fullscreen yet, so the button does nothing and screen readers skip it.
+
+## Settings
+
+The settings button opens a sheet that slides up from the bottom of the screen. It lists the quality, the audio track, and the playback speed, each beside its current value, and a tap on one opens a second sheet of its options. A row appears only when there is a choice to make: quality needs more than one rendition and the audio track more than one track. Quality also offers automatic selection.
+
+The sheet uses the app's colors, not the player's: the iOS system colors, or a light or dark surface on Android that follows the color scheme. It covers the whole screen rather than the player, and closes on a tap outside it, the Android back button, or the VoiceOver escape gesture.
+
+## Theme
+
+Set `theme` on `VideoSkin` to change the colors and the font of the controls. This one makes the center buttons and the time slider pink:
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }} theme={{ accentColor: '#fa50b5' }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+| Field | What it changes | Default |
+|---|---|---|
+| `accentColor` | The fill of the center buttons, the time slider's progress, and the highlight behind a pressed control in the bar | White fill and progress, a faint white highlight |
+| `accentTextColor` | Icons and text drawn on the accent color | Black or white, whichever contrasts more with `accentColor` |
+| `fontFamily` | The player's text: the title, the times, the seek labels, and the error message | The system font |
+
+The fields mirror the web skin's `--media-accent-color`, `--media-accent-text-color`, and `--media-font-family`. Its type is `PlayerTheme`. The rest of the look is fixed: white icons and text over dark translucent bars. When the iOS Reduce Transparency setting is on, the bars and the error message's background turn opaque black.
+
+## Build your own layout
+
+For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children, and takes the same `theme` prop. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components take their colors and font from the theme and accept a `style` prop, and you position them with your own views:
 
 ```tsx title="Player.tsx"
 import { StyleSheet, View } from 'react-native';
@@ -96,6 +145,8 @@ const styles = StyleSheet.create({
 ```
 
 Components you place outside `Controls` do not hide with it. The skin keeps <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> there.
+
+The settings sheet, the gradient, and the width rules are part of `VideoSkin` and are not exported, so a layout of your own does not get them. `ProtoVideoSkin`, also exported, is the package's earlier prototype skin: a title bar, the center buttons, and a bottom bar with the current time and a time slider. Its source marks it as a starting point for custom skins that may be removed.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>
