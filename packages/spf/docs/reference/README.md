@@ -2,7 +2,7 @@
 
 # `@videojs/spf` API reference
 
-`@videojs/spf` builds a playback engine by composing behaviors, grouped into features. This reference covers 6 engines, the 23 features they compose, the 39 behaviors the behavior entry points export, and the 22 composition exports that put them together. Each engine page lists its features and behaviors in composition order with the config, state, and context keys they resolve to; each feature page does the same for its behaviors; each behavior page shows what its setup reads and writes.
+`@videojs/spf` builds a playback engine by composing behaviors, grouped into features. This reference covers 6 engines, the 24 features they compose, the 40 behaviors the behavior entry points export, and the 22 composition exports that put them together. Each engine page lists its features and behaviors in composition order with the config, state, and context keys they resolve to; each feature page does the same for its behaviors; each behavior page shows what its setup reads and writes.
 
 ## Engines and features
 
@@ -22,7 +22,11 @@ graph LR
   engine_hls_audio_mpeg_ts["@videojs/spf/engines/hls-audio-mpeg-ts"]:::engine_hls_audio_mpeg_ts
   classDef engine_hls_background_video_mpeg_ts fill:#2563eb,stroke:#1d4ed8,color:#fff
   engine_hls_background_video_mpeg_ts["@videojs/spf/engines/hls-background-video-mpeg-ts"]:::engine_hls_background_video_mpeg_ts
-  subgraph group_0["hls-video and hls-video-mpeg-ts"]
+  subgraph group_0["no engine"]
+    direction LR
+    feature_buffer_hole_recovery["bufferHoleRecoveryFeature"]
+  end
+  subgraph group_1["hls-video and hls-video-mpeg-ts"]
     direction LR
     feature_video["videoFeature"]
     feature_text_tracks["textTracksFeature"]
@@ -32,7 +36,7 @@ graph LR
     feature_monitor_player_size["monitorPlayerSizeFeature"]
     feature_video ~~~ feature_text_tracks ~~~ feature_airplay_fairplay ~~~ feature_drm ~~~ feature_shift_text_timestamps
   end
-  subgraph group_1["hls-video and hls-audio and hls-video-mpeg-ts and hls-audio-mpeg-ts"]
+  subgraph group_2["hls-video and hls-audio and hls-video-mpeg-ts and hls-audio-mpeg-ts"]
     direction LR
     feature_initial_load["initialLoadFeature"]
     feature_multi_cdn["multiCdnFeature"]
@@ -45,7 +49,7 @@ graph LR
     feature_initial_load ~~~ feature_multi_cdn ~~~ feature_audio ~~~ feature_airplay ~~~ feature_start_position
     feature_live ~~~ feature_end_stall_recovery ~~~ feature_chapters
   end
-  subgraph group_2["every engine"]
+  subgraph group_3["every engine"]
     direction LR
     feature_hls_loading["hlsLoadingFeature"]
     feature_error["errorFeature"]
@@ -55,51 +59,51 @@ graph LR
     feature_current_time["currentTimeFeature"]
     feature_hls_loading ~~~ feature_error ~~~ feature_calculate_duration ~~~ feature_media_source ~~~ feature_shift_timestamps
   end
-  subgraph group_3["hls-background-video and hls-background-video-mpeg-ts"]
+  subgraph group_4["hls-background-video and hls-background-video-mpeg-ts"]
     direction LR
     feature_background_video["backgroundVideoFeature"]
   end
-  subgraph group_4["hls-video-mpeg-ts and hls-background-video-mpeg-ts"]
+  subgraph group_5["hls-video-mpeg-ts and hls-background-video-mpeg-ts"]
     direction LR
     feature_mpeg_ts_transmux["mpegTsTransmuxFeature"]
   end
-  subgraph group_5["hls-audio-mpeg-ts only"]
+  subgraph group_6["hls-audio-mpeg-ts only"]
     direction LR
     feature_mpeg_ts_audio_transmux["mpegTsAudioTransmuxFeature"]
   end
-  engine_hls_video --> group_0
-  linkStyle 14 stroke:#2563eb,stroke-width:2px
   engine_hls_video --> group_1
-  linkStyle 15 stroke:#2563eb,stroke-width:2px
+  linkStyle 14 stroke:#2563eb,stroke-width:2px
   engine_hls_video --> group_2
+  linkStyle 15 stroke:#2563eb,stroke-width:2px
+  engine_hls_video --> group_3
   linkStyle 16 stroke:#2563eb,stroke-width:2px
-  engine_hls_audio --> group_1
-  linkStyle 17 stroke:#d97706,stroke-width:2px
   engine_hls_audio --> group_2
+  linkStyle 17 stroke:#d97706,stroke-width:2px
+  engine_hls_audio --> group_3
   linkStyle 18 stroke:#d97706,stroke-width:2px
-  engine_hls_background_video --> group_2
-  linkStyle 19 stroke:#16a34a,stroke-width:2px
   engine_hls_background_video --> group_3
+  linkStyle 19 stroke:#16a34a,stroke-width:2px
+  engine_hls_background_video --> group_4
   linkStyle 20 stroke:#16a34a,stroke-width:2px
-  engine_hls_video_mpeg_ts --> group_0
-  linkStyle 21 stroke:#9333ea,stroke-width:2px
   engine_hls_video_mpeg_ts --> group_1
-  linkStyle 22 stroke:#9333ea,stroke-width:2px
+  linkStyle 21 stroke:#9333ea,stroke-width:2px
   engine_hls_video_mpeg_ts --> group_2
+  linkStyle 22 stroke:#9333ea,stroke-width:2px
+  engine_hls_video_mpeg_ts --> group_3
   linkStyle 23 stroke:#9333ea,stroke-width:2px
-  engine_hls_video_mpeg_ts --> group_4
+  engine_hls_video_mpeg_ts --> group_5
   linkStyle 24 stroke:#9333ea,stroke-width:2px
-  engine_hls_audio_mpeg_ts --> group_1
-  linkStyle 25 stroke:#dc2626,stroke-width:2px
   engine_hls_audio_mpeg_ts --> group_2
+  linkStyle 25 stroke:#dc2626,stroke-width:2px
+  engine_hls_audio_mpeg_ts --> group_3
   linkStyle 26 stroke:#dc2626,stroke-width:2px
-  engine_hls_audio_mpeg_ts --> group_5
+  engine_hls_audio_mpeg_ts --> group_6
   linkStyle 27 stroke:#dc2626,stroke-width:2px
-  engine_hls_background_video_mpeg_ts --> group_2
-  linkStyle 28 stroke:#2563eb,stroke-width:2px
   engine_hls_background_video_mpeg_ts --> group_3
-  linkStyle 29 stroke:#2563eb,stroke-width:2px
+  linkStyle 28 stroke:#2563eb,stroke-width:2px
   engine_hls_background_video_mpeg_ts --> group_4
+  linkStyle 29 stroke:#2563eb,stroke-width:2px
+  engine_hls_background_video_mpeg_ts --> group_5
   linkStyle 30 stroke:#2563eb,stroke-width:2px
 ```
 
@@ -122,6 +126,7 @@ graph LR
 | `airPlayFairPlayFeature` | [airplay-fairplay](features/airplay-fairplay.md) | Plays FairPlay-protected content on an AirPlay receiver, negotiating the receiver's keys while a session holds. |
 | `audioFeature` | [audio](features/audio.md) | Plays audio: resolves the selected rendition's playlist, switches renditions, and buffers and loads its segments. |
 | `backgroundVideoFeature` | [background-video](features/background-video.md) | Plays one video rendition for the whole session: the largest that fits the screen, picked once rather than adapted to bandwidth. |
+| `bufferHoleRecoveryFeature` | [buffer-hole-recovery](features/buffer-hole-recovery.md) | Moves the playhead across a small hole in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
 | `calculateDurationFeature` | [calculate-duration](features/calculate-duration.md) | Calculates the presentation's duration from its selected tracks once they've loaded. |
 | `chaptersFeature` | [chapters](features/chapters.md) | Adds the source's Apple JSON chapters (`EXT-X-SESSION-DATA`, `com.apple.hls.chapters`) to the media element as a hidden `chapters` text track per language. |
 | `currentTimeFeature` | [current-time](features/current-time.md) | Mirrors the media element's `currentTime` into state, which segment loading reads to plan what to load next. |
@@ -176,6 +181,7 @@ One row per entry point, in the order the first engine composes them; a module t
 | [seekToLiveEdge](behaviors/dom/seek-to-live-edge.md#seektoliveedge) | [`@videojs/spf/behaviors/dom/seek-to-live-edge`](behaviors/dom/seek-to-live-edge.md) | yes | Keeps the playhead inside the live window: starts near the live edge and snaps back to it when playback falls behind the window. |
 | [recoverEndStall](behaviors/dom/recover-end-stall.md#recoverendstall) | [`@videojs/spf/behaviors/dom/recover-end-stall`](behaviors/dom/recover-end-stall.md) | yes | Recover the end-of-stream stall that Chrome exhibits on skewed A/V. |
 | [loadChapters](behaviors/dom/load-chapters.md#loadchapters) | [`@videojs/spf/behaviors/dom/load-chapters`](behaviors/dom/load-chapters.md) | yes | Project Apple JSON chapters onto the host media element. |
+| [jumpBufferHoles](behaviors/dom/jump-buffer-holes.md#jumpbufferholes) | [`@videojs/spf/behaviors/dom/jump-buffer-holes`](behaviors/dom/jump-buffer-holes.md) | yes | Moves the playhead across a small hole in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
 | [selectAudioTrack](behaviors/select-tracks.md#selectaudiotrack), [selectVideoTrack](behaviors/select-tracks.md#selectvideotrack) | [`@videojs/spf/behaviors/select-tracks`](behaviors/select-tracks.md) | — | Picks the video or audio track once when a source's presentation resolves, and clears it on unload; the simple alternative to the `switch*` variants. |
 | [trackPlaybackRate](behaviors/dom/track-playback-rate.md#trackplaybackrate) | [`@videojs/spf/behaviors/dom/track-playback-rate`](behaviors/dom/track-playback-rate.md) | yes | Mirror `mediaElement.playbackRate` into reactive state. |
 | [trackScreenResolution](behaviors/dom/track-screen-resolution.md#trackscreenresolution) | [`@videojs/spf/behaviors/dom/track-screen-resolution`](behaviors/dom/track-screen-resolution.md) | yes | Mirror the screen's pixel dimensions into reactive state, so a rendition cap can narrow candidates to what the screen can actually show without reading the environment at pick time — which would make the picker impure, and would never re-pick when the screen changed. |
