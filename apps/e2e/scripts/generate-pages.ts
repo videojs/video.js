@@ -79,6 +79,15 @@ const MEDIA_TYPES: Record<string, MediaTypeConfig> = {
     hasPoster: true,
     isAudio: false,
   },
+  // The SPF flavor, under the same tag; the default entry is the hls.js one.
+  'mux-video-spf': {
+    element: 'mux-video',
+    imports: ['@videojs/html/media/mux-video/spf'],
+    attrs: 'playsinline crossorigin="anonymous"',
+    hasStoryboard: false,
+    hasPoster: false,
+    isAudio: false,
+  },
   'dash-video': {
     element: 'dash-video',
     imports: ['@videojs/html/media/dash-video'],
@@ -106,6 +115,14 @@ const MEDIA_TYPES: Record<string, MediaTypeConfig> = {
   'mux-audio': {
     element: 'mux-audio',
     imports: ['@videojs/html/media/mux-audio'],
+    attrs: 'crossorigin="anonymous"',
+    hasStoryboard: false,
+    hasPoster: false,
+    isAudio: true,
+  },
+  'mux-audio-spf': {
+    element: 'mux-audio',
+    imports: ['@videojs/html/media/mux-audio/spf'],
     attrs: 'crossorigin="anonymous"',
     hasStoryboard: false,
     hasPoster: false,
@@ -624,10 +641,24 @@ const PAGES: PageDef[] = [
     resource: 'hlsTs',
   },
   { name: 'HTML Mux Video', path: 'html-mux-video', framework: 'html', media: 'mux-video', resource: 'hlsTs' },
+  {
+    name: 'HTML Mux Video SPF',
+    path: 'html-mux-video-spf',
+    framework: 'html',
+    media: 'mux-video-spf',
+    resource: 'hlsFmp4',
+  },
 
   // HTML Audio
   { name: 'HTML Audio MP4', path: 'html-audio-mp4', framework: 'html', media: 'audio', resource: 'mp4' },
   { name: 'HTML Mux Audio', path: 'html-mux-audio', framework: 'html', media: 'mux-audio', resource: 'hlsTs' },
+  {
+    name: 'HTML Mux Audio SPF',
+    path: 'html-mux-audio-spf',
+    framework: 'html',
+    media: 'mux-audio-spf',
+    resource: 'hlsFmp4',
+  },
 
   // React Video
   { name: 'React Video MP4', path: 'react-video-mp4', framework: 'react', media: 'video', resource: 'mp4' },

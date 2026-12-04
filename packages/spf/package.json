@@ -120,6 +120,11 @@
       "development": "./dist/dev/features/error.js",
       "default": "./dist/default/features/error.js"
     },
+    "./features/gap-jumping": {
+      "types": "./dist/dev/features/gap-jumping.d.ts",
+      "development": "./dist/dev/features/gap-jumping.js",
+      "default": "./dist/default/features/gap-jumping.js"
+    },
     "./features/hls-loading": {
       "types": "./dist/dev/features/hls-loading.d.ts",
       "development": "./dist/dev/features/hls-loading.js",
@@ -219,6 +224,11 @@
       "types": "./dist/dev/behaviors/dom/exchange-licenses.d.ts",
       "development": "./dist/dev/behaviors/dom/exchange-licenses.js",
       "default": "./dist/default/behaviors/dom/exchange-licenses.js"
+    },
+    "./behaviors/dom/jump-gaps": {
+      "types": "./dist/dev/behaviors/dom/jump-gaps.d.ts",
+      "development": "./dist/dev/behaviors/dom/jump-gaps.js",
+      "default": "./dist/default/behaviors/dom/jump-gaps.js"
     },
     "./behaviors/dom/load-chapters": {
       "types": "./dist/dev/behaviors/dom/load-chapters.d.ts",
