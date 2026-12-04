@@ -3,6 +3,8 @@ export const INSTALLATION_DEMO_SOURCES = {
   audio: 'https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM/audio.m4a',
   cloudflare: 'https://watch.videodelivery.net/bfbd585059e33391d67b0f1d15fe6ea4',
   dash: 'https://dash.akamaized.net/akamai/streamroot/050714/Spring_4Ktest.mpd',
+  // A composition document videojs.org serves with CORS, since `<hyperframes-video src>` fetches it.
+  hyperframes: 'https://videojs.org/docs/demos/hyperframes-video/intro.html',
   live: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
   spotify: 'https://open.spotify.com/episode/6I3ZzCxRhRkNqnQNo8AZPV',
   tiktok: 'https://www.tiktok.com/@_luwes/video/7527476667770522893',

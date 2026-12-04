@@ -80,6 +80,18 @@ export const INSTALLATION_RENDERERS = {
     preset: false,
     muxData: false,
   },
+  hyperframes: {
+    label: 'HyperFrames',
+    article: 'a',
+    adapterPackage: '@videojs/hyperframes-video',
+    mediaSubpath: 'hyperframes-video',
+    htmlTag: 'hyperframes-video',
+    reactComponent: 'HyperFramesVideo',
+    defaultSource: INSTALLATION_DEMO_SOURCES.hyperframes,
+    playsInline: true,
+    preset: false,
+    muxData: false,
+  },
   'html5-audio': {
     label: 'HTML5 Audio',
     article: 'an',
