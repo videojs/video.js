@@ -246,7 +246,8 @@ function generateMediaMarkupWithSource(
   extensions: readonly InstallationExtension[],
   indent: string
 ): string {
-  const mediaEl = `${indent}<${tag} ${sourceAttribute}${playsInline}>${generateMediaFallback(tag)}</${tag}>`;
+  const crossorigin = tag === 'mux-video' ? ' crossorigin="anonymous"' : '';
+  const mediaEl = `${indent}<${tag} ${sourceAttribute}${crossorigin}${playsInline}>${generateMediaFallback(tag)}</${tag}>`;
   const extensionMarkup = extensions.map((extension) => {
     const { htmlTag } = getInstallationExtension(extension);
 
@@ -660,8 +661,9 @@ const MUX_SOURCE_RENDERERS: readonly Renderer[] = ['mux-video', 'mux-audio'];
 function generateReactRendererProps(renderer: Renderer, url: string): string {
   const muxSource = MUX_SOURCE_RENDERERS.includes(renderer) ? parseMuxVideoURL(url) : undefined;
   const sourceProp = muxSource ? `source={${formatMuxSource(muxSource)}}` : `src={${JSON.stringify(url)}}`;
+  const crossOrigin = renderer === 'mux-video' ? ' crossOrigin="anonymous"' : '';
 
-  return isVideoLikeRenderer(renderer) ? `${sourceProp} playsInline` : sourceProp;
+  return isVideoLikeRenderer(renderer) ? `${sourceProp}${crossOrigin} playsInline` : sourceProp;
 }
 
 // A parsed Mux URL carries only a playback ID, a custom domain, and playback params.
