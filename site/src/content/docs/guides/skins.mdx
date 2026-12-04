@@ -27,12 +27,17 @@ A skin wraps the media component and provides the player's interface. It combine
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-React Native has one skin, `VideoSkin`. It is a container that renders the `Video` you pass it with the player's interface over it:
+React Native has one skin, `VideoSkin`, the counterpart of the web's Default skin. It is a container that renders the `Video` you pass it with the player's interface over it:
 
-- A bar across the top with the title, when there is one.
+- The title across the top, when there is one.
 - A play button in the center, between buttons that seek back and forward 10 seconds.
-- A bar across the bottom with the current time and a time slider.
+- A bar along the bottom with a play button, the current time, a time slider, the remaining time, and a settings button. Tapping the remaining time switches it to the duration.
+- A settings sheet, opened from the settings button, for quality, audio track, and speed. The quality and audio track rows appear only when the stream offers more than one choice.
 - The poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+
+The skin also shows a fullscreen button so its layout matches the web skin. It does nothing yet.
+
+Like the web skin, the layout follows the player's width rather than the screen's. Narrow players drop the remaining time, then the seek buttons and current time, then the title and settings button, and below 200 points the bottom bar. From 512 points the fullscreen button moves into the bottom bar.
 
 The controls hide after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused or a screen reader is running.
 
@@ -55,7 +60,17 @@ export function Player() {
 
 The title and the poster come from the `title` and `poster` props of `VideoPlayer`, or from the media when it reports them.
 
-For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components carry their own colors and sizes and take a `style` prop, and you position them with your own views:
+To change the skin's colors or font, pass `theme`. `accentColor` fills the center buttons and the time slider and highlights pressed controls, `accentTextColor` colors what is drawn on the accent, and `fontFamily` sets the player's text. Without `accentTextColor`, the skin picks black or white, whichever contrasts more with `accentColor`. They match the web skin's `--media-accent-color`, `--media-accent-text-color`, and `--media-font-family` variables.
+
+```tsx
+<VideoSkin theme={{ accentColor: '#fa50b5' }} style={{ width: 320, height: 180 }}>
+  <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+</VideoSkin>
+```
+
+When the iOS Reduce Transparency setting is on, the skin swaps its translucent surfaces for opaque ones.
+
+For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components take their colors from the `theme` you pass `Container`, carry their own sizes, and take a `style` prop. You position them with your own views:
 
 ```tsx title="Player.tsx"
 import { StyleSheet, View } from 'react-native';

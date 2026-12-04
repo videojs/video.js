@@ -26,20 +26,21 @@ import DocsLink from '@/components/docs/DocsLink.astro';
 
 - <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink> creates the player and its store.
 - <DocsLink slug="reference/components/video">`Video`</DocsLink> renders one native video surface and takes a `src`.
-- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> lays out the surface with controls over it: a title, a play button between two 10-second seek buttons, the current time, and a time slider. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> lays out the surface with the controls of the web's Default skin over it: a title, a play button between two 10-second seek buttons, and a bar with the times, a time slider, and a settings button. The settings button opens a sheet for quality, audio track, and playback speed. The skin also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
 - <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> are the components the skin is built from. Lay them out yourself in a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> for a different design.
 - <DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> builds your own player component from the `nativeVideoFeatures` bundle, or from some of its features.
 - <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> and <DocsLink slug="reference/api/use-media">`useMedia`</DocsLink> read player state and reach the media from your own components. A selector for each feature, such as `selectPlayback` or `selectTime`, picks one feature's state and actions.
 
-Volume, captions, quality selection, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet.
+Volume, captions, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet. The skin shows a fullscreen button so its layout matches the web skin, but the button does nothing yet.
 
 ## Requirements
 
 These are what the package declares and what the example app runs. Anything else is untested, not known to fail.
 
-- **React Native 0.80 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture. The example app runs React Native 0.86.2; older versions are untested.
+- **React Native 0.86 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture, and its media uses the `Event` and `EventTarget` that React Native provides from 0.86. The example app runs React Native 0.86.2.
 - **React 19.** The package accepts React 18 or 19, and the example app runs React 19.2. React 18 is untested.
-- **`react-native-svg` 15.16 or later.** The icons in the controls render through it.
+- **`react-native-svg` 15.16 or later.** The skin's icons and gradients render through it.
+- **`react-native-safe-area-context` 5.11 or later.** The settings sheet uses it to keep clear of the home indicator and screen cutouts. Your app does not need a `SafeAreaProvider`.
 - **iOS 15.1 and Android 7.0 (API level 24)** are the oldest versions the example app builds for.
 - **Expo** is untested. The repository has no Expo setup, and the package includes its own native code.
 
@@ -87,7 +88,7 @@ pnpm android
 
 For iOS, name a simulator your Xcode has installed; `xcrun simctl list devices available` prints them. Android needs an emulator running or a device attached. The first Android build downloads the Android SDK packages it needs and can take 10 to 20 minutes.
 
-The app opens with one `VideoPlayer` and a button that swaps its `src` between two streams. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
+The app opens with one `VideoPlayer` and a button that changes its `src` to another stream. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
 
 ## Create a player
 
