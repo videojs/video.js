@@ -109,6 +109,8 @@ Most of the adapter's properties read the native player's state synchronously. `
 
 It also has the `addEventListener`, `removeEventListener`, and `dispatchEvent` event methods. The adapter emits `loadstart`, `emptied`, `loadedmetadata`, `durationchange`, `progress`, `canplay`, `canplaythrough`, `error`, `play`, `pause`, `playing`, `waiting`, `ended`, `seeking`, `seeked`, `timeupdate`, `ratechange`, and `contentdatachange`.
 
+`audioTracks` and `videoRenditions` list the current source's audio tracks and video renditions, as the native player last reported them. Setting a track's `enabled` to `true` switches playback to it. Setting `videoRenditions.selectedIndex` fixes playback to that rendition, and `-1` returns to adaptive selection. `audioTracks` emits `change`, and `videoRenditions` emits `change` when the list or the selection changes and `activechange` when the rendition that is playing changes. The adapter doesn't emit these itself. The <DocsLink slug="reference/api/feature-audio-track">audio track</DocsLink> and <DocsLink slug="reference/api/feature-quality">quality</DocsLink> features read these lists into player state.
+
 The adapter also has members the player uses to manage the native player. The [return value](#return-value) table leaves them out. Don't call `destroy()` on the adapter `useMedia` returns: the `Player` owns it and destroys it on unmount.
 </FrameworkCase>
 

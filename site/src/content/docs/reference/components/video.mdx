@@ -116,12 +116,12 @@ Set `src` to the URL of the media. The platform's native player loads it: AVPlay
 
 ## Scaling
 
-`Video` has no prop for how the picture fits its box, and the two platforms differ:
+`Video` has no prop for how the picture fits its box. On both platforms the picture keeps its aspect ratio, is centered, and is letterboxed inside the box, like `resizeMode="contain"`. The bars around it are black.
 
-- On iOS, the picture keeps its aspect ratio and is letterboxed inside the box, like `resizeMode="contain"`.
-- On Android, the picture is drawn to a surface that fills the box, and the code does no aspect-ratio fitting. A box whose shape differs from the video's will likely stretch the picture.
+- On iOS, the player layer scales the picture to fit the box.
+- On Android, the view sizes its video surface to the video's aspect ratio and centers it. Until the player knows the video's dimensions, the surface fills the box.
 
-Give the box the video's aspect ratio, for example with `aspectRatio: 16 / 9`, so both platforms show the whole picture undistorted.
+To fill the box without bars, give it the video's aspect ratio, for example with `aspectRatio: 16 / 9`.
 
 </FrameworkCase>
 
@@ -291,7 +291,7 @@ ref.current?.play();
 
 The adapter has these methods: <span class="code-list">{['addEventListener', 'dispatchEvent', 'load', 'pause', 'play', 'removeEventListener'].map((name) => <CodeChip value={name} />)}</span>
 
-And these properties: <span class="code-list">{['buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src'].map((name) => <CodeChip value={name} />)}</span>
+And these properties: <span class="code-list">{['audioTracks', 'buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src', 'videoRenditions'].map((name) => <CodeChip value={name} />)}</span>
 
 </FrameworkCase>
 
