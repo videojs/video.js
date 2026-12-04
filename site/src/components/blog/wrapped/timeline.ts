@@ -60,8 +60,7 @@ function easeOut(progress: number): number {
   return 1 - (1 - progress) ** 3;
 }
 
-interface Counter {
-  element: HTMLElement;
+interface CountRange {
   start: number;
   duration: number;
   from: number;
@@ -69,18 +68,33 @@ interface Counter {
   decimals: number;
 }
 
+interface Counter extends CountRange {
+  element: HTMLElement;
+}
+
+// Building a formatter is far slower than using one, and the runtime seeks every counter on every frame.
+const formatters = new Map<number, Intl.NumberFormat>();
+
+function formatterFor(decimals: number): Intl.NumberFormat {
+  let formatter = formatters.get(decimals);
+
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    formatters.set(decimals, formatter);
+  }
+
+  return formatter;
+}
+
 /**
  * The number a counter shows at `time`, formatted with grouping. Counters ease out from `data-count-from` (default 0)
  * to `data-count-to`.
  */
-export function formatCount(counter: Omit<Counter, 'element'>, time: number): string {
+export function formatCount(counter: CountRange, time: number): string {
   const progress = counter.duration > 0 ? Math.min(1, Math.max(0, (time - counter.start) / counter.duration)) : 1;
   const value = counter.from + (counter.to - counter.from) * easeOut(progress);
 
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: counter.decimals,
-    maximumFractionDigits: counter.decimals,
-  });
+  return formatterFor(counter.decimals).format(value);
 }
 
 /**
@@ -171,7 +185,12 @@ export function createWrappedTimeline(root: HTMLElement, duration: number): Hype
 
     for (const animation of animations) animation.currentTime = time * 1000;
 
-    for (const counter of counters) counter.element.textContent = formatCount(counter, time);
+    for (const counter of counters) {
+      const text = formatCount(counter, time);
+
+      // Most counters sit at their start or end value; skip the DOM write when the text hasn't changed.
+      if (counter.element.textContent !== text) counter.element.textContent = text;
+    }
 
     return current;
   };
