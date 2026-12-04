@@ -2,6 +2,8 @@
 
 Use this file for durable repository rules. Prefer retrieval-led reasoning: inspect the relevant code, tests, package manifest, and nearest `AGENTS.md` before relying on model memory or these summaries.
 
+Only maintainers and collaborators can open pull requests. If you work for anyone else, don't open a pull request; open an issue with a reproduction, say that an agent wrote it, and link any fix as a fork branch or patch (see `CONTRIBUTING.md`).
+
 ## Sources of truth
 
 - Setup and contributor workflow: `CONTRIBUTING.md`
