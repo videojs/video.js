@@ -80,6 +80,10 @@ type ResolveTrack<T> = T extends PartiallyResolvedVideoTrack
  *   _only_ place EXT-X-TARGETDURATION is used for timing — an upper-bound estimate, since the actual rolled-off
  *   durations are gone (exact recovery is the deferred PDT decision).
  *
+ * The PDT bridge only applies when both ends share a continuity range: a new range is placed right after the media
+ * before it, and the relocation pipeline moves its media there (see `relocation-pipelines`), so its PDT jump is
+ * wall-clock time, not timeline.
+ *
  * Returns the rebased segments (the window edge is `segments[0].startTime`, derived — never stored on the track).
  */
 function placeOnPreviousTimeline(
@@ -118,7 +122,11 @@ function placeOnPreviousTimeline(
     const last = prevSegments[prevSegments.length - 1]!;
     const newFirst = segments[0]!;
 
-    if (last.startDate !== undefined && newFirst.startDate !== undefined) {
+    if (
+      last.startDate !== undefined &&
+      newFirst.startDate !== undefined &&
+      last.discontinuitySequence === newFirst.discontinuitySequence
+    ) {
       // PDT bridges the gap exactly — the spec-consistent cross-reload reference,
       // immune to the target-duration over-estimate when actual segment durations
       // differ from the declared ceiling. (`startDate` is intrinsic PDT, unaffected
@@ -159,6 +167,47 @@ function placeOnAnchor(segments: Segment[], anchor: number): Segment[] {
 }
 
 /**
+ * Place a window by the PDT offset of a continuity range that `reference` already placed: the same track's previous
+ * window on a reload, or another track of the stream on a first parse. Each range keeps its own `startDate − startTime`
+ * offset, so a PDT jump at a discontinuity never moves segments of an earlier range, and PDT drift within a range is
+ * still corrected. A range first seen in this window is placed by its position after the anchoring segment (EXTINF);
+ * the relocation pipeline then moves that range's media to match, whether or not its decode clock jumped. Returns
+ * `undefined` when no PDT-bearing segment in the window belongs to a known range.
+ */
+function placeOnKnownRange(reference: ResolvedTrack, segments: Segment[]): Segment[] | undefined {
+  const rangeOffsets = new Map<number, number>();
+
+  for (const segment of reference.segments) {
+    const { discontinuitySequence, startDate } = segment;
+
+    if (isUndefined(discontinuitySequence) || isUndefined(startDate) || rangeOffsets.has(discontinuitySequence)) {
+      continue;
+    }
+
+    rangeOffsets.set(discontinuitySequence, startDate - segment.startTime);
+  }
+
+  let shift: number | undefined;
+
+  for (const segment of segments) {
+    const { discontinuitySequence, startDate } = segment;
+    if (isUndefined(discontinuitySequence) || isUndefined(startDate)) continue;
+
+    const offset = rangeOffsets.get(discontinuitySequence);
+    if (isUndefined(offset)) continue;
+
+    shift = startDate - offset - segment.startTime;
+    break;
+  }
+
+  if (isUndefined(shift)) return undefined;
+
+  if (shift === 0) return segments;
+
+  return segments.map((segment) => ({ ...segment, startTime: segment.startTime + shift }));
+}
+
+/**
  * Parse HLS media playlist and resolve track with segments.
  *
  * `previous` is what was known about this track before this parse: the partially-resolved track from the multivariant
@@ -177,6 +226,12 @@ export interface ParseMediaPlaylistConfig {
    * relative `identity` key files and leaves opaque DRM identifiers (`data:`, `skd://`) alone.
    */
   resolveKeyUri?: ResolveKeyUri;
+  /**
+   * A resolved track of the same stream that is already on the timeline. A first parse places by its continuity-range
+   * offsets, so a rendition or audio track selected after a discontinuity lines up with the tracks already playing
+   * instead of landing at the new range's PDT. Ignored on reloads.
+   */
+  timelineReference?: ResolvedTrack;
 }
 
 export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
@@ -205,6 +260,9 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   // across a discontinuity) and advanced by each segment's duration so segments
   // without their own tag are interpolated forward (per RFC 8216).
   let currentStartDate: number | undefined;
+  // Continuity range of the next segment: EXT-X-DISCONTINUITY-SEQUENCE plus
+  // every EXT-X-DISCONTINUITY seen so far.
+  let discontinuitySequence = 0;
 
   // Playlist-level metadata (surfaced for live reload pacing / merge / termination).
   let targetDuration = 0;
@@ -234,6 +292,16 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
 
     if (trimmed.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
       mediaSequence = Number.parseInt(trimmed.slice('#EXT-X-MEDIA-SEQUENCE:'.length), 10) || 0;
+      continue;
+    }
+
+    if (trimmed.startsWith('#EXT-X-DISCONTINUITY-SEQUENCE:')) {
+      discontinuitySequence = Number.parseInt(trimmed.slice('#EXT-X-DISCONTINUITY-SEQUENCE:'.length), 10) || 0;
+      continue;
+    }
+
+    if (trimmed === '#EXT-X-DISCONTINUITY') {
+      discontinuitySequence++;
       continue;
     }
 
@@ -356,6 +424,7 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
         url: resolveUrl(trimmed, baseUrl),
         duration: currentDuration,
         startTime: currentTime,
+        discontinuitySequence,
       };
 
       if (!isUndefined(currentStartDate)) {
@@ -390,14 +459,32 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   // (`placeOnAnchor`) — self-correcting across reloads, history-free across
   // turnovers. Media-sequence/EXTINF carry-forward is the fallback for
   // PDT-less windows; a first resolve with neither anchors at the local base 0.
+  //
+  // PDT is per continuity range, though: a window is placed by the PDT offset
+  // of a range already on the timeline — the track's previous window on a
+  // reload, the `timelineReference` on a first parse — so a discontinuity's
+  // PDT jump never moves the timeline. A reload made only of new ranges
+  // carries forward; a first parse with no known range falls back to the
+  // anchor.
   const anchor = previous.startDate;
   const hasPdt = segments.some((segment) => !isUndefined(segment.startDate));
-  const placed =
-    !isUndefined(anchor) && hasPdt
-      ? placeOnAnchor(segments, anchor)
-      : isResolvedTrack(previous)
-        ? placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration)
-        : segments;
+  const reload = isResolvedTrack(previous) && previous.segments.length > 0;
+  const rangeReference = isResolvedTrack(previous) && reload ? previous : config.timelineReference;
+  const rangePlaced = isUndefined(rangeReference) ? undefined : placeOnKnownRange(rangeReference, segments);
+
+  let placed: Segment[];
+
+  if (rangePlaced) {
+    placed = rangePlaced;
+  } else if (isResolvedTrack(previous) && reload) {
+    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration);
+  } else if (!isUndefined(anchor) && hasPdt) {
+    placed = placeOnAnchor(segments, anchor);
+  } else if (isResolvedTrack(previous)) {
+    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration);
+  } else {
+    placed = segments;
+  }
 
   // `duration` is the track's duration: Infinity while the playlist can still
   // grow (unended live), finite once complete (VOD / ENDLIST). Paired with
@@ -412,12 +499,16 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   // Wall-clock anchor: `startDate − startTime` for the first PDT-bearing
   // segment (constant along a linear timeline). Maps this track's origin to
   // wall clock; recomputed each parse, so it stays stable as the window slides
-  // and is comparable across tracks for A/V alignment.
+  // and is comparable across tracks for A/V alignment. The anchor the track
+  // already carries is kept: once earlier ranges scroll out, the first
+  // PDT-bearing segment carries a later range's offset.
   const anchorSegment = placed.find((segment) => !isUndefined(segment.startDate));
   const startDate =
-    anchorSegment && !isUndefined(anchorSegment.startDate)
-      ? anchorSegment.startDate - anchorSegment.startTime
-      : undefined;
+    !isUndefined(anchor) && (reload || hasPdt)
+      ? anchor
+      : anchorSegment && !isUndefined(anchorSegment.startDate)
+        ? anchorSegment.startDate - anchorSegment.startTime
+        : undefined;
 
   // Build initialization (VTT may not have init segment)
   const initialization =

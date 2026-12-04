@@ -14,7 +14,7 @@ import type { ResolveKeyUri } from '../../media/hls/resolve-url';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
 import { deriveStreamType, getMediaPlaylistMetadata, isResolvedPresentation, isResolvedTrack } from '../../media/types';
 import type { GetCdnId } from '../../media/utils/cdn';
-import { applyContainerMimeType, findTrack, updateTrackInPresentation } from '../../media/utils/tracks';
+import { applyContainerMimeType, findTrack, getAllTracks, updateTrackInPresentation } from '../../media/utils/tracks';
 import {
   credentialsFetch,
   type RequestCredentialsConfig,
@@ -65,6 +65,30 @@ function playlistFetch<K extends SelectedTrackKey>(
   config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy }
 ): FetchText {
   return failoverFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), state, config);
+}
+
+/**
+ * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the freshest
+ * view of the stream's continuity ranges for a first parse to place against. Text tracks are left out, since their
+ * timing doesn't come from media timestamps.
+ */
+function findTimelineReference(presentation: MaybeResolvedPresentation, trackId: string): ResolvedTrack | undefined {
+  if (!isResolvedPresentation(presentation)) return undefined;
+
+  let reference: ResolvedTrack | undefined;
+  let latest = Number.NEGATIVE_INFINITY;
+
+  for (const track of getAllTracks(presentation.selectionSets)) {
+    if (track.id === trackId || track.type === 'text' || !isResolvedTrack(track)) continue;
+
+    const lastDate = track.segments.at(-1)?.startDate;
+    if (lastDate === undefined || lastDate <= latest) continue;
+
+    reference = track;
+    latest = lastDate;
+  }
+
+  return reference;
 }
 
 /**
@@ -241,7 +265,11 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   const previous = live ? findTrackToResolve(live, trackId) : undefined;
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
-                  const mediaTrack = parseMediaPlaylist(text, previous, { resolveKeyUri });
+                  // A first parse lines up with the tracks already playing, by
+                  // their continuity ranges.
+                  const timelineReference =
+                    live && !isResolvedTrack(previous) ? findTimelineReference(live, trackId) : undefined;
+                  const mediaTrack = parseMediaPlaylist(text, previous, { resolveKeyUri, timelineReference });
 
                   // Report what the parse revealed about this rendition, before
                   // committing it. Causes only — one unplayable rendition doesn't

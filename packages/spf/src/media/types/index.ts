@@ -167,12 +167,24 @@ export type Track = Ham &
  * container value (it's the playlist position), but co-located because the origin is `baseMediaDecodeTime/timescale −
  * segmentStartTime`: the first _loaded_ segment isn't necessarily the 0th (a non-zero initial `currentTime`, or
  * live/DVR), so the decode time alone isn't the stream origin.
+ *
+ * `discontinuitySequence` is the continuity range the origin was read from. `rangeOrigins` holds the same pair
+ * (`baseMediaDecodeTime`, `segmentStartTime`) for every continuity range a segment has been loaded from, the origin's
+ * included, so a range whose decode clock doesn't continue from the origin's can be relocated on its own.
  */
 export interface MediaContainerData {
   trackId?: number;
   timescale?: number;
   baseMediaDecodeTime?: number;
   segmentStartTime?: number;
+  discontinuitySequence?: number;
+  rangeOrigins?: Record<number, RangeOrigin>;
+}
+
+/** The decode time read from a continuity range's first loaded segment, and that segment's presentation start. */
+export interface RangeOrigin {
+  baseMediaDecodeTime: number;
+  segmentStartTime: number;
 }
 
 /**
@@ -344,8 +356,12 @@ export type SelectionSet = VideoSelectionSet | AudioSelectionSet | TextSelection
  * Unlike the per-track-relative `startTime`, it is comparable across tracks, so it is the cross-track sync anchor for
  * demuxed audio/video and the exact recovery value on a full live-window turnover. Optional: absent when the source
  * carries no PDT (allowed by RFC 8216, required by Apple's HLS authoring spec — so present on conformant content).
+ *
+ * `discontinuitySequence` is the segment's continuity range: `#EXT-X-DISCONTINUITY-SEQUENCE` plus the
+ * `#EXT-X-DISCONTINUITY` tags before it in the playlist. It is stable across live reloads, so segments that share it
+ * share one PDT-to-`startTime` offset. Absent on segments not parsed from an HLS media playlist.
  */
-export type Segment = Ham & AddressableObject & TimeSpan & { startDate?: number };
+export type Segment = Ham & AddressableObject & TimeSpan & { startDate?: number; discontinuitySequence?: number };
 
 /**
  * Floating-point tolerance for matching segments by `startTime`. Two segments are considered the same position when

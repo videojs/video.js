@@ -5,6 +5,7 @@ import {
   type PartiallyResolvedAudioTrack,
   type PartiallyResolvedTextTrack,
   type PartiallyResolvedVideoTrack,
+  type VideoTrack,
 } from '../../types';
 import { parseMediaPlaylist } from '../parse-media-playlist';
 import drmCmafAudio from './fixtures/drm-cmaf-audio.m3u8?raw';
@@ -1016,6 +1017,153 @@ s6.m4s`;
 
       expect(r.segments.map((s) => s.startTime)).toEqual([0, 2]);
       expect(r.startDate).toBeUndefined();
+    });
+  });
+
+  describe('continuity ranges', () => {
+    const shell: PartiallyResolvedVideoTrack = {
+      type: 'video',
+      id: 'video-0',
+      url: 'https://example.com/video/playlist.m3u8',
+      bandwidth: 1400000,
+      codecs: ['avc1.4d401f'],
+      mimeType: 'video/mp4',
+    };
+    const epoch = (iso: string) => Date.parse(iso) / 1000;
+    const t0 = epoch('2026-01-01T00:00:00.000Z');
+
+    // An encoder reconnect: s0–s2 before a 30 s outage, s3 onward after it.
+    // s3 is placed right after s2, at 12 s, though its PDT reads 00:00:42
+    // (12 s + 30 s outage); the relocation pipeline moves its media there.
+    const beforeGap = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z
+#EXTINF:4,
+s0.ts
+#EXTINF:4,
+s1.ts
+#EXTINF:4,
+s2.ts`;
+    const acrossGap = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:04.000Z
+#EXTINF:4,
+s1.ts
+#EXTINF:4,
+s2.ts
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+s3.ts`;
+    const preGapScrolledOut = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:3
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+s3.ts
+#EXTINF:4,
+s4.ts
+#EXTINF:4,
+s5.ts`;
+    const discontinuityRemoved = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:4
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:46.000Z
+#EXTINF:4,
+s4.ts
+#EXTINF:4,
+s5.ts
+#EXTINF:4,
+s6.ts`;
+
+    function reloadAll(texts: string[]) {
+      let track: VideoTrack = parseMediaPlaylist(texts[0]!, { ...shell, startDate: t0 });
+      const results = [track];
+
+      for (const text of texts.slice(1)) {
+        track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(text, track);
+        results.push(track);
+      }
+
+      return results;
+    }
+
+    it('assigns each segment the discontinuity sequence plus the discontinuity tags before it', () => {
+      const text = `#EXTM3U
+#EXT-X-MEDIA-SEQUENCE:10
+#EXT-X-DISCONTINUITY-SEQUENCE:3
+#EXTINF:4,
+s10.ts
+#EXT-X-DISCONTINUITY
+#EXTINF:4,
+s11.ts
+#EXTINF:4,
+s12.ts
+#EXT-X-DISCONTINUITY
+#EXTINF:4,
+s13.ts`;
+      const r = parseMediaPlaylist(text, shell);
+
+      expect(r.segments.map((s) => s.discontinuitySequence)).toEqual([3, 4, 4, 5]);
+      // Within one window, ranges stay contiguous by EXTINF.
+      expect(r.segments.map((s) => s.startTime)).toEqual([0, 4, 8, 12]);
+    });
+
+    it('keeps already-placed segments in place after the pre-gap range scrolls out', () => {
+      const [, gap, scrolled, removed] = reloadAll([beforeGap, acrossGap, preGapScrolledOut, discontinuityRemoved]);
+
+      expect(gap!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
+      expect(scrolled!.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(removed!.segments.map((s) => s.startTime)).toEqual([16, 20, 24]);
+      // The wall-clock anchor stays on the first range.
+      expect(removed!.startDate).toBe(t0);
+    });
+
+    it('still corrects PDT drift within a known range', () => {
+      const drifted = acrossGap.replace('00:00:04.000Z', '00:00:04.500Z');
+      const [, next] = reloadAll([beforeGap, drifted]);
+
+      expect(next!.segments.map((s) => s.startTime)).toEqual([4.5, 8.5, 12.5]);
+    });
+
+    it('estimates a full turnover into a new range instead of bridging the PDT jump', () => {
+      // 40 s of media (10 × 4 s) since s0, plus the 30 s outage on the PDT.
+      const turnover = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:10
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:01:10.000Z
+#EXTINF:4,
+s10.ts
+#EXTINF:4,
+s11.ts`;
+      const [, next] = reloadAll([beforeGap, turnover]);
+
+      // previous end (12) + (offset 10 − 3 segments) × 4 = 40.
+      expect(next!.segments.map((s) => s.startTime)).toEqual([40, 44]);
+      expect(next!.startDate).toBe(t0);
+    });
+
+    it('places a track first resolved after the scroll-out by the timeline reference', () => {
+      // Another rendition, or another audio language, selected once only
+      // post-reconnect segments remain: its shell carries the stamped anchor.
+      const [, timelineReference] = reloadAll([beforeGap, acrossGap]);
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, { timelineReference });
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(r.startDate).toBe(t0);
+    });
+
+    it('places a first resolve by PDT when no timeline reference knows its range', () => {
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition);
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
     });
   });
 });

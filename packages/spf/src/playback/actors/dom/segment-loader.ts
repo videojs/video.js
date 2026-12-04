@@ -356,6 +356,9 @@ export function createSegmentLoaderActor(
             duration: segment.duration,
             trackId: track.id,
             trackBandwidth: track.bandwidth,
+            ...(segment.discontinuitySequence !== undefined && {
+              discontinuitySequence: segment.discontinuitySequence,
+            }),
           },
           url: segment.url,
           ...(segment.byteRange !== undefined && { byteRange: segment.byteRange }),
