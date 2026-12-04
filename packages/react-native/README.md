@@ -29,18 +29,24 @@ Its README, linked under [Contributing](#contributing), lists them.
 
 ## Requirements
 
-- React Native 0.80 or later with the New Architecture enabled: the player view is a Fabric component and the engine is
-  a TurboModule, both generated from `codegenConfig`.
+- React Native 0.86 or later with the New Architecture enabled: the player view is a Fabric component and the engine is
+  a TurboModule, both generated from `codegenConfig`, and the media adapter builds on the `Event` and `EventTarget`
+  globals React Native sets up from 0.86.
 - React 18 or 19.
-- `react-native-svg` 15.16 or later. The icons in the controls render through it. It has native code, so rebuild the
-  app (and run `pod install` on iOS) after adding it.
+- `react-native-svg` ^15.16.0. The icons in the controls render through it.
+- `react-native-safe-area-context` ^5.11.1. The settings sheet keeps clear of the home indicator with its
+  `SafeAreaView`, which measures its own insets, so no `SafeAreaProvider` is needed.
+
+`react-native-svg` and `react-native-safe-area-context` have native code, so rebuild the app (and run `pod install` on iOS) after adding them.
 
 ## What it exports
 
 - `VideoPlayer` creates the player and its store. `createPlayer` builds a player from your own feature list, and
   `nativeVideoFeatures` is the list `VideoPlayer` uses.
 - `Video` renders the native video surface and takes a `src`.
-- `VideoSkin` lays out the surface with a ready-made set of controls.
+- `VideoSkin` is the native version of the web's Default skin: the controls, a settings sheet for quality, audio
+  track, and speed, and a `theme` prop (`PlayerTheme`) for the accent color and font. `ProtoVideoSkin` is an earlier,
+  simpler prototype kept as a starting point for custom skins; it may be removed.
 - `Container`, `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`,
   and `InlineError` are the components the skin is built from.
 - `usePlayer` and `useMedia` read player state and reach the media adapter, `ReactNativeMedia`, from your own
@@ -56,13 +62,18 @@ today and what is still missing.
 import { StyleSheet } from "react-native";
 import { Video, VideoPlayer, VideoSkin } from "@videojs/react-native";
 
-// ...
-
-<VideoPlayer>
-  <VideoSkin style={{ width: 320, height: 180 }}>
-    <Video src="https://stream.mux.com/{PLAYBACK_ID}.m3u8" style={StyleSheet.absoluteFill} />
-  </VideoSkin>
-</VideoPlayer>
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video
+          src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8"
+          style={StyleSheet.absoluteFill}
+        />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
 ```
 
 ## Contributing
