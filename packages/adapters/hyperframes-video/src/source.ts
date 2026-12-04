@@ -119,7 +119,7 @@ export const DEFAULT_COMPOSITION_HEIGHT = 1080;
  * @internal
  */
 export const DEFAULT_RUNTIME_SRC =
-  'https://cdn.jsdelivr.net/npm/@hyperframes/core@0.9.17/dist/hyperframe.runtime.iife.js';
+  'https://cdn.jsdelivr.net/npm/@hyperframes/core@0.9.20/dist/hyperframe.runtime.iife.js';
 
 /**
  * Subresource integrity of `DEFAULT_RUNTIME_SRC`, so a CDN serving anything other than the pinned build is refused.
@@ -127,7 +127,7 @@ export const DEFAULT_RUNTIME_SRC =
  *
  * @internal
  */
-export const DEFAULT_RUNTIME_INTEGRITY = 'sha384-olUEqFPokiLvFDblRAb9k6r7Cqj4P55jAaFErnlhPFU8LjAZm+9DpLREdu2lj0P+';
+export const DEFAULT_RUNTIME_INTEGRITY = 'sha384-d7bqmnqJC7l/b9/MsrdXQnu5GOzeszXMoioJFaXHaE9T4P8MoFZWePs+OAZDaB22';
 
 /**
  * The integrity the runtime script is loaded with: the pinned hash for the default build, and none for a runtime the
