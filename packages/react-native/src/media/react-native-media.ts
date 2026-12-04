@@ -121,6 +121,10 @@ export class ReactNativeMedia
 
       this.#handleNativeEvent(event.type);
     });
+
+    // when adopting a handle, native may already have renditions loaded so pick them up
+    this.#videoRenditions.refresh();
+    this.#audioTracks.refresh();
   }
 
   /** The native player handle. `EngineAdapter`'s engine reference. */
@@ -313,6 +317,7 @@ export class ReactNativeMedia
     }
 
     this.#handle = null;
+    // these refresh()-es clear the track lists because the handle is gone
     this.#audioTracks.refresh();
     this.#videoRenditions.refresh();
     super.destroy();
