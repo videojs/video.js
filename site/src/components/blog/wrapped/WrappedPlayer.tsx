@@ -38,7 +38,7 @@ export default function WrappedPlayer() {
         // SAFETY: a custom property is a valid inline style; React's CSSProperties type only lists standard ones.
         style={{ '--media-controls-before-start': 'visible' } as CSSProperties}
       >
-        <HyperFramesVideo compositionId="wrapped-2026" timeline={buildTimeline} muted playsInline>
+        <HyperFramesVideo compositionId="wrapped-2026" timeline={buildTimeline} playsInline>
           <WrappedComposition />
         </HyperFramesVideo>
       </VideoSkin>

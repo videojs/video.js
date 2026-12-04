@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
 
-import { getCardTimings, type TimedCard, WRAPPED_CARDS, type WrappedCard, type WrappedCardId } from './cards';
+import {
+  getCardTimings,
+  type TimedCard,
+  WRAPPED_CARDS,
+  WRAPPED_DURATION,
+  type WrappedCard,
+  type WrappedCardId,
+} from './cards';
+import music from './something-elated.mp3?url';
 import type { Entrance } from './timeline';
 
 import css from './composition.css?raw';
@@ -489,6 +497,8 @@ export function WrappedComposition() {
   return (
     <div className="wrapped-composition" data-composition-id="wrapped-2026" data-width={1920} data-height={1080}>
       <style>{css}</style>
+      {/* "Something Elated" by Broke For Free, CC BY 3.0 US, trimmed to the composition with a fade-out; credited in the post. */}
+      <audio data-start={0} data-duration={WRAPPED_DURATION} data-track-index={9} data-volume={0.8} src={music} />
       {getCardTimings(WRAPPED_CARDS).map(renderCard)}
     </div>
   );
