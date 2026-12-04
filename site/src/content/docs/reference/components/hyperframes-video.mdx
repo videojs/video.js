@@ -24,7 +24,7 @@ import basicUsageHtml from "@/components/docs/demos/hyperframes-video/html/css/B
 import basicUsageHtmlCss from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.css?raw";
 import basicUsageHtmlTs from "@/components/docs/demos/hyperframes-video/html/css/BasicUsage.ts?raw";
 
-A [HyperFrames](https://github.com/heygen-com/hyperframes) composition is HTML clips timed with `data-start` and `data-duration`, animated by a seekable timeline, usually [GSAP](https://gsap.com/docs/v3/GSAP/Timelines/). `HyperFramesVideo` plays one in an iframe under the HyperFrames runtime and drives it as media, so a <DocsLink slug="guides/skins">player skin</DocsLink>'s controls, time slider, and keyboard shortcuts work against it. A composition has no chrome of its own, so place it inside a skin.
+A [HyperFrames](https://github.com/heygen-com/hyperframes) composition is HTML clips timed with `data-start` and `data-duration` (see the [HyperFrames HTML schema](https://hyperframes.heygen.com/reference/html-schema)), animated by a seekable timeline, usually [GSAP](https://gsap.com/docs/v3/GSAP/Timelines/). `HyperFramesVideo` plays one in an iframe under the HyperFrames runtime and drives it as media, so a <DocsLink slug="guides/skins">player skin</DocsLink>'s controls, time slider, and keyboard shortcuts work against it. A composition has no chrome of its own, so place it inside a skin.
 
 ## Import
 
@@ -32,7 +32,7 @@ A [HyperFrames](https://github.com/heygen-com/hyperframes) composition is HTML c
 
 ## Load a composition file
 
-`src` takes the URL of a composition document, the HTML file HyperFrames tooling writes. It's fetched, so a cross-origin file needs CORS. The document plays in an opaque, sandboxed frame that keeps its scripts away from the page, with the runtime injected ahead of them and its relative URLs resolved against `src`. It registers its own timeline on `window.__timelines`, as HyperFrames compositions do.
+`src` takes the URL of a composition document, the HTML file HyperFrames tooling writes. It's fetched, so a cross-origin file needs CORS. The document plays in an opaque, sandboxed frame that keeps its scripts away from the page, with the runtime injected ahead of them and its relative URLs resolved against `src`. It registers its own timeline on `window.__timelines`, as [HyperFrames compositions](https://hyperframes.heygen.com/concepts/compositions) do.
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
@@ -61,12 +61,12 @@ media.source = { html: compositionHtml };
 
 ## Write a composition inline
 
-An inline composition is markup the page owns. It plays in a same-origin frame, so its timeline is built by the page, from the page's own GSAP: `timeline` receives the composition root once the markup is in the frame, and returns the timeline. Scope selectors to `root` so they only reach this composition. Any object with `duration()`, `seek(time)`, and `pause()` works in place of a GSAP timeline. The runtime pauses it and seeks it to the playhead on every frame, and its `duration()` is the composition's duration.
+An inline composition is markup the page owns. It plays in a same-origin frame, so its timeline is built by the page, from the page's own GSAP: `timeline` receives the composition root once the markup is in the frame, and returns the timeline. The element registers it on `window.__timelines` for you, which a composition file does itself (see [GSAP animation in HyperFrames](https://hyperframes.heygen.com/guides/gsap-animation)). Scope selectors to `root` so they only reach this composition. Any object with `duration()`, `seek(time)`, and `pause()` works in place of a GSAP timeline. The runtime pauses it and seeks it to the playhead on every frame, and its `duration()` is the composition's duration.
 
-The markup renders inside the composition frame, so the page's styles don't reach it; carry its styles with it. Its root is 1920×1080 unless the markup declares `data-width` and `data-height`.
+The markup renders inside the composition frame, so the page's styles don't reach it; carry its styles with it. Its root is 1920×1080 unless the markup declares `data-width` and `data-height`, and is named `main` unless it declares `data-composition-id`, the [root attributes](https://hyperframes.heygen.com/reference/html-schema) HyperFrames reads.
 
 <FrameworkCase frameworks={["react"]}>
-Write the composition as children; they render into the composition frame through a portal. A re-render updates the composition in place without restarting playback. A new `compositionId` loads a new composition. `width` and `height` set the root's size when the markup doesn't.
+Write the composition as children; they render into the composition frame through a portal. A re-render updates the composition in place without restarting playback. A new `compositionId` loads a new composition. `compositionId`, `width`, and `height` fill in the root's `data-composition-id`, `data-width`, and `data-height` when the markup doesn't set them.
 
 ```tsx
 <HyperFramesVideo
