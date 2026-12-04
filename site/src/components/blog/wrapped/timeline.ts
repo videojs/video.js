@@ -160,10 +160,20 @@ export function createWrappedTimeline(root: HTMLElement, duration: number): Hype
     });
   }
 
-  const seek = (time: number) => {
+  let current = 0;
+
+  // Called with no time, it returns the playhead, as GSAP's does: the runtime reads it that way when the composition has
+  // audio or video clips.
+  const seek = (time?: number) => {
+    if (time === undefined) return current;
+
+    current = time;
+
     for (const animation of animations) animation.currentTime = time * 1000;
 
     for (const counter of counters) counter.element.textContent = formatCount(counter, time);
+
+    return current;
   };
 
   seek(0);
