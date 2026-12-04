@@ -35,6 +35,7 @@ export default function WrappedPlayer() {
       <Chapters />
       <VideoSkin
         className="aspect-video w-full"
+        // SAFETY: a custom property is a valid inline style; React's CSSProperties type only lists standard ones.
         style={{ '--media-controls-before-start': 'visible' } as CSSProperties}
       >
         <HyperFramesVideo compositionId="wrapped-2026" timeline={buildTimeline} muted playsInline>

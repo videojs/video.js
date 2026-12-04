@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 
 import { getCardTimings, type TimedCard, WRAPPED_CARDS, type WrappedCard, type WrappedCardId } from './cards';
+import type { Entrance } from './timeline';
 
 import css from './composition.css?raw';
 
 type Card<Id extends WrappedCardId> = TimedCard<Extract<WrappedCard, { id: Id }>>;
 
 /** Data attributes for an entrance motion `at` seconds into the card; see `timeline.ts`. */
-function enter(kind: string, at = 0, dur?: number) {
-  return { 'data-enter': kind, 'data-at': at, ...(dur === undefined ? {} : { 'data-dur': dur }) };
+function enter(kind: Entrance, at = 0, dur?: number) {
+  // React leaves out an attribute whose value is undefined, so the timeline's default length applies.
+  return { 'data-enter': kind, 'data-at': at, 'data-dur': dur };
 }
 
 /** Data attributes for a number that counts up `at` seconds into the card. */

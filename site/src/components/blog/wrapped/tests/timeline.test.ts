@@ -7,15 +7,22 @@ afterEach(() => {
 });
 
 function stubAnimate() {
-  const animations: { keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation }[] = [];
+  const animations: {
+    keyframes: Keyframe[];
+    options: KeyframeAnimationOptions;
+    animation: Pick<Animation, 'currentTime' | 'pause'>;
+  }[] = [];
 
   // jsdom has no Web Animations; a paused stand-in records how each entrance was scheduled.
-  Element.prototype.animate = vi.fn(function (keyframes: Keyframe[], options: KeyframeAnimationOptions) {
-    const animation = { currentTime: null, pause: vi.fn() } as unknown as Animation;
+  Object.defineProperty(Element.prototype, 'animate', {
+    configurable: true,
+    value(keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+      const animation: Pick<Animation, 'currentTime' | 'pause'> = { currentTime: null, pause: vi.fn() };
 
-    animations.push({ keyframes, options, animation });
-    return animation;
-  }) as unknown as Element['animate'];
+      animations.push({ keyframes, options, animation });
+      return animation;
+    },
+  });
 
   return animations;
 }

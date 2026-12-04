@@ -4,7 +4,7 @@ import type { HyperFramesTimeline } from '@videojs/react/media/hyperframes-video
  * Entrance motions an element opts into with `data-enter`. `data-at` delays it (seconds from its clip's start) and
  * `data-dur` sets its length.
  */
-const ENTRANCES: Record<string, Keyframe[]> = {
+const ENTRANCES = {
   fade: [{ opacity: 0 }, { opacity: 1 }],
   rise: [
     { opacity: 0, transform: 'translateY(80px)' },
@@ -31,7 +31,14 @@ const ENTRANCES: Record<string, Keyframe[]> = {
   ],
   // Slow motion across a whole clip, for backgrounds that should never sit still.
   drift: [{ transform: 'translate(-3%, 2%) rotate(-4deg)' }, { transform: 'translate(3%, -2%) rotate(4deg)' }],
-};
+} satisfies Record<string, Keyframe[]>;
+
+/** An entrance motion `data-enter` can name. */
+export type Entrance = keyof typeof ENTRANCES;
+
+function isEntrance(kind: string | undefined): kind is Entrance {
+  return kind !== undefined && Object.hasOwn(ENTRANCES, kind);
+}
 
 const DEFAULT_DURATION = 0.7;
 const EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -123,15 +130,15 @@ export function createWrappedTimeline(root: HTMLElement, duration: number): Hype
   const counters: Counter[] = [];
 
   for (const element of root.querySelectorAll<HTMLElement>('[data-enter]')) {
-    const keyframes = ENTRANCES[element.dataset.enter!];
-    if (!keyframes) continue;
+    const kind = element.dataset.enter;
+    if (!isEntrance(kind)) continue;
 
-    const drifting = element.dataset.enter === 'drift';
+    const drifting = kind === 'drift';
     const clip = element.closest<HTMLElement>('[data-start]');
     const length = drifting
       ? readSeconds(clip ?? element, 'duration', duration)
       : readSeconds(element, 'dur', DEFAULT_DURATION);
-    const animation = element.animate(keyframes, {
+    const animation = element.animate(ENTRANCES[kind], {
       delay: startOf(element) * 1000,
       duration: length * 1000,
       easing: drifting ? 'ease-in-out' : EASING,
