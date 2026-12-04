@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { Pressable, type PressableProps } from 'react-native';
 
 import { usePlayer } from '../player/context';
+import type { ThemeTextStyle } from './theme/resolve-theme';
+import { useTheme } from './theme/theme';
 import { type CoreA11yAttrs, toNativeA11yProps } from './utils/accessibility';
 import { buttonStyles } from './utils/button';
 
@@ -24,13 +26,24 @@ export interface MediaButtonProps<State> extends Omit<PressableProps, 'onPress' 
   children?: ((state: State) => ReactNode) | undefined;
 }
 
+/** How the button's default content is drawn, from the theme. */
+export interface MediaButtonContentStyle {
+  /** Icon and text style: the theme foreground at rest, the accent foreground while pressed. */
+  text: ThemeTextStyle;
+  iconSize: number;
+}
+
 interface MediaButtonConfig<Core extends AnyButtonCore> {
   displayName: string;
   core: { new (): Core; defaultProps: ResolvedCoreProps<Core> };
   selector: Selector<object, InferMediaState<Core> | undefined>;
   action: (core: Core, media: InferMediaState<Core>) => void | Promise<void>;
   /** Default content when the consumer does not pass a `children` function. */
-  renderContent: (state: InferComponentState<Core>, props: ResolvedCoreProps<Core>) => ReactNode;
+  renderContent: (
+    state: InferComponentState<Core>,
+    props: ResolvedCoreProps<Core>,
+    content: MediaButtonContentStyle
+  ) => ReactNode;
   /** Returns `false` to render `null` (e.g., when the underlying feature is unsupported). */
   isSupported?: (state: InferComponentState<Core>) => boolean;
 }
@@ -80,6 +93,7 @@ export function createMediaButton<
     }
 
     const media = usePlayer(selector);
+    const theme = useTheme();
     const [core] = useState(() => new CoreClass());
 
     // The feature is not composed into this store, so there is nothing to control.
@@ -98,6 +112,7 @@ export function createMediaButton<
     // SAFETY: button cores' `getAttrs` emit a subset of the ARIA attributes `CoreA11yAttrs` describes.
     const a11y = toNativeA11yProps(core.getAttrs(state) as CoreA11yAttrs, { label: getLabelParams(core, state) });
 
+    // The pressed highlight sits before the consumer's style, so a consumer background wins over it, as a scrim does.
     // Consumer props spread first so the core-derived accessibility, disabled, and press handling always win.
     return (
       <Pressable
@@ -113,12 +128,19 @@ export function createMediaButton<
         }}
         style={(pressState) => [
           buttonStyles.button,
-          pressState.pressed && buttonStyles.pressed,
+          pressState.pressed && { backgroundColor: theme.accent },
           disabled && buttonStyles.disabled,
           isFunction(style) ? style(pressState) : style,
         ]}
       >
-        {isFunction(children) ? children(state) : renderContent(state, resolvedProps)}
+        {({ pressed }) =>
+          isFunction(children)
+            ? children(state)
+            : renderContent(state, resolvedProps, {
+                text: pressed ? { ...theme.text, color: theme.accentForeground } : theme.text,
+                iconSize: theme.iconSize,
+              })
+        }
       </Pressable>
     );
   }
