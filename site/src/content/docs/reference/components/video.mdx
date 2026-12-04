@@ -116,12 +116,9 @@ Set `src` to the URL of the media. The platform's native player loads it: AVPlay
 
 ## Scaling
 
-`Video` has no prop for how the picture fits its box, and the two platforms differ:
+`Video` has no prop for how the picture fits its box. On both platforms the picture keeps its aspect ratio and is centered in the box, like `resizeMode="contain"`, with black bars filling the rest. On Android the picture fills the box until the native player reports the video's size.
 
-- On iOS, the picture keeps its aspect ratio and is letterboxed inside the box, like `resizeMode="contain"`.
-- On Android, the picture is drawn to a surface that fills the box, and the code does no aspect-ratio fitting. A box whose shape differs from the video's will likely stretch the picture.
-
-Give the box the video's aspect ratio, for example with `aspectRatio: 16 / 9`, so both platforms show the whole picture undistorted.
+To fill the box without bars, give it the video's aspect ratio, for example with `aspectRatio: 16 / 9`.
 
 </FrameworkCase>
 
@@ -291,7 +288,9 @@ ref.current?.play();
 
 The adapter has these methods: <span class="code-list">{['addEventListener', 'dispatchEvent', 'load', 'pause', 'play', 'removeEventListener'].map((name) => <CodeChip value={name} />)}</span>
 
-And these properties: <span class="code-list">{['buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src'].map((name) => <CodeChip value={name} />)}</span>
+And these properties: <span class="code-list">{['audioTracks', 'buffered', 'contentData', 'currentSrc', 'currentTime', 'defaultPlaybackRate', 'duration', 'ended', 'error', 'loop', 'paused', 'playbackRate', 'readyState', 'seekable', 'seeking', 'src', 'videoRenditions'].map((name) => <CodeChip value={name} />)}</span>
+
+<DocsLink slug="reference/api/use-media" anchor="return-value">`useMedia`</DocsLink> describes each one.
 
 </FrameworkCase>
 
@@ -300,7 +299,9 @@ And these properties: <span class="code-list">{['buffered', 'contentData', 'curr
 <FrameworkCase frameworks={["react-native"]}>
 `Video` has no event props. Listen on the media adapter with `addEventListener`, from the [ref](#media-adapter) or from `useMedia()`. It emits: <span class="code-list">{['canplay', 'canplaythrough', 'contentdatachange', 'durationchange', 'emptied', 'ended', 'error', 'loadedmetadata', 'loadstart', 'pause', 'play', 'playing', 'progress', 'ratechange', 'seeked', 'seeking', 'timeupdate', 'waiting'].map((name) => <CodeChip value={name} />)}</span>
 
-Each event carries only its `type` and a `timeStamp`. Read the current values from the adapter.
+Each event is a React Native `Event` that carries no data of its own. Read the current values from the adapter.
+
+Changes to the audio tracks and video renditions fire on the adapter's `audioTracks` and `videoRenditions` lists instead: `change` on both, and `activechange` on `videoRenditions` when the playing rendition changes.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
