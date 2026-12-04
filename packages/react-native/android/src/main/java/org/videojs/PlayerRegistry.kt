@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 import android.content.Context
 import android.os.Handler
