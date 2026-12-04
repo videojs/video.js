@@ -26,6 +26,15 @@ export const WRAPPED_CARDS = [
     secondary: '4.9 million',
   },
   {
+    id: 'hacker-news',
+    chapter: 'Hacker News',
+    duration: 5,
+    eyebrow: 'March 24',
+    value: 648,
+    unit: 'points on Hacker News',
+    body: 'Our best day for new stars came next.',
+  },
+  {
     id: 'stars',
     chapter: 'Stars',
     duration: 4.5,
@@ -34,15 +43,6 @@ export const WRAPPED_CARDS = [
     from: 39070,
     unit: 'stars',
     body: 'in October.',
-  },
-  {
-    id: 'hacker-news',
-    chapter: 'Hacker News',
-    duration: 5,
-    eyebrow: 'March 24',
-    value: 648,
-    unit: 'points on Hacker News',
-    body: 'Our best day for new stars came next.',
   },
   {
     id: 'documentary',
