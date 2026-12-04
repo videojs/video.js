@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { signal } from '../../../../core/signals/primitives';
 import type { SourceBufferActor, SourceBufferActorContext } from '../../../actors/dom/source-buffer';
-import { jumpBufferHoles } from '../jump-buffer-holes';
+import { jumpGaps } from '../jump-gaps';
 
 type Segments = SourceBufferActorContext['segments'];
 
@@ -10,7 +10,7 @@ type Segments = SourceBufferActorContext['segments'];
 const appended = (): Segments =>
   [0, 5, 10, 15].map((startTime) => ({ id: `s${startTime}`, startTime, duration: 5, trackId: 't' }));
 
-/** A 33 ms hole at 10 s, where the third segment's media starts. */
+/** A 33 ms gap at 10 s, where the third segment's media starts. */
 const SPLICE: Array<[number, number]> = [
   [0, 10],
   [10.033, 20],
@@ -53,7 +53,7 @@ function makeBufferActor(segments: Segments) {
 function setup(
   mediaElement: HTMLMediaElement,
   { video = appended(), audio = appended() }: { video?: Segments; audio?: Segments } = {},
-  config: { maxBufferHole?: number } = {}
+  config: { maxGap?: number } = {}
 ) {
   const videoBuffer = makeBufferActor(video);
   const audioBuffer = makeBufferActor(audio);
@@ -65,15 +65,15 @@ function setup(
     audioBufferActor: signal<SourceBufferActor | undefined>(audioBuffer.actor),
   };
   // SAFETY: the setup returns a cleanup function; `BehaviorCleanup` also allows `void` and `{ destroy }`.
-  const cleanup = jumpBufferHoles.setup({ state: {}, context, config }) as () => void;
+  const cleanup = jumpGaps.setup({ state: {}, context, config }) as () => void;
 
   mediaElement.dispatchEvent(new Event('waiting'));
 
   return { audioBuffer, cleanup };
 }
 
-describe('jumpBufferHoles', () => {
-  it('moves a playhead stalled at a permanent hole into the next range', () => {
+describe('jumpGaps', () => {
+  it('moves a playhead stalled at a permanent gap into the next range', () => {
     const mediaElement = makeMediaElement(SPLICE);
 
     setup(mediaElement);
@@ -83,12 +83,12 @@ describe('jumpBufferHoles', () => {
 
   it.each([
     {
-      name: 'a segment spanning the hole is still to load',
+      name: 'a segment spanning the gap is still to load',
       media: {},
       buffers: { audio: appended().filter((segment) => segment.startTime !== 10) },
     },
     {
-      name: 'a segment spanning the hole is still appending',
+      name: 'a segment spanning the gap is still appending',
       media: {},
       buffers: {
         audio: appended().map((segment) => (segment.startTime === 10 ? { ...segment, partial: true } : segment)),
@@ -107,7 +107,7 @@ describe('jumpBufferHoles', () => {
     expect(mediaElement.currentTime).toBe(before);
   });
 
-  it('leaves a hole longer than maxBufferHole', () => {
+  it('leaves a gap longer than maxGap', () => {
     const wide: Array<[number, number]> = [
       [0, 10],
       [11.5, 20],
@@ -119,11 +119,11 @@ describe('jumpBufferHoles', () => {
 
     const tolerant = makeMediaElement(wide);
 
-    setup(tolerant, {}, { maxBufferHole: 2 });
+    setup(tolerant, {}, { maxGap: 2 });
     expect(tolerant.currentTime).toBeCloseTo(11.51, 6);
   });
 
-  it('moves a seek that lands inside a permanent hole, even while paused', () => {
+  it('moves a seek that lands inside a permanent gap, even while paused', () => {
     const mediaElement = makeMediaElement(SPLICE, { currentTime: 10.01, seeking: true, paused: true });
 
     setup(mediaElement);
@@ -131,7 +131,7 @@ describe('jumpBufferHoles', () => {
     expect(mediaElement.currentTime).toBeCloseTo(10.043, 6);
   });
 
-  it('moves a seek into a hole once the segments spanning it are appended', async () => {
+  it('moves a seek into a gap once the segments spanning it are appended', async () => {
     const mediaElement = makeMediaElement(SPLICE, { currentTime: 10.01, seeking: true });
     const { audioBuffer } = setup(mediaElement, { audio: appended().filter((segment) => segment.startTime !== 10) });
 
