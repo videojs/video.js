@@ -141,6 +141,14 @@ React Native is an alpha framework with its own pages and twins of shared ones:
 3. Do not write an alpha notice. Every React Native page gets one from `DocsPage.astro`, driven by `FRAMEWORK_STABILITY` in `src/types/docs.ts`.
 4. For a reference page, follow <DocsLink slug="writing-style/write-references">Write reference pages</DocsLink>, which covers how the API builder picks up React Native components and how to adjust rows that differ on React Native.
 
+Nothing in these docs runs on a device, so hold every React Native page to these rules:
+
+- Take every claim from `packages/react-native` and `apps/react-native` as they are now, not from the web docs, memory, or an earlier version of the page.
+- Say when behavior is read from code but not observed ("going by the native code"), and call what nobody has tried untested, not unsupported.
+- Make samples run as pasted: include imports and an enclosing component, use the site's Mux demo stream, and type-check them against the package with `apps/react-native/tsconfig.json`.
+- Keep the React and HTML output of a shared page byte-identical unless you mean to change it, and diff the built Markdown to prove it.
+- Report anything that looks wrong in the package to its owner rather than working around it in the docs.
+
 React Native has no installation page in this flow; `site/AGENTS.md` explains why and what changes when it leaves alpha.
 
 When a page changes slug, keep its old address alive with a rule in `site/netlify.toml`. Add one for the page and one for its `.md` twin, using `:framework` so a single rule covers every framework, and place them above the section-wide rules so a page that changed section as well lands in one hop:
