@@ -5,16 +5,16 @@ import { SELECTORS } from '../../../shared/fixtures/selectors';
 import { PlayerPage } from '../../../shared/page-objects/player';
 
 /**
- * SPF playback across a small permanent hole in the buffered media, the shape a live encoder reconnect leaves at its
- * splice. The suite opens a {@link HOLE_SECONDS} hole in a CMAF VOD stream by moving the `tfdt` decode time of every
- * segment from the {@link HOLE_SEGMENT}th on, in both audio and video. Chromium stalls at an audio hole of that size;
- * the Mux SPF Medias compose buffer-hole recovery to move past it.
+ * SPF playback across a small permanent gap in the buffered media, the shape a live encoder reconnect leaves at its
+ * splice. The suite opens a {@link GAP_SECONDS} gap in a CMAF VOD stream by moving the `tfdt` decode time of every
+ * segment from the {@link GAP_SEGMENT}th on, in both audio and video. Chromium stalls at an audio gap of that size; the
+ * Mux SPF Medias compose gap jumping to move past it.
  */
 
-const HOLE_SECONDS = 0.033;
-/** The stream's segments are 5 s long, so the hole opens at 10 s. */
-const HOLE_SEGMENT = 2;
-const HOLE_AT = 10;
+const GAP_SECONDS = 0.033;
+/** The stream's segments are 5 s long, so the gap opens at 10 s. */
+const GAP_SEGMENT = 2;
+const GAP_AT = 10;
 
 const PAGES = [
   { name: 'mux-video', path: '/pages/html-mux-video-spf.html' },
@@ -27,10 +27,10 @@ function isSegmentUri(line: string): boolean {
 
 /**
  * Route the stream's media playlists to learn each segment's position and init, then route its chunks, moving the
- * decode time of every segment from {@link HOLE_SEGMENT} on forward by {@link HOLE_SECONDS}. Returns a count of the
+ * decode time of every segment from {@link GAP_SEGMENT} on forward by {@link GAP_SECONDS}. Returns a count of the
  * segments moved.
  */
-async function routeHole(page: Page): Promise<() => number> {
+async function routeGap(page: Page): Promise<() => number> {
   const segmentIndex = new Map<string, number>();
   const initOf = new Map<string, string>();
   const timescales = new Map<string, number>();
@@ -61,7 +61,7 @@ async function routeHole(page: Page): Promise<() => number> {
     const isInit = timescales.has(url);
     const index = segmentIndex.get(url);
     const timescale = timescales.get(initOf.get(url) ?? '');
-    const moves = index !== undefined && index >= HOLE_SEGMENT && timescale !== undefined && !Number.isNaN(timescale);
+    const moves = index !== undefined && index >= GAP_SEGMENT && timescale !== undefined && !Number.isNaN(timescale);
 
     // Segments left as they are skip the proxy: it is slow for full-size video.
     if (!isInit && !moves) {
@@ -75,7 +75,7 @@ async function routeHole(page: Page): Promise<() => number> {
     if (isInit) {
       timescales.set(url, readTimescale(body) ?? Number.NaN);
     } else {
-      shiftDecodeTime(body, Math.round(HOLE_SECONDS * timescale!));
+      shiftDecodeTime(body, Math.round(GAP_SECONDS * timescale!));
       shifted++;
     }
 
@@ -110,17 +110,17 @@ function readCurrentTime(page: Page): Promise<number> {
 }
 
 for (const { name, path } of PAGES) {
-  test(`SPF ${name} plays through a small buffer hole`, async ({ page }) => {
+  test(`SPF ${name} plays through a small gap`, async ({ page }) => {
     test.setTimeout(45_000);
 
-    const shiftedSegments = await routeHole(page);
+    const shiftedSegments = await routeGap(page);
     const player = new PlayerPage(page);
 
     await page.goto(path);
     await player.waitForMediaReady();
-    await playFrom(page, HOLE_AT - 2);
+    await playFrom(page, GAP_AT - 2);
 
-    await expect.poll(() => readCurrentTime(page), { timeout: 15_000 }).toBeGreaterThan(HOLE_AT + 1);
+    await expect.poll(() => readCurrentTime(page), { timeout: 15_000 }).toBeGreaterThan(GAP_AT + 1);
     expect(shiftedSegments()).toBeGreaterThan(0);
 
     await page.unrouteAll({ behavior: 'ignoreErrors' });

@@ -24,7 +24,7 @@ graph LR
   engine_hls_background_video_mpeg_ts["@videojs/spf/engines/hls-background-video-mpeg-ts"]:::engine_hls_background_video_mpeg_ts
   subgraph group_0["no engine"]
     direction LR
-    feature_buffer_hole_recovery["bufferHoleRecoveryFeature"]
+    feature_gap_jumping["gapJumpingFeature"]
   end
   subgraph group_1["hls-video and hls-video-mpeg-ts"]
     direction LR
@@ -126,13 +126,13 @@ graph LR
 | `airPlayFairPlayFeature` | [airplay-fairplay](features/airplay-fairplay.md) | Plays FairPlay-protected content on an AirPlay receiver, negotiating the receiver's keys while a session holds. |
 | `audioFeature` | [audio](features/audio.md) | Plays audio: resolves the selected rendition's playlist, switches renditions, and buffers and loads its segments. |
 | `backgroundVideoFeature` | [background-video](features/background-video.md) | Plays one video rendition for the whole session: the largest that fits the screen, picked once rather than adapted to bandwidth. |
-| `bufferHoleRecoveryFeature` | [buffer-hole-recovery](features/buffer-hole-recovery.md) | Moves the playhead across a small hole in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
 | `calculateDurationFeature` | [calculate-duration](features/calculate-duration.md) | Calculates the presentation's duration from its selected tracks once they've loaded. |
 | `chaptersFeature` | [chapters](features/chapters.md) | Adds the source's Apple JSON chapters (`EXT-X-SESSION-DATA`, `com.apple.hls.chapters`) to the media element as a hidden `chapters` text track per language. |
 | `currentTimeFeature` | [current-time](features/current-time.md) | Mirrors the media element's `currentTime` into state, which segment loading reads to plan what to load next. |
 | `drmFeature` | [drm](features/drm.md) | Plays DRM-protected content through Encrypted Media Extensions: negotiates a key system over the configured license servers, attaches its MediaKeys, and exchanges licenses. |
 | `endStallRecoveryFeature` | [end-stall-recovery](features/end-stall-recovery.md) | Fires the media element's `ended` when Chrome freezes the playhead a few frames short of the end of a stream whose audio and video end at slightly different times. |
 | `errorFeature` | [error](features/error.md) | Collects the errors the other features report into `state.errors`, per source. |
+| `gapJumpingFeature` | [gap-jumping](features/gap-jumping.md) | Moves the playhead across a small gap in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
 | `hlsLoadingFeature` | [hls-loading](features/hls-loading.md) | Fetches and parses the source's HLS multivariant playlist into the presentation the other features read. |
 | `initialLoadFeature` | [initial-load](features/initial-load.md) | Defers loading until the media element's `preload` allows it or the user plays or seeks, mirroring native `HTMLMediaElement` preload behavior. |
 | `liveFeature` | [live](features/live.md) | Plays live streams: reloads their playlists, keeps the seekable window current, starts at the live edge, and keeps the playhead inside the window. |
@@ -181,7 +181,7 @@ One row per entry point, in the order the first engine composes them; a module t
 | [seekToLiveEdge](behaviors/dom/seek-to-live-edge.md#seektoliveedge) | [`@videojs/spf/behaviors/dom/seek-to-live-edge`](behaviors/dom/seek-to-live-edge.md) | yes | Keeps the playhead inside the live window: starts near the live edge and snaps back to it when playback falls behind the window. |
 | [recoverEndStall](behaviors/dom/recover-end-stall.md#recoverendstall) | [`@videojs/spf/behaviors/dom/recover-end-stall`](behaviors/dom/recover-end-stall.md) | yes | Recover the end-of-stream stall that Chrome exhibits on skewed A/V. |
 | [loadChapters](behaviors/dom/load-chapters.md#loadchapters) | [`@videojs/spf/behaviors/dom/load-chapters`](behaviors/dom/load-chapters.md) | yes | Project Apple JSON chapters onto the host media element. |
-| [jumpBufferHoles](behaviors/dom/jump-buffer-holes.md#jumpbufferholes) | [`@videojs/spf/behaviors/dom/jump-buffer-holes`](behaviors/dom/jump-buffer-holes.md) | yes | Moves the playhead across a small hole in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
+| [jumpGaps](behaviors/dom/jump-gaps.md#jumpgaps) | [`@videojs/spf/behaviors/dom/jump-gaps`](behaviors/dom/jump-gaps.md) | yes | Moves the playhead across a small gap in the buffered media that no pending load will fill, once playback stalls at it or a seek lands in it. |
 | [selectAudioTrack](behaviors/select-tracks.md#selectaudiotrack), [selectVideoTrack](behaviors/select-tracks.md#selectvideotrack) | [`@videojs/spf/behaviors/select-tracks`](behaviors/select-tracks.md) | — | Picks the video or audio track once when a source's presentation resolves, and clears it on unload; the simple alternative to the `switch*` variants. |
 | [trackPlaybackRate](behaviors/dom/track-playback-rate.md#trackplaybackrate) | [`@videojs/spf/behaviors/dom/track-playback-rate`](behaviors/dom/track-playback-rate.md) | yes | Mirror `mediaElement.playbackRate` into reactive state. |
 | [trackScreenResolution](behaviors/dom/track-screen-resolution.md#trackscreenresolution) | [`@videojs/spf/behaviors/dom/track-screen-resolution`](behaviors/dom/track-screen-resolution.md) | yes | Mirror the screen's pixel dimensions into reactive state, so a rendition cap can narrow candidates to what the screen can actually show without reading the environment at pick time — which would make the picker impure, and would never re-pick when the screen changed. |
