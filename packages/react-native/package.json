@@ -83,7 +83,7 @@
     "type": "all",
     "jsSrcsDir": "src",
     "android": {
-      "javaPackageName": "com.reactnative"
+      "javaPackageName": "org.videojs"
     },
     "ios": {
       "components": {
