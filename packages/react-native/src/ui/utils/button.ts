@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-/** Size of the icons in the default controls, in points. Twice the icon grid, so strokes stay crisp. */
-export const ICON_SIZE = 36;
+import { DEFAULT_ICON_SIZE } from '../theme/resolve-theme';
 
-export const ICON_COLOR = 'white';
+/** Size of the icons in the default controls, in points. Controls inside a `ThemeScope` read `iconSize` instead. */
+export const ICON_SIZE = DEFAULT_ICON_SIZE;
 
 export const buttonStyles = StyleSheet.create({
   button: {
@@ -11,9 +11,6 @@ export const buttonStyles = StyleSheet.create({
     justifyContent: 'center',
     padding: 6,
     borderRadius: 4,
-  },
-  pressed: {
-    opacity: 0.6,
   },
   disabled: {
     opacity: 0.4,
