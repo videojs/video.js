@@ -37,6 +37,10 @@ export class PlayerSurfaceHost<Events extends { [K in keyof Events]: EventLike }
   }
 
   // An `EventTarget` can't drop its listeners, so a destroyed host stops delivering to them instead.
+  /**
+   * Calls the listeners added for `event.type`, as React Native's `EventTarget` does. After `destroy()` it calls none
+   * and returns `true`.
+   */
   override dispatchEvent(event: EventLike): boolean {
     return this.#destroyed || super.dispatchEvent(event);
   }
@@ -60,10 +64,12 @@ export class PlayerSurfaceHost<Events extends { [K in keyof Events]: EventLike }
     this.#surface = surface;
   }
 
+  /** Clears the surface recorded by `attach`. */
   detach(): void {
     this.#surface = null;
   }
 
+  /** Detaches the surface and removes every listener. Safe to call more than once. */
   destroy(): void {
     if (this.#destroyed) return;
 

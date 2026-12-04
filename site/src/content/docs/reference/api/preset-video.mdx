@@ -18,7 +18,7 @@ import PresetFeatures from '@/components/docs/api-reference/PresetFeatures.astro
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The video preset is the only preset `@videojs/react-native` ships. It bundles `VideoPlayer`, the `nativeVideoFeatures` bundle it is configured with, one skin, and the `Video` media component. The package has no `/video` subpath: everything is exported from its root.
+The video preset is the only preset `@videojs/react-native` ships. It bundles `VideoPlayer`, the `nativeVideoFeatures` bundle it is configured with, two skins, and the `Video` media component. The package has no `/video` subpath: everything is exported from its root.
 </FrameworkCase>
 
 ## Import
@@ -146,7 +146,7 @@ The preset root also exports a `PlayerController` bound to the video player's st
 | `poster` | `string \| null` | The poster of the content. Takes precedence over the poster the media reports; `null` clears your value, so the poster falls back to the one the media reports. |
 | `defaultPlaybackRates` | `readonly number[] \| string \| null` | The rates the store lists in `playbackRates` for controls to offer, as an array or a space-separated string. Defaults to `[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]`; `null` or an empty value restores the defaults. |
 
-`title` and `poster` come from the <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink> and `defaultPlaybackRates` from the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>. They set state in the player store, which `selectMetadata` and `selectPlaybackRate` read. `VideoSkin` shows the title and the poster.
+`title` and `poster` come from the <DocsLink slug="reference/api/feature-metadata">metadata feature</DocsLink> and `defaultPlaybackRates` from the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>. They set state in the player store, which `selectMetadata` and `selectPlaybackRate` read. `VideoSkin` shows the title and the poster, and lists the playback rates in its settings sheet.
 
 The package also exports `usePlayer` and `useMedia` hooks typed to `nativeVideoFeatures`. Use them from any component inside `VideoPlayer`.
 </FrameworkCase>
@@ -237,7 +237,8 @@ See <DocsLink slug="guides/skins" anchor="choose-a-skin">Choose a skin</DocsLink
 
 <FrameworkCase frameworks={["react-native"]}>
 
-- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the only skin: a container with the web default skin's layout of title, play and seek buttons, times, time slider, and settings button over the media, plus a poster, a buffering spinner, and an error message. Its settings sheet changes quality, audio track, and speed. Pass `theme` to change its accent color and font.
+- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the React Native version of the web's default skin: a title, play and seek buttons, a bar with the times, a time slider, and a settings sheet over the media, plus a poster, a buffering spinner, and an error message.
+- <DocsLink slug="reference/components/video-skin" anchor="protovideoskin">ProtoVideoSkin</DocsLink> — a simpler prototype skin, meant as a starting point for your own, that may be removed.
 
 </FrameworkCase>
 
@@ -309,9 +310,10 @@ Registration entry points are side-effect-only:
 - `usePlayer` — the player-store hook, typed to `nativeVideoFeatures`.
 - `useMedia` — the hook that returns the player's media adapter.
 - `nativeVideoFeatures` — the [feature bundle](#feature-bundle).
-- `VideoSkin` — the [skin](#skins).
+- `VideoSkin` — the default [skin](#skins).
+- `ProtoVideoSkin` — the prototype [skin](#skins).
 - `Video` — the [media](#media) component.
 
-The root also exports `createPlayer`, `Container`, a selector for each feature except quality and audio track, and the UI components the skin is built from: <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>.
+The root also exports `createPlayer`, <DocsLink slug="reference/components/player-container">`Container`</DocsLink> and its `PlayerTheme` type, a selector for each feature except quality and audio track, and the UI components the skin is built from: <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>.
 
 </FrameworkCase>

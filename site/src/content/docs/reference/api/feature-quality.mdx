@@ -8,19 +8,16 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks video renditions and selects a manual rendition or automatic adaptive bitrate.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The renditions are the variants in the HLS stream's multivariant playlist. Selecting one fixes playback to it, and `selectVideoRendition('auto')` returns to adaptive selection. Each new source starts adaptive.
+Tracks the source's video renditions and selects one, or returns to automatic adaptive bitrate. The renditions come from the native player: on iOS, the video variants of the HLS multivariant playlist, and on Android, the video tracks Media3 ExoPlayer reports.
 
-The two platforms select renditions differently:
+Selecting a rendition pins it on Android. On iOS, AVPlayer can't switch to a variant directly, so selecting one caps playback at that variant's bitrate and size, and AVPlayer may still play a smaller one. `activeVideoRendition` follows the rendition actually playing, which on iOS updates once the player's access log reports the switch. Both are read from the native code, not observed.
 
-- On iOS, `AVPlayer` cannot switch to a variant directly. Selecting a rendition caps the peak bitrate and the resolution at that rendition's, and the player picks the best variant within the caps, normally the one you selected. Renditions have no identifier in the playlist, so each `id` is the rendition's position in the list.
-- On Android, selecting a rendition overrides ExoPlayer's adaptive track selection for video. A rendition's `id` is the format ID from the playlist, or its position when there is none.
-
-`activeVideoRendition` follows the rendition that is playing, which can lag the selection while the player switches. A rendition's `width`, `height`, `frameRate`, and `codec` are present only when the playlist declares them.
-
-The <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> settings sheet shows a Quality row when the stream has more than one rendition.
+The settings sheet of <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> offers these renditions when the source has more than one.
 </FrameworkCase>
 
 ## Import
@@ -40,23 +37,25 @@ Pass `selectQuality` to <DocsLink slug="reference/api/player-controller">`Player
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` does not export a quality selector. Pass a selector function to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> instead:
+`@videojs/react-native` does not export a `selectQuality` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
 
 ```tsx title="QualityInfo.tsx"
 import { Text } from 'react-native';
 import { usePlayer } from '@videojs/react-native';
 
 function QualityInfo() {
-  const renditions = usePlayer((s) => s.videoRenditionList);
-  const active = usePlayer((s) => s.activeVideoRendition);
+  const renditions = usePlayer((state) => state.videoRenditionList);
+  const active = usePlayer((state) => state.activeVideoRendition);
 
   return (
     <Text>
-      {renditions.length} renditions, playing {active?.height ?? '?'}p
+      {renditions.length} renditions{active?.height ? `, playing ${active.height}p` : ''}
     </Text>
   );
 }
 ```
+
+Call `selectVideoRendition` from the store that `usePlayer()` returns, with a rendition's `id` or `"auto"`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

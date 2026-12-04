@@ -26,23 +26,26 @@ import DocsLink from '@/components/docs/DocsLink.astro';
 
 - <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink> creates the player and its store.
 - <DocsLink slug="reference/components/video">`Video`</DocsLink> renders one native video surface and takes a `src`.
-- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> lays out the surface with the controls of the web's Default skin over it: a title, a play button between two 10-second seek buttons, and a bar with the times, a time slider, and a settings button. The settings button opens a sheet for quality, audio track, and playback speed. The skin also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails.
+- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> is the React Native version of the web's Default skin. It draws a title, a play button between two 10-second seek buttons, and a floating bar with a play button, the current and remaining time, a time slider, and a settings button, over a gradient that darkens the video behind them. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails. Its `theme` prop sets the accent color, the color of text on the accent, and the font. See <DocsLink slug="guides/skins">Skins</DocsLink>.
+- The settings button opens a sheet from the bottom of the screen to change the quality, the audio track, and the playback speed. A row appears only when there is a choice to make, such as a stream with more than one audio track.
 - <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> are the components the skin is built from. Lay them out yourself in a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> for a different design.
 - <DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> builds your own player component from the `nativeVideoFeatures` bundle, or from some of its features.
 - <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> and <DocsLink slug="reference/api/use-media">`useMedia`</DocsLink> read player state and reach the media from your own components. A selector for each feature, such as `selectPlayback` or `selectTime`, picks one feature's state and actions.
 
-Volume, captions, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet. The skin shows a fullscreen button so its layout matches the web skin, but the button does nothing yet.
+Volume, captions, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet. The skin draws a fullscreen button so its layout matches the web's, but the button does nothing.
 
 ## Requirements
 
 These are what the package declares and what the example app runs. Anything else is untested, not known to fail.
 
-- **React Native 0.86 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture, and its media uses the `Event` and `EventTarget` that React Native provides from 0.86. The example app runs React Native 0.86.2.
+- **React Native 0.86 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture. It also relies on the `Event` and `EventTarget` globals that React Native sets up from 0.86. The example app runs React Native 0.86.2.
 - **React 19.** The package accepts React 18 or 19, and the example app runs React 19.2. React 18 is untested.
-- **`react-native-svg` 15.16 or later.** The skin's icons and gradients render through it.
-- **`react-native-safe-area-context` 5.11 or later.** The settings sheet uses it to keep clear of the home indicator and screen cutouts. Your app does not need a `SafeAreaProvider`.
+- **`react-native-svg` 15.16 or a later 15.x release.** The icons in the controls render through it.
+- **`react-native-safe-area-context` 5.11.1 or a later 5.x release.** The settings sheet uses its `SafeAreaView` to keep its rows clear of the home indicator and the screen edges. That view measures its own insets, so you do not need to add a `SafeAreaProvider`.
 - **iOS 15.1 and Android 7.0 (API level 24)** are the oldest versions the example app builds for.
 - **Expo** is untested. The repository has no Expo setup, and the package includes its own native code.
+
+Both `react-native-svg` and `react-native-safe-area-context` have native code, so rebuild the app, and run `pod install` on iOS, after adding them.
 
 The example app plays HLS streams. iOS plays them with `AVPlayer`, and Android with Media3 ExoPlayer and its HLS module. Other formats are untested.
 
@@ -88,7 +91,7 @@ pnpm android
 
 For iOS, name a simulator your Xcode has installed; `xcrun simctl list devices available` prints them. Android needs an emulator running or a device attached. The first Android build downloads the Android SDK packages it needs and can take 10 to 20 minutes.
 
-The app opens with one `VideoPlayer` and a button that changes its `src` to another stream. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
+The app opens with one titled `VideoPlayer` and a button that swaps its `src` to other streams. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
 
 ## Create a player
 
@@ -111,11 +114,11 @@ export function Player() {
 
 The `src` is a demo stream hosted on [Mux](https://www.mux.com?utm_source=videojs&utm_campaign=vjs10), so the example plays as written. Replace it with the URL of your own HLS stream.
 
-`Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin.
+`Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin. Going by the native code, both platforms keep the video's aspect ratio and center it in the view, leaving bars on two sides when the view's shape differs; this has not been checked on a device.
 
 The skin hides its controls after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused.
 
-`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title in a bar across the top and the poster over the video until playback starts. The poster can be any image URL; this one is the thumbnail Mux serves for the demo stream:
+`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title across the top and the poster over the video until playback starts. The poster can be any image URL; this one is the thumbnail Mux serves for the demo stream:
 
 ```tsx
 <VideoPlayer title="My video" poster="https://image.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM/thumbnail.jpg">

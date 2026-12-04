@@ -245,7 +245,7 @@ export const sidebar: Sidebar = [
           react: 'API reference for the packaged skins each preset ships.',
           html: 'API reference for the packaged skins each preset ships.',
           'react-native':
-            'API reference for VideoSkin, the skin of the alpha React Native package: a container with a poster, controls, a settings sheet, and an error message over the video.',
+            'API reference for VideoSkin, the alpha React Native version of the default video skin, with a settings sheet and a theme, and the simpler ProtoVideoSkin.',
         },
         contents: [
           { slug: 'reference/components/video-skin', frameworks: ALL },

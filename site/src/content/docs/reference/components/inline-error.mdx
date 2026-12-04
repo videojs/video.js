@@ -34,7 +34,9 @@ The message is the native player's description of the error, shown as it arrives
 
 ## Styling
 
-`InlineError` renders a view that fills its parent with `position: 'absolute'`, a translucent black background, and 24 points of padding. It centers a white icon, 36 points across, above the message in white, 14-point type, in the <DocsLink slug="reference/components/player-container" anchor="theme">theme</DocsLink>'s font when it sets one. With iOS Reduce Transparency on, the background is opaque black. It takes no `children`.
+`InlineError` renders a view that fills its parent with `position: 'absolute'`, a translucent black background, and 24 points of padding. It centers a white icon, 36 points across, above the message in white, 14-point type. It takes no `children`.
+
+While iOS's Reduce Transparency setting is on, the background is opaque black. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `fontFamily`, the message uses that font.
 
 Your `style` applies after the defaults and can override them. Other `View` props pass through:
 

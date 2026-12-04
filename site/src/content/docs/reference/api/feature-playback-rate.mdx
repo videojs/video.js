@@ -42,7 +42,7 @@ The player offers `0.5` through `2` in steps of `0.25` unless you set your own l
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The player offers `0.5` through `2` in steps of `0.25` unless you set your own list. The Speed row in the <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> settings sheet lists these rates. Read them from `playbackRates` to build your own control.
+The player offers `0.5` through `2` in steps of `0.25` unless you set your own list. The Speed setting in the settings sheet of <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> lists these rates in the order you give them, and adds the current rate, such as normal speed (`1`), when your list leaves it out. Read them from `playbackRates` to build your own control.
 
 Pass `defaultPlaybackRates` to `VideoPlayer`:
 

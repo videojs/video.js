@@ -8,14 +8,14 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks available audio tracks and selects the enabled track.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The tracks are the audio renditions in the HLS stream's multivariant playlist. The native player plays one audio track at a time, so selecting a track disables the one that was playing.
+Tracks the source's audio tracks and selects the one that plays. The tracks come from the native player: on iOS, the options of the source's audible media selection group, such as the languages of an HLS stream, and on Android, the audio track groups Media3 ExoPlayer reports as playable on the device. The native player plays one track at a time. This is read from the native code, not observed.
 
-On iOS, the tracks have no identifier in the playlist, so each `id` is the track's position in the list. Each track's `label` is the name the playlist gives it, and its `language` the playlist's language tag.
-
-The <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> settings sheet shows an Audio row when the stream has more than one audio track.
+The settings sheet of <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> offers these tracks when the source has more than one.
 </FrameworkCase>
 
 ## Import
@@ -35,25 +35,25 @@ Pass `selectAudioTrack` to <DocsLink slug="reference/api/player-controller">`Pla
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` does not export an audio track selector. Pass a selector function to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> instead:
+`@videojs/react-native` does not export a `selectAudioTrack` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
 
-```tsx title="AudioTrackPicker.tsx"
-import { Button, View } from 'react-native';
+```tsx title="AudioTrackInfo.tsx"
+import { Text } from 'react-native';
 import { usePlayer } from '@videojs/react-native';
 
-function AudioTrackPicker() {
-  const tracks = usePlayer((s) => s.audioTrackList);
-  const selectAudioTrack = usePlayer((s) => s.selectAudioTrack);
+function AudioTrackInfo() {
+  const tracks = usePlayer((state) => state.audioTrackList);
+  const enabled = tracks.find((track) => track.enabled);
 
   return (
-    <View>
-      {tracks.map((track) => (
-        <Button key={track.id} title={track.label || track.language} onPress={() => selectAudioTrack(track.id)} />
-      ))}
-    </View>
+    <Text>
+      {tracks.length} audio tracks{enabled ? `, playing ${enabled.label || enabled.language}` : ''}
+    </Text>
   );
 }
 ```
+
+Call `selectAudioTrack` from the store that `usePlayer()` returns, with a track's `id`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

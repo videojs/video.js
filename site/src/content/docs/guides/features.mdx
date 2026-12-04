@@ -229,7 +229,7 @@ const playback = usePlayer(selectPlayback);
 playback?.play();
 ```
 
-The selectors are `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`, and `selectControls`. Quality and audio track have no exported selector yet, so read their state with your own, such as `usePlayer((s) => s.videoRenditionList)`.
+The selectors are `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`, and `selectControls`. Quality and audio track have no exported selector; read their state with a selector function, such as `usePlayer((s) => s.audioTrackList)`.
 </FrameworkCase>
 
 ## Feature availability

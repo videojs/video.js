@@ -38,12 +38,7 @@ export interface VideoSkinProps extends ContainerProps {
 /**
  * Chrome for a video player: a container holding the media surface and the controls as siblings.
  *
- * Matches the web's Default skin: full controls on a translucent surface, with a settings sheet for quality, audio
- * track, and speed.
- *
- * `children` renders first so the media sits beneath the chrome. Overlays that only display state (poster, buffering,
- * error) ignore touches. The poster and spinner sit below the controls; the error renders last, above them, so ignoring
- * touches keeps the controls beneath it usable.
+ * This skin matches the web's 'Default' skin, with full controls and transparent frosted-glass look.
  *
  * The controls hide after a moment of playback without touches; a tap on the video toggles them.
  *

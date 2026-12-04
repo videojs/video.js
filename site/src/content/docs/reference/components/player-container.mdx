@@ -4,7 +4,7 @@ frameworkTitle:
   html: media-container
 description: The player's visual and interaction surface for layout, fullscreen, focus, and user activity.
 frameworkDescription:
-  react-native: "The player's layout root — a view that holds the media and the controls."
+  react-native: "The player's layout root — a view that holds the media and the controls, and sets their theme."
 ---
 
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
@@ -18,7 +18,7 @@ The `Container` is the player's physical surface. It defines the visual boundary
 The `<media-container>` is the player's physical surface. It defines the visual boundary, registers the fullscreen and activity target, and gives gesture and hotkey elements a shared interaction surface. It lives inside a <DocsLink slug="reference/components/player">`<video-player>`</DocsLink>.
 </FrameworkCase>
 <FrameworkCase frameworks={["react-native"]}>
-`Container` is the player's layout root: a `View` that holds the video surface and the controls as siblings. It lives inside a <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink>.
+`Container` is the player's layout root: a `View` that holds the video surface and the controls as siblings, and gives the controls inside it their theme. It lives inside a <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink>.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -106,7 +106,7 @@ Import `Container` from the package root:
 import { Container } from '@videojs/react-native';
 ```
 
-It reads nothing from the player store, so it works with `VideoPlayer` and with any player `createPlayer()` returns.
+It reads nothing from the player, so it works with `VideoPlayer` and with any player `createPlayer()` returns.
 </FrameworkCase>
 
 ## What it does
@@ -128,24 +128,31 @@ The container is the visual box around your video and controls. Put size and pos
 
 ### Theme
 
-Pass `theme` to restyle the controls inside the container. Each field mirrors one of the web skin's public CSS custom properties, and fields you leave out keep the default look:
+Pass `theme` to restyle the controls inside the container. It takes a `PlayerTheme`, whose fields mirror the web skin's public CSS custom properties. Every field is optional, and an unset field keeps the default look:
 
-| Field | Web equivalent | What it sets |
+| Field | Type | Description |
 | --- | --- | --- |
-| `accentColor` | `--media-accent-color` | The highlight behind a pressed control, the time slider's fill, and, in `VideoSkin`, the fill of the center play and seek buttons. |
-| `accentTextColor` | `--media-accent-text-color` | Icons and text drawn on the accent. Defaults to black or white, whichever contrasts more with `accentColor`. |
-| `fontFamily` | `--media-font-family` | The font of the player's text. |
+| `accentColor` | `string` | Fill of the played part of the time slider, and the highlight behind a pressed button. `VideoSkin` also fills its center buttons with it. Mirrors `--media-accent-color`. Unset, the slider fill and the center buttons are white and the pressed highlight is a faint white. |
+| `accentTextColor` | `string` | Icons and text drawn on `accentColor`. Mirrors `--media-accent-text-color`. Defaults to black or white, whichever contrasts more with `accentColor`. |
+| `fontFamily` | `string` | Font family of the player's text. Mirrors `--media-font-family`. |
 
 ```tsx
-<Container theme={{ accentColor: '#fa50b5', fontFamily: 'Menlo' }} style={{ width: 320, height: 180 }}>
-  <Video src="..." style={StyleSheet.absoluteFill} />
-  <Controls>{/* ... */}</Controls>
+import type { PlayerTheme } from '@videojs/react-native';
+
+const theme: PlayerTheme = { accentColor: '#fa50b5', fontFamily: 'Georgia' };
+
+<Container theme={theme} style={{ width: 320, height: 180 }}>
+  {/* ... */}
 </Container>
 ```
 
-The type of `theme` is `PlayerTheme`, exported from the package root. Controls rendered outside a `Container` use the default theme.
+Only the components inside the container read the theme. A component rendered outside it keeps the default look.
 
-When the iOS Reduce Transparency setting is on, the controls draw their translucent surfaces opaque, as the web skin does under `prefers-reduced-transparency`.
+The controls also follow iOS's Reduce Transparency setting, whatever the theme. While it is on, translucent backgrounds, such as the error message's, are opaque black, and the time slider's track is an opaque grey. Android has no equivalent setting.
+
+### Width
+
+`Container` measures its width, which `VideoSkin` uses to choose its layout. An `onLayout` you pass still runs.
 
 </FrameworkCase>
 
@@ -218,7 +225,7 @@ Media discovery is handled by the player provider, not the container. Media comp
 
 ### Differences from the web
 
-On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store. What it does provide is the [theme](#theme) and its own laid-out width, which `VideoSkin` measures against breakpoints to choose its layout.
+On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store, so components inside and outside it read the same state; only the [theme](#theme) stops at its edge.
 
 Touches that show and hide the controls are handled by <DocsLink slug="reference/components/controls">`Controls`</DocsLink> instead.
 
@@ -278,11 +285,11 @@ If you omit `VideoSkin` to build custom UI, render and style `Container` yoursel
 
 ### Props
 
-Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders. An `onLayout` you pass runs after the container records its width.
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders. It also takes one Video.js prop:
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `theme` | `PlayerTheme` | Colors and font for the controls inside. See [Theme](#theme). |
+| `theme` | `PlayerTheme` | Colors and type for the controls inside, such as `accentColor`. See [Theme](#theme). |
 
 </FrameworkCase>
 

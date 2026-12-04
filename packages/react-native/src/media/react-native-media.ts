@@ -315,14 +315,20 @@ export class ReactNativeMedia
     return this.#error.value;
   }
 
-  /** The current source's audio tracks. Enabling one switches playback to it. */
+  /**
+   * The current source's audio tracks, as an `AudioTrackListLike`. Setting a track's `enabled` to `true` switches
+   * playback to it; native plays one track at a time, so setting it to `false` does nothing. The list fires `change`
+   * when the tracks or the enabled one change. Empty until the source reports its tracks.
+   */
   get audioTracks(): NativeAudioTrackList {
     return this.#audioTracks;
   }
 
   /**
-   * The current source's video renditions. Selecting one fixes playback to it; `selectedIndex = -1` returns to adaptive
-   * selection.
+   * The current source's video renditions, as a `VideoRenditionListLike`. Setting `selectedIndex`, or a rendition's
+   * `selected`, fixes playback to that rendition, though iOS only caps playback at its bitrate and size. Setting
+   * `selectedIndex` to `-1` returns to adaptive selection. The list fires `change` when the renditions or the selection
+   * change, and `activechange` when the playing rendition changes. Empty until the source reports its renditions.
    */
   get videoRenditions(): NativeVideoRenditionList {
     return this.#videoRenditions;

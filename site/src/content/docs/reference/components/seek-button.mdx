@@ -60,9 +60,13 @@ A disabled button ignores presses.
 
 ## Styling
 
-`SeekButton` renders a `Pressable` holding a white seek icon, 36 points across, with the number of seconds drawn over it. A backward button mirrors the icon.
+`SeekButton` renders a `Pressable` holding a white seek icon, 36 points across, with the number of seconds pinned to the icon's lower corner on the side the arrow opens toward. The number's size follows the icon's, 11 points at the default size. A backward button mirrors the icon.
 
-The button has 6 points of padding. While pressed it takes the <DocsLink slug="reference/components/player-container" anchor="theme">theme</DocsLink>'s accent background, with the icon and label in the accent text color. It dims while disabled. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
+The button has 6 points of padding. While pressed it gets a faint white highlight, and while disabled it dims.
+
+Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `accentColor`, the pressed highlight is that color, and the icon and number switch to the theme's `accentTextColor`, or to black or white, whichever contrasts more. The number uses the theme's `fontFamily`.
+
+Pass `style` to change the button. Your styles apply after the defaults, so they override them, including the pressed highlight. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
 
 ```tsx
 <SeekButton
