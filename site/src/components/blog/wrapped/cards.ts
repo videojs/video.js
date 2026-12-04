@@ -8,7 +8,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'intro',
     chapter: 'Intro',
-    duration: 6,
+    duration: 4,
     eyebrow: '2026 Wrapped',
     title: 'Video.js',
     body: 'Press play. (Yes, this is the player.)',
@@ -68,7 +68,6 @@ export const WRAPPED_CARDS = [
     duration: 6.5,
     eyebrow: 'One rebuild, five players',
     players: ['Video.js', 'Plyr', 'Vidstack', 'Media Chrome', 'Mux Player'],
-    note: 'Their engineers built it together.',
   },
   {
     id: 'adapters',
@@ -170,7 +169,6 @@ export const WRAPPED_CARDS = [
     value: 1603,
     unit: 'pull requests',
     body: 'About one every five hours.',
-    note: 'Since October, most merged within a day.',
   },
   {
     id: 'collaborator',

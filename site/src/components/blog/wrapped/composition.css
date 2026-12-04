@@ -277,7 +277,7 @@
 
 .wrapped-bar-peak {
   position: absolute;
-  top: -64px;
+  top: -84px;
   font-family: var(--wrapped-display);
   font-size: 48px;
   font-weight: 700;
@@ -289,7 +289,7 @@
 /* Languages */
 .wrapped-card--languages {
   justify-content: flex-start;
-  padding-top: 300px;
+  padding-top: 330px;
   background: var(--wrapped-yellow);
 }
 
@@ -317,6 +317,10 @@
 
 .wrapped-card--languages .wrapped-body {
   font-size: 64px;
+}
+
+.wrapped-card--languages .wrapped-note {
+  margin-top: -24px;
 }
 
 /* New instruments */
@@ -443,8 +447,12 @@
 
 /* Downloads */
 .wrapped-card--downloads {
-  gap: 48px;
+  gap: 32px;
   background: var(--wrapped-manila);
+}
+
+.wrapped-card--downloads .wrapped-secondary {
+  margin-top: -16px;
 }
 
 .wrapped-card--downloads .wrapped-huge {
@@ -586,6 +594,13 @@
 .wrapped-card--pace .wrapped-huge,
 .wrapped-card--channel .wrapped-huge {
   font-size: 260px;
+}
+
+/* The comma's tail hangs below the number's box, so the unit needs extra room to clear it. */
+.wrapped-card--pace .wrapped-head,
+.wrapped-card--channel .wrapped-head,
+.wrapped-card--meetings .wrapped-head {
+  row-gap: 64px;
 }
 
 .wrapped-card--channel .wrapped-eyebrow {

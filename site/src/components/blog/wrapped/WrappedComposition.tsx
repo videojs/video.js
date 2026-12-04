@@ -399,9 +399,6 @@ function FivePlayers({ card }: { card: Card<'five-players'> }) {
           </li>
         ))}
       </ul>
-      <p className="wrapped-note" {...enter('rise', 3.2)}>
-        {card.note}
-      </p>
     </Clip>
   );
 }
