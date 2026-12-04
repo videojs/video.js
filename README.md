@@ -44,14 +44,18 @@ members:
 
 ## Contributing
 
-We'd love for you to join our community channels above and give us feedback! Feedback on any of the following would help us:
+**We don't accept pull requests from outside the core team.** We still want to hear from you, and your bug reports, ideas, and feedback decide what we work on. [Read why we made this change][closing-prs-post].
 
-- Player skin designs
-- Component structures and APIs
-- Package structure and exports
-- Repo, workspace, contributor guides
+Here's how to reach us:
 
-Please see our [contributing guide](./CONTRIBUTING.md) for getting set up locally and making code or docs changes.
+- **Found a bug?** [Open an issue][issues] with a reproduction. If you already have code that fixes it for you, link your fork, branch, or patch in the issue. We won't merge it, but it helps us understand the problem.
+- **Have an idea or a question?** Start a thread in [GitHub Discussions][gh-discussions].
+- **Want to chat?** Join us on [Discord][discord].
+- **Found a security issue?** [Report it privately][security].
+
+Using a coding agent? Have it open an issue rather than a pull request, and say in the issue that an agent wrote it.
+
+The [contributing guide](./CONTRIBUTING.md) covers all of this in more detail, plus local setup if you want to run or fork the project.
 
 ## Code of Conduct
 
@@ -73,5 +77,8 @@ participating in this project you agree to abide by its terms.
 [discord]: https://discord.gg/JBqHh485uF
 [discord-badge]: https://img.shields.io/discord/507627062434070529?color=%235865F2&label=%20&logo=discord&logoColor=white
 [gh-discussions]: https://github.com/videojs/video.js/discussions
+[issues]: https://github.com/videojs/video.js/issues/new/choose
+[security]: https://github.com/videojs/video.js/security/advisories/new
+[closing-prs-post]: https://videojs.org/blog/closing-external-pull-requests
 [preview]: https://pkg.pr.new/~/videojs/video.js
 [preview-badge]: https://pkg.pr.new/badge/videojs/video.js
