@@ -43,6 +43,7 @@ export type {
   InputIndicatorLabels,
   LiveButtonState,
   MediaSnapshot,
+  MediaToggleAction,
   MenuAction,
   MenuActionItemState,
   MenuInput,

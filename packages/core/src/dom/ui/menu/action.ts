@@ -70,24 +70,10 @@ function unsupported(): { active: boolean; availability: MediaFeatureAvailabilit
 }
 
 /**
- * Run a menu action against the player store.
+ * Run a menu action against the player store, the same way a hotkey or gesture runs it.
  *
  * @internal
  */
 export function runMenuAction(action: MenuAction, store: AnyPlayerStore): void {
-  switch (action) {
-    case 'toggleLoop': {
-      const playback = selectPlayback(store.state);
-
-      playback?.setLoop(!playback.loop);
-      break;
-    }
-    case 'toggleSubtitles': {
-      selectTextTrack(store.state)?.toggleSubtitles();
-      break;
-    }
-    default: {
-      MEDIA_INPUT_ACTION_OVERRIDES[action]({ store });
-    }
-  }
+  MEDIA_INPUT_ACTION_OVERRIDES[action]({ store });
 }
