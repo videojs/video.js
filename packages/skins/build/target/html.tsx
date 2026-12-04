@@ -58,6 +58,22 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
+    ActionItem: 'MenuActionItem',
+  },
+  // Pages and items render as the menu's own elements.
+  ContextMenu: {
+    Root: 'ContextMenu',
+    Popup: 'ContextMenu',
+    Content: 'MenuContent',
+    Group: 'MenuGroup',
+    GroupLabel: 'MenuGroupLabel',
+    Item: 'MenuItem',
+    ItemIndicator: 'MenuItemIndicator',
+    RadioGroup: 'MenuRadioGroup',
+    RadioItem: 'MenuRadioItem',
+    Separator: 'MenuSeparator',
+    CheckboxItem: 'MenuCheckboxItem',
+    ActionItem: 'MenuActionItem',
   },
   Popover: {
     Root: 'Popover',
@@ -143,6 +159,7 @@ const componentParts: ComponentPartNameMap = {
 const publicNames: PublicNameMap = {
   AirPlayButton: 'airplay-button',
   PiPButton: 'pip-button',
+  VideoJsVersion: 'videojs-version',
 };
 
 export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentTarget<CoreSchema>()(({
@@ -237,6 +254,16 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
             ),
           ];
         },
+        // `<media-context-menu>` is both the root and the popup.
+        ContextMenu: ({ props, parts }) => {
+          const popup = parts.Popup.one();
+
+          return (
+            <target.ContextMenu.Popup {...props.merge(popup.props.omit('keepMounted'))}>
+              {popup.children}
+            </target.ContextMenu.Popup>
+          );
+        },
         Popover: ({ props, parts }) => [
           parts.Trigger.children,
           <target.Popover.Popup {...props.merge(parts.Popup.props)}>{parts.Popup.children}</target.Popover.Popup>,
@@ -289,6 +316,7 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
     },
     primitives: {
       Box: Div,
+      Link: element('a'),
       Slot,
       Text: ({ props, children }) =>
         props.has('token') ? <I18nText {...props}>{children}</I18nText> : <Span {...props}>{children}</Span>,

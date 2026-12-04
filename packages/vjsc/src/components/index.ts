@@ -21,6 +21,8 @@ export {
   type JSX,
   jsx,
   jsxs,
+  Link,
+  type LinkProps,
   type Props,
   type PropsOf,
   type PropsWithChildren,
