@@ -17,7 +17,7 @@ Not every player needs to support every use case. To address this, Video.js has 
 <FrameworkCase frameworks={["react-native"]}>
 Not every player needs to support every use case. To address this, Video.js has a concept of **features** — self-contained units of player functionality. Each one adds state properties and actions to the player. For example, "playback" adds `paused` and `play()`, "time" adds `currentTime` and `seek()`, and so on.
 
-React Native supports seven features: playback, time, buffer, error, metadata, playback rate, and controls. The first six are the features the web players use, defined once in the shared core. Controls is React Native's own implementation, with the same state and actions as the web feature.
+React Native supports nine features: playback, time, buffer, error, metadata, playback rate, quality, audio track, and controls. The first eight are the features the web players use, defined once in the shared core. Controls is React Native's own implementation, with the same state and actions as the web feature.
 </FrameworkCase>
 
 ## Feature bundles and presets
@@ -57,7 +57,7 @@ For example, if you import `<video-player>` from the `/video` path, you will hav
 </FrameworkCase>
 <FrameworkCase frameworks={["react-native"]}>
 
-For example, `VideoPlayer` is configured with `nativeVideoFeatures`, which bundles all seven:
+For example, `VideoPlayer` is configured with `nativeVideoFeatures`, which bundles all nine:
 
 ```tsx
 import { StyleSheet } from 'react-native';
@@ -93,7 +93,7 @@ const { Player, usePlayer, useMedia } = createPlayer({
 });
 ```
 
-The bundle holds playback, time, buffer, error, metadata, playback rate, and controls, in that order. A component whose feature is missing from the player renders nothing, except `Controls`, which then always shows its children. Passing the whole bundle, `createPlayer({ features: nativeVideoFeatures })`, gives you the same player as `VideoPlayer`.
+The bundle holds playback, time, buffer, error, metadata, playback rate, quality, audio track, and controls, in that order. A component whose feature is missing from the player renders nothing, except `Controls`, which then always shows its children. Passing the whole bundle, `createPlayer({ features: nativeVideoFeatures })`, gives you the same player as `VideoPlayer`.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -229,7 +229,7 @@ const playback = usePlayer(selectPlayback);
 playback?.play();
 ```
 
-The selectors are `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`, and `selectControls`.
+The selectors are `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`, and `selectControls`. Quality and audio track have no exported selector; read their state with a selector function, such as `usePlayer((s) => s.audioTrackList)`.
 </FrameworkCase>
 
 ## Feature availability

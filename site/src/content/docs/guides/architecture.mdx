@@ -17,7 +17,7 @@ For the reasoning behind this design, see <DocsLink slug="guides/why-videojs">Wh
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` shares its logic with the web packages: the same store, six of the same features, and the same component logic behind its controls. What it renders is its own. React Native views take the place of DOM elements, and a native player view takes the place of the `<video>` element. The package is in alpha, so it covers a small part of what the web packages offer.
+`@videojs/react-native` shares its logic with the web packages: the same store, eight of the same features, and the same component logic behind its controls. What it renders is its own. React Native views take the place of DOM elements, and a native player view takes the place of the `<video>` element. The package is in alpha, so it covers a small part of what the web packages offer.
 </FrameworkCase>
 
 ## State management
@@ -51,7 +51,7 @@ State is handled by a `video-player` element, which creates a central state stor
 You can access state and actions from anywhere within `<video-player>` with <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink>.
 </FrameworkCase>
 <FrameworkCase frameworks={["react-native"]}>
-State is handled by `VideoPlayer`, which creates a central state store that all components can access. It is the same store the web players use. Six of its seven features are the ones the shared core defines once and React Native runs unchanged. The seventh, controls visibility, is React Native's own implementation with the same state and actions as the web feature. When you wrap your player in `VideoPlayer`, the components automatically connect to the state.
+State is handled by `VideoPlayer`, which creates a central state store that all components can access. It is the same store the web players use. Eight of its nine features are the ones the shared core defines once and React Native runs unchanged. The ninth, controls visibility, is React Native's own implementation with the same state and actions as the web feature. When you wrap your player in `VideoPlayer`, the components automatically connect to the state.
 
 ```tsx
 {/* All components inside automatically connect to state */} {/* [!code focus] */}
@@ -77,7 +77,7 @@ Skins are complete, pre-designed player UIs that package components and styles t
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-A skin packages UI components and their styles into one component. React Native has one skin, `VideoSkin`, which lays out the video with a title, play and seek buttons, the current time, and a time slider over it.
+A skin packages UI components and their styles into one component. React Native has one skin, `VideoSkin`, the native version of the web's Default skin. It lays out the video with a title, play and seek buttons, a bar with the time, a time slider, and a settings button over it.
 
 ```tsx
 <VideoPlayer>

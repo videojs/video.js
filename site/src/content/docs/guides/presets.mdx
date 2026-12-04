@@ -110,8 +110,8 @@ The React Native preset exports a preconfigured player component and typed hooks
 
 - **Player** — `VideoPlayer`, already configured with the preset's feature bundle.
 - **Typed hooks** — `usePlayer`, whose state and actions match the preset, and `useMedia`, which returns the player's media.
-- **Feature bundle** — `nativeVideoFeatures`, an array of <DocsLink slug="guides/features">features</DocsLink> that define the player's state and actions: playback, time, buffer, error, metadata, playback rate, and controls.
-- **Skin** — `VideoSkin`, a container with the controls over the video.
+- **Feature bundle** — `nativeVideoFeatures`, an array of <DocsLink slug="guides/features">features</DocsLink> that define the player's state and actions: playback, time, buffer, error, metadata, playback rate, quality, audio track, and controls.
+- **Skin** — `VideoSkin`, a container with the controls over the video and a settings sheet for quality, audio track, and speed.
 - **UI components** — <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>, which the skin is built from.
 - **Media component** — `Video`, a single native video surface.
 </FrameworkCase>
