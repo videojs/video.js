@@ -1,3 +1,4 @@
+export { MenuActionItem as ActionItem, type MenuActionItemProps as ActionItemProps } from './action-item';
 export { MenuCheckboxItem as CheckboxItem, type MenuCheckboxItemProps as CheckboxItemProps } from './checkbox-item';
 export { MenuContent as Content, type MenuContentProps as ContentProps } from './content';
 export { MenuGroup as Group, type MenuGroupProps as GroupProps } from './group';
