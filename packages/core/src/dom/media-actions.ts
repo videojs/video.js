@@ -1,8 +1,12 @@
+import type { MediaFeatureAvailability } from '@videojs/media';
 import { noop } from '@videojs/utils/function';
 import { isPromise, isUndefined } from '@videojs/utils/predicate';
 
 import type { MediaToggleAction } from '../core/ui/input-action';
+import { isPlaybackActive } from '../core/ui/playback';
+import { hasCaptionTracks } from '../core/ui/text-track';
 import { roundPlaybackRate } from '../core/ui/utils/playback-rates';
+import { isEffectivelyMuted } from '../core/ui/volume';
 import { getMediaInputActionValue } from './media-action-value';
 import type { AnyPlayerStore } from './player';
 import {
@@ -48,7 +52,7 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!playback) return;
 
     // A pending autoplay counts as playing, so the toggle cancels it, as the play button does.
-    ignoreRejection(playback.paused && !playback.autoplaying ? playback.play() : playback.pause());
+    ignoreRejection(isPlaybackActive(playback) ? playback.pause() : playback.play());
   },
 
   toggleMuted({ store }) {
@@ -56,7 +60,7 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!volume) return;
 
     // Volume 0 reads as muted, so the toggle unmutes it rather than muting again.
-    volume.setMuted(!(volume.muted || volume.volume === 0));
+    volume.setMuted(!isEffectivelyMuted(volume));
   },
 
   toggleFullscreen({ store }) {
@@ -135,3 +139,65 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     rate.setPlaybackRate(Math.max(...slower));
   },
 };
+
+/** A toggle action's state: whether what it toggles is on, and whether the player can run it. */
+export interface MediaToggleState {
+  /**
+   * Whether the toggled state is on: playing (or waiting to autoplay), muted, looping, showing captions, in
+   * picture-in-picture, or fullscreen.
+   */
+  active: boolean;
+  /** Whether the player can run the action. `unsupported` when the player lacks the feature the action needs. */
+  availability: MediaFeatureAvailability;
+}
+
+/**
+ * Derive a toggle action's state from the player store state, using the same rules its runner uses to pick a direction.
+ *
+ * @internal
+ */
+export function getMediaToggleState(action: MediaToggleAction | 'toggleLoop', state: object): MediaToggleState {
+  switch (action) {
+    case 'togglePaused': {
+      const playback = selectPlayback(state);
+      if (!playback) return UNSUPPORTED;
+
+      return { active: isPlaybackActive(playback), availability: 'available' };
+    }
+    case 'toggleMuted': {
+      const volume = selectVolume(state);
+      if (!volume) return UNSUPPORTED;
+
+      return { active: isEffectivelyMuted(volume), availability: volume.mutedAvailability };
+    }
+    case 'toggleLoop': {
+      const playback = selectPlayback(state);
+      if (!playback) return UNSUPPORTED;
+
+      return { active: playback.loop, availability: 'available' };
+    }
+    case 'toggleSubtitles': {
+      const textTrack = selectTextTrack(state);
+      if (!textTrack) return UNSUPPORTED;
+
+      return {
+        active: textTrack.subtitlesShowing,
+        availability: hasCaptionTracks(textTrack) ? 'available' : 'unavailable',
+      };
+    }
+    case 'togglePictureInPicture': {
+      const pip = selectPiP(state);
+      if (!pip) return UNSUPPORTED;
+
+      return { active: pip.isPictureInPicture, availability: pip.pictureInPictureAvailability };
+    }
+    case 'toggleFullscreen': {
+      const fullscreen = selectFullscreen(state);
+      if (!fullscreen) return UNSUPPORTED;
+
+      return { active: fullscreen.isFullscreen, availability: fullscreen.fullscreenAvailability };
+    }
+  }
+}
+
+const UNSUPPORTED: MediaToggleState = { active: false, availability: 'unsupported' };
