@@ -90,6 +90,11 @@
       "development": "./dist/dev/features/background-video.js",
       "default": "./dist/default/features/background-video.js"
     },
+    "./features/buffer-hole-recovery": {
+      "types": "./dist/dev/features/buffer-hole-recovery.d.ts",
+      "development": "./dist/dev/features/buffer-hole-recovery.js",
+      "default": "./dist/default/features/buffer-hole-recovery.js"
+    },
     "./features/calculate-duration": {
       "types": "./dist/dev/features/calculate-duration.d.ts",
       "development": "./dist/dev/features/calculate-duration.js",
@@ -219,6 +224,11 @@
       "types": "./dist/dev/behaviors/dom/exchange-licenses.d.ts",
       "development": "./dist/dev/behaviors/dom/exchange-licenses.js",
       "default": "./dist/default/behaviors/dom/exchange-licenses.js"
+    },
+    "./behaviors/dom/jump-buffer-holes": {
+      "types": "./dist/dev/behaviors/dom/jump-buffer-holes.d.ts",
+      "development": "./dist/dev/behaviors/dom/jump-buffer-holes.js",
+      "default": "./dist/default/behaviors/dom/jump-buffer-holes.js"
     },
     "./behaviors/dom/load-chapters": {
       "types": "./dist/dev/behaviors/dom/load-chapters.d.ts",

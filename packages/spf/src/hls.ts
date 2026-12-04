@@ -92,6 +92,7 @@ export { airPlayFeature } from './playback/features/airplay';
 export { airPlayFairPlayFeature } from './playback/features/airplay-fairplay';
 export { audioFeature } from './playback/features/audio';
 export { backgroundVideoFeature } from './playback/features/background-video';
+export { bufferHoleRecoveryFeature } from './playback/features/buffer-hole-recovery';
 export { calculateDurationFeature } from './playback/features/calculate-duration';
 export { chaptersFeature } from './playback/features/chapters';
 export { currentTimeFeature } from './playback/features/current-time';
