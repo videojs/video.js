@@ -1,0 +1,656 @@
+/*
+ * Styles for the Wrapped composition. It renders inside the HyperFrames frame, which doesn't inherit the page's CSS, so
+ * everything it needs is here, scoped under `.wrapped-composition`. The frame lays out at 1920×1080 and is scaled down
+ * to fit the player, so sizes are large on purpose: they still read at phone width.
+ */
+.wrapped-composition {
+  --wrapped-manila: #f3e7d2;
+  --wrapped-manila-dark: #dcd2bb;
+  --wrapped-orange: #ff6200;
+  --wrapped-gold: #ffa81b;
+  --wrapped-yellow: #ffca18;
+  --wrapped-magenta: #cc3566;
+  --wrapped-magenta-dark: #922e4f;
+  --wrapped-soot: #32302f;
+  --wrapped-black: #1e1d1d;
+  --wrapped-display: 'Eurostile LT Pro Extended', 'Eurostile LT Pro Extended Fallback', sans-serif;
+  --wrapped-text: var(--wrapped-sans, 'Instrument Sans', sans-serif);
+
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--wrapped-black);
+  font-family: var(--wrapped-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrapped-composition *,
+.wrapped-composition *::before,
+.wrapped-composition *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.wrapped-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 120px 160px;
+  overflow: hidden;
+  color: var(--wrapped-black);
+}
+
+/* Flowing copy sits above decoration; pinned blocks hold their own place on the card. */
+.wrapped-card > :not(.wrapped-decor, .wrapped-pinned) {
+  position: relative;
+  z-index: 1;
+}
+
+.wrapped-decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrapped-pinned {
+  position: absolute;
+  z-index: 1;
+}
+
+.wrapped-eyebrow {
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wrapped-title {
+  font-family: var(--wrapped-display);
+  font-size: 168px;
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.wrapped-huge {
+  font-family: var(--wrapped-display);
+  font-size: 380px;
+  font-weight: 700;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-unit {
+  font-family: var(--wrapped-display);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wrapped-body {
+  max-width: 1400px;
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.wrapped-note {
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.wrapped-shape {
+  border-radius: 50%;
+}
+
+/* Cards laid out in a row start at the left edge, so wide copy never spills off both sides. */
+.wrapped-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Intro: the poster frame. Everything is visible at 0s. */
+.wrapped-card--intro {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--intro .wrapped-title {
+  font-size: 230px;
+}
+
+.wrapped-card--intro .wrapped-eyebrow {
+  font-family: var(--wrapped-display);
+  font-size: 120px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-intro-ring {
+  width: 900px;
+  height: 900px;
+  right: -360px;
+  top: -380px;
+  border: 120px solid var(--wrapped-orange);
+}
+
+.wrapped-intro-dot {
+  width: 420px;
+  height: 420px;
+  right: 380px;
+  bottom: -140px;
+  background: var(--wrapped-magenta);
+}
+
+.wrapped-intro-sun {
+  width: 260px;
+  height: 260px;
+  right: 120px;
+  bottom: 120px;
+  background: var(--wrapped-yellow);
+}
+
+/* A new number */
+.wrapped-card--version {
+  background: var(--wrapped-gold);
+  gap: 80px;
+}
+
+.wrapped-card--version .wrapped-huge {
+  font-size: 480px;
+}
+
+.wrapped-version-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.wrapped-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 72px;
+  font-weight: 600;
+}
+
+.wrapped-steps li:last-child {
+  margin-top: 12px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--wrapped-manila);
+  background: var(--wrapped-black);
+  padding: 12px 28px;
+  align-self: flex-start;
+}
+
+/* Commits */
+.wrapped-card--commits {
+  background: var(--wrapped-manila);
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.wrapped-card--commits .wrapped-huge {
+  font-size: 220px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 40px;
+}
+
+.wrapped-bars {
+  left: 160px;
+  right: 160px;
+  bottom: 130px;
+  height: 260px;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+}
+
+.wrapped-bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.wrapped-bar-fill {
+  width: 100%;
+  background: var(--wrapped-black);
+  transform-origin: bottom;
+}
+
+.wrapped-bar--peak .wrapped-bar-fill {
+  background: var(--wrapped-orange);
+}
+
+.wrapped-bar-label {
+  margin-top: 12px;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.wrapped-bar-peak {
+  position: absolute;
+  top: -64px;
+  font-family: var(--wrapped-display);
+  font-size: 40px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--wrapped-orange);
+  text-transform: uppercase;
+}
+
+/* Busiest day */
+.wrapped-card--busiest-day {
+  background: var(--wrapped-yellow);
+}
+
+.wrapped-greetings {
+  top: 40px;
+  left: 160px;
+  right: 160px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 48px;
+}
+
+.wrapped-greeting {
+  font-size: 60px;
+  font-weight: 600;
+  color: var(--wrapped-black);
+  opacity: 0.3;
+  white-space: nowrap;
+}
+
+.wrapped-card--busiest-day {
+  justify-content: flex-start;
+  padding-top: 250px;
+}
+
+.wrapped-card--busiest-day .wrapped-title {
+  font-size: 150px;
+}
+
+.wrapped-card--busiest-day .wrapped-body {
+  font-size: 64px;
+}
+
+/* Top genre */
+.wrapped-card--genre {
+  background: var(--wrapped-magenta);
+  color: var(--wrapped-manila);
+  gap: 120px;
+}
+
+.wrapped-genre-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  flex: 0 0 640px;
+}
+
+.wrapped-card--genre .wrapped-title {
+  font-size: 220px;
+}
+
+.wrapped-genres {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-genre {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  align-items: center;
+  gap: 32px;
+  font-size: 56px;
+  font-weight: 600;
+}
+
+.wrapped-genre-bar {
+  height: 72px;
+  background: var(--wrapped-manila);
+  transform-origin: left;
+}
+
+.wrapped-genre:first-child .wrapped-genre-bar {
+  background: var(--wrapped-yellow);
+}
+
+/* New instruments */
+.wrapped-card--adapters {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  justify-content: flex-start;
+}
+
+.wrapped-card--adapters .wrapped-huge {
+  font-size: 220px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-chip {
+  padding: 8px 28px;
+  border: 4px solid var(--wrapped-manila);
+  border-radius: 999px;
+  font-size: 42px;
+  font-weight: 600;
+}
+
+.wrapped-chip--highlight {
+  background: var(--wrapped-orange);
+  border-color: var(--wrapped-orange);
+  color: var(--wrapped-black);
+}
+
+.wrapped-chip-note {
+  align-self: center;
+  font-size: 42px;
+  font-style: italic;
+  color: var(--wrapped-orange);
+}
+
+/* Collaborator */
+.wrapped-card--collaborator {
+  background: var(--wrapped-soot);
+  color: var(--wrapped-manila);
+  gap: 100px;
+}
+
+.wrapped-collab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  flex: 1;
+}
+
+.wrapped-card--collaborator .wrapped-title {
+  font-size: 180px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 56px);
+  gap: 20px;
+  flex: none;
+}
+
+.wrapped-dot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(243 231 210 / 0.2);
+}
+
+.wrapped-dot--lit {
+  background: var(--wrapped-orange);
+}
+
+/* Hacker News */
+.wrapped-card--hacker-news {
+  background: var(--wrapped-orange);
+}
+
+.wrapped-card--hacker-news .wrapped-huge {
+  font-size: 320px;
+}
+
+.wrapped-card--hacker-news .wrapped-unit {
+  font-size: 72px;
+}
+
+.wrapped-hn-badge {
+  right: 160px;
+  top: 120px;
+  width: 260px;
+  height: 260px;
+  display: grid;
+  place-items: center;
+  border: 12px solid var(--wrapped-black);
+  font-family: var(--wrapped-display);
+  font-size: 200px;
+  font-weight: 700;
+}
+
+/* Stars */
+.wrapped-card--stars {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--stars .wrapped-huge {
+  font-size: 280px;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-star {
+  color: var(--wrapped-gold);
+  font-size: 90px;
+  line-height: 1;
+}
+
+/* Downloads */
+.wrapped-card--downloads {
+  background: var(--wrapped-manila);
+}
+
+.wrapped-card--downloads {
+  gap: 24px;
+}
+
+.wrapped-card--downloads .wrapped-huge {
+  font-size: 300px;
+  color: var(--wrapped-magenta);
+}
+
+.wrapped-secondary {
+  font-family: var(--wrapped-display);
+  font-size: 104px;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wrapped-magenta-dark);
+  text-transform: uppercase;
+}
+
+/* Moving day */
+.wrapped-card--moving-day {
+  background: var(--wrapped-gold);
+}
+
+.wrapped-move {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  font-family: var(--wrapped-display);
+  font-size: 76px;
+  font-weight: 700;
+}
+
+.wrapped-move-from {
+  text-decoration: line-through;
+  text-decoration-thickness: 8px;
+  opacity: 0.55;
+}
+
+.wrapped-move-to {
+  background: var(--wrapped-black);
+  color: var(--wrapped-gold);
+  padding: 12px 28px;
+}
+
+/* Friends */
+.wrapped-card--friends {
+  background: var(--wrapped-magenta-dark);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-friend {
+  font-family: var(--wrapped-display);
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wrapped-friend:last-child {
+  color: var(--wrapped-yellow);
+}
+
+/* Documentary */
+.wrapped-card--documentary {
+  background: #000;
+  color: var(--wrapped-manila);
+  align-items: center;
+  text-align: center;
+}
+
+.wrapped-card--documentary .wrapped-title {
+  font-size: 128px;
+}
+
+.wrapped-film {
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: repeating-linear-gradient(90deg, var(--wrapped-manila) 0 60px, transparent 60px 120px);
+  opacity: 0.18;
+}
+
+.wrapped-film--top {
+  top: 60px;
+}
+
+.wrapped-film--bottom {
+  bottom: 60px;
+}
+
+/* Ship day */
+.wrapped-card--ship-day {
+  background: var(--wrapped-manila);
+  justify-content: flex-start;
+}
+
+.wrapped-card--ship-day .wrapped-title {
+  color: var(--wrapped-orange);
+  font-size: 150px;
+}
+
+.wrapped-days {
+  left: 160px;
+  right: 160px;
+  bottom: 130px;
+  height: 380px;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.wrapped-day .wrapped-bar-label {
+  font-size: 48px;
+}
+
+.wrapped-day--top .wrapped-bar-fill {
+  background: var(--wrapped-orange);
+}
+
+/* Outro */
+.wrapped-card--outro {
+  background: var(--wrapped-orange);
+  justify-content: flex-start;
+}
+
+.wrapped-card--outro {
+  gap: 28px;
+}
+
+.wrapped-card--outro .wrapped-title {
+  font-size: 120px;
+}
+
+.wrapped-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 32px;
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-summary-label {
+  font-size: 36px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-summary-value {
+  font-family: var(--wrapped-display);
+  font-size: 68px;
+  font-weight: 700;
+}
+
+.wrapped-signoff {
+  align-self: flex-end;
+}
+
+.wrapped-signoff {
+  font-family: var(--wrapped-display);
+  font-size: 72px;
+  line-height: 1.05;
+  font-weight: 700;
+  text-transform: uppercase;
+}
