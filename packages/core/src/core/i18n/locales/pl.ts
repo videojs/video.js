@@ -108,5 +108,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Napisy',
+    loop: 'Zapętl',
   },
 } as const satisfies Translations;

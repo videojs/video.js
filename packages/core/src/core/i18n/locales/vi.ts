@@ -108,5 +108,6 @@ export default {
     auto: 'Tự động',
     autoWithLabel: 'Tự động ({label})',
     subtitles: 'Phụ đề',
+    loop: 'Lặp lại',
   },
 } as const satisfies Translations;

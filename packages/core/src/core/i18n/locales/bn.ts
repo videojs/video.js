@@ -106,5 +106,6 @@ export default {
     auto: 'স্বয়ংক্রিয়',
     autoWithLabel: 'স্বয়ংক্রিয় ({label})',
     subtitles: 'সাবটাইটেল',
+    loop: 'লুপ',
   },
 } as const satisfies Translations;

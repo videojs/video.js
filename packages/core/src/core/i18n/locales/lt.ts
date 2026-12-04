@@ -106,5 +106,6 @@ export default {
     auto: 'Automatinė',
     autoWithLabel: 'Automatinė ({label})',
     subtitles: 'Subtitrai',
+    loop: 'Kartoti',
   },
 } as const satisfies Translations;

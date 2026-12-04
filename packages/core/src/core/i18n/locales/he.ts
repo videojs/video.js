@@ -106,5 +106,6 @@ export default {
     auto: 'אוטומטי',
     autoWithLabel: 'אוטומטי ({label})',
     subtitles: 'כתוביות',
+    loop: 'לולאה',
   },
 } as const satisfies Translations;

@@ -108,5 +108,6 @@ export default {
     auto: 'Automatski',
     autoWithLabel: 'Automatski ({label})',
     subtitles: 'Titlovi',
+    loop: 'Ponavljanje',
   },
 } as const satisfies Translations;

@@ -204,6 +204,31 @@ describe('playbackFeature', () => {
       // State should not update after destroy
       expect(store.state.paused).toBe(true);
     });
+
+    it('setLoop() sets the media loop and publishes it without an event', () => {
+      const video = createMockVideo();
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      expect(store.state.loop).toBe(false);
+
+      store.setLoop(true);
+
+      expect(video.loop).toBe(true);
+      expect(store.state.loop).toBe(true);
+    });
+
+    it('picks up a loop change made on the media at the next sync', () => {
+      const video = createMockVideo();
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+      video.loop = true;
+      video.dispatchEvent(new Event('timeupdate'));
+
+      expect(store.state.loop).toBe(true);
+    });
   });
 
   describe('actions', () => {

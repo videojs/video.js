@@ -108,5 +108,6 @@ export default {
     auto: 'Awtomatig',
     autoWithLabel: 'Awtomatig ({label})',
     subtitles: 'Isdeitlau',
+    loop: 'Dolen',
   },
 } as const satisfies Translations;
