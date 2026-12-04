@@ -26,7 +26,7 @@ See <DocsLink slug="guides/build-with-ai">Build with AI</DocsLink> to install th
 ## Before you migrate
 
 - **Upgrade to React 18 or later.** Video-React supports React 15 through 18. `@videojs/react` supports React 18 and 19.
-- **Compare your features with [Known gaps](#known-gaps).** Custom playback rate lists, a configurable auto-hide delay, and a full-window fullscreen fallback have no equivalent yet.
+- **Compare your features with [Known gaps](#known-gaps).** A full-window fullscreen fallback has no equivalent yet.
 - **List what you pass to `<Player>`.** Note its props, control bar children, `isVideoChild` components, ref calls, and `subscribeToStateChange` listeners. Each one moves to a different place.
 - **Migrate one player at a time if you need to.** Neither library registers custom elements, and Video-React's stylesheet only targets its own `video-react-*` classes, so both can render in the same app. Remove `video-react` and its stylesheet once nothing imports them.
 
@@ -180,6 +180,7 @@ Every `ControlBar` customization lands at the third level:
 - **`disabled`** becomes a deleted line.
 - **`ReplayControl seconds={10}`** becomes `<SeekButton seconds={-10} />`, and `ForwardControl seconds={30}` becomes `<SeekButton seconds={30} />`. The Compat and Scaffold video skins include 10-second skip buttons; the Default and Neutral video skins don't, so add them where you want them.
 - **`autoHide={false}`** becomes `visibility="always"` on `Controls.Root`.
+- **`autoHideTime`** becomes `idleDelay` on `Player`. Both take milliseconds.
 - **`disableDefaultControls`** means writing the controls layout yourself; start from the Scaffold skin or compose <DocsLink slug="guides/ui-components">UI components</DocsLink> inside a `Container`.
 - **`disableCompletely`** means leaving the skin out. Render the media inside `VideoPlayer` with no skin for a player with no UI, or use the background video preset.
 
@@ -413,7 +414,7 @@ See <DocsLink slug="guides/internationalization">Internationalize the player</Do
 These changes don't throw errors, so test for them:
 
 - **Size.** There's no fluid 16:9 box; set `aspect-ratio` on the skin.
-- **Controls.** They hide after 2 seconds of inactivity instead of Video-React's 3-second default, and as soon as the pointer leaves the player during playback.
+- **Controls.** They hide after 2 seconds of inactivity instead of Video-React's 3-second default, unless you set `idleDelay` on `Player`, and as soon as the pointer leaves the player during playback.
 - **Fullscreen.** Fullscreen targets the skin's container, falling back to the video element on iPhone. Video-React fell back to a full-window CSS mode when the Fullscreen API was unavailable.
 - **Volume.** `setVolume()` above 0 also unmutes, and unmuting at 0 restores 25%.
 - **Hotkeys.** The arrow keys seek 10 seconds instead of 5, and the speed keys step through the player's `defaultPlaybackRates`.
@@ -421,7 +422,6 @@ These changes don't throw errors, so test for them:
 
 ## Known gaps
 
-- **Fixed auto-hide delay.** `ControlBar`'s `autoHideTime` has no equivalent ([#1728](https://github.com/videojs/v10/issues/1728)). For `autoHide={false}`, set `visibility="always"` on `Controls.Root` in skin source.
 - **No full-window fullscreen fallback.** Test fullscreen on your supported browsers; see <DocsLink slug="guides/browser-support">Browser support</DocsLink>.
 - **No order-based merge.** Children of a packaged skin don't join its control bar. Edit skin source to add, move, or remove controls.
 - **No `startTime` prop.** Seek in `onLoadedMetadata`, as shown in [Start at a time](#start-at-a-time).

@@ -7,6 +7,7 @@ description: Container component for composing and auto-hiding video player cont
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -54,13 +55,13 @@ Import the component and assemble its parts:
 
 ## Behavior
 
-If the user is active, or if the video is paused, this component will show controls. Otherwise, it will hide them after a short delay.
+If the user is active, or if the video is paused, this component will show controls. Otherwise, it will hide them after the player's idle delay, two seconds by default. See <DocsLink slug="reference/api/feature-controls">the controls feature</DocsLink> to change it.
 
 User activity is tracked via pointer movement, keyboard input, and focus events on the player container. On touch devices, a quick tap toggles visibility. `mouseleave` immediately sets the user as inactive.
 
 The controls also report whether playback has started, with `data-started`. A pending autoplay counts as started, matching the play button. Pausing does not clear it.
 
-`visibility` selects between the two modes. The default, `auto`, follows the player's controls visibility state as described above. `always` keeps the controls visible and reports the user as active regardless of playback or idle state, and works without the controls feature. The idle delay itself is not configurable.
+`visibility` selects between the two modes. The default, `auto`, follows the player's controls visibility state as described above. `always` keeps the controls visible and reports the user as active regardless of playback or idle state, and works without the controls feature.
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx

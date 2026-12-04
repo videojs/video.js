@@ -70,6 +70,24 @@ describe('createPlayer', () => {
     </withoutMetadata.Player>;
   });
 
+  it('exposes the controls idle delay as a player prop', () => {
+    const { Player } = createPlayer({ features: videoFeatures });
+    const audio = createPlayer({ features: audioFeatures });
+
+    <Player idleDelay={5000}>
+      <div />
+    </Player>;
+
+    <Player idleDelay={null}>
+      <div />
+    </Player>;
+
+    // @ts-expect-error idle delay props are absent when the controls feature is absent.
+    <audio.Player idleDelay={5000}>
+      <div />
+    </audio.Player>;
+  });
+
   it('exposes orientation lock configuration as a player prop', () => {
     const withOrientationLock = createPlayer({ features: [features.orientationLock] });
     const withoutOrientationLock = createPlayer({ features: [features.playback] });

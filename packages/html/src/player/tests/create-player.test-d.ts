@@ -87,6 +87,16 @@ describe('createPlayer', () => {
     );
   });
 
+  it('exposes the controls idle delay as a player property', () => {
+    const videoPlayer = new (createPlayer({ features: videoFeatures }).PlayerElement)();
+    const plainPlayer = new (createPlayer({ features: [features.playback] }).PlayerElement)();
+
+    assertType<number | string | null | undefined>(videoPlayer.idleDelay);
+
+    // @ts-expect-error idle delay properties are absent when the controls feature is absent.
+    plainPlayer.idleDelay;
+  });
+
   it('exposes orientation lock configuration as a player property', () => {
     const withOrientationLock = createPlayer({ features: [features.orientationLock] });
     const withoutOrientationLock = createPlayer({ features: [features.playback] });

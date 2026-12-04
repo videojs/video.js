@@ -278,7 +278,8 @@ Remove `controls` yourself: Video.js doesn't turn native controls off when a ski
 | `fullscreenOrientation` | `orientationLockFeature` and `orientationLockType`. See [Fullscreen and orientation](#fullscreen-and-orientation) |
 | `keyShortcuts`, `keyTarget`, `keyDisabled` | Hotkeys. See [Keyboard shortcuts and gestures](#keyboard-shortcuts-and-gestures) |
 | `googleCast` | `receiver` on the Google Cast extension. See [AirPlay and Google Cast](#airplay-and-google-cast) |
-| `controlsDelay`, `hideControlsOnMouseLeave` | Not configurable. Controls hide after 2 seconds and when the pointer leaves ([#1728](https://github.com/videojs/v10/issues/1728)) |
+| `controlsDelay` | `idleDelay` on `Player`. See the <DocsLink slug="reference/api/feature-controls">controls feature</DocsLink> |
+| `hideControlsOnMouseLeave` | Not configurable. Controls hide when the pointer leaves |
 | `load`, `posterLoad` | No equivalent ([#3043](https://github.com/videojs/v10/issues/3043)). See [Loading](#loading) |
 | `storage` | No equivalent ([#944](https://github.com/videojs/v10/issues/944)). See <DocsLink slug="guides/user-preferences">Remember user preferences</DocsLink> |
 | `duration` | No equivalent ([#1729](https://github.com/videojs/v10/issues/1729)) |
@@ -302,7 +303,8 @@ Remove `controls` yourself: Video.js doesn't turn native controls off when a ski
 | `fullscreen-orientation` | `orientationLockFeature` and `orientation-lock-type`. See [Fullscreen and orientation](#fullscreen-and-orientation) |
 | `keyShortcuts`, `key-target`, `key-disabled` | Hotkeys. See [Keyboard shortcuts and gestures](#keyboard-shortcuts-and-gestures) |
 | `googleCast` | `receiver` on `<google-cast>`. See [AirPlay and Google Cast](#airplay-and-google-cast) |
-| `controls-delay`, `hide-controls-on-mouse-leave` | Not configurable. Controls hide after 2 seconds and when the pointer leaves ([#1728](https://github.com/videojs/v10/issues/1728)) |
+| `controls-delay` | `idle-delay` on the player. See the <DocsLink slug="reference/api/feature-controls">controls feature</DocsLink> |
+| `hide-controls-on-mouse-leave` | Not configurable. Controls hide when the pointer leaves |
 | `load`, `poster-load` | No equivalent ([#3043](https://github.com/videojs/v10/issues/3043)). See [Loading](#loading) |
 | `storage` | No equivalent ([#944](https://github.com/videojs/v10/issues/944)). See <DocsLink slug="guides/user-preferences">Remember user preferences</DocsLink> |
 | `duration` | No equivalent ([#1729](https://github.com/videojs/v10/issues/1729)) |
@@ -1402,7 +1404,7 @@ Ordered roughly by how likely each is to block a Vidstack migration. Follow [Vid
 - **No download button** ([#3041](https://github.com/videojs/v10/issues/3041)).
 - **No Remotion provider** or Remotion components ([#3053](https://github.com/videojs/v10/issues/3053)).
 - **No Media Session** metadata from `title`, `artist`, and `artwork` ([#3042](https://github.com/videojs/v10/issues/3042)).
-- **Fixed timing.** The controls hide delay ([#1728](https://github.com/videojs/v10/issues/1728)) and the live edge tolerance ([#1730](https://github.com/videojs/v10/issues/1730)) aren't configurable, and there's no duration override ([#1729](https://github.com/videojs/v10/issues/1729)).
+- **Fixed timing.** The live edge tolerance ([#1730](https://github.com/videojs/v10/issues/1730)) isn't configurable, and there's no duration override ([#1729](https://github.com/videojs/v10/issues/1729)).
 - **No debug logging** to replace Vidstack's log level ([#1406](https://github.com/videojs/v10/issues/1406)).
 - **Fewer embed conveniences.** No automatic embed posters ([#3049](https://github.com/videojs/v10/issues/3049)), Vimeo chapters ([#3050](https://github.com/videojs/v10/issues/3050)), or Vimeo quality selection ([#3051](https://github.com/videojs/v10/issues/3051)).
 - **Less remote playback detail.** No route type or device name ([#3047](https://github.com/videojs/v10/issues/3047)), and no Cast prompt events or Cast options beyond the receiver ID ([#3048](https://github.com/videojs/v10/issues/3048)).
