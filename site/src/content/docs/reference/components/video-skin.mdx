@@ -4,7 +4,7 @@ frameworkTitle:
   html: video-skin
 description: The video preset's default skin with the modern, frosted look
 frameworkDescription:
-  react-native: "The video preset's skin — a container with a poster, controls, and error message over the video"
+  react-native: "The video preset's skin — a container with a poster, controls, a settings sheet, and an error message over the video"
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
@@ -30,7 +30,7 @@ The default skin of the video preset: the control layout for on-demand video wit
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>, and the only one `@videojs/react-native` ships: a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media.
+The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>, and the only one `@videojs/react-native` ships: a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media. It follows the layout of the web's default skin, adapted for touch, with a settings sheet for quality, audio track, and speed.
 </FrameworkCase>
 
 ## Import
@@ -87,13 +87,37 @@ The skin goes between the player and the media component. It renders its control
 
 - <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, shown until playback starts.
 - <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, a centered spinner.
-- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, holding:
-  - a <DocsLink slug="reference/components/title">`Title`</DocsLink> bar across the top, drawn only when the player has a title.
-  - a 10-second backward <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, a <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, and a 10-second forward `SeekButton` in the center.
-  - a bar across the bottom with the current time, as a <DocsLink slug="reference/components/time">`Time.Value`</DocsLink>, beside a <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>.
+- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, over a gradient that darkens the video behind them, holding:
+  - a <DocsLink slug="reference/components/title">`Title`</DocsLink> across the top, drawn only when the player has a title.
+  - a 10-second backward <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, a <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, and a 10-second forward `SeekButton` in the center, on solid round fills.
+  - a floating bar along the bottom with a play button, the current time as a <DocsLink slug="reference/components/time">`Time.Value`</DocsLink>, a <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, the remaining time, and a settings button. Tapping the remaining time switches it to the duration and back.
+  - a fullscreen button. It is a placeholder that keeps the layout matching the web skin: it does nothing yet, and screen readers skip it.
 - <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>, above the controls.
 
 The error ignores touches, so the controls beneath it stay usable. The poster and buffering indicator sit below the controls and ignore touches too.
+
+### Responsive layout
+
+The skin measures the container's width and drops parts as it narrows, at the same breakpoints as the web skin. It renders no controls until the container's first layout.
+
+| Container width | Change |
+| --- | --- |
+| Below 512 points | The fullscreen button sits in its own floating group at the top right instead of at the end of the bottom bar. |
+| Below 384 points | The remaining time is hidden. |
+| Below 360 points | The center play button is smaller. |
+| Below 280 points | The seek buttons and the current time are hidden. |
+| Below 240 points | The title and the settings button are hidden. |
+| Below 200 points | The bottom bar and the fullscreen button are hidden, leaving the center play button. |
+
+## Settings sheet
+
+The settings button opens a sheet from the bottom of the screen with a row for each setting the player offers, in the web settings menu's order:
+
+- **Quality**, when the stream has more than one rendition. See the <DocsLink slug="reference/api/feature-quality">quality feature</DocsLink>.
+- **Audio**, when the stream has more than one audio track. See the <DocsLink slug="reference/api/feature-audio-track">audio track feature</DocsLink>.
+- **Speed**, listing the player's `playbackRates`. See the <DocsLink slug="reference/api/feature-playback-rate">playback rate feature</DocsLink>.
+
+Each row shows the current value, and pressing it opens a sheet of the options. The controls stay visible while the sheet is open.
 
 ## Controls visibility
 
@@ -101,7 +125,15 @@ The controls stay up while the media is paused. During playback they hide after 
 
 ## Customizing
 
-`VideoSkin` has no prop to restyle, reorder, or replace its parts. For a different layout, render a `Container` and compose the same components yourself.
+Pass `theme` to change the skin's accent color and font, as on <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink>. `accentColor` fills the center buttons and the time slider's played range:
+
+```tsx
+<VideoSkin theme={{ accentColor: '#fa50b5' }} style={{ width: 320, height: 180 }}>
+  <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+</VideoSkin>
+```
+
+`VideoSkin` has no prop to reorder or replace its parts. For a different layout, render a `Container` and compose the same components yourself. The settings sheet is not exported, so a custom layout has no settings sheet.
 
 </FrameworkCase>
 
@@ -199,6 +231,6 @@ export function Player() {
 
 ### Props
 
-Accepts the same props as <DocsLink slug="reference/components/player-container" anchor="props">`Container`</DocsLink>: React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`.
+Accepts the same props as <DocsLink slug="reference/components/player-container" anchor="props">`Container`</DocsLink>: React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, plus `theme`.
 
 </FrameworkCase>

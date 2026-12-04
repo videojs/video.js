@@ -62,7 +62,7 @@ A disabled button ignores presses.
 
 `SeekButton` renders a `Pressable` holding a white seek icon, 36 points across, with the number of seconds drawn over it. A backward button mirrors the icon.
 
-The button has 6 points of padding and dims while pressed or disabled. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
+The button has 6 points of padding. While pressed it takes the <DocsLink slug="reference/components/player-container" anchor="theme">theme</DocsLink>'s accent background, with the icon and label in the accent text color. It dims while disabled. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
 
 ```tsx
 <SeekButton

@@ -59,7 +59,7 @@ const { Player, usePlayer, useMedia } = createPlayer({
 
 ## Features
 
-`nativeVideoFeatures` is the only feature bundle `@videojs/react-native` exports. It holds the playback, time, buffer, error, metadata, playback rate, and controls features, in that order, and comes from the package root. The package does not export the individual features or a way to define a new one, so a different set means some of the bundle's features:
+`nativeVideoFeatures` is the only feature bundle `@videojs/react-native` exports. It holds the playback, time, buffer, error, metadata, playback rate, quality, audio track, and controls features, in that order, and comes from the package root. The package does not export the individual features or a way to define a new one, so a different set means some of the bundle's features:
 
 ```tsx
 const [playbackFeature, timeFeature] = nativeVideoFeatures;

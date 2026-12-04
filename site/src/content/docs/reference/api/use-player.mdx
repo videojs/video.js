@@ -59,7 +59,7 @@ The `usePlayer` that `@videojs/react-native` exports is the hook `createPlayer` 
 
 ## Selectors
 
-The package exports one selector for each feature in `nativeVideoFeatures`. A selector returns its feature's state and actions, or `undefined` when the player's store doesn't include that feature.
+The package exports a selector for each feature in `nativeVideoFeatures` except quality and audio track. A selector returns its feature's state and actions, or `undefined` when the player's store doesn't include that feature. For quality or audio track state, pass your own selector function, such as `(s) => s.videoRenditionList`.
 
 | Selector | Feature |
 | --- | --- |

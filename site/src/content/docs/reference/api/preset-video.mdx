@@ -189,7 +189,7 @@ The features in this bundle are the only ones available. `@videojs/react-native`
 ```tsx
 import { createPlayer, nativeVideoFeatures } from '@videojs/react-native';
 
-// The bundle's order: playback, time, buffer, error, metadata, playback rate, controls.
+// The bundle's order: playback, time, buffer, error, metadata, playback rate, quality, audio track, controls.
 const [playbackFeature, timeFeature] = nativeVideoFeatures;
 
 const { Player, usePlayer } = createPlayer({
@@ -237,7 +237,7 @@ See <DocsLink slug="guides/skins" anchor="choose-a-skin">Choose a skin</DocsLink
 
 <FrameworkCase frameworks={["react-native"]}>
 
-- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the only skin: a container with a title, play and seek buttons, the current time, and a time slider over the media, plus a poster, a buffering spinner, and an error message.
+- <DocsLink slug="reference/components/video-skin">VideoSkin</DocsLink> — the only skin: a container with the web default skin's layout of title, play and seek buttons, times, time slider, and settings button over the media, plus a poster, a buffering spinner, and an error message. Its settings sheet changes quality, audio track, and speed. Pass `theme` to change its accent color and font.
 
 </FrameworkCase>
 
@@ -312,6 +312,6 @@ Registration entry points are side-effect-only:
 - `VideoSkin` — the [skin](#skins).
 - `Video` — the [media](#media) component.
 
-The root also exports `createPlayer`, `Container`, a selector for each feature, and the UI components the skin is built from: <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>.
+The root also exports `createPlayer`, `Container`, a selector for each feature except quality and audio track, and the UI components the skin is built from: <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>.
 
 </FrameworkCase>

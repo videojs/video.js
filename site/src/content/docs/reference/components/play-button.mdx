@@ -70,7 +70,7 @@ A disabled button ignores presses.
 <FrameworkCase frameworks={["react-native"]}>
 `PlayButton` renders a `Pressable` holding a white icon, 36 points across.
 
-The button has 6 points of padding and dims while pressed or disabled. It does not position itself, so lay it out like any other view. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
+The button has 6 points of padding. While pressed it takes the <DocsLink slug="reference/components/player-container" anchor="theme">theme</DocsLink>'s accent background, with the icon in the accent text color. It dims while disabled. It does not position itself, so lay it out like any other view. Pass `style` to change it. Your styles apply after the defaults, so they override them. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
 
 ```tsx
 <PlayButton style={({ pressed }) => ({ backgroundColor: pressed ? '#374151' : '#1f2937', borderRadius: 28 })} />

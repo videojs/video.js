@@ -106,7 +106,7 @@ Import `Container` from the package root:
 import { Container } from '@videojs/react-native';
 ```
 
-It reads nothing from the player, so it works with `VideoPlayer` and with any player `createPlayer()` returns.
+It reads nothing from the player store, so it works with `VideoPlayer` and with any player `createPlayer()` returns.
 </FrameworkCase>
 
 ## What it does
@@ -125,6 +125,27 @@ The container is the visual box around your video and controls. Put size and pos
 ```
 
 `Container` sets `position: 'relative'` and `overflow: 'hidden'`. Your `style` is applied after them and can override either.
+
+### Theme
+
+Pass `theme` to restyle the controls inside the container. Each field mirrors one of the web skin's public CSS custom properties, and fields you leave out keep the default look:
+
+| Field | Web equivalent | What it sets |
+| --- | --- | --- |
+| `accentColor` | `--media-accent-color` | The highlight behind a pressed control, the time slider's fill, and, in `VideoSkin`, the fill of the center play and seek buttons. |
+| `accentTextColor` | `--media-accent-text-color` | Icons and text drawn on the accent. Defaults to black or white, whichever contrasts more with `accentColor`. |
+| `fontFamily` | `--media-font-family` | The font of the player's text. |
+
+```tsx
+<Container theme={{ accentColor: '#fa50b5', fontFamily: 'Menlo' }} style={{ width: 320, height: 180 }}>
+  <Video src="..." style={StyleSheet.absoluteFill} />
+  <Controls>{/* ... */}</Controls>
+</Container>
+```
+
+The type of `theme` is `PlayerTheme`, exported from the package root. Controls rendered outside a `Container` use the default theme.
+
+When the iOS Reduce Transparency setting is on, the controls draw their translucent surfaces opaque, as the web skin does under `prefers-reduced-transparency`.
 
 </FrameworkCase>
 
@@ -197,7 +218,7 @@ Media discovery is handled by the player provider, not the container. Media comp
 
 ### Differences from the web
 
-On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store, so components behave the same inside and outside it.
+On the web, the container is also the fullscreen target, tracks user activity, hosts gestures and hotkeys, and coordinates popups. The React Native `Container` does none of these. It is not registered with the player store. What it does provide is the [theme](#theme) and its own laid-out width, which `VideoSkin` measures against breakpoints to choose its layout.
 
 Touches that show and hide the controls are handled by <DocsLink slug="reference/components/controls">`Controls`</DocsLink> instead.
 
@@ -257,7 +278,11 @@ If you omit `VideoSkin` to build custom UI, render and style `Container` yoursel
 
 ### Props
 
-Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders.
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders. An `onLayout` you pass runs after the container records its width.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `theme` | `PlayerTheme` | Colors and font for the controls inside. See [Theme](#theme). |
 
 </FrameworkCase>
 
