@@ -47,6 +47,7 @@ using namespace facebook::react;
 
     _surface = [[VideoJSPlayerSurface alloc] init];
     _surface.playerLayer.videoGravity = AVLayerVideoGravityResizeAspect;
+    _surface.backgroundColor = UIColor.blackColor;
 
     self.contentView = _surface;
   }
