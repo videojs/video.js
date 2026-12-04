@@ -1,9 +1,7 @@
 import type { AudioRenditionLike, AudioTrackLike, AudioTrackListLike } from '@videojs/media';
 
-import { NativeEventTarget } from './native-event-target';
+import { Event, EventTarget } from './event-target';
 import type { PlayerAudioTrack } from './NativeEngineStore';
-
-type ListEvent = 'addtrack' | 'removetrack' | 'change';
 
 /** One audio track as the list last read it from native. Enabling it switches playback to it. */
 class NativeAudioTrack implements AudioTrackLike {
@@ -48,14 +46,15 @@ class NativeAudioTrack implements AudioTrackLike {
 }
 
 /**
- * The react-native player's `audioTracks`: a DOM-free `AudioTrackListLike` over the native audio track snapshot.
+ * The react-native player's `audioTracks`: an `AudioTrackListLike` over the native audio track snapshot, built on React
+ * Native's `EventTarget` polyfill.
  *
  * Holds the tracks native last reported, re-read by `ReactNativeMedia` when native announces a change and after a
  * selection, so the indices stay stable between those points while a reader iterates.
  *
  * @internal
  */
-export class NativeAudioTrackList extends NativeEventTarget<ListEvent> implements AudioTrackListLike {
+export class NativeAudioTrackList extends EventTarget implements AudioTrackListLike {
   [index: number]: AudioTrackLike;
 
   #tracks: NativeAudioTrack[] = [];
@@ -91,7 +90,7 @@ export class NativeAudioTrackList extends NativeEventTarget<ListEvent> implement
 
     this.#select(index);
     this.refresh();
-    this.notify('change');
+    this.dispatchEvent(new Event('change'));
   }
 
   /** Re-reads the native snapshot, replacing the tracks and their indices. */
@@ -109,6 +108,6 @@ export class NativeAudioTrackList extends NativeEventTarget<ListEvent> implement
   /** Re-reads the snapshot, then announces that native reported a change. */
   sync(): void {
     this.refresh();
-    this.notify('change');
+    this.dispatchEvent(new Event('change'));
   }
 }
