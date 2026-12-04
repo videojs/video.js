@@ -1,13 +1,8 @@
+import type { MediaToggleAction } from '../input-action';
 import type { StateAttrMap } from '../types';
 
 /** A player action a menu item can run and reflect. */
-export type MenuAction =
-  | 'togglePaused'
-  | 'toggleMuted'
-  | 'toggleLoop'
-  | 'toggleSubtitles'
-  | 'togglePictureInPicture'
-  | 'toggleFullscreen';
+export type MenuAction = MediaToggleAction | 'toggleLoop';
 
 export interface MenuActionItemProps {
   /** The player action the item runs when selected. */

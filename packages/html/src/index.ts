@@ -52,6 +52,7 @@ export type {
   LiveButtonState,
   MediaButtonComponent,
   MediaSnapshot,
+  MediaToggleAction,
   MediaUIComponent,
   MenuAction,
   MenuActionItemProps,
