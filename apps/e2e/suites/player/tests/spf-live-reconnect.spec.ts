@@ -4,7 +4,7 @@ import { SELECTORS } from '../../../shared/fixtures/selectors';
 import { PlayerPage } from '../../../shared/page-objects/player';
 
 /**
- * SPF live playback across an encoder reconnect (#9883).
+ * SPF live playback across an encoder reconnect.
  *
  * With reconnect slate off, Mux marks the first segment after a reconnect with `EXT-X-DISCONTINUITY` and moves its PDT
  * forward by the outage length, while the media timestamps carry on from before the outage. A 24/7 stream can't
@@ -16,10 +16,10 @@ import { PlayerPage } from '../../../shared/page-objects/player';
  * post-reconnect segment's `tfdt` decode time moved forward by the outage too, as an encoder stamping wall-clock
  * timestamps would. SPF must place the second's media back onto the timeline with its own `timestampOffset`.
  *
- * The bug this guards against shows up once the pre-reconnect segments scroll out of the window: the timeline is
- * re-placed by the post-reconnect PDT, so the seekable range and the playhead jump by the outage length. To get there
- * in seconds rather than the stream's ~20 s window, the playlists are trimmed to their last {@link WINDOW_SEGMENTS}
- * segments and the reconnect lands inside the first window, one segment before its live edge.
+ * The timeline, seekable range, and playhead must hold once the pre-reconnect segments scroll out of the window, when
+ * only post-reconnect PDTs remain to place by. To get there in seconds rather than the stream's ~20 s window, the
+ * playlists are trimmed to their last {@link WINDOW_SEGMENTS} segments and the reconnect lands inside the first window,
+ * one segment before its live edge.
  */
 
 const OUTAGE_SECONDS = 30;
