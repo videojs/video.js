@@ -155,44 +155,8 @@ function Act({ card }: { card: Card<'act-1' | 'act-2' | 'act-3'> }) {
   );
 }
 
-function DayZero({ card }: { card: Card<'day-zero'> }) {
-  const last = Math.max(...card.milestones.map((milestone) => milestone.day));
-
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-commit" {...enter('pop', 0.4, 0.8)}>
-        {card.commit}
-      </p>
-      <p className="wrapped-note" {...enter('rise', 1)}>
-        {card.body}
-      </p>
-      <div className="wrapped-pinned wrapped-timeline">
-        <div className="wrapped-timeline-line" {...enter('grow-x', 1.6, 2.4)} />
-        {card.milestones.map((milestone) => {
-          const at = 1.6 + (milestone.day / last) * 2.4;
-
-          return (
-            <div
-              key={milestone.label}
-              className="wrapped-milestone"
-              style={{ left: `${(milestone.day / last) * 100}%` }}
-              {...enter('pop', at, 0.5)}
-            >
-              <span className="wrapped-milestone-label">{milestone.label}</span>
-              <span className="wrapped-milestone-day">Day {milestone.day}</span>
-            </div>
-          );
-        })}
-      </div>
-    </Clip>
-  );
-}
-
 /** A single big number that counts up, with its unit and a line or two of context. */
-function Stat({ card }: { card: Card<'pace' | 'channel' | 'docs'> }) {
+function Stat({ card }: { card: Card<'pace' | 'channel' | 'meetings'> }) {
   return (
     <Clip card={card}>
       <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
@@ -214,53 +178,6 @@ function Stat({ card }: { card: Card<'pace' | 'channel' | 'docs'> }) {
           {card.note}
         </p>
       ) : null}
-    </Clip>
-  );
-}
-
-function BetaEve({ card }: { card: Card<'beta-eve'> }) {
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-title" {...enter('rise', 0.3)}>
-        {card.title}
-      </p>
-      <p className="wrapped-body" {...enter('rise', 0.9)}>
-        {card.body}
-      </p>
-      <p className="wrapped-stamp" {...enter('pop', 1.8, 0.5)}>
-        {card.stamp}
-      </p>
-      <p className="wrapped-note" {...enter('rise', 3.4)}>
-        {card.note}
-      </p>
-    </Clip>
-  );
-}
-
-function Meetings({ card }: { card: Card<'meetings'> }) {
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <div className="wrapped-head">
-        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.4 })}>
-          {card.value}
-        </p>
-        <p className="wrapped-unit" {...enter('rise', 0.5)}>
-          {card.unit}
-        </p>
-      </div>
-      <ul className="wrapped-chips">
-        {card.rituals.map((ritual, index) => (
-          <li key={ritual} className="wrapped-chip" {...enter('pop', 1.4 + index * 0.35, 0.5)}>
-            {ritual}
-          </li>
-        ))}
-      </ul>
     </Clip>
   );
 }
@@ -290,45 +207,6 @@ function CompareBars({ bars, unit = '' }: { bars: readonly { label: string; valu
   );
 }
 
-function Overtime({ card }: { card: Card<'overtime'> }) {
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-title" {...enter('rise', 0.3)}>
-        {card.title}
-      </p>
-      <CompareBars bars={card.bars} unit=" min" />
-      <p className="wrapped-note" {...enter('rise', 3.2)}>
-        {card.note}
-      </p>
-      <p className="wrapped-event" {...enter('slide', 4)}>
-        {card.event}
-      </p>
-    </Clip>
-  );
-}
-
-function GaButton({ card }: { card: Card<'ga-button'> }) {
-  return (
-    <Clip card={card}>
-      <div className="wrapped-decor wrapped-ga-button" aria-hidden="true" {...enter('pop', 2.6, 0.6)}>
-        {card.button}
-      </div>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-body" {...enter('rise', 0.4)}>
-        {card.body}
-      </p>
-      <p className="wrapped-event wrapped-event--large" {...enter('slide', 1.2)}>
-        {card.event}
-      </p>
-    </Clip>
-  );
-}
-
 function Tests({ card }: { card: Card<'tests'> }) {
   return (
     <Clip card={card}>
@@ -347,6 +225,9 @@ function Tests({ card }: { card: Card<'tests'> }) {
         {card.body}
       </p>
       <CompareBars bars={card.bars} unit={card.barUnit} />
+      <p className="wrapped-note" {...enter('rise', 3.2)}>
+        {card.note}
+      </p>
     </Clip>
   );
 }
@@ -502,44 +383,22 @@ function Downloads({ card }: { card: Card<'downloads'> }) {
   );
 }
 
-function MovingDay({ card }: { card: Card<'moving-day'> }) {
+function FivePlayers({ card }: { card: Card<'five-players'> }) {
   return (
     <Clip card={card}>
       <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
         {card.eyebrow}
       </p>
-      <p className="wrapped-title" {...enter('rise', 0.3)}>
-        {card.title}
-      </p>
-      <div className="wrapped-move">
-        <span className="wrapped-move-from" {...enter('fade', 1)}>
-          {card.from}
-        </span>
-        <span {...enter('slide', 1.6)}>→</span>
-        <span className="wrapped-move-to" {...enter('slide', 1.9)}>
-          {card.to}
-        </span>
-      </div>
-      <p className="wrapped-body" {...enter('rise', 2.8)}>
-        {card.body}
-      </p>
-    </Clip>
-  );
-}
-
-function Friends({ card }: { card: Card<'friends'> }) {
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <ul className="wrapped-friends">
-        {card.friends.map((friend, index) => (
-          <li key={friend} className="wrapped-friend" {...enter('rise', 0.6 + index * 0.6)}>
-            {friend}
+      <ul className="wrapped-players">
+        {card.players.map((player, index) => (
+          <li key={player} className="wrapped-player" {...enter('rise', 0.5 + index * 0.45)}>
+            {player}
           </li>
         ))}
       </ul>
+      <p className="wrapped-note" {...enter('rise', 3.2)}>
+        {card.note}
+      </p>
     </Clip>
   );
 }
@@ -558,36 +417,6 @@ function Documentary({ card }: { card: Card<'documentary'> }) {
       <p className="wrapped-note" {...enter('rise', 1.5)}>
         {card.body}
       </p>
-    </Clip>
-  );
-}
-
-function ShipDay({ card }: { card: Card<'ship-day'> }) {
-  const max = Math.max(...card.days.map((day) => day.value));
-
-  return (
-    <Clip card={card}>
-      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-        {card.eyebrow}
-      </p>
-      <p className="wrapped-title" {...enter('rise', 0.3)}>
-        {card.title}
-      </p>
-      <p className="wrapped-note" {...enter('rise', 3)}>
-        {card.note}
-      </p>
-      <div className="wrapped-pinned wrapped-days">
-        {card.days.map((day, index) => (
-          <div key={day.label} className={`wrapped-bar wrapped-day${day.value === max ? ' wrapped-day--top' : ''}`}>
-            <div
-              className="wrapped-bar-fill"
-              style={{ height: `${(day.value / max) * 100}%` }}
-              {...enter('grow-y', 0.9 + index * 0.15, 0.7)}
-            />
-            <span className="wrapped-bar-label">{day.label}</span>
-          </div>
-        ))}
-      </div>
     </Clip>
   );
 }
@@ -624,46 +453,32 @@ function renderCard(card: TimedCard): ReactNode {
     case 'act-2':
     case 'act-3':
       return <Act key={card.id} card={card} />;
-    case 'day-zero':
-      return <DayZero key={card.id} card={card} />;
-    case 'pace':
-    case 'channel':
-    case 'docs':
-      return <Stat key={card.id} card={card} />;
-    case 'commits':
-      return <Commits key={card.id} card={card} />;
-    case 'beta-eve':
-      return <BetaEve key={card.id} card={card} />;
-    case 'meetings':
-      return <Meetings key={card.id} card={card} />;
-    case 'overtime':
-      return <Overtime key={card.id} card={card} />;
-    case 'ga-button':
-      return <GaButton key={card.id} card={card} />;
-    case 'ship-day':
-      return <ShipDay key={card.id} card={card} />;
-    case 'collaborator':
-      return <Collaborator key={card.id} card={card} />;
+    case 'downloads':
+      return <Downloads key={card.id} card={card} />;
+    case 'hacker-news':
+      return <HackerNews key={card.id} card={card} />;
+    case 'stars':
+      return <Stars key={card.id} card={card} />;
+    case 'documentary':
+      return <Documentary key={card.id} card={card} />;
     case 'version':
       return <Version key={card.id} card={card} />;
+    case 'five-players':
+      return <FivePlayers key={card.id} card={card} />;
     case 'adapters':
       return <Adapters key={card.id} card={card} />;
     case 'busiest-day':
       return <BusiestDay key={card.id} card={card} />;
     case 'tests':
       return <Tests key={card.id} card={card} />;
-    case 'moving-day':
-      return <MovingDay key={card.id} card={card} />;
-    case 'hacker-news':
-      return <HackerNews key={card.id} card={card} />;
-    case 'stars':
-      return <Stars key={card.id} card={card} />;
-    case 'downloads':
-      return <Downloads key={card.id} card={card} />;
-    case 'friends':
-      return <Friends key={card.id} card={card} />;
-    case 'documentary':
-      return <Documentary key={card.id} card={card} />;
+    case 'commits':
+      return <Commits key={card.id} card={card} />;
+    case 'pace':
+    case 'channel':
+    case 'meetings':
+      return <Stat key={card.id} card={card} />;
+    case 'collaborator':
+      return <Collaborator key={card.id} card={card} />;
     case 'outro':
       return <Outro key={card.id} card={card} />;
   }

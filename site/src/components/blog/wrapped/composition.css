@@ -443,55 +443,29 @@
   text-transform: uppercase;
 }
 
-/* Moving day */
-.wrapped-card--moving-day {
-  background: var(--wrapped-gold);
-}
-
-.wrapped-move {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  font-family: var(--wrapped-display);
-  font-size: 76px;
-  font-weight: 700;
-}
-
-.wrapped-move-from {
-  text-decoration: line-through;
-  text-decoration-thickness: 8px;
-  opacity: 0.55;
-}
-
-.wrapped-move-to {
-  background: var(--wrapped-black);
-  color: var(--wrapped-gold);
-  padding: 12px 28px;
-}
-
-/* Friends */
-.wrapped-card--friends {
+/* Five players */
+.wrapped-card--five-players {
   background: var(--wrapped-magenta-dark);
   color: var(--wrapped-manila);
 }
 
-.wrapped-friends {
+.wrapped-players {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
   padding: 0;
   list-style: none;
 }
 
-.wrapped-friend {
+.wrapped-player {
   font-family: var(--wrapped-display);
-  font-size: 120px;
+  font-size: 96px;
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
 }
 
-.wrapped-friend:last-child {
+.wrapped-player:first-child {
   color: var(--wrapped-yellow);
 }
 
@@ -521,35 +495,6 @@
 
 .wrapped-film--bottom {
   bottom: 60px;
-}
-
-/* Ship day */
-.wrapped-card--ship-day {
-  background: var(--wrapped-manila);
-  justify-content: flex-start;
-}
-
-.wrapped-card--ship-day .wrapped-title {
-  color: var(--wrapped-orange);
-  font-size: 150px;
-}
-
-.wrapped-days {
-  left: 160px;
-  right: 160px;
-  bottom: 130px;
-  height: 380px;
-  display: flex;
-  align-items: flex-end;
-  gap: 40px;
-}
-
-.wrapped-day .wrapped-bar-label {
-  font-size: 48px;
-}
-
-.wrapped-day--top .wrapped-bar-fill {
-  background: var(--wrapped-orange);
 }
 
 /* Outro */
@@ -632,84 +577,7 @@
   opacity: 0.18;
 }
 
-/* Day zero */
-.wrapped-card--day-zero {
-  background: var(--wrapped-soot);
-  color: var(--wrapped-manila);
-  justify-content: flex-start;
-}
-
-.wrapped-commit {
-  align-self: flex-start;
-  padding: 20px 40px;
-  background: var(--wrapped-black);
-  border-left: 16px solid var(--wrapped-orange);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 72px;
-  color: var(--wrapped-gold);
-}
-
-.wrapped-timeline {
-  left: 220px;
-  right: 220px;
-  bottom: 380px;
-  height: 12px;
-}
-
-.wrapped-timeline-line {
-  position: absolute;
-  inset: 0;
-  background: var(--wrapped-manila);
-  transform-origin: left;
-}
-
-.wrapped-milestone {
-  position: absolute;
-  top: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  translate: -50% -24px;
-}
-
-.wrapped-milestone::before {
-  content: "";
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--wrapped-orange);
-}
-
-.wrapped-milestone-label {
-  margin-top: 16px;
-  font-family: var(--wrapped-display);
-  font-size: 56px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.wrapped-milestone-day {
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--wrapped-gold);
-}
-
-/* RC sits 23 days before GA, so its label rides above the line to stay clear. */
-.wrapped-milestone:nth-child(4) {
-  flex-direction: column-reverse;
-  translate: -50% calc(-100% + 24px);
-}
-
-.wrapped-milestone:nth-child(4) .wrapped-milestone-label {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-.wrapped-milestone:nth-child(4)::before {
-  margin-top: 16px;
-}
-
-/* Pull requests, channel, docs: one big number */
+/* Pull requests, channel, meetings: one big number */
 .wrapped-card--pace {
   background: var(--wrapped-gold);
 }
@@ -719,37 +587,13 @@
   color: var(--wrapped-manila);
 }
 
-.wrapped-card--docs {
-  background: var(--wrapped-soot);
-  color: var(--wrapped-manila);
-}
-
 .wrapped-card--pace .wrapped-huge,
-.wrapped-card--channel .wrapped-huge,
-.wrapped-card--docs .wrapped-huge {
+.wrapped-card--channel .wrapped-huge {
   font-size: 260px;
 }
 
-.wrapped-card--channel .wrapped-eyebrow,
-.wrapped-card--docs .wrapped-huge {
+.wrapped-card--channel .wrapped-eyebrow {
   color: var(--wrapped-yellow);
-}
-
-/* Loudest day */
-.wrapped-card--beta-eve {
-  background: var(--wrapped-yellow);
-}
-
-.wrapped-stamp {
-  align-self: flex-start;
-  padding: 8px 40px;
-  border: 12px solid var(--wrapped-magenta);
-  color: var(--wrapped-magenta);
-  font-family: var(--wrapped-display);
-  font-size: 120px;
-  font-weight: 700;
-  text-transform: uppercase;
-  rotate: -4deg;
 }
 
 /* Meetings */
@@ -763,22 +607,7 @@
   color: var(--wrapped-gold);
 }
 
-.wrapped-card--meetings .wrapped-chip {
-  font-size: 52px;
-}
-
-/* Overtime and tests: horizontal comparison bars */
-.wrapped-card--overtime {
-  background: var(--wrapped-manila);
-  justify-content: flex-start;
-  gap: 24px;
-}
-
-.wrapped-card--overtime .wrapped-title {
-  font-size: 140px;
-  color: var(--wrapped-orange);
-}
-
+/* Tests: horizontal comparison bars */
 .wrapped-compare {
   display: flex;
   flex-direction: column;
@@ -817,48 +646,6 @@
   font-size: 48px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.wrapped-event {
-  align-self: flex-start;
-  padding: 16px 36px;
-  border-left: 16px solid var(--wrapped-magenta);
-  background: rgb(204 53 102 / 0.16);
-  font-size: 60px;
-  font-weight: 700;
-}
-
-/* The GA button */
-.wrapped-card--ga-button {
-  background: var(--wrapped-magenta-dark);
-  color: var(--wrapped-manila);
-}
-
-.wrapped-event--large {
-  max-width: 1180px;
-  border-left-color: var(--wrapped-gold);
-  background: rgb(243 231 210 / 0.12);
-  font-family: var(--wrapped-display);
-  font-size: 84px;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-
-.wrapped-ga-button {
-  right: 140px;
-  top: 50%;
-  width: 360px;
-  height: 360px;
-  margin-top: -180px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--wrapped-orange);
-  box-shadow: 0 28px 0 var(--wrapped-black);
-  color: var(--wrapped-black);
-  font-family: var(--wrapped-display);
-  font-size: 140px;
-  font-weight: 700;
 }
 
 /* Tests */
