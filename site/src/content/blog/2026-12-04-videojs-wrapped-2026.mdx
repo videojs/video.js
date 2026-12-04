@@ -43,9 +43,9 @@ v10 is "a ground-up rebuild, not just of one player, but of five": Video.js, [Pl
 
 On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Then came 32 more betas. If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you.
 
-We kept adding things. Eighteen media adapters' worth of things, from YouTube to Twitch to TikTok to HyperFrames. Live, DRM, and the dreaded Google Cast. A player that speaks 54 languages, which made September 16 our busiest day of the year: 48 of its 65 commits retranslated the player one language at a time.
+We kept adding things. Eighteen media adapters' worth of things, from [YouTube](/docs/reference/components/youtube-video) to [Twitch](/docs/reference/components/twitch-video) to [TikTok](/docs/reference/components/tiktok-video) to HyperFrames. [Live](/docs/guides/live-streams), [DRM](/docs/guides/media-sources#drm-protected-sources), and the dreaded [Google Cast](/docs/guides/casting). A player that speaks [54 languages](/docs/guides/internationalization), which made September 16 our busiest day of the year: 48 of its 65 commits retranslated the player one language at a time.
 
-We also wrote about 9,230 tests. In the streaming engine, there's more test code than code. And if you printed our docs, changelogs, design notes, and agent skills, you'd have a 900-page book. Please don't print them.
+We also wrote about 9,230 tests. In the streaming engine, there's more test code than code. And if you printed our [docs](/docs), changelogs, design notes, and [agent skills](/docs/guides/build-with-ai), you'd have a 900-page book. Please don't print them.
 
 Our release candidate landed on September 9. We'd promised GA in mid-2026, and as the [RC post](/blog/videojs-v10-release-candidate) put it, if you _really squint…_ September is still closer to the middle of the year than the end.
 
@@ -63,6 +63,30 @@ We also met about it: about 8,000 minutes across 129 meetings. Our 55-minute mee
 
 ## About that player
 
-About that player. It's not a video file. It's a [HyperFrames](https://github.com/heygen-com/hyperframes) composition: plain HTML with some timing attributes, played by `@videojs/hyperframes-video` ([new in 10.6](/changelog/10.6.0#play-hyperframes-compositions)). The chapters on the time slider are an app text track. The music is ["Crackle and Pop"](https://freemusicarchive.org/music/Ketsa/vintage-modernity/crackle-and-pop/) by [Ketsa](https://ketsa.uk), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and edited for length. The play button, scrubbing, and fullscreen are all just Video.js. Which felt like the right way to wrap a year of building a player.
+About that player. It's not a video file. It's a [HyperFrames](https://github.com/heygen-com/hyperframes) composition: plain HTML with some timing attributes, played by `@videojs/hyperframes-video` ([new in 10.6](/changelog/10.6.0#play-hyperframes-compositions)).
+
+Stripped way down, it looks like this:
+
+```html
+<script type="module">
+  import '@videojs/html/media/hyperframes-video';
+</script>
+
+<hyperframes-video>
+  <template>
+    <section class="clip" data-start="0" data-duration="5" data-track-index="1">
+      <h1>Video.js 2026 Wrapped</h1>
+    </section>
+    <section class="clip" data-start="5" data-duration="7" data-track-index="1">
+      <p>We shipped <strong>1,675</strong> commits</p>
+    </section>
+    <audio data-start="0" data-duration="12" data-track-index="9" src="crackle-and-pop.mp3"></audio>
+  </template>
+</hyperframes-video>
+```
+
+Each clip shows up at its `data-start` and leaves after its `data-duration`, and the audio is just another clip.
+
+The chapters on the time slider are an [app text track](/docs/guides/timed-metadata#add-chapters). The music is ["Crackle and Pop"](https://freemusicarchive.org/music/Ketsa/vintage-modernity/crackle-and-pop/) by [Ketsa](https://ketsa.uk), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and edited for length. The play button, scrubbing, and fullscreen are all just Video.js. Which felt like the right way to wrap a year of building a player.
 
 Thanks for listening. See you in 2027.
