@@ -8,7 +8,7 @@ import { escapeHtml } from '@videojs/utils/string';
  * never plays on its own clock, and its `duration()` is the composition's duration. See [GSAP animation in
  * HyperFrames](https://hyperframes.heygen.com/guides/gsap-animation).
  *
- * @internal
+ * @experimental
  */
 export interface HyperFramesTimeline {
   /** Length of the animation in seconds. */
@@ -29,7 +29,7 @@ export interface HyperFramesTimeline {
  *     gsap.timeline().from(root.querySelector('.title'), { opacity: 0, y: 40, duration: 1 });
  *   ```;
  *
- * @internal
+ * @experimental
  */
 export type HyperFramesTimelineFactory = (root: HTMLElement) => HyperFramesTimeline;
 
@@ -37,18 +37,18 @@ export type HyperFramesTimelineFactory = (root: HTMLElement) => HyperFramesTimel
  * Mounts markup into the composition root and resolves once it is there. The React façade portals its children through
  * one; a page can use one to build the markup in script.
  *
- * @internal
+ * @experimental
  */
 export type HyperFramesMount = (root: HTMLElement) => void | Promise<void>;
 
 /**
  * Inline markup: an HTML string, a `<template>` whose content is used, or a function that mounts it.
  *
- * @internal
+ * @experimental
  */
 export type HyperFramesContent = string | HTMLTemplateElement | HyperFramesMount;
 
-/** @internal */
+/** @experimental */
 export interface HyperFramesSourceBase {
   /**
    * Names the composition. It is what `src` and `currentSrc` report for inline content (`hyperframes:<id>`), and the
@@ -67,7 +67,7 @@ export interface HyperFramesSourceBase {
  * Markup the page owns. It plays in a same-origin frame, so `timeline` can build its animation from the page's own
  * GSAP.
  *
- * @internal
+ * @experimental
  */
 export interface HyperFramesInlineSource extends HyperFramesSourceBase {
   /** Inline markup for the composition. */
@@ -83,7 +83,7 @@ export interface HyperFramesInlineSource extends HyperFramesSourceBase {
  * frame, which keeps its scripts away from the page, so it registers its own timeline the way HyperFrames compositions
  * do. With both set, `html` is played and `src` is the URL its relative URLs resolve against.
  *
- * @internal
+ * @experimental
  */
 export interface HyperFramesDocumentSource extends HyperFramesSourceBase {
   /** A whole composition document. */
@@ -97,7 +97,7 @@ export interface HyperFramesDocumentSource extends HyperFramesSourceBase {
 /**
  * What plays: a HyperFrames composition, written inline or loaded as a document.
  *
- * @internal
+ * @experimental
  */
 export type HyperFramesSource = HyperFramesInlineSource | HyperFramesDocumentSource;
 
