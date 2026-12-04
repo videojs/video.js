@@ -175,7 +175,9 @@ A slider with `disabled` ignores touches. So does one whose media has not report
 ## Styling
 
 <FrameworkCase frameworks={["react-native"]}>
-`TimeSlider` renders a `View` 44 points tall, so the touch target is larger than the track. Inside it are a 4-point track with the buffered and played ranges, and a 14-point thumb that grows while dragging. The track, ranges, and thumb are white at different opacities, and their colors and sizes are fixed. A disabled slider dims.
+`TimeSlider` renders a `View` 44 points tall, so the touch target is larger than the track. Inside it are a 4-point track with the buffered and played ranges, and a 14-point thumb that grows while dragging. The track is translucent white, the buffered range a second translucent white layer over it, and the played range and the thumb are white, with a shadow under the thumb. A disabled slider dims.
+
+Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `accentColor`, the played range takes that color; the thumb stays white. While iOS's Reduce Transparency setting is on, the track and buffered range are opaque greys. The sizes are fixed.
 
 Your `style` applies after the defaults on the outer view, so use it for layout:
 

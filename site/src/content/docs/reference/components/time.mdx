@@ -145,7 +145,7 @@ A toggleable display switches on press. It returns to `type` whenever `type` or 
 ## Styling
 
 <FrameworkCase frameworks={["react-native"]}>
-`Time.Value` and `Time.Separator` each render a `Text` in white, 13-point type with tabular figures. `Time.Group` renders a `View` that lays its children out in a row, centered, with a 4-point gap.
+`Time.Value` and `Time.Separator` each render a `Text` in white, 13-point type with tabular figures. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `fontFamily`, they use that font. `Time.Group` renders a `View` that lays its children out in a row, centered, with a 4-point gap.
 
 On each part, your `style` applies after the defaults and can override them, and the other `Text` or `View` props pass through:
 
@@ -288,7 +288,7 @@ While no time value is available, a toggleable display sets `aria-disabled`, dro
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> shows only the current time. Render a group inside a `Container` when you lay out the controls yourself.
+<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> shows the current time and, on a wide enough player, the remaining time, which a tap switches to the duration. Render a group inside a `Container` when you lay out the controls yourself.
 
 ```tsx title="Player.tsx"
 import { StyleSheet } from 'react-native';
