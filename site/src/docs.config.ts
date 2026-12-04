@@ -245,7 +245,7 @@ export const sidebar: Sidebar = [
           react: 'API reference for the packaged skins each preset ships.',
           html: 'API reference for the packaged skins each preset ships.',
           'react-native':
-            'API reference for VideoSkin, the skin of the alpha React Native package: a container with a poster, controls, and an error message over the video.',
+            'API reference for VideoSkin, the skin of the alpha React Native package: a container with a poster, controls, a settings sheet, and an error message over the video.',
         },
         contents: [
           { slug: 'reference/components/video-skin', frameworks: ALL },
@@ -493,7 +493,7 @@ export const sidebar: Sidebar = [
             'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
           html: 'API reference for the feature modules passed to createPlayer, which provide player capabilities and state.',
           'react-native':
-            'API reference for the seven features of the alpha React Native player, available only together as the nativeVideoFeatures bundle.',
+            'API reference for the nine features of the alpha React Native player, available only together as the nativeVideoFeatures bundle.',
         },
         contents: [
           { slug: 'reference/api/feature-buffer', frameworks: ALL },
@@ -506,8 +506,8 @@ export const sidebar: Sidebar = [
           { slug: 'reference/api/feature-pip', sidebarLabel: 'Picture-in-picture', frameworks: WEB },
           { slug: 'reference/api/feature-playback', frameworks: ALL },
           { slug: 'reference/api/feature-playback-rate', frameworks: ALL },
-          { slug: 'reference/api/feature-quality', frameworks: WEB },
-          { slug: 'reference/api/feature-audio-track', frameworks: WEB },
+          { slug: 'reference/api/feature-quality', frameworks: ALL },
+          { slug: 'reference/api/feature-audio-track', frameworks: ALL },
           { slug: 'reference/api/feature-remote-playback', frameworks: WEB },
           { slug: 'reference/api/feature-source', frameworks: WEB },
           { slug: 'reference/api/feature-stream-type', frameworks: WEB },

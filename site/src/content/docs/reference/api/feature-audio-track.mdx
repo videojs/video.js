@@ -10,6 +10,14 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Tracks available audio tracks and selects the enabled track.
 
+<FrameworkCase frameworks={["react-native"]}>
+The tracks are the audio renditions in the HLS stream's multivariant playlist. The native player plays one audio track at a time, so selecting a track disables the one that was playing.
+
+On iOS, the tracks have no identifier in the playlist, so each `id` is the track's position in the list. Each track's `label` is the name the playlist gives it, and its `language` the playlist's language tag.
+
+The <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> settings sheet shows an Audio row when the stream has more than one audio track.
+</FrameworkCase>
+
 ## Import
 
 <FeatureImports feature="audioTrack" />
@@ -24,6 +32,28 @@ Pass `selectAudioTrack` to <DocsLink slug="reference/api/use-player">`usePlayer`
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectAudioTrack` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to audio track state. Returns `undefined` if the audio track feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` does not export an audio track selector. Pass a selector function to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> instead:
+
+```tsx title="AudioTrackPicker.tsx"
+import { Button, View } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
+
+function AudioTrackPicker() {
+  const tracks = usePlayer((s) => s.audioTrackList);
+  const selectAudioTrack = usePlayer((s) => s.selectAudioTrack);
+
+  return (
+    <View>
+      {tracks.map((track) => (
+        <Button key={track.id} title={track.label || track.language} onPress={() => selectAudioTrack(track.id)} />
+      ))}
+    </View>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

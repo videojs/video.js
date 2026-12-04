@@ -10,6 +10,19 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Tracks video renditions and selects a manual rendition or automatic adaptive bitrate.
 
+<FrameworkCase frameworks={["react-native"]}>
+The renditions are the variants in the HLS stream's multivariant playlist. Selecting one fixes playback to it, and `selectVideoRendition('auto')` returns to adaptive selection. Each new source starts adaptive.
+
+The two platforms select renditions differently:
+
+- On iOS, `AVPlayer` cannot switch to a variant directly. Selecting a rendition caps the peak bitrate and the resolution at that rendition's, and the player picks the best variant within the caps, normally the one you selected. Renditions have no identifier in the playlist, so each `id` is the rendition's position in the list.
+- On Android, selecting a rendition overrides ExoPlayer's adaptive track selection for video. A rendition's `id` is the format ID from the playlist, or its position when there is none.
+
+`activeVideoRendition` follows the rendition that is playing, which can lag the selection while the player switches. A rendition's `width`, `height`, `frameRate`, and `codec` are present only when the playlist declares them.
+
+The <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> settings sheet shows a Quality row when the stream has more than one rendition.
+</FrameworkCase>
+
 ## Import
 
 <FeatureImports feature="quality" />
@@ -24,6 +37,26 @@ Pass `selectQuality` to <DocsLink slug="reference/api/use-player">`usePlayer`</D
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectQuality` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to quality state. Returns `undefined` if the quality feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`@videojs/react-native` does not export a quality selector. Pass a selector function to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> instead:
+
+```tsx title="QualityInfo.tsx"
+import { Text } from 'react-native';
+import { usePlayer } from '@videojs/react-native';
+
+function QualityInfo() {
+  const renditions = usePlayer((s) => s.videoRenditionList);
+  const active = usePlayer((s) => s.activeVideoRendition);
+
+  return (
+    <Text>
+      {renditions.length} renditions, playing {active?.height ?? '?'}p
+    </Text>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
