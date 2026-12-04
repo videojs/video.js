@@ -101,6 +101,7 @@ export const LiveButton = forwardRef<HTMLButtonElement, LiveButtonProps>(
         stateAttrMap: LiveButtonDataAttrs,
         ref: [forwardedRef, buttonRef],
         props: [
+          { type: 'button' as const },
           attrs,
           {
             children: content,
