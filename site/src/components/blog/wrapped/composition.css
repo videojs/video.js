@@ -38,7 +38,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 32px;
+  gap: 56px;
   padding: 120px 160px;
   overflow: hidden;
   color: var(--wrapped-black);
@@ -142,6 +142,7 @@
 .wrapped-card--intro {
   background: var(--wrapped-black);
   color: var(--wrapped-manila);
+  gap: 32px;
 }
 
 .wrapped-card--intro .wrapped-title {
@@ -194,7 +195,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 28px;
+  gap: 36px;
 }
 
 .wrapped-steps {
@@ -223,7 +224,7 @@
 .wrapped-card--commits {
   background: var(--wrapped-manila);
   justify-content: flex-start;
-  gap: 16px;
+  gap: 40px;
 }
 
 .wrapped-card--commits .wrapped-huge {
@@ -322,6 +323,7 @@
 .wrapped-card--adapters {
   background: var(--wrapped-black);
   color: var(--wrapped-manila);
+  gap: 40px;
   justify-content: flex-start;
 }
 
@@ -369,7 +371,7 @@
 .wrapped-collab-copy {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
   flex: 1;
 }
 
@@ -441,7 +443,7 @@
 
 /* Downloads */
 .wrapped-card--downloads {
-  gap: 24px;
+  gap: 48px;
   background: var(--wrapped-manila);
 }
 
@@ -470,7 +472,7 @@
 .wrapped-players {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding: 0;
   list-style: none;
 }
@@ -519,12 +521,12 @@
 /* Outro */
 .wrapped-card--outro {
   justify-content: flex-start;
-  gap: 28px;
+  gap: 36px;
   background: var(--wrapped-orange);
 }
 
 .wrapped-card--outro .wrapped-title {
-  font-size: 120px;
+  font-size: 100px;
 }
 
 .wrapped-summary {
@@ -539,7 +541,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 24px 36px 28px;
+  padding: 20px 32px 24px;
   border-radius: 24px;
   corner-shape: squircle;
   background: var(--wrapped-black);
@@ -556,7 +558,7 @@
 
 .wrapped-summary-value {
   font-family: var(--wrapped-display);
-  font-size: 68px;
+  font-size: 60px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -645,7 +647,7 @@
 /* Tests */
 .wrapped-card--tests {
   background: var(--wrapped-manila);
-  gap: 24px;
+  gap: 48px;
 }
 
 .wrapped-card--tests .wrapped-huge {

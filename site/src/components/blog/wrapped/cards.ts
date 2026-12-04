@@ -8,7 +8,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'intro',
     chapter: 'Intro',
-    duration: 5,
+    duration: 6,
     eyebrow: '2026 Wrapped',
     title: 'Video.js',
     body: 'Press play. (Yes, this is the player.)',
@@ -18,7 +18,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'downloads',
     chapter: 'Downloads',
-    duration: 5,
+    duration: 6,
     eyebrow: 'jsDelivr served Video.js 10',
     value: 10.6,
     unit: 'billion times',
@@ -28,7 +28,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'hacker-news',
     chapter: 'Hacker News',
-    duration: 5,
+    duration: 6,
     eyebrow: 'March 24',
     value: 648,
     unit: 'points on Hacker News',
@@ -37,7 +37,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'stars',
     chapter: 'Stars',
-    duration: 4.5,
+    duration: 5.5,
     eyebrow: 'We crossed',
     value: 40000,
     from: 39070,
@@ -47,7 +47,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'documentary',
     chapter: 'Documentary',
-    duration: 4,
+    duration: 5,
     eyebrow: 'We got a movie',
     title: 'Video.js: The Documentary',
     body: 'Premiered November 5',
@@ -57,7 +57,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'version',
     chapter: 'A new number',
-    duration: 5,
+    duration: 6,
     eyebrow: 'We got a new number',
     value: 10,
     steps: ['10 previews', '11 alphas', '32 betas', '5 release candidates', '10.0.0, on October 1'],
@@ -65,7 +65,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'five-players',
     chapter: 'Five players',
-    duration: 5.5,
+    duration: 6.5,
     eyebrow: 'One rebuild, five players',
     players: ['Video.js', 'Plyr', 'Vidstack', 'Media Chrome', 'Mux Player'],
     note: 'Their engineers built it together.',
@@ -73,7 +73,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'adapters',
     chapter: 'New instruments',
-    duration: 6.5,
+    duration: 7.5,
     eyebrow: 'We learned',
     value: 18,
     unit: 'new ways to play',
@@ -102,7 +102,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'languages',
     chapter: 'Languages',
-    duration: 6.5,
+    duration: 7.5,
     eyebrow: 'The player speaks',
     title: '54 languages',
     body: 'On September 16, 48 commits retranslated it.',
@@ -125,7 +125,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'tests',
     chapter: 'Tests',
-    duration: 7,
+    duration: 8,
     eyebrow: 'We wrote',
     value: 9230,
     unit: 'tests',
@@ -140,7 +140,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'commits',
     chapter: 'Commits',
-    duration: 7,
+    duration: 8,
     eyebrow: 'We shipped',
     value: 1675,
     unit: 'commits',
@@ -165,7 +165,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'pace',
     chapter: 'Pull requests',
-    duration: 5,
+    duration: 6,
     eyebrow: '36 people merged',
     value: 1603,
     unit: 'pull requests',
@@ -175,7 +175,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'collaborator',
     chapter: 'Collaborator',
-    duration: 7,
+    duration: 8,
     eyebrow: 'Our most-played collaborator',
     title: 'Claude',
     body: 'About 1 in 4 commits had a Claude co-author. 1 in 3 since October.',
@@ -185,7 +185,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'channel',
     chapter: 'The channel',
-    duration: 5,
+    duration: 6,
     eyebrow: '#project-vjs10',
     value: 17337,
     unit: 'messages',
@@ -194,7 +194,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'meetings',
     chapter: 'Meetings',
-    duration: 5,
+    duration: 6,
     eyebrow: 'We met for about',
     value: 8000,
     unit: 'minutes',
@@ -204,7 +204,7 @@ export const WRAPPED_CARDS = [
   {
     id: 'outro',
     chapter: 'Outro',
-    duration: 7,
+    duration: 8,
     title: 'Thanks for listening.',
     summary: [
       { label: 'New number', value: '10.0.0' },
