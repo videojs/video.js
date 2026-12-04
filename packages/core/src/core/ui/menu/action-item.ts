@@ -1,3 +1,4 @@
+import type { MediaToggleAction } from '../input-action';
 import type { StateAttrMap } from '../types';
 
 /**
@@ -5,13 +6,7 @@ import type { StateAttrMap } from '../types';
  *
  * @internal
  */
-export type MenuAction =
-  | 'togglePaused'
-  | 'toggleMuted'
-  | 'toggleLoop'
-  | 'toggleSubtitles'
-  | 'togglePictureInPicture'
-  | 'toggleFullscreen';
+export type MenuAction = MediaToggleAction | 'toggleLoop';
 
 /** @internal */
 export interface MenuActionItemProps {

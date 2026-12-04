@@ -1,6 +1,7 @@
 import { noop } from '@videojs/utils/function';
 import { isPromise, isUndefined } from '@videojs/utils/predicate';
 
+import type { MediaToggleAction } from '../core/ui/input-action';
 import { roundPlaybackRate } from '../core/ui/utils/playback-rates';
 import { getMediaInputActionValue } from './media-action-value';
 import type { AnyPlayerStore } from './player';
@@ -9,6 +10,7 @@ import {
   selectPiP,
   selectPlayback,
   selectPlaybackRate,
+  selectTextTrack,
   selectTime,
   selectVolume,
 } from './store/selectors';
@@ -16,10 +18,8 @@ import {
 export { getMediaInputActionValue } from './media-action-value';
 
 export type MediaInputActionName =
-  | 'togglePaused'
-  | 'toggleMuted'
-  | 'toggleFullscreen'
-  | 'togglePictureInPicture'
+  | MediaToggleAction
+  | 'toggleLoop'
   | 'seekStep'
   | 'volumeStep'
   | 'speedUp'
@@ -71,6 +71,16 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!pip) return;
 
     ignoreRejection(pip.isPictureInPicture ? pip.exitPictureInPicture() : pip.requestPictureInPicture());
+  },
+
+  toggleSubtitles({ store }) {
+    selectTextTrack(store.state)?.toggleSubtitles();
+  },
+
+  toggleLoop({ store }) {
+    const playback = selectPlayback(store.state);
+
+    playback?.setLoop(!playback.loop);
   },
 
   seekStep({ store, value, key }) {
