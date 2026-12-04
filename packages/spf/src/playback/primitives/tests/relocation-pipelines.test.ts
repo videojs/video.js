@@ -258,9 +258,11 @@ const continued = { baseMediaDecodeTime: at(22.033), segmentStartTime: 12 };
 const jumped = { baseMediaDecodeTime: at(52), segmentStartTime: 12 };
 
 function containerWith(range1?: RangeOrigin): MediaContainerData {
-  const rangeOrigins = range1 ? { 0: origin, 1: range1 } : { 0: origin };
+  const container = { trackId: 1, timescale: TIMESCALE, ...origin, discontinuitySequence: 0 };
 
-  return { trackId: 1, timescale: TIMESCALE, ...origin, discontinuitySequence: 0, rangeOrigins };
+  return range1
+    ? { ...container, rangeOrigins: { 0: origin, 1: range1 } }
+    : { ...container, rangeOrigins: { 0: origin } };
 }
 
 describe('discontinuityShift', () => {
