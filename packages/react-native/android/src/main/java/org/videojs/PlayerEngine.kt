@@ -644,6 +644,8 @@ internal class PlayerEngine(
   // Reads the audio track groups the player can play, one track each, marking
   // the one selected. Emits `audiotrackchange` when either changed.
   private fun syncAudioTracks() {
+    // isSupported is determined based on the device's codec capabilities, evaluated by media3
+    //  media3's evaluation can be conservative, but provides a better guarantee of playability
     val groups = exo.currentTracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO && it.isSupported }
     val next =
       groups.mapIndexed { index, group ->
