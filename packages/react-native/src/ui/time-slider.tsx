@@ -16,6 +16,7 @@ import {
 import { usePlayer } from '../player/context';
 import { selectBuffer, selectControls, selectPlayback, selectTime } from '../store/selectors';
 import { useLatestRef } from '../utils/use-latest-ref';
+import { useTheme } from './theme/theme';
 import { toNativeA11yProps } from './utils/accessibility';
 import { createSliderGesture } from './utils/slider-gesture';
 
@@ -51,6 +52,7 @@ export function TimeSlider({ disabled, pauseOnDrag, changeThrottle, style, ...pr
   const buffer = usePlayer(selectBuffer);
   const playback = usePlayer(selectPlayback);
   const controls = usePlayer(selectControls);
+  const theme = useTheme();
   const [core] = useState(() => new TimeSliderCore());
 
   const timeRef = useLatestRef(time);
@@ -157,13 +159,17 @@ export function TimeSlider({ disabled, pauseOnDrag, changeThrottle, style, ...pr
     >
       {/* `collapsable={false}`: an empty view is otherwise flattened away and could not be hit. */}
       <View collapsable={false} style={styles.hitLayer} />
-      <View pointerEvents="none" style={styles.track}>
-        <View style={[styles.buffer, { width: `${state.bufferPercent}%` }]} />
-        <View style={[styles.fill, { width: `${fillPercent}%` }]} />
+      <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.track }]}>
+        <View style={[styles.buffer, { width: `${state.bufferPercent}%`, backgroundColor: theme.trackBuffer }]} />
+        <View style={[styles.fill, { width: `${fillPercent}%`, backgroundColor: theme.trackFill }]} />
       </View>
       <View
         pointerEvents="none"
-        style={[styles.thumb, state.dragging && styles.thumbDragging, { left: `${fillPercent}%` }]}
+        style={[
+          styles.thumb,
+          state.dragging && styles.thumbDragging,
+          { left: `${fillPercent}%`, backgroundColor: theme.thumb, boxShadow: theme.thumbShadow },
+        ]}
       />
     </View>
   );
@@ -193,21 +199,18 @@ const styles = StyleSheet.create({
     height: TRACK_HEIGHT,
     borderRadius: TRACK_HEIGHT / 2,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
   buffer: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
   },
   fill: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'white',
   },
   thumb: {
     position: 'absolute',
@@ -215,7 +218,6 @@ const styles = StyleSheet.create({
     height: THUMB_SIZE,
     marginLeft: -THUMB_SIZE / 2,
     borderRadius: THUMB_SIZE / 2,
-    backgroundColor: 'white',
   },
   thumbDragging: {
     transform: [{ scale: 1.3 }],

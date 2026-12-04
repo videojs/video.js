@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule

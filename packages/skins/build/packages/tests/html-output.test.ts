@@ -31,7 +31,7 @@ describe('generated HTML package skins', () => {
     const template = readFileSync(resolve(root, 'template.ts'), 'utf8');
     const registration = readFileSync(resolve(root, 'register.ts'), 'utf8');
     const stylesheet = readFileSync(resolve(root, 'skin.css'), 'utf8');
-    const tags = uniqueMatches(template, /<media-([a-z0-9-]+)\b/g).filter((tag) => tag !== 'icon' && tag !== 'text');
+    const tags = uniqueMatches(template, /<media-([a-z0-9-]+)\b/g).filter((tag) => tag !== 'icon');
     const registeredTags = uniqueMatches(registration, /^import '\.\.\/\.\.\/\.\.\/define\/ui\/([a-z0-9-]+)';$/gm);
     const iconNames = uniqueMatches(template, /<media-icon\b[^>]*\bname="([^"]+)"/g).sort();
     const registeredIcons = uniqueMatches(
@@ -43,6 +43,8 @@ describe('generated HTML package skins', () => {
     expect(template).toContain('<media-container');
     expect(template).not.toMatch(/(?:virtual:vjsc|vjsc\/components|vjsc\/target)/);
     expect(registeredTags).toEqual(tags);
+    // Skins render labels but never the locale provider, which the page adds when it wants translations.
+    expect(registration).not.toContain('define/i18n');
     expect(registeredIcons).toEqual(iconNames);
     expect(stylesheet.length).toBeGreaterThan(10_000);
     expect(stylesheet).toContain('.media-container');

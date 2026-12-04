@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { selectTime } from '../store/selectors';
 import { createMediaButton, type MediaButtonProps } from './create-media-button';
-import { ICON_COLOR, ICON_SIZE } from './utils/button';
 
 export interface SeekButtonProps extends MediaButtonProps<SeekButtonState>, CoreSeekButtonProps {}
 
@@ -24,18 +23,41 @@ export const SeekButton = createMediaButton<SeekButtonCore, SeekButtonProps>({
   core: SeekButtonCore,
   selector: selectTime,
   action: (core, time) => core.seek(time),
-  renderContent: (state, { seconds }) => (
-    <View style={styles.content}>
-      <SeekIcon
-        color={ICON_COLOR}
-        width={ICON_SIZE}
-        height={ICON_SIZE}
-        style={state.direction === 'backward' ? styles.backwardIcon : undefined}
-      />
-      <Text style={styles.label}>{Math.abs(seconds)}</Text>
-    </View>
-  ),
+  renderContent: (state, { seconds }, { text, iconSize }) => {
+    const backward = state.direction === 'backward';
+
+    return (
+      <View>
+        <SeekIcon
+          color={text.color}
+          width={iconSize}
+          height={iconSize}
+          style={backward ? styles.backwardIcon : undefined}
+        />
+        <Text style={[styles.label, text, labelPosition(iconSize, backward)]}>{Math.abs(seconds)}</Text>
+      </View>
+    );
+  },
 });
+
+/**
+ * Pins the seconds to the icon's lower corner on the side the arrow opens toward, as the web skin does: `bottom: -3px`
+ * and 1px outward at its 18px icon, a ~9px label at line height 1.5, and `tracking-tighter`. Offsets scale with the
+ * icon; the label scales more gently so it stays readable at small sizes without crowding large icons.
+ */
+function labelPosition(iconSize: number, backward: boolean) {
+  const scale = iconSize / 18;
+  const fontSize = Math.max(9, Math.round((iconSize * 11) / 36));
+  const side = -1 * scale;
+
+  return {
+    fontSize,
+    lineHeight: Math.round(fontSize * 1.5),
+    letterSpacing: -0.05 * fontSize,
+    bottom: -3 * scale,
+    ...(backward ? { left: side } : { right: side }),
+  };
+}
 
 export namespace SeekButton {
   export type Props = SeekButtonProps;
@@ -43,18 +65,12 @@ export namespace SeekButton {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   backwardIcon: {
     transform: [{ scaleX: -1 }],
   },
   label: {
     position: 'absolute',
-    color: ICON_COLOR,
-    fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
 });

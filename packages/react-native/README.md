@@ -29,18 +29,22 @@ Its README, linked under [Contributing](#contributing), lists them.
 
 ## Requirements
 
-- React Native 0.80 or later with the New Architecture enabled: the player view is a Fabric component and the engine is
+- React Native 0.86 or later with the New Architecture enabled: the player view is a Fabric component and the engine is
   a TurboModule, both generated from `codegenConfig`.
 - React 18 or 19.
-- `react-native-svg` 15.16 or later. The icons in the controls render through it. It has native code, so rebuild the
-  app (and run `pod install` on iOS) after adding it.
+- `react-native-svg` 15.16 or later. The skin's icons and gradients render through it.
+- `react-native-safe-area-context` 5.11 or later. The settings sheet uses it to keep clear of the home indicator and
+  screen cutouts. The app does not need a `SafeAreaProvider`.
+
+Both peer dependencies have native code, so rebuild the app (and run `pod install` on iOS) after adding them.
 
 ## What it exports
 
 - `VideoPlayer` creates the player and its store. `createPlayer` builds a player from your own feature list, and
   `nativeVideoFeatures` is the list `VideoPlayer` uses.
 - `Video` renders the native video surface and takes a `src`.
-- `VideoSkin` lays out the surface with a ready-made set of controls.
+- `VideoSkin` lays out the surface with the Default skin's controls and a settings sheet for quality, audio track, and
+  speed. Pass `theme` to restyle it; `PlayerTheme` lists the colors and font you can set.
 - `Container`, `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`,
   and `InlineError` are the components the skin is built from.
 - `usePlayer` and `useMedia` read player state and reach the media adapter, `ReactNativeMedia`, from your own

@@ -1,10 +1,12 @@
 import { type EngineAdapter, type MediaContentData, MediaError, type TimeRangeLike } from '@videojs/media';
 import { isNull, isUndefined } from '@videojs/utils/predicate';
 
+import { NativeAudioTrackList } from './audio-track-list';
 import { type NativeEngineHandle, requireEngineStore, toEngineHandle } from './engine-store';
 import type { NativeEvents, NativeMedia } from './native-capability';
 import type { PlayerEvent, PlayerTimeRange } from './NativeEngineStore';
 import { type PlayerSurface, PlayerSurfaceHost } from './player-surface-host';
+import { NativeVideoRenditionList } from './video-rendition-list';
 
 export interface ReactNativeMediaProps {
   /** URL of the media to load. */
@@ -54,6 +56,9 @@ const PLAYER_EVENT_TYPES: readonly PlayerEventType[] = [
   'timeupdate',
   'ratechange',
   'contentdatachange',
+  'audiotrackchange',
+  'videorenditionchange',
+  'videorenditionactivechange',
 ];
 
 const isPlayerEventType = (type: string): type is PlayerEventType =>
@@ -69,8 +74,10 @@ const isPlayerEventType = (type: string): type is PlayerEventType =>
  * a round trip, since an in-flight payload can be older than the snapshot.
  *
  * Satisfies `NativeMedia`, and at runtime `isMediaSourceCapable` too, which is what core's platform-neutral `playback`,
- * `time`, `buffer`, `error`, `metadata` and `playbackRate` features check for. `src` and `loop` are the adapter's own,
- * as attributes are an element's: it forwards them to native but doesn't read them back.
+ * `time`, `buffer`, `error`, `metadata`, `playbackRate`, `quality` and `audioTrack` features check for. It exposes
+ * `audioTracks` but not the rest of the web's audio track capability: a native player's tracks come from the source, so
+ * there is nothing to add or remove. `src` and `loop` are the adapter's own, as attributes are an element's: it
+ * forwards them to native but doesn't read them back.
  */
 export class ReactNativeMedia
   extends PlayerSurfaceHost<NativeEvents>
@@ -84,6 +91,18 @@ export class ReactNativeMedia
   #defaultPlaybackRate = 1;
   #error: { code: number; message: string; value: MediaError } | null = null;
   #contentData: MediaContentData | null = null;
+  #audioTracks = new NativeAudioTrackList(
+    () => (isNull(this.#handle) ? [] : requireEngineStore().getAudioTracks(this.#handle)),
+    (index) => {
+      if (!isNull(this.#handle)) requireEngineStore().selectAudioTrack(this.#handle, index);
+    }
+  );
+  #videoRenditions = new NativeVideoRenditionList(
+    () => (isNull(this.#handle) ? [] : requireEngineStore().getVideoRenditions(this.#handle)),
+    (index) => {
+      if (!isNull(this.#handle)) requireEngineStore().selectVideoRendition(this.#handle, index);
+    }
+  );
 
   /**
    * @param options - Pass `handle` to adopt an externally owned native player; it will not be destroyed with this
@@ -103,6 +122,10 @@ export class ReactNativeMedia
 
       this.#handleNativeEvent(event.type);
     });
+
+    // when adopting a handle, native may already have renditions loaded so pick them up
+    this.#videoRenditions.refresh();
+    this.#audioTracks.refresh();
   }
 
   /** The native player handle. `EngineAdapter`'s engine reference. */
@@ -292,6 +315,19 @@ export class ReactNativeMedia
     return this.#error.value;
   }
 
+  /** The current source's audio tracks. Enabling one switches playback to it. */
+  get audioTracks(): NativeAudioTrackList {
+    return this.#audioTracks;
+  }
+
+  /**
+   * The current source's video renditions. Selecting one fixes playback to it; `selectedIndex = -1` returns to adaptive
+   * selection.
+   */
+  get videoRenditions(): NativeVideoRenditionList {
+    return this.#videoRenditions;
+  }
+
   /** Whether a seek is in progress. */
   get seeking(): boolean {
     return isNull(this.#handle) ? false : requireEngineStore().isSeeking(this.#handle);
@@ -317,6 +353,9 @@ export class ReactNativeMedia
     }
 
     this.#handle = null;
+    // these refresh()-es clear the track lists because the handle is gone
+    this.#audioTracks.refresh();
+    this.#videoRenditions.refresh();
     super.destroy();
   }
 
@@ -334,6 +373,19 @@ export class ReactNativeMedia
       }
 
       return;
+    }
+
+    // A media element reports these on its `audioTracks` and `videoRenditions` lists rather than itself.
+    if (type === 'audiotrackchange') return this.#audioTracks.sync();
+
+    if (type === 'videorenditionchange') return this.#videoRenditions.sync('change');
+
+    if (type === 'videorenditionactivechange') return this.#videoRenditions.sync('activechange');
+
+    // A new source starts with no tracks or renditions; re-read before listeners rebind to the lists.
+    if (type === 'loadstart' || type === 'emptied') {
+      this.#audioTracks.refresh();
+      this.#videoRenditions.refresh();
     }
 
     this.emit(type);
