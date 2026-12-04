@@ -138,7 +138,7 @@ describe('isRendererValidForUseCase', () => {
   });
 
   it('the embed video renderers are valid for default-video but not default-audio', () => {
-    for (const renderer of ['youtube', 'cloudflare', 'tiktok', 'twitch'] as const) {
+    for (const renderer of ['youtube', 'cloudflare', 'tiktok', 'twitch', 'hyperframes'] as const) {
       expect(isRendererValidForUseCase(renderer, 'default-video')).toBe(true);
       expect(isRendererValidForUseCase(renderer, 'default-audio')).toBe(false);
     }

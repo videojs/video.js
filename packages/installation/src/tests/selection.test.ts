@@ -141,6 +141,15 @@ describe('resolveInstallationSelection', () => {
     ).toMatchObject({ ok: false, errors: [{ field: 'sourceUrl' }] });
   });
 
+  it('accepts a HyperFrames composition URL, which names no adapter type', () => {
+    expect(
+      resolveInstallationSelection({ media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' })
+    ).toMatchObject({
+      ok: true,
+      selection: { media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' },
+    });
+  });
+
   it('plays the Mux static-rendition demo sources with native media', () => {
     expect(resolveInstallationSelection({ preset: 'audio', sourceUrl: INSTALLATION_DEMO_SOURCES.audio })).toMatchObject(
       {

@@ -94,6 +94,7 @@ describe('generateHTMLInstallCode', () => {
   it('installs the adapter package for every embed renderer', () => {
     const expected = [
       ['cloudflare', '@videojs/cloudflare-video'],
+      ['hyperframes', '@videojs/hyperframes-video'],
       ['spotify', '@videojs/spotify-audio'],
       ['tiktok', '@videojs/tiktok-video'],
       ['twitch', '@videojs/twitch-video'],
@@ -327,6 +328,16 @@ describe('generateHTMLUsageCode', () => {
       expect(result.html).toContain(urlPart);
       expect(result.imports).toContain(`import '@videojs/html/media/${tag}'`);
     }
+  });
+
+  it('uses the hyperframes-video tag and media import, with playsinline', () => {
+    const result = generateHTMLUsageCode({ ...baseHTML, media: 'hyperframes' });
+
+    expect(result.html).toContain(
+      '<hyperframes-video src="https://videojs.org/docs/demos/hyperframes-video/intro.html"'
+    );
+    expect(result.html).toContain('playsinline');
+    expect(result.imports).toContain("import '@videojs/html/media/hyperframes-video'");
   });
 
   it('uses the spotify-audio tag and media import for the audio use case', () => {
@@ -720,6 +731,14 @@ describe('generateReactCreateCode', () => {
       expect(code).toContain(`<${component} src={"`);
       expect(code).not.toContain('playsInline');
     }
+  });
+
+  it('uses a separate media import for HyperFrames, with playsInline', () => {
+    const code = generateReactCreateCode({ ...baseReact, media: 'hyperframes' })['app/page.tsx'];
+
+    expect(code).toContain("import { HyperFramesVideo } from '@videojs/react/media/hyperframes-video'");
+    expect(code).toContain('<HyperFramesVideo src={"https://videojs.org/docs/demos/hyperframes-video/intro.html"}');
+    expect(code).toContain('playsInline');
   });
 
   it('uses a separate media import for Spotify in the audio use case', () => {
