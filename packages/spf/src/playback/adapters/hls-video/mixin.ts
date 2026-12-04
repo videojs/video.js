@@ -121,6 +121,7 @@ export interface HlsVideoAdapterAPI extends HlsVideoAdapterProps {
   detach(): void;
   destroy(): void;
   play(): Promise<void>;
+  pause(): void;
 }
 
 // ============================================================================
@@ -600,6 +601,13 @@ export function HlsVideoMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
         throw err;
       });
+    }
+
+    pause(): void {
+      // Cancel before forwarding, so a play requested while the target handles
+      // pause starts a fresh generation.
+      this.#cancelPendingPlay();
+      super.pause?.();
     }
 
     // -------------------------------------------------------------------------
