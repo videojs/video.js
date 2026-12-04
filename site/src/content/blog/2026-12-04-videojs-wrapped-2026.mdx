@@ -19,37 +19,11 @@ Press play.
 
 (Fun fact: that's not a video. It's a web page, and Video.js is playing it like one. More on that at the end.)
 
-## How did the year start?
-
-In January, Video.js 10 was a preview in a separate repo and a promise: GA in mid-2026. Hold that thought.
-
-**TK: anything from January worth a line?**
-
-## Hello, World (again)
-
-On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Two weeks later Heff's [Show HN](https://news.ycombinator.com/item?id=47506713) pulled 648 points and 137 comments, and the next day was our biggest day for new GitHub stars all year.
-
-Then came 32 betas. Thirty-two! If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you. A lot of v10 is shaped like your feedback.
-
-**TK: a launch-day moment of your own, if you want one.**
-
-## What took so long?
-
-We added things. Eighteen media adapters' worth of things, from YouTube to Twitch to TikTok to HyperFrames. A player that speaks 54 languages. Live, DRM, and the dreaded Google Cast.
-
-Our busiest day of the year was September 16: 66 commits, 50 of which retranslated the player one language at a time. **TK: one line on why that day happened, or cut.**
-
-The release candidate landed on September 9. We'd promised GA in mid-2026, and as the [RC post](/blog/videojs-v10-release-candidate) put it, if you _really squint…_ September is still closer to the middle of the year than the end.
-
-## Ten-point-oh
-
-On October 1, [Video.js 10 went GA](/blog/videojs-10). Then we kept going: 10.1 through 10.7.1 shipped by December 1. That's eight releases in eight weeks.
-
-Five days after GA we moved house. v10 had been built in its own repo all year, and [one PR](https://github.com/videojs/video.js/pull/9243) with 1,744 commits brought it home to videojs/video.js. Sixteen years of history, one new player. A few weeks later the repo passed 40,000 stars.
-
 ## Who showed up?
 
-You did. Video.js 10's npm packages were downloaded 4.9 million times this year, and jsDelivr served them 10.6 billion times. (Billion. With a b.)
+You did. jsDelivr served Video.js 10 10.6 billion times this year. (Billion. With a b.) Its npm packages were downloaded another 4.9 million times.
+
+In March, Heff's [Show HN](https://news.ycombinator.com/item?id=47506713) pulled 648 points and 137 comments, and the next day was our biggest day for new GitHub stars all year. In October the repo passed 40,000.
 
 Our friends sent people too. [Plyr](https://plyr.io), [Vidstack](https://www.vidstack.io), and [Media Chrome](https://www.media-chrome.org) now point their users at Video.js, and [Mux made v10 its recommended web player](https://www.mux.com/blog/video-js-v10-is-ready-for-your-mux-videos). Torah Live [moved from Plyr to v10](https://github.com/videojs/video.js/discussions/9351) and called it "a really positive migration." That one made our week.
 
@@ -57,11 +31,35 @@ And somewhere in there, [we got a documentary](/blog/videojs-documentary). Thank
 
 **TK: anyone else to thank by name?**
 
-## Who made all this?
+## What did we build?
 
-About 40 people committed to Video.js this year: Rahim, Sam, Wes, Christian, Heff, Santi, and a long tail of folks who fixed a thing and moved on. **TK: anyone missing?**
+In January, Video.js 10 was a preview in a separate repo and a promise: GA in mid-2026.
 
-And one collaborator who doesn't have a GitHub avatar. About one in four commits on main this year had Claude listed as a co-author. **TK: your one-liner.**
+On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Then came 32 more betas. Thirty-two! If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you. A lot of v10 is shaped like your feedback.
+
+We kept adding things. Eighteen media adapters' worth of things, from YouTube to Twitch to TikTok to HyperFrames. A player that speaks 54 languages. Live, DRM, and the dreaded Google Cast. Our busiest day of the year was September 16: 65 commits, 48 of which retranslated the player one language at a time. **TK: one line on why that day happened, or cut.**
+
+We also wrote about 9,230 tests. In the streaming engine, there's more test code than code. And if you printed our docs, changelogs, design notes, and agent skills, you'd have a 900-page book. Please don't print them.
+
+The release candidate landed on September 9. We'd promised GA in mid-2026, and as the [RC post](/blog/videojs-v10-release-candidate) put it, if you _really squint…_ September is still closer to the middle of the year than the end.
+
+On October 1, [Video.js 10 went GA](/blog/videojs-10). Then we kept going: 10.1 through 10.7.1 shipped by December 1. That's eight releases in eight weeks.
+
+Five days after GA we moved house. v10 had been built in its own repo all year, and [one PR](https://github.com/videojs/video.js/pull/9243) with 1,744 commits brought it home to videojs/video.js. Sixteen years of history, one new player.
+
+## How did we build it?
+
+Video.js 10 started as one commit on July 29, 2025: "initialize Video.js 10 monorepo." The beta shipped on day 224 and GA on day 429.
+
+This year, 36 people merged 1,603 pull requests into it, about one every five hours: Rahim, Sam, Wes, Christian, Heff, Santi, and a long tail of folks who fixed a thing and moved on. **TK: anyone missing?** We added a million lines and deleted half a million of them, which is about how rewrites go.
+
+We talked about it a lot. Our project channel saw 17,337 messages this year, 562 of them on the day before the beta. GA day got 91.
+
+We also met about it, 129 times. Our 55-minute meetings averaged 76 minutes. In September a new block showed up on the calendar right after the Monday kickoff: "[Hold for overflow]." And on October 1 we shipped 10.0.0 on a call titled "(Optional) Maybe push the GA button together."
+
+And one collaborator doesn't have a GitHub avatar. About one in four commits this year had Claude listed as a co-author, and one in three since October. **TK: your one-liner.**
+
+**TK: one line on what building it felt like.**
 
 ## What's next?
 

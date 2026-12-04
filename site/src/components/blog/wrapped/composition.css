@@ -178,16 +178,16 @@
 .wrapped-steps {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   padding: 0;
   list-style: none;
-  font-size: 72px;
+  font-size: 60px;
   font-weight: 600;
 }
 
 .wrapped-steps li:last-child {
   margin-top: 12px;
-  font-size: 64px;
+  font-size: 56px;
   font-weight: 700;
   line-height: 1.2;
   color: var(--wrapped-manila);
@@ -212,7 +212,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 40px;
+  gap: 40px;
 }
 
 .wrapped-bars {
@@ -296,52 +296,6 @@
 
 .wrapped-card--busiest-day .wrapped-body {
   font-size: 64px;
-}
-
-/* Top genre */
-.wrapped-card--genre {
-  background: var(--wrapped-magenta);
-  color: var(--wrapped-manila);
-  gap: 120px;
-}
-
-.wrapped-genre-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  flex: 0 0 640px;
-}
-
-.wrapped-card--genre .wrapped-title {
-  font-size: 220px;
-}
-
-.wrapped-genres {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-  padding: 0;
-  list-style: none;
-}
-
-.wrapped-genre {
-  display: grid;
-  grid-template-columns: 380px 1fr;
-  align-items: center;
-  gap: 32px;
-  font-size: 56px;
-  font-weight: 600;
-}
-
-.wrapped-genre-bar {
-  height: 72px;
-  background: var(--wrapped-manila);
-  transform-origin: left;
-}
-
-.wrapped-genre:first-child .wrapped-genre-bar {
-  background: var(--wrapped-yellow);
 }
 
 /* New instruments */
@@ -614,7 +568,7 @@
 
 .wrapped-summary {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   padding: 0;
   list-style: none;
@@ -653,4 +607,268 @@
   line-height: 1.05;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+/* Act dividers */
+.wrapped-card--act-1 {
+  background: var(--wrapped-yellow);
+}
+
+.wrapped-card--act-2 {
+  background: var(--wrapped-magenta);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--act-3 {
+  background: var(--wrapped-orange);
+}
+
+.wrapped-act-ring {
+  width: 760px;
+  height: 760px;
+  right: -200px;
+  bottom: -260px;
+  border: 100px solid currentcolor;
+  opacity: 0.18;
+}
+
+/* Day zero */
+.wrapped-card--day-zero {
+  background: var(--wrapped-soot);
+  color: var(--wrapped-manila);
+  justify-content: flex-start;
+}
+
+.wrapped-commit {
+  align-self: flex-start;
+  padding: 20px 40px;
+  background: var(--wrapped-black);
+  border-left: 16px solid var(--wrapped-orange);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 72px;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-timeline {
+  left: 220px;
+  right: 220px;
+  bottom: 380px;
+  height: 12px;
+}
+
+.wrapped-timeline-line {
+  position: absolute;
+  inset: 0;
+  background: var(--wrapped-manila);
+  transform-origin: left;
+}
+
+.wrapped-milestone {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -24px;
+}
+
+.wrapped-milestone::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--wrapped-orange);
+}
+
+.wrapped-milestone-label {
+  margin-top: 16px;
+  font-family: var(--wrapped-display);
+  font-size: 56px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.wrapped-milestone-day {
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--wrapped-gold);
+}
+
+/* RC sits 23 days before GA, so its label rides above the line to stay clear. */
+.wrapped-milestone:nth-child(4) {
+  flex-direction: column-reverse;
+  translate: -50% calc(-100% + 24px);
+}
+
+.wrapped-milestone:nth-child(4) .wrapped-milestone-label {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.wrapped-milestone:nth-child(4)::before {
+  margin-top: 16px;
+}
+
+/* Pull requests, channel, docs: one big number */
+.wrapped-card--pace {
+  background: var(--wrapped-gold);
+}
+
+.wrapped-card--channel {
+  background: var(--wrapped-magenta);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--docs {
+  background: var(--wrapped-soot);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--pace .wrapped-huge,
+.wrapped-card--channel .wrapped-huge,
+.wrapped-card--docs .wrapped-huge {
+  font-size: 260px;
+}
+
+.wrapped-card--channel .wrapped-eyebrow,
+.wrapped-card--docs .wrapped-huge {
+  color: var(--wrapped-yellow);
+}
+
+/* Loudest day */
+.wrapped-card--beta-eve {
+  background: var(--wrapped-yellow);
+}
+
+.wrapped-stamp {
+  align-self: flex-start;
+  padding: 8px 40px;
+  border: 12px solid var(--wrapped-magenta);
+  color: var(--wrapped-magenta);
+  font-family: var(--wrapped-display);
+  font-size: 120px;
+  font-weight: 700;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+
+/* Meetings */
+.wrapped-card--meetings {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--meetings .wrapped-huge {
+  font-size: 300px;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-card--meetings .wrapped-chip {
+  font-size: 52px;
+}
+
+/* Overtime and tests: horizontal comparison bars */
+.wrapped-card--overtime {
+  background: var(--wrapped-manila);
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.wrapped-card--overtime .wrapped-title {
+  font-size: 140px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-compare-row {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  align-items: center;
+  gap: 32px;
+  font-size: 52px;
+  font-weight: 600;
+}
+
+.wrapped-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 88px;
+  padding-right: 24px;
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  transform-origin: left;
+}
+
+.wrapped-compare-row:last-child .wrapped-compare-bar {
+  background: var(--wrapped-orange);
+  color: var(--wrapped-black);
+}
+
+.wrapped-compare-value {
+  font-family: var(--wrapped-display);
+  font-size: 48px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wrapped-event {
+  align-self: flex-start;
+  padding: 16px 36px;
+  border-left: 16px solid var(--wrapped-magenta);
+  background: rgb(204 53 102 / 0.16);
+  font-size: 60px;
+  font-weight: 700;
+}
+
+/* The GA button */
+.wrapped-card--ga-button {
+  background: var(--wrapped-magenta-dark);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-event--large {
+  max-width: 1180px;
+  border-left-color: var(--wrapped-gold);
+  background: rgb(243 231 210 / 0.12);
+  font-family: var(--wrapped-display);
+  font-size: 84px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.wrapped-ga-button {
+  right: 140px;
+  top: 50%;
+  width: 360px;
+  height: 360px;
+  margin-top: -180px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wrapped-orange);
+  box-shadow: 0 28px 0 var(--wrapped-black);
+  color: var(--wrapped-black);
+  font-family: var(--wrapped-display);
+  font-size: 140px;
+  font-weight: 700;
+}
+
+/* Tests */
+.wrapped-card--tests {
+  background: var(--wrapped-manila);
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.wrapped-card--tests .wrapped-huge {
+  font-size: 240px;
+  color: var(--wrapped-magenta);
 }

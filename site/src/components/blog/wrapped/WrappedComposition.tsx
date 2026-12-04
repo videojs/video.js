@@ -141,31 +141,212 @@ function BusiestDay({ card }: { card: Card<'busiest-day'> }) {
   );
 }
 
-function Genre({ card }: { card: Card<'genre'> }) {
-  const max = Math.max(...card.genres.map((genre) => genre.value));
+function Act({ card }: { card: Card<'act-1' | 'act-2' | 'act-3'> }) {
+  return (
+    <Clip card={card}>
+      <div className="wrapped-decor wrapped-shape wrapped-act-ring" {...enter('drift')} />
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <p className="wrapped-title" {...enter('pop', 0.3, 0.8)}>
+        {card.title}
+      </p>
+    </Clip>
+  );
+}
+
+function DayZero({ card }: { card: Card<'day-zero'> }) {
+  const last = Math.max(...card.milestones.map((milestone) => milestone.day));
 
   return (
-    <Clip card={card} row>
-      <div className="wrapped-genre-copy">
-        <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
-          {card.eyebrow}
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <p className="wrapped-commit" {...enter('pop', 0.4, 0.8)}>
+        {card.commit}
+      </p>
+      <p className="wrapped-note" {...enter('rise', 1)}>
+        {card.body}
+      </p>
+      <div className="wrapped-pinned wrapped-timeline">
+        <div className="wrapped-timeline-line" {...enter('grow-x', 1.6, 2.4)} />
+        {card.milestones.map((milestone) => {
+          const at = 1.6 + (milestone.day / last) * 2.4;
+
+          return (
+            <div
+              key={milestone.label}
+              className="wrapped-milestone"
+              style={{ left: `${(milestone.day / last) * 100}%` }}
+              {...enter('pop', at, 0.5)}
+            >
+              <span className="wrapped-milestone-label">{milestone.label}</span>
+              <span className="wrapped-milestone-day">Day {milestone.day}</span>
+            </div>
+          );
+        })}
+      </div>
+    </Clip>
+  );
+}
+
+/** A single big number that counts up, with its unit and a line or two of context. */
+function Stat({ card }: { card: Card<'pace' | 'channel' | 'docs'> }) {
+  return (
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <div className="wrapped-head">
+        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.8 })}>
+          {card.value.toLocaleString('en-US')}
         </p>
-        <p className="wrapped-title" {...enter('pop', 0.3)}>
-          {card.title}
+        <p className="wrapped-unit" {...enter('rise', 0.5)}>
+          {card.unit}
         </p>
       </div>
-      <ol className="wrapped-genres">
-        {card.genres.map((genre, index) => (
-          <li key={genre.label} className="wrapped-genre" {...enter('fade', 0.8 + index * 0.25, 0.4)}>
-            <span>{genre.label}</span>
-            <span
-              className="wrapped-genre-bar"
-              style={{ width: `${(genre.value / max) * 100}%` }}
-              {...enter('grow-x', 0.9 + index * 0.25, 0.8)}
-            />
+      <p className="wrapped-body" {...enter('rise', 2)}>
+        {card.body}
+      </p>
+      {'note' in card ? (
+        <p className="wrapped-note" {...enter('rise', 3)}>
+          {card.note}
+        </p>
+      ) : null}
+    </Clip>
+  );
+}
+
+function BetaEve({ card }: { card: Card<'beta-eve'> }) {
+  return (
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <p className="wrapped-title" {...enter('rise', 0.3)}>
+        {card.title}
+      </p>
+      <p className="wrapped-body" {...enter('rise', 0.9)}>
+        {card.body}
+      </p>
+      <p className="wrapped-stamp" {...enter('pop', 1.8, 0.5)}>
+        {card.stamp}
+      </p>
+      <p className="wrapped-note" {...enter('rise', 3.4)}>
+        {card.note}
+      </p>
+    </Clip>
+  );
+}
+
+function Meetings({ card }: { card: Card<'meetings'> }) {
+  return (
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <div className="wrapped-head">
+        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.4 })}>
+          {card.value}
+        </p>
+        <p className="wrapped-unit" {...enter('rise', 0.5)}>
+          {card.unit}
+        </p>
+      </div>
+      <ul className="wrapped-chips">
+        {card.rituals.map((ritual, index) => (
+          <li key={ritual} className="wrapped-chip" {...enter('pop', 1.4 + index * 0.35, 0.5)}>
+            {ritual}
           </li>
         ))}
-      </ol>
+      </ul>
+    </Clip>
+  );
+}
+
+/** Horizontal bars, scaled to the largest value, that grow in one after another. */
+function CompareBars({ bars, unit = '' }: { bars: readonly { label: string; value: number }[]; unit?: string }) {
+  const max = Math.max(...bars.map((bar) => bar.value));
+
+  return (
+    <ol className="wrapped-compare">
+      {bars.map((bar, index) => (
+        <li key={bar.label} className="wrapped-compare-row" {...enter('fade', 0.8 + index * 0.6, 0.3)}>
+          <span className="wrapped-compare-label">{bar.label}</span>
+          <span
+            className="wrapped-compare-bar"
+            style={{ width: `${(bar.value / max) * 100}%` }}
+            {...enter('grow-x', 0.9 + index * 0.6, 0.9)}
+          >
+            <span className="wrapped-compare-value">
+              {bar.value}
+              {unit}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Overtime({ card }: { card: Card<'overtime'> }) {
+  return (
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <p className="wrapped-title" {...enter('rise', 0.3)}>
+        {card.title}
+      </p>
+      <CompareBars bars={card.bars} unit=" min" />
+      <p className="wrapped-note" {...enter('rise', 3.2)}>
+        {card.note}
+      </p>
+      <p className="wrapped-event" {...enter('slide', 4)}>
+        {card.event}
+      </p>
+    </Clip>
+  );
+}
+
+function GaButton({ card }: { card: Card<'ga-button'> }) {
+  return (
+    <Clip card={card}>
+      <div className="wrapped-decor wrapped-ga-button" aria-hidden="true" {...enter('pop', 2.6, 0.6)}>
+        {card.button}
+      </div>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <p className="wrapped-body" {...enter('rise', 0.4)}>
+        {card.body}
+      </p>
+      <p className="wrapped-event wrapped-event--large" {...enter('slide', 1.2)}>
+        {card.event}
+      </p>
+    </Clip>
+  );
+}
+
+function Tests({ card }: { card: Card<'tests'> }) {
+  return (
+    <Clip card={card}>
+      <p className="wrapped-eyebrow" {...enter('rise', 0.1)}>
+        {card.eyebrow}
+      </p>
+      <div className="wrapped-head">
+        <p className="wrapped-huge" {...count(card.value, 0.2, { dur: 1.6 })}>
+          {card.value.toLocaleString('en-US')}
+        </p>
+        <p className="wrapped-unit" {...enter('rise', 0.5)}>
+          {card.unit}
+        </p>
+      </div>
+      <p className="wrapped-note" {...enter('rise', 1.4)}>
+        {card.body}
+      </p>
+      <CompareBars bars={card.bars} unit={card.barUnit} />
     </Clip>
   );
 }
@@ -215,6 +396,9 @@ function Collaborator({ card }: { card: Card<'collaborator'> }) {
         </p>
         <p className="wrapped-body" {...enter('rise', 1)}>
           {card.body}
+        </p>
+        <p className="wrapped-note" {...enter('rise', 3)}>
+          {card.note}
         </p>
       </div>
       <div className="wrapped-dots" aria-hidden="true">
@@ -389,6 +573,9 @@ function ShipDay({ card }: { card: Card<'ship-day'> }) {
       <p className="wrapped-title" {...enter('rise', 0.3)}>
         {card.title}
       </p>
+      <p className="wrapped-note" {...enter('rise', 3)}>
+        {card.note}
+      </p>
       <div className="wrapped-pinned wrapped-days">
         {card.days.map((day, index) => (
           <div key={day.label} className={`wrapped-bar wrapped-day${day.value === max ? ' wrapped-day--top' : ''}`}>
@@ -433,32 +620,50 @@ function renderCard(card: TimedCard): ReactNode {
   switch (card.id) {
     case 'intro':
       return <Intro key={card.id} card={card} />;
-    case 'version':
-      return <Version key={card.id} card={card} />;
+    case 'act-1':
+    case 'act-2':
+    case 'act-3':
+      return <Act key={card.id} card={card} />;
+    case 'day-zero':
+      return <DayZero key={card.id} card={card} />;
+    case 'pace':
+    case 'channel':
+    case 'docs':
+      return <Stat key={card.id} card={card} />;
     case 'commits':
       return <Commits key={card.id} card={card} />;
-    case 'busiest-day':
-      return <BusiestDay key={card.id} card={card} />;
-    case 'genre':
-      return <Genre key={card.id} card={card} />;
-    case 'adapters':
-      return <Adapters key={card.id} card={card} />;
+    case 'beta-eve':
+      return <BetaEve key={card.id} card={card} />;
+    case 'meetings':
+      return <Meetings key={card.id} card={card} />;
+    case 'overtime':
+      return <Overtime key={card.id} card={card} />;
+    case 'ga-button':
+      return <GaButton key={card.id} card={card} />;
+    case 'ship-day':
+      return <ShipDay key={card.id} card={card} />;
     case 'collaborator':
       return <Collaborator key={card.id} card={card} />;
+    case 'version':
+      return <Version key={card.id} card={card} />;
+    case 'adapters':
+      return <Adapters key={card.id} card={card} />;
+    case 'busiest-day':
+      return <BusiestDay key={card.id} card={card} />;
+    case 'tests':
+      return <Tests key={card.id} card={card} />;
+    case 'moving-day':
+      return <MovingDay key={card.id} card={card} />;
     case 'hacker-news':
       return <HackerNews key={card.id} card={card} />;
     case 'stars':
       return <Stars key={card.id} card={card} />;
     case 'downloads':
       return <Downloads key={card.id} card={card} />;
-    case 'moving-day':
-      return <MovingDay key={card.id} card={card} />;
     case 'friends':
       return <Friends key={card.id} card={card} />;
     case 'documentary':
       return <Documentary key={card.id} card={card} />;
-    case 'ship-day':
-      return <ShipDay key={card.id} card={card} />;
     case 'outro':
       return <Outro key={card.id} card={card} />;
   }
