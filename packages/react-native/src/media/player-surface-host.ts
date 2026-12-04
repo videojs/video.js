@@ -37,6 +37,10 @@ export class PlayerSurfaceHost<Events extends { [K in keyof Events]: EventLike }
   }
 
   // An `EventTarget` can't drop its listeners, so a destroyed host stops delivering to them instead.
+  /**
+   * Calls the listeners added for `event.type`, as React Native's `EventTarget` does. After `destroy()` it calls none
+   * and returns `true`.
+   */
   override dispatchEvent(event: EventLike): boolean {
     return this.#destroyed || super.dispatchEvent(event);
   }

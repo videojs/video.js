@@ -35,9 +35,9 @@ export interface ProtoVideoSkinProps extends ContainerProps {
  * The controls hide after a moment of playback without touches; a tap on the video toggles them.
  *
  * ```tsx
- * <VideoSkin>
+ * <ProtoVideoSkin>
  *   <Video src="…" />
- * </VideoSkin>;
+ * </ProtoVideoSkin>;
  * ```
  */
 export function ProtoVideoSkin({ children, ...props }: ProtoVideoSkinProps): ReactNode {
