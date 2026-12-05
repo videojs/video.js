@@ -142,6 +142,15 @@ describe('resolveInstallationSelection', () => {
     ).toMatchObject({ ok: false, errors: [{ field: 'sourceUrl' }] });
   });
 
+  it('accepts a HyperFrames composition URL, which names no adapter type', () => {
+    expect(
+      resolveInstallationSelection({ media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' })
+    ).toMatchObject({
+      ok: true,
+      selection: { media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' },
+    });
+  });
+
   it('rejects a Dailymotion URL without a Player ID, whether the media is detected or chosen', () => {
     const sourceUrl = 'https://www.dailymotion.com/video/x84sh87';
     const error = {

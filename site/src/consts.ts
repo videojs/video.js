@@ -109,6 +109,9 @@ export const VJS10_DEMO_DASH = INSTALLATION_DEMO_SOURCES.dash;
 export const VJS10_DEMO_VIMEO = INSTALLATION_DEMO_SOURCES.vimeo;
 export const VJS10_DEMO_WISTIA = INSTALLATION_DEMO_SOURCES.wistia;
 export const VJS10_DEMO_YOUTUBE = INSTALLATION_DEMO_SOURCES.youtube;
+// A composition document the site serves itself: `<hyperframes-video src>` fetches it, so it must be same-origin or
+// served with CORS.
+export const VJS10_DEMO_HYPERFRAMES = '/docs/demos/hyperframes-video/intro.html';
 export const VJS10_DEMO_CLOUDFLARE = INSTALLATION_DEMO_SOURCES.cloudflare;
 // player.js is a protocol rather than a host; Gumlet is one service whose embed
 // speaks it.

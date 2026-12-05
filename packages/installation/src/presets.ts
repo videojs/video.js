@@ -52,6 +52,7 @@ export const INSTALLATION_PRESETS = {
       'tiktok',
       'twitch',
       'dailymotion',
+      'hyperframes',
     ],
   },
   'default-audio': {

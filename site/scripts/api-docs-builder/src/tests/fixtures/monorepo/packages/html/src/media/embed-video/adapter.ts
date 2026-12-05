@@ -7,4 +7,27 @@ function MediaAttachMixin(base: any) {
 
 class EmbedCustomMediaElement extends CustomMediaElement('iframe', EmbedHost) {}
 
-export class EmbedVideo extends MediaAttachMixin(EmbedCustomMediaElement) {}
+export class EmbedVideo extends MediaAttachMixin(EmbedCustomMediaElement) {
+  #label = '';
+
+  /** Text announced for the embed. */
+  get label(): string {
+    return this.#label;
+  }
+  set label(value: string) {
+    this.#label = value;
+  }
+
+  get frame(): HTMLIFrameElement | null {
+    return null;
+  }
+
+  /**
+   * Documented, but not public.
+   *
+   * @internal
+   */
+  get debugState(): string {
+    return '';
+  }
+}

@@ -5,6 +5,8 @@ export const INSTALLATION_DEMO_SOURCES = {
   // A player embed URL rather than a video page: it names the player configuration Dailymotion refuses to embed without.
   dailymotion: 'https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87',
   dash: 'https://dash.akamaized.net/akamai/streamroot/050714/Spring_4Ktest.mpd',
+  // A composition document videojs.org serves with CORS, since `<hyperframes-video src>` fetches it.
+  hyperframes: 'https://videojs.org/docs/demos/hyperframes-video/intro.html',
   live: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
   // Mixcloud's own Widget docs use this show as their example key.
   mixcloud: 'https://www.mixcloud.com/spartacus/lambiance/',
