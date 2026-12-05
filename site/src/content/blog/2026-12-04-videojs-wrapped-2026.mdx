@@ -1,0 +1,119 @@
+---
+title: 'Video.js Wrapped 2026'
+description: 'Our year in review, played by Video.js.'
+authors: [darius-cepulis]
+---
+
+import WrappedPlayer from '@/components/blog/wrapped/WrappedPlayer';
+import Figure from '@/components/typography/Figure.astro';
+import { Tab, TabsList, TabsPanel, TabsRoot } from '@/components/Tabs';
+
+It's Wrapped season. Your music app has opinions about your year, your bank app has opinions about your year, and this week, our player gets opinions about its year too.
+
+Press play.
+
+{/* The player renders only in the browser, so the box holds its 16:9 space and shows the intro card's color (with the skin's default 28px corners) until it loads. */}
+
+<Figure>
+  <div class="aspect-video w-full">
+    <WrappedPlayer client:only="react">
+      <div slot="fallback" class="size-full" style={{ borderRadius: '28px', background: '#1e1d1d' }} />
+    </WrappedPlayer>
+  </div>
+</Figure>
+
+(Fun fact: that's not a video. It's a web page, and Video.js is playing it like one. More on that at the end.)
+
+## Who showed up?
+
+jsDelivr served Video.js 10 10.6 billion times this year. (Billion. With a b.) Its npm packages were downloaded another 4.9 million times.
+
+In March, Heff's [Show HN](https://news.ycombinator.com/item?id=47506713) pulled 648 points and 137 comments, and the next day was our biggest day for new GitHub stars all year. In October the repo passed 40,000.
+
+[Mux made v10 its recommended web player](https://www.mux.com/blog/video-js-v10-is-ready-for-your-mux-videos). Torah Live [moved from Plyr to v10](https://github.com/videojs/video.js/discussions/9351) and called it "a really positive migration." That one made our week.
+
+And somewhere in there, [we got a documentary](/blog/videojs-documentary). (Thanks, Cult Repo!)
+
+In November, [the Video.js Skins Design Challenge](https://contra.com/community/topic/videojsskinschallenge) with Contra, sponsored by Mux, drew nearly 600 entries in one week. Heff and Sam picked the winners: James Nduka's [Sous](https://contra.com/community/zwzKsq9X-sous-a-hands-free-videojs-skin-for), Gavin Blackman's [Read Along](https://contra.com/community/CChcOaM0-read-along-audiobook-player-with-word-by-word-tracking), and Denis Turbin's [TRBN VHS](https://contra.com/community/TTDEJaWF-trbn-vhs-a-90s-tv-videojs), with an honorable mention for Anca Gabriela's [LOT 66](https://contra.com/community/0R15QuDp-lot-66-a-custom-videojs-skin). ([Watch the winners stream.](https://youtu.be/gUZyC2XP5TA))
+
+## What did we build?
+
+In January, Video.js 10 was a preview and a promise to GA in mid-2026.
+
+v10 is "a ground-up rebuild, not just of one player, but of five": Video.js, [Plyr](https://plyr.io), [Vidstack](https://www.vidstack.io), [Media Chrome](https://www.media-chrome.org), and Mux Player. [The engineers behind them built it together](https://www.mux.com/blog/five-players-one-future-how-we-re-building-video-js-v10): "not merging codebases, but rebuilding from scratch with everything we've collectively learned."
+
+On March 10 we shipped the beta: [Hello, World (again)](/blog/videojs-v10-beta-hello-world-again). Then came 32 more betas. If you installed one of them, filed a bug against it, or argued with us in Discord about it, thank you.
+
+We kept adding things. Eighteen media adapters' worth of things, from [YouTube](/docs/reference/components/youtube-video) to [Twitch](/docs/reference/components/twitch-video) to [TikTok](/docs/reference/components/tiktok-video) to HyperFrames. [Live](/docs/guides/live-streams), [DRM](/docs/guides/media-sources#drm-protected-sources), and the dreaded [Google Cast](/docs/guides/casting). A player that speaks [54 languages](/docs/guides/internationalization), which made September 16 our busiest day of the year: 48 of its 65 commits retranslated the player one language at a time.
+
+We also wrote about 9,230 tests. In the streaming engine, there's more test code than code. And if you printed our [docs](/docs), changelogs, design notes, and [agent skills](/docs/guides/build-with-ai), you'd have a 900-page book. Please don't print them.
+
+Our release candidate landed on September 9. We'd promised GA in mid-2026, and as the [RC post](/blog/videojs-v10-release-candidate) put it, if you _really squint…_ September is still closer to the middle of the year than the end.
+
+On October 1, [Video.js 10 went GA](/blog/videojs-10). Then we kept going: 10.1 through 10.7.1 shipped by December 1. That's eight releases in eight weeks. Along the way, [one PR](https://github.com/videojs/video.js/pull/9243) with 1,744 commits brought v10 home to [videojs/video.js](https://github.com/videojs/video.js).
+
+## How did we build it?
+
+This year, 36 people merged 1,603 pull requests, about one every five hours: Rahim, Sam, Wes, Christian, Heff, Santi, Javier, Renzo, and a long tail of folks who fixed a thing and moved on. Since October, most PRs merged within a day.
+
+We added a million lines, which is twice what Video.js 1 through 8 added in sixteen years. We deleted half a million of them too, which is about how rewrites go.
+
+We talked about it a lot. Our project channel saw 17,337 messages this year. Our loudest day was March 9, the eve of beta, with 562.
+
+We also met about it: about 8,000 minutes across 129 meetings. Our 55-minute meetings averaged 76 minutes, and the longest ran 124. And one collaborator doesn't have a GitHub avatar. About one in four commits this year had Claude listed as a co-author, and one in three since October. And that doesn't even begin to count the other models our team used. In September I had Fable, one of the Claude models, orchestrate "a lil swarm." It opened 49 PRs.
+
+## About that player
+
+About that player. It's not a video file. It's a [HyperFrames](https://github.com/heygen-com/hyperframes) composition: plain HTML with some timing attributes, played by [`@videojs/hyperframes-video`](/docs/reference/components/hyperframes-video) ([new in 10.6](/changelog/10.6.0#play-hyperframes-compositions)).
+
+Stripped way down, it looks like this:
+
+<TabsRoot client:idle>
+  <TabsList client:idle label="Code example">
+    <Tab client:idle value="player" initial>Video player</Tab>
+    <Tab client:idle value="composition">HyperFrames video</Tab>
+  </TabsList>
+  <TabsPanel client:idle value="player" initial>
+    ```html
+    <script type="module">
+      import '@videojs/html/video/player';
+      import '@videojs/html/video/skin';
+      import '@videojs/html/media/hyperframes-video';
+    </script>
+
+    <video-player>
+      <video-skin>
+        <hyperframes-video src="wrapped.html"></hyperframes-video>
+      </video-skin>
+    </video-player>
+    ```
+  </TabsPanel>
+  <TabsPanel client:idle value="composition">
+    ```html
+    <!-- wrapped.html -->
+    <div id="stage" data-composition-id="wrapped" data-width="1920" data-height="1080">
+      <section class="clip" data-start="0" data-duration="5" data-track-index="1">
+        <h1>Video.js 2026 Wrapped</h1>
+      </section>
+      <section class="clip" data-start="5" data-duration="7" data-track-index="1">
+        <p>We shipped <strong>1,675</strong> commits</p>
+      </section>
+      <audio data-start="0" data-duration="12" data-track-index="9" src="crackle-and-pop.mp3"></audio>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines['wrapped'] = gsap
+        .timeline({ paused: true })
+        .from('h1', { y: 80, opacity: 0, duration: 1 }, 0)
+        .from('p', { scale: 0.8, opacity: 0, duration: 7 }, 5);
+    </script>
+    ```
+  </TabsPanel>
+</TabsRoot>
+
+Each clip shows up at its `data-start` and leaves after its `data-duration`, and the audio is just another clip.
+
+The chapters on the time slider are an [app text track](/docs/guides/timed-metadata#add-chapters). The music is ["Crackle and Pop"](https://freemusicarchive.org/music/Ketsa/vintage-modernity/crackle-and-pop/) by [Ketsa](https://ketsa.uk), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and edited for length. The play button, scrubbing, and fullscreen are all just Video.js. Which felt like the right way to wrap a year of building a player.
+
+Thanks for listening. See you in 2027.
