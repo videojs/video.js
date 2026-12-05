@@ -22,6 +22,7 @@ import {
   INSTALLATION_BLOCK_PLACEMENTS,
   INSTALLATION_STEP_CONDITIONS,
   installationCommand,
+  type InstallationStep,
 } from '../plan';
 import { INSTALLATION_FRAMEWORKS } from '../projects';
 import { rendererAllowsSkin } from '../renderers';
@@ -1118,6 +1119,73 @@ describe('runAgentsInit', () => {
     expect(
       JSON.parse(runAgentsInit('10.0.0', ['agents', 'init', '--help', '--preset', 'audio', '--json']).stdout).kind
     ).toBe('discovery');
+  });
+
+  it('adds HyperFrames notes to the player step for each player owner', () => {
+    const player = (args: string[]) =>
+      JSON.parse(
+        runAgentsInit('10.0.0', ['agents', 'init', '--media', 'hyperframes', ...args, '--json']).stdout
+      ).steps.find((step: { id: string }) => step.id === 'player');
+    const html = player(['--framework', 'html']);
+    const vue = player(['--framework', 'vue']);
+    const cdn = player(['--framework', 'html', '--method', 'cdn']);
+    const shadcn = player(['--framework', 'react', '--method', 'shadcn']);
+    const react = player(['--framework', 'react']);
+
+    expect(html.notes.map(({ text }: { text: string }) => text)).toEqual([
+      expect.stringContaining('write the composition as a `<template>` child'),
+      expect.stringContaining('must be served with CORS headers'),
+      'See the [`<hyperframes-video>` reference](https://videojs.org/docs/framework/html/reference/components/hyperframes-video) for the full API and behavior.',
+    ]);
+    expect(html.notes[0].examples.map(({ language }: { language: string }) => language)).toEqual(['html', 'ts']);
+    expect(html.notes[0].examples[1].code).toContain('media.timeline = (root) =>');
+    expect(vue.notes).toEqual(html.notes);
+    expect(cdn.notes).toEqual(html.notes);
+    expect(react.notes.map(({ text }: { text: string }) => text)).toEqual([
+      expect.stringContaining('Replace `src` with the composition as children'),
+      expect.stringContaining('must be served with CORS headers'),
+      'See the [`HyperFramesVideo` reference](https://videojs.org/docs/framework/react/reference/components/hyperframes-video) for the full API and behavior.',
+    ]);
+    expect(react.notes[0].examples).toEqual([
+      { language: 'tsx', code: expect.stringContaining('<HyperFramesVideo\n  timeline={(root) =>') },
+    ]);
+    expect(shadcn.notes).toEqual(react.notes);
+  });
+
+  it('renders player notes after the player code in Markdown', () => {
+    const markdown = runAgentsInit('10.0.0', [
+      'agents',
+      'init',
+      '--media',
+      'hyperframes',
+      '--framework',
+      'react',
+      '--project',
+      'new',
+    ]).stdout;
+    const player = markdown.slice(markdown.indexOf('## Add your player'), markdown.indexOf('## Run your app'));
+
+    expect(player.indexOf('### Notes')).toBeGreaterThan(player.indexOf('Delete these starter files'));
+    expect(player).toContain('```tsx\n<HyperFramesVideo\n  timeline={(root) =>');
+    expect(player).toContain(
+      '`src` is fetched, so a composition file on another origin must be served with CORS headers'
+    );
+    expect(player).toContain(
+      '[`HyperFramesVideo` reference](https://videojs.org/docs/framework/react/reference/components/hyperframes-video)'
+    );
+  });
+
+  it('leaves notes out of plans for media without them', () => {
+    for (const media of ['youtube', 'html5-video', 'mux-video', 'dailymotion']) {
+      const args = ['agents', 'init', '--media', media, ...(media === 'dailymotion' ? ['--skin', 'none'] : [])];
+      const plan = JSON.parse(runAgentsInit('10.0.0', [...args, '--json']).stdout);
+
+      expect(
+        plan.steps.some((step: InstallationStep) => step.notes !== undefined),
+        media
+      ).toBe(false);
+      expect(runAgentsInit('10.0.0', args).stdout, media).not.toContain('### Notes');
+    }
   });
 
   it('points discovery and plans at agents skills', () => {
