@@ -186,11 +186,6 @@ function Stat({ card }: { card: Card<'pace' | 'channel' | 'meetings'> }) {
       <p className="wrapped-body" {...enter('rise', 2)}>
         {card.body}
       </p>
-      {'note' in card ? (
-        <p className="wrapped-note" {...enter('rise', 3)}>
-          {card.note}
-        </p>
-      ) : null}
     </Clip>
   );
 }
