@@ -1,8 +1,20 @@
 import { HTMLVideoAdapter } from '@videojs/media/dom';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MuxDataExtension } from '..';
 import type { MuxDataSdk } from '../types';
+
+// The integration itself is covered in `monitor.test.ts`; here each SDK stands in with its own `monitor` spy.
+const mocks = vi.hoisted(() => {
+  const monitors = new WeakMap<object, (target: HTMLVideoElement, options: unknown) => unknown>();
+
+  return {
+    monitors,
+    monitorMedia: (sdk: object, target: HTMLVideoElement, options: unknown) => monitors.get(sdk)?.(target, options),
+  };
+});
+
+vi.mock('../monitor', () => ({ monitorMedia: mocks.monitorMedia }));
 
 function createSdk() {
   const emit = vi.fn();
@@ -14,18 +26,21 @@ function createSdk() {
   const destroy = vi.fn();
   let uuid = 0;
 
-  // Like the real SDK, `monitor` installs a live handle on the element.
-  const monitor = vi.fn((target: HTMLVideoElement, _options?: any) => {
-    destroy.mockImplementation(() => {
-      delete target.mux;
-    });
-    target.mux = { deleted: false, emit, updateData, addHLSJS, removeHLSJS, addDashJS, removeDashJS, destroy } as any;
-  });
+  const monitor = vi.fn((_target: HTMLVideoElement, _options?: any) => ({
+    emit,
+    updateData,
+    addHLSJS,
+    removeHLSJS,
+    addDashJS,
+    removeDashJS,
+    destroy,
+  }));
 
   const sdk = {
-    monitor,
     utils: { now: () => 0, generateUUID: () => `uuid-${++uuid}` },
   } as unknown as MuxDataSdk;
+
+  mocks.monitors.set(sdk, monitor);
 
   return { sdk, monitor, emit, updateData, addHLSJS, removeHLSJS, addDashJS, removeDashJS, destroy };
 }
@@ -656,6 +671,72 @@ describe('MuxDataExtension', () => {
     expect(options).not.toHaveProperty('dashjs');
   });
 
+  describe('source URL', () => {
+    /** The source URL the monitor reports on its next state read. */
+    function sourceUrlOf(monitor: ReturnType<typeof createSdk>['monitor']): string {
+      const [, options] = monitor.mock.lastCall!;
+
+      return options.getSourceUrl();
+    }
+
+    /** Shaped like the SPF engine: a JS engine with no Mux Data integration, fed to the element as a `blob:`. */
+    async function attachSpf(props: ConstructorParameters<typeof MuxDataExtension>[0] = {}) {
+      const { sdk, monitor, emit } = createSdk();
+      const data = new MuxDataExtension({ MuxDataSdk: sdk, ...props });
+      const adapter = new FakeEngineAdapter();
+
+      adapter.engine = {};
+      adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+      const video = attach(data, adapter);
+
+      setCurrentSrc(video, 'blob:https://example.com/0f3a');
+      await settle();
+
+      return { monitor, emit, adapter };
+    }
+
+    // An engine without an integration is warned about in development.
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('reports the URL the adapter plays, not the MediaSource URL it feeds the element', async () => {
+      const { monitor } = await attachSpf();
+
+      expect(sourceUrlOf(monitor)).toBe('https://stream.mux.com/abc123.m3u8');
+    });
+
+    it('reports the new source after a source change', async () => {
+      const { monitor, emit, adapter } = await attachSpf();
+
+      adapter.src = 'https://stream.mux.com/def456.m3u8';
+      adapter.dispatchEvent(new Event('loadstart'));
+      await settle();
+
+      expect(emit).toHaveBeenCalledWith('videochange', expect.objectContaining({ video_id: 'def456' }));
+      expect(sourceUrlOf(monitor)).toBe('https://stream.mux.com/def456.m3u8');
+    });
+
+    it('reports a caller-supplied source URL over the media source', async () => {
+      const { monitor } = await attachSpf({ metadata: { video_source_url: 'https://cdn.example.com/abc123.m3u8' } });
+
+      expect(sourceUrlOf(monitor)).toBe('https://cdn.example.com/abc123.m3u8');
+    });
+
+    it('reports no source URL for media without one', async () => {
+      const { monitor, adapter } = await attachSpf();
+
+      adapter.src = '';
+
+      expect(sourceUrlOf(monitor)).toBe('');
+    });
+  });
+
   it('keeps one view session id across video changes', async () => {
     const { sdk, monitor, emit } = createSdk();
     const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });
@@ -728,8 +809,8 @@ describe('MuxDataExtension', () => {
     await settle();
 
     expect(destroy).toHaveBeenCalledTimes(1);
-    expect(first.mux).toBeUndefined();
     expect(monitor).toHaveBeenCalledTimes(2);
+    expect(monitor).toHaveBeenNthCalledWith(1, first, expect.anything());
     expect(monitor).toHaveBeenLastCalledWith(second, expect.anything());
   });
 
@@ -751,8 +832,8 @@ describe('MuxDataExtension', () => {
     await settle();
 
     expect(destroy).toHaveBeenCalledTimes(1);
-    expect(firstVideo.mux).toBeUndefined();
     expect(monitor).toHaveBeenCalledTimes(2);
+    expect(monitor).toHaveBeenNthCalledWith(1, firstVideo, expect.anything());
     expect(monitor).toHaveBeenLastCalledWith(
       secondVideo,
       expect.objectContaining({ data: expect.objectContaining({ video_id: 'def456' }) })
@@ -766,22 +847,16 @@ describe('MuxDataExtension', () => {
   });
 
   it('destroys active monitoring on destroy', async () => {
-    const data = new MuxDataExtension();
+    const { sdk, monitor, destroy } = createSdk();
+    const data = new MuxDataExtension({ MuxDataSdk: sdk });
     const video = document.createElement('video');
-    const destroy = vi.fn();
-
-    Object.defineProperty(video, 'mux', {
-      value: { deleted: false, destroy, updateData: vi.fn() },
-      writable: true,
-      configurable: true,
-    });
 
     data.attach({ media: video, container: null });
     await settle();
     data.destroy();
 
+    expect(monitor).toHaveBeenCalledTimes(1);
     expect(destroy).toHaveBeenCalledTimes(1);
-    expect(video.mux).toBeUndefined();
   });
 
   it('stops syncing after destroy', async () => {

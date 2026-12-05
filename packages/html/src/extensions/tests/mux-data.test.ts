@@ -24,10 +24,11 @@ function createSdk() {
   const emit = vi.fn();
   const updateData = vi.fn();
 
+  // Stands in for the SDK's custom-integration API, recording what each call reports without the player id.
   const sdk = {
-    monitor: vi.fn((target: HTMLVideoElement) => {
-      Object.assign(target, { mux: { deleted: false, emit, updateData, destroy: vi.fn() } });
-    }),
+    init: vi.fn(),
+    emit: vi.fn((_id: unknown, type: string, data?: unknown) => emit(type, data)),
+    updateData: vi.fn((_id: unknown, data: unknown) => updateData(data)),
     utils: { now: () => 0, generateUUID: () => 'uuid' },
   } as unknown as NonNullable<MuxDataExtensionBase['MuxDataSdk']>;
 
@@ -197,10 +198,10 @@ describe('MuxDataExtension', () => {
     await settle();
 
     expect(updateData).not.toHaveBeenCalled();
-    expect(emit).toHaveBeenCalledExactlyOnceWith(
-      'videochange',
-      expect.objectContaining({ video_id: 'def456', video_title: 'Video B' })
-    );
+    // The element's own playback events are reported too; only one video change belongs to this switch.
+    expect(emit.mock.calls.filter(([type]) => type === 'videochange')).toEqual([
+      ['videochange', expect.objectContaining({ video_id: 'def456', video_title: 'Video B' })],
+    ]);
   });
 
   it('releases the extension when the element disconnects', () => {

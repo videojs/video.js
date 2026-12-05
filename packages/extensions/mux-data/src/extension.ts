@@ -7,6 +7,7 @@ import Mux from 'mux-embed';
 
 import { type MuxDataEngineOptions, toMuxDataEngineOptions } from './engine';
 import { getPlayerVersion } from './env';
+import { type MuxDataMonitor, monitorMedia } from './monitor';
 import type { MuxDataOptions, MuxDataSdk } from './types';
 
 export interface MuxDataExtensionProps {
@@ -42,9 +43,6 @@ const MUX_PLUGIN_DATA = {
   player_mux_plugin_version: getPlayerVersion(),
 };
 
-/** The SDK's monitor handle on a video element, narrowed to a live (non-destroyed) one. */
-type LiveMuxMonitor = Extract<NonNullable<HTMLVideoElement['mux']>, { deleted: false }>;
-
 /**
  * The JS engine behind `media`, if it (or the adapter it fronts) drives one. Engines are unrelated types (an hls.js
  * instance, a dash.js player, an SPF composition); which of them Mux Data can hook is decided by
@@ -74,8 +72,9 @@ function srcOf(media: Media): string {
 /**
  * Player extension that monitors the player's media with the Mux Data SDK.
  *
- * The SDK needs the native element, so a media component or adapter is resolved to the `<video>` it fronts; a plain
- * `<video>` is monitored directly. Source and engine changes are read from the media the player attached.
+ * It is a custom integration (see {@link monitorMedia}): playback events and element state come from the native element
+ * a media component or adapter fronts, or from a plain `<video>` directly, and the source URL comes from the media the
+ * player attached. Source and engine changes are read from that media too.
  *
  * Its `PlayerExtension` members are internal: the player drives them, and the element and hook that register it check
  * that it conforms.
@@ -113,6 +112,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   #media: Media | null = null;
   #stopListening: (() => void) | null = null;
   #target: HTMLVideoElement | null = null;
+  #monitor: MuxDataMonitor | null = null;
   // What the live monitor currently reflects, so a sync can react only to what changed.
   #monitoredSrc: string | null = null;
   #monitoredMetadata: MuxDataOptions['data'] | undefined;
@@ -217,7 +217,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     if (this.#envKey === value) return;
 
     this.#envKey = value;
-    this.#target?.mux?.updateData(value ? { env_key: value } : {});
+    this.#monitor?.updateData(value ? { env_key: value } : {});
   }
 
   /**
@@ -261,7 +261,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     if (this.#playerSoftwareVersion === value) return;
 
     this.#playerSoftwareVersion = value;
-    this.#target?.mux?.updateData(value ? { player_software_version: value } : {});
+    this.#monitor?.updateData(value ? { player_software_version: value } : {});
   }
 
   /** Epoch milliseconds the player was initialized. Defaults to when the player was created. */
@@ -276,7 +276,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
 
     const initTime = this.playerInitTime;
 
-    this.#target?.mux?.updateData(initTime ? { player_init_time: initTime } : {});
+    this.#monitor?.updateData(initTime ? { player_init_time: initTime } : {});
   }
 
   /**
@@ -296,10 +296,8 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   #destroyMonitor() {
-    if (this.#target?.mux) {
-      this.#target.mux.destroy();
-      delete this.#target.mux;
-    }
+    this.#monitor?.destroy();
+    this.#monitor = null;
 
     this.#monitoredSrc = null;
     this.#monitoredMetadata = undefined;
@@ -347,12 +345,13 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       this.#target = target;
     }
 
-    if (!this.MuxDataSdk || !target) return;
+    const sdk = this.MuxDataSdk;
+    if (!sdk || !target) return;
 
-    const mux = target.mux;
+    const mux = this.#monitor;
 
-    if (!mux || mux.deleted) {
-      this.#monitor(target, media);
+    if (!mux) {
+      this.#startMonitor(sdk, target, media);
       return;
     }
 
@@ -385,7 +384,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   /** Apply a metadata change to the current video's view. */
-  #syncMetadata(mux: LiveMuxMonitor) {
+  #syncMetadata(mux: MuxDataMonitor) {
     const metadata = this.#metadata;
     if (metadata === this.#monitoredMetadata) return;
 
@@ -394,7 +393,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   /** Keep engine telemetry hooked to the engine actually playing, without restarting the monitor. */
-  #syncEngineHook(mux: LiveMuxMonitor, engine: unknown) {
+  #syncEngineHook(mux: MuxDataMonitor, engine: unknown) {
     if (engine === this.#monitoredEngine) return;
 
     if (this.#engineHook === 'hlsjs') mux.removeHLSJS();
@@ -422,8 +421,8 @@ export class MuxDataExtension implements MuxDataExtensionProps {
 
   /** Keep the live view's player software name current as the configured name, framework, or engine changes. */
   #syncSoftwareName() {
-    const mux = this.#target?.mux;
-    if (!mux || mux.deleted) return;
+    const mux = this.#monitor;
+    if (!mux) return;
 
     const name = this.#softwareName();
     if (name === this.#monitoredSoftwareName) return;
@@ -438,7 +437,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#engineHook = options.hlsjs ? 'hlsjs' : options.dashjs ? 'dashjs' : null;
   }
 
-  #monitor(target: HTMLVideoElement, media: Media) {
+  #startMonitor(sdk: MuxDataSdk, target: HTMLVideoElement, media: Media) {
     const {
       debug,
       beaconCollectionDomain,
@@ -457,11 +456,12 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#monitoredSoftwareName = player_software_name;
     this.#trackEngine(engine, engineOptions);
 
-    this.MuxDataSdk?.monitor(target, {
+    this.#monitor = monitorMedia(sdk, target, {
       debug,
       ...(beaconCollectionDomain ? { beaconCollectionDomain } : {}),
       ...(disableCookies ? { disableCookies } : {}),
       ...engineOptions,
+      getSourceUrl: this.#sourceUrl,
       data: {
         ...MUX_PLUGIN_DATA,
         ...(env_key ? { env_key } : {}),
@@ -475,6 +475,16 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       },
     });
   }
+
+  /**
+   * The source URL to report: a caller-supplied `video_source_url`, as metadata wins for `video_id` too, else the URL
+   * the media plays. An adapter reports its manifest URL there even when it feeds the element a `blob:`.
+   */
+  #sourceUrl = (): string => {
+    const media = this.#media;
+
+    return this.#monitoredMetadata?.video_source_url || (media ? srcOf(media) : '');
+  };
 
   /**
    * The video-scoped beacon data: the session id, the derived `video_id`, and the caller's metadata, which may override
