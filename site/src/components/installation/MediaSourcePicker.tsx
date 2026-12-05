@@ -2,8 +2,11 @@ import { Input } from '@base-ui/react/input';
 import {
   articleFor,
   getInstallationPreset,
+  DAILYMOTION_PLAYER_URL_FORMAT,
   getInstallationRenderer,
+  isDailymotionUrlWithoutPlayer,
   type Renderer,
+  rendererAllowsSkin,
   resolveRenderer,
 } from '@videojs/installation';
 import type { ReactNode } from 'react';
@@ -12,11 +15,15 @@ import { useEffect, useRef, useState } from 'react';
 import Image from '@/assets/icons/image.svg?react';
 import LinkSquare from '@/assets/icons/link-square.svg?react';
 import CloudflareLogo from '@/assets/logos/brands/cloudflare.svg?react';
+import DailymotionLogo from '@/assets/logos/brands/dailymotion.svg?react';
 import Html5Logo from '@/assets/logos/brands/html5.svg?react';
+import MixcloudLogo from '@/assets/logos/brands/mixcloud.svg?react';
+import SoundCloudLogo from '@/assets/logos/brands/soundcloud.svg?react';
 import SpotifyLogo from '@/assets/logos/brands/spotify.svg?react';
 import TiktokLogo from '@/assets/logos/brands/tiktok.svg?react';
 import TwitchLogo from '@/assets/logos/brands/twitch.svg?react';
 import VimeoLogo from '@/assets/logos/brands/vimeo.svg?react';
+import WistiaLogo from '@/assets/logos/brands/wistia.svg?react';
 import YoutubeLogo from '@/assets/logos/brands/youtube.svg?react';
 import MuxLogo from '@/assets/logos/mux-small.svg?react';
 import CardRadioGroup from '@/components/CardRadioGroup';
@@ -35,16 +42,21 @@ const RENDERER_MEDIA = {
   'html5-video': <Html5Logo className="size-6" />,
   'html5-audio': <Html5Logo className="size-6" />,
   hls: <Monogram>HLS</Monogram>,
+  'hls-audio': <Monogram>HLS</Monogram>,
   dash: <Monogram>DASH</Monogram>,
   hyperframes: <Monogram>HF</Monogram>,
   'mux-video': <MuxLogo className="w-7" />,
   'mux-audio': <MuxLogo className="w-7" />,
   vimeo: <VimeoLogo className="size-6" />,
   youtube: <YoutubeLogo className="size-6" />,
+  wistia: <WistiaLogo className="size-6" />,
   cloudflare: <CloudflareLogo className="size-6" />,
   tiktok: <TiktokLogo className="size-6" />,
   twitch: <TwitchLogo className="size-6" />,
+  dailymotion: <DailymotionLogo className="size-6" />,
   spotify: <SpotifyLogo className="size-6" />,
+  soundcloud: <SoundCloudLogo className="size-6" />,
+  mixcloud: <MixcloudLogo className="size-6" />,
   'background-video': <Image className="size-6" />,
   'hls-background-video': <Monogram>HLS</Monogram>,
   'mux-background-video': <MuxLogo className="w-7" />,
@@ -54,16 +66,21 @@ const RENDERER_DESCRIPTIONS = {
   'html5-video': 'MP4, WebM, and other file URLs',
   'html5-audio': 'MP3, AAC, and other file URLs',
   hls: 'Adaptive .m3u8 streams via hls.js',
+  'hls-audio': 'Adaptive .m3u8 audio streams',
   dash: 'Adaptive .mpd streams via dash.js',
   hyperframes: 'HyperFrames composition files',
   'mux-video': 'Mux playback IDs with Mux Data selected by default',
   'mux-audio': 'Mux playback IDs with Mux Data selected by default',
   vimeo: 'Vimeo videos and private links',
   youtube: 'YouTube videos and shorts',
+  wistia: 'Wistia media pages and embeds',
   cloudflare: 'Cloudflare Stream videos',
   tiktok: 'TikTok videos',
   twitch: 'Twitch channels, videos, and clips',
+  dailymotion: 'Dailymotion player embed URLs',
   spotify: 'Spotify tracks, albums, and episodes',
+  soundcloud: 'SoundCloud tracks and sets',
+  mixcloud: 'Mixcloud shows',
   'background-video': 'Muted, looping file URLs',
   'hls-background-video': 'Muted, looping HLS streams',
   'mux-background-video': 'Muted, looping Mux playback IDs',
@@ -74,9 +91,11 @@ const COMMIT_DELAY_MS = 500;
 
 interface Props {
   supportedRenderers?: Renderer[];
+  /** Leave out media that renders without a skin, for installation paths that always install one. */
+  skinRequired?: boolean;
 }
 
-function MediaSourcePicker({ supportedRenderers }: Props) {
+function MediaSourcePicker({ supportedRenderers, skinRequired = false }: Props) {
   const $renderer = useSelection('media');
   const $useCase = useSelection('useCase');
   const $sourceUrl = useSelection('sourceUrl');
@@ -115,9 +134,10 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
   }
 
   const presetRenderers = getInstallationPreset($useCase).renderers;
-  const renderers = supportedRenderers
-    ? presetRenderers.filter((value) => supportedRenderers.includes(value))
-    : presetRenderers;
+  const renderers = presetRenderers.filter(
+    (value) =>
+      (!supportedRenderers || supportedRenderers.includes(value)) && (!skinRequired || rendererAllowsSkin(value))
+  );
   const firstRenderer = renderers[0];
   const rendererSupported = renderers.includes($renderer);
   const sourceRenderer = resolveRenderer($sourceUrl, $useCase);
@@ -136,6 +156,7 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
   const hasUrl = $sourceUrl.trim().length > 0;
   const showSourceMatch = hasUrl && sourceRenderer && sourceRenderer === $renderer;
   const showSourceSuggestion = hasUrl && supportedSourceRenderer && sourceRenderer !== $renderer;
+  const showMissingPlayer = hasUrl && isDailymotionUrlWithoutPlayer($sourceUrl.trim());
   const showNoMatch = hasUrl && !sourceRenderer;
 
   return (
@@ -189,6 +210,11 @@ function MediaSourcePicker({ supportedRenderers }: Props) {
               >
                 Select {sourceLabel}
               </button>
+            </>
+          ) : showMissingPlayer ? (
+            <>
+              Dailymotion only embeds through a player, and this link has no Player ID. Use a player embed URL such as{' '}
+              <code>{DAILYMOTION_PLAYER_URL_FORMAT}</code>.
             </>
           ) : showNoMatch ? (
             "We couldn't detect the source type. Pick one below."

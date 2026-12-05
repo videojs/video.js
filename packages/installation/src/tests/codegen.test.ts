@@ -91,14 +91,27 @@ describe('generateHTMLInstallCode', () => {
     expect(result.pnpm).toBe('pnpm add @videojs/html @videojs/hlsjs-video @videojs/google-cast');
   });
 
+  it('installs no adapter package for HLS audio, which ships with the player package', () => {
+    const result = generateHTMLInstallCode(
+      { ...baseHTML, useCase: 'default-audio', skin: 'audio', media: 'hls-audio' },
+      manifest
+    );
+
+    expect(result.npm).toBe('npm install @videojs/html');
+  });
+
   it('installs the adapter package for every embed renderer', () => {
     const expected = [
       ['cloudflare', '@videojs/cloudflare-video'],
+      ['dailymotion', '@videojs/dailymotion-video'],
       ['hyperframes', '@videojs/hyperframes-video'],
+      ['mixcloud', '@videojs/mixcloud-audio'],
+      ['soundcloud', '@videojs/soundcloud-audio'],
       ['spotify', '@videojs/spotify-audio'],
       ['tiktok', '@videojs/tiktok-video'],
       ['twitch', '@videojs/twitch-video'],
       ['vimeo', '@videojs/vimeo-video'],
+      ['wistia', '@videojs/wistia-video'],
       ['youtube', '@videojs/youtube-video'],
     ] as const satisfies ReadonlyArray<readonly [Renderer, string]>;
 
@@ -318,6 +331,9 @@ describe('generateHTMLUsageCode', () => {
       { media: 'cloudflare', tag: 'cloudflare-video', urlPart: 'videodelivery.net' },
       { media: 'tiktok', tag: 'tiktok-video', urlPart: 'tiktok.com' },
       { media: 'twitch', tag: 'twitch-video', urlPart: 'twitch.tv' },
+      { media: 'wistia', tag: 'wistia-video', urlPart: 'wistia.com/medias/' },
+      // The demo source is a player embed URL, which names the Player ID Dailymotion requires.
+      { media: 'dailymotion', tag: 'dailymotion-video', urlPart: 'geo.dailymotion.com/player/x8lr5.html' },
     ] as const;
 
     for (const { media, tag, urlPart } of cases) {
@@ -352,6 +368,53 @@ describe('generateHTMLUsageCode', () => {
     expect(result.html).not.toContain('playsinline');
     expect(result.html).toContain('open.spotify.com');
     expect(result.imports).toContain("import '@videojs/html/media/spotify-audio'");
+  });
+
+  it('uses the widget and HLS audio tags and media imports for the audio use case', () => {
+    const cases = [
+      { media: 'soundcloud', tag: 'soundcloud-audio', urlPart: 'soundcloud.com' },
+      { media: 'mixcloud', tag: 'mixcloud-audio', urlPart: 'mixcloud.com' },
+      { media: 'hls-audio', tag: 'hls-audio', urlPart: '.m3u8' },
+    ] as const;
+
+    for (const { media, tag, urlPart } of cases) {
+      const result = generateHTMLUsageCode({ ...baseHTML, useCase: 'default-audio', skin: 'audio', media });
+
+      expect(result.html).toContain(`<${tag} src=`);
+      expect(result.html).not.toContain('playsinline');
+      expect(result.html).toContain(urlPart);
+      expect(result.imports).toContain(`import '@videojs/html/media/${tag}'`);
+    }
+  });
+
+  it('adds controls to the SoundCloud and Mixcloud widgets, which only show with them', () => {
+    for (const media of ['soundcloud', 'mixcloud'] as const) {
+      const tag = getRendererTag(media);
+
+      for (const installMethod of ['npm', 'cdn'] as const) {
+        const result = generateHTMLUsageCode({
+          ...baseHTML,
+          useCase: 'default-audio',
+          skin: 'audio',
+          media,
+          installMethod,
+        });
+
+        expect(result.html, `${media}/${installMethod}`).toMatch(new RegExp(`<${tag} src="[^"]*" controls>`));
+      }
+
+      expect(generateSourceHTMLUsageCode({ useCase: 'default-audio', media, sourceUrl: '' }).media).toMatch(
+        new RegExp(`<${tag} src="[^"]*" controls>`)
+      );
+    }
+
+    for (const media of ['html5-audio', 'hls-audio', 'mux-audio', 'spotify'] as const) {
+      const result = generateHTMLUsageCode({ ...baseHTML, useCase: 'default-audio', skin: 'audio', media });
+
+      expect(result.html, media).not.toContain(' controls');
+    }
+
+    expect(generateHTMLUsageCode({ ...baseHTML, media: 'youtube' }).html).not.toContain(' controls');
   });
 
   it('uses the mux-audio tag without playsinline for the audio use case', () => {
@@ -722,6 +785,8 @@ describe('generateReactCreateCode', () => {
       { media: 'cloudflare', component: 'CloudflareVideo', subpath: 'cloudflare-video' },
       { media: 'tiktok', component: 'TikTokVideo', subpath: 'tiktok-video' },
       { media: 'twitch', component: 'TwitchVideo', subpath: 'twitch-video' },
+      { media: 'wistia', component: 'WistiaVideo', subpath: 'wistia-video' },
+      { media: 'dailymotion', component: 'DailymotionVideo', subpath: 'dailymotion-video' },
     ] as const;
 
     for (const { media, component, subpath } of cases) {
@@ -751,6 +816,42 @@ describe('generateReactCreateCode', () => {
 
     expect(code).toContain("import { SpotifyAudio } from '@videojs/react/media/spotify-audio'");
     expect(code).toContain('<SpotifyAudio src={"');
+  });
+
+  it('uses separate media imports for the widget and HLS audio components in the audio use case', () => {
+    const cases = [
+      { media: 'soundcloud', component: 'SoundCloudAudio', subpath: 'soundcloud-audio' },
+      { media: 'mixcloud', component: 'MixcloudAudio', subpath: 'mixcloud-audio' },
+      { media: 'hls-audio', component: 'HlsAudio', subpath: 'hls-audio' },
+    ] as const;
+
+    for (const { media, component, subpath } of cases) {
+      const code = generateReactCreateCode({ ...baseReact, useCase: 'default-audio', skin: 'audio', media })[
+        'app/page.tsx'
+      ];
+
+      expect(code).toContain(`import { ${component} } from '@videojs/react/media/${subpath}'`);
+      expect(code).toContain(`<${component} src={"`);
+      expect(code).not.toContain('playsInline');
+    }
+  });
+
+  it('adds controls to the SoundCloud and Mixcloud widgets, which only show with them', () => {
+    for (const media of ['soundcloud', 'mixcloud'] as const) {
+      const code = generateReactCreateCode({ ...baseReact, useCase: 'default-audio', skin: 'audio', media })[
+        'app/page.tsx'
+      ];
+
+      expect(code, media).toMatch(new RegExp(`<${getRendererComponent(media)} src=\\{"[^"]*"\\} controls />`));
+    }
+
+    for (const media of ['html5-audio', 'hls-audio', 'spotify'] as const) {
+      const code = generateReactCreateCode({ ...baseReact, useCase: 'default-audio', skin: 'audio', media })[
+        'app/page.tsx'
+      ];
+
+      expect(code, media).not.toContain(' controls');
+    }
   });
 
   it('uses audio features and components', () => {

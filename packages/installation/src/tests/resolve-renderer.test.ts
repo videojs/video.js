@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   articleFor,
+  isDailymotionUrlWithoutPlayer,
   isRendererValidForUseCase,
   type Renderer,
   resolveRenderer,
@@ -20,6 +21,12 @@ describe('resolveRenderer', () => {
     ],
     ['https://www.tiktok.com/@_luwes/video/7527476667770522893', 'default-video', 'tiktok'],
     ['https://www.twitch.tv/videos/106400740', 'default-video', 'twitch'],
+    ['https://wesleyluyten.wistia.com/medias/oifkgmxnkb', 'default-video', 'wistia'],
+    ['https://fast.wistia.net/embed/iframe/e4a27b971d', 'default-video', 'wistia'],
+    ['https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87', 'default-video', 'dailymotion'],
+    ['https://soundcloud.com/forss/flickermood', 'default-audio', 'soundcloud'],
+    ['https://www.mixcloud.com/spartacus/lambiance/', 'default-audio', 'mixcloud'],
+    ['https://example.com/audio.m3u8', 'default-audio', 'hls-audio'],
     ['https://open.spotify.com/track/1301WleyT98MSxVHPZCA6M', 'default-audio', 'spotify'],
     ['https://stream.mux.com/abc123.m3u8', 'default-video', 'mux-video'],
     ['https://example.com/video.m3u8', 'default-video', 'hls'],
@@ -50,6 +57,9 @@ describe('resolveRenderer', () => {
     // The live presets take streaming sources only.
     ['https://example.com/video.mp4', 'live-video'],
     ['https://example.com/video.m3u8', 'live-audio'],
+    ['https://wesleyluyten.wistia.com/medias/oifkgmxnkb', 'default-audio'],
+    ['https://soundcloud.com/forss/flickermood', 'default-video'],
+    ['https://www.mixcloud.com/spartacus/lambiance/', 'default-video'],
   ])('returns null for %s when %s offers none of its renderers', (url, useCase) => {
     expect(resolveRenderer(url, useCase)).toBeNull();
   });
@@ -66,6 +76,7 @@ describe('resolveRendererCandidates', () => {
       'mux-audio',
       'mux-background-video',
       'hls',
+      'hls-audio',
       'hls-background-video',
     ]);
     expect(
@@ -84,11 +95,23 @@ describe('resolveRendererCandidates', () => {
     ]);
   });
 
-  it('returns no candidates for Wistia, Dailymotion, SoundCloud, and Mixcloud, which have no renderer yet', () => {
-    expect(resolveRendererCandidates('https://fast.wistia.net/embed/iframe/e4a27b971d')).toEqual([]);
+  it('returns no candidates for a Dailymotion URL that names no Player ID', () => {
     expect(resolveRendererCandidates('https://dai.ly/x84sh87')).toEqual([]);
-    expect(resolveRendererCandidates('https://soundcloud.com/forss/flickermood')).toEqual([]);
-    expect(resolveRendererCandidates('https://www.mixcloud.com/spartacus/lambiance/')).toEqual([]);
+    expect(resolveRendererCandidates('https://www.dailymotion.com/video/x84sh87')).toEqual([]);
+    expect(resolveRendererCandidates('https://geo.dailymotion.com/player.html?video=x84sh87')).toEqual([]);
+  });
+
+  it('returns no candidates for player.js, which has no renderer yet', () => {
+    expect(resolveRendererCandidates('https://play.gumlet.io/embed/64bfb0913ed6e5096d66dc1e?playerjs')).toEqual([]);
+  });
+});
+
+describe('isDailymotionUrlWithoutPlayer', () => {
+  it('flags Dailymotion links that name no Player ID', () => {
+    expect(isDailymotionUrlWithoutPlayer('https://dai.ly/x84sh87')).toBe(true);
+    expect(isDailymotionUrlWithoutPlayer('https://www.dailymotion.com/video/x84sh87')).toBe(true);
+    expect(isDailymotionUrlWithoutPlayer('https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87')).toBe(false);
+    expect(isDailymotionUrlWithoutPlayer('https://www.youtube.com/watch?v=aqz-KE-bpKQ')).toBe(false);
   });
 });
 
@@ -138,7 +161,15 @@ describe('isRendererValidForUseCase', () => {
   });
 
   it('the embed video renderers are valid for default-video but not default-audio', () => {
-    for (const renderer of ['youtube', 'cloudflare', 'tiktok', 'twitch', 'hyperframes'] as const) {
+    for (const renderer of [
+      'youtube',
+      'wistia',
+      'cloudflare',
+      'tiktok',
+      'twitch',
+      'dailymotion',
+      'hyperframes',
+    ] as const) {
       expect(isRendererValidForUseCase(renderer, 'default-video')).toBe(true);
       expect(isRendererValidForUseCase(renderer, 'default-audio')).toBe(false);
     }
@@ -147,6 +178,14 @@ describe('isRendererValidForUseCase', () => {
   it('spotify is valid for default-audio but not default-video', () => {
     expect(isRendererValidForUseCase('spotify', 'default-audio')).toBe(true);
     expect(isRendererValidForUseCase('spotify', 'default-video')).toBe(false);
+  });
+
+  it('the widget and HLS audio renderers are valid for default-audio but not default-video or live-audio', () => {
+    for (const renderer of ['hls-audio', 'soundcloud', 'mixcloud'] as const) {
+      expect(isRendererValidForUseCase(renderer, 'default-audio')).toBe(true);
+      expect(isRendererValidForUseCase(renderer, 'default-video')).toBe(false);
+      expect(isRendererValidForUseCase(renderer, 'live-audio')).toBe(false);
+    }
   });
 
   it('mux-audio is valid for default-audio but not default-video', () => {
