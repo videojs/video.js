@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays `stream.mux.com` sources with `MuxVideo`.
  *
- * @internal
+ * @experimental
  */
 export const muxVideo: LazyMediaDefinition = {
   match: matchAdapterType('mux'),
