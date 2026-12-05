@@ -386,6 +386,20 @@ HTML next step
     expect(rendered?.body).toContain('<google-cast></google-cast>');
   });
 
+  it('renders the selected media notes through the web Markdown path', () => {
+    const rendered = renderInstallationMarkdownSelection(
+      markdown,
+      '/docs/guides/installation/shadcn',
+      new URLSearchParams({ framework: 'html', media: 'hyperframes' }),
+      '10.0.0-test'
+    );
+
+    expect(rendered).toMatchObject({ status: 200, privateResponse: false });
+    expect(rendered?.body).toContain('### Notes');
+    expect(rendered?.body).toContain('media.timeline = (root) =>');
+    expect(rendered?.body).toContain('https://videojs.org/docs/framework/html/reference/components/hyperframes-video');
+  });
+
   it('can preserve both source branches in the static edge template', () => {
     const rendered = renderInstallationMarkdownSelection(
       markdown,

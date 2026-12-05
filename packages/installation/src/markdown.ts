@@ -220,6 +220,15 @@ function renderStep(step: InstallationStep): string {
   const removeFiles = step.removeFiles
     ? `Delete these starter files if present: ${step.removeFiles.map((filename) => `\`${filename}\``).join(', ')}.`
     : null;
+  const notes = step.notes
+    ? [
+        '### Notes',
+        ...step.notes.flatMap(({ text, examples = [] }) => [
+          text,
+          ...examples.map((example) => fenced(example.language, example.code)),
+        ]),
+      ]
+    : [];
 
   return [
     `## ${step.title}`,
@@ -228,6 +237,7 @@ function renderStep(step: InstallationStep): string {
     step.description ?? null,
     ...step.blocks.map(renderBlock),
     removeFiles,
+    ...notes,
   ]
     .filter((paragraph) => paragraph !== null)
     .join('\n\n');

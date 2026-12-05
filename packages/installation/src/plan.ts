@@ -39,7 +39,7 @@ import {
   installationVueConfigFilename,
   type InstallationProjectFiles,
 } from './projects';
-import { getAdapterPackage } from './renderers';
+import { getAdapterPackage, getInstallationRenderer, getRendererNotes, type InstallationNote } from './renderers';
 import {
   INSTALLATION_METHODS,
   selectionToInput,
@@ -92,6 +92,8 @@ export const INSTALLATION_PLAN_FIELDS = {
     'Directory, relative to where agents init ran, to run the step commands and resolve its filenames from. A new app scaffolded into a subdirectory changes it for every later step.',
   'steps[].condition': 'Run the step only when its condition holds.',
   'steps[].removeFiles': "Starter files to delete, when present, after applying the step's blocks.",
+  'steps[].notes':
+    "Guidance on the selected media that the blocks cannot carry, in Markdown. A note's `examples` illustrate alternatives to adapt; they are not edits to apply.",
   'steps[].blocks[].operation': 'What to do with the block.',
   'steps[].blocks[].anchor': 'The exact existing text a `replace` operation targets.',
   'steps[].blocks[].placement': 'Where a merged HTML block belongs in its page.',
@@ -120,6 +122,7 @@ export interface InstallationStep {
   workingDirectory: string;
   removeFiles?: readonly string[];
   blocks: readonly InstallationCodeBlock[];
+  notes?: readonly InstallationNote[];
 }
 
 /** A step before `createInstallationPlan` assigns its working directory. */
@@ -437,6 +440,21 @@ function playerFileDescription(selection: InstallationSelection): string {
     : `Merge the example into the existing ${INSTALLATION_TEMPLATE_LABELS[selection.template]} route or component that should render the player, and preserve unrelated content.`;
 }
 
+/** The selected media's notes for the player owner, followed by a link to the page that covers the media in full. */
+function playerNotes(selection: InstallationSelection): InstallationNote[] {
+  const notes = getRendererNotes(selection.media);
+  if (!notes) return [];
+
+  const { htmlTag, reactComponent } = getInstallationRenderer(selection.media);
+  const name = selection.owner === 'react' ? reactComponent : `<${htmlTag}>`;
+  const url = `https://videojs.org/docs/framework/${selection.owner}/${notes.reference}`;
+
+  return [
+    ...notes[selection.owner],
+    { text: `See the [\`${name}\` reference](${url}) for the full API and behavior.` },
+  ];
+}
+
 /** Drop the steps that do not apply to a selection while keeping the plan order. */
 function presentSteps(...steps: readonly (InstallationStepContent | null)[]): InstallationStepContent[] {
   return steps.filter((step) => step !== null);
@@ -450,8 +468,11 @@ function playerStep(
   const step: InstallationStepContent = { id: 'player', title: 'Add your player', description, blocks };
   const removeFiles =
     selection.project === 'new' ? installationStarterFiles(selection.framework, selection.template) : [];
+  const notes = playerNotes(selection);
 
   if (removeFiles.length > 0) step.removeFiles = removeFiles;
+
+  if (notes.length > 0) step.notes = notes;
 
   return step;
 }
