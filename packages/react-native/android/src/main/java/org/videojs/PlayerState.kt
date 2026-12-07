@@ -1,4 +1,4 @@
-package com.reactnative
+package org.videojs
 
 /**
  * One player's state as an `HTMLMediaElement` would report it, property for
@@ -21,4 +21,13 @@ internal data class PlayerState(
   val readyState: Int = 0,
   val playbackRate: Double = 1.0,
   val contentData: PlayerContentData = PlayerContentData(),
+  /**
+   * In track order; a media element's `audioTracks`. Corresponds the JS side's AudioTrackList
+   */
+  val audioTracks: List<PlayerAudioTrack> = emptyList(),
+  /**
+   * In track order; a media element's `videoRenditions`. Corresponds to the list of tracks in
+   * the VideoRenditionList on the JS side
+   */
+  val videoRenditions: List<PlayerVideoRendition> = emptyList(),
 )

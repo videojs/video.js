@@ -16,7 +16,7 @@ import { useMediaInstance } from '../../utils/use-media-instance';
 import { type MediaRefProps, useMediaRef } from '../../utils/use-media-ref';
 import { useSyncProps } from '../../utils/use-sync-props';
 
-/** @internal */
+/** @experimental */
 export interface HyperFramesVideoProps
   extends
     Partial<Omit<HyperFramesAdapterProps, 'source'>>,
@@ -54,7 +54,7 @@ const IFRAME_STYLE: CSSProperties = { pointerEvents: 'none' };
  * Plays a HyperFrames composition written as JSX children, or a composition document from `html` or `src`. The children
  * render through a portal into the composition frame, where the HyperFrames runtime plays them.
  *
- * @internal
+ * @experimental
  */
 export const HyperFramesVideo = forwardRef<HTMLIFrameElement, HyperFramesVideoProps>(function HyperFramesVideo(
   {
@@ -107,7 +107,7 @@ export const HyperFramesVideo = forwardRef<HTMLIFrameElement, HyperFramesVideoPr
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace HyperFramesVideo {
   export type Props = HyperFramesVideoProps;
 }

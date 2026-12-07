@@ -3,7 +3,6 @@ import { PauseIcon, PlayIcon, RestartIcon } from '@videojs/icons/react-native';
 
 import { selectPlayback } from '../store/selectors';
 import { createMediaButton, type MediaButtonProps } from './create-media-button';
-import { ICON_COLOR, ICON_SIZE } from './utils/button';
 
 export interface PlayButtonProps extends MediaButtonProps<PlayButtonState>, CorePlayButtonProps {}
 
@@ -22,10 +21,10 @@ export const PlayButton = createMediaButton<PlayButtonCore, PlayButtonProps>({
   core: PlayButtonCore,
   selector: selectPlayback,
   action: (core, playback) => core.toggle(playback),
-  renderContent: (state) => {
+  renderContent: (state, _props, { text, iconSize }) => {
     const Icon = state.ended ? RestartIcon : state.paused ? PlayIcon : PauseIcon;
 
-    return <Icon color={ICON_COLOR} width={ICON_SIZE} height={ICON_SIZE} />;
+    return <Icon color={text.color} width={iconSize} height={iconSize} />;
   },
 });
 
