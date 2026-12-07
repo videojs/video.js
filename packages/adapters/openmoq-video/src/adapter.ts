@@ -80,7 +80,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.#video;
   }
 
-  /** Bind the `<video>` and the `<canvas>` the host renders beside it; playa draws into whichever the catalog needs. */
+  /** Bind the `<video>`; each load also takes the `<canvas>` beside it, which playa needs only for LOC video. */
   attach(target: HTMLVideoElement | null): void {
     if (!target) {
       this.detach();
@@ -92,7 +92,6 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.#video) this.detach();
 
     this.#video = target;
-    this.#canvas = target.parentNode?.querySelector('canvas') ?? null;
     this.#reload();
   }
 
@@ -277,15 +276,14 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     this.#abortPlay();
     this.#loading = this.#rebuild(generation).catch((cause) => {
-      if (generation !== this.#generation) return;
-
-      this.#release();
+      // A load the adapter has already failed and released may still reject.
+      if (generation !== this.#generation || (this.#error && !this.#player)) return;
 
       if (__DEV__) console.warn('[openmoq-video] Failed to load the source.', cause);
 
       const message = cause instanceof Error ? cause.message : String(cause);
 
-      this.#fail(new MediaError(message, MediaError.MEDIA_ERR_NETWORK, true));
+      this.#failLoad(new MediaError(message, MediaError.MEDIA_ERR_NETWORK, true));
     });
   }
 
@@ -303,15 +301,24 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     const source = this.#source;
     const video = this.#video;
-    const canvas = this.#canvas;
-    if (generation !== this.#generation || !source?.url || !source.namespace || !video || !canvas) return;
+    if (generation !== this.#generation || !source?.url || !source.namespace || !video) return;
 
-    const player = new Player(null, { ...source, video, canvas, volume: this.#volume, muted: this.#muted });
+    const canvas = video.parentNode?.querySelector('canvas') ?? null;
+    // Playa may still build a LOC renderer after `destroy()` (it first awaits closing its AudioContext), so it never
+    // gets a null canvas. A LOC video without a real one fails at `ready`.
+    const player = new Player(null, {
+      ...source,
+      video,
+      canvas: canvas ?? document.createElement('canvas'),
+      volume: this.#volume,
+      muted: this.#muted,
+    });
 
+    this.#canvas = canvas;
     this.#player = player;
     this.#unsubscribes = [
       player.on('ready', () => this.#onReady(player, video, canvas)),
-      player.on('qualitychange', ({ level }) => sizeCanvas(canvas, level)),
+      player.on('qualitychange', ({ level }) => this.#onQualityChange(player, canvas, level)),
       player.on('play', () => this.#onPlay()),
       player.on('pause', () => this.#onPause()),
       player.on('playing', () => this.#onPlaying()),
@@ -380,14 +387,38 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('error'));
   }
 
-  #onReady(player: Player, video: HTMLVideoElement, canvas: HTMLCanvasElement): void {
+  #failLoad(error: MediaError): void {
+    this.#release();
+    this.#fail(error);
+  }
+
+  // Playa draws LOC video only on a canvas. Audio-only LOC has no video level and needs none.
+  #failIfCanvasMissing(player: Player, canvas: HTMLCanvasElement | null): boolean {
+    if (canvas || player.activeMediaType !== 'canvas' || player.levels.length === 0) return false;
+
+    const reason = 'LOC video needs a <canvas> beside the <video>; none was found under its parent.';
+
+    if (__DEV__) console.warn(`[openmoq-video] ${reason}`);
+
+    const error = new MediaError(undefined, MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, true, reason);
+
+    error.data = { reason: 'canvas-required', activeMediaType: player.activeMediaType };
+    this.#failLoad(error);
+    return true;
+  }
+
+  #onReady(player: Player, video: HTMLVideoElement, canvas: HTMLCanvasElement | null): void {
+    if (this.#failIfCanvasMissing(player, canvas)) return;
+
     const onCanvas = player.activeMediaType === 'canvas';
     const level = player.levels[player.currentLevel] ?? player.levels[0];
 
-    video.hidden = onCanvas;
-    canvas.hidden = !onCanvas;
+    if (canvas) {
+      video.hidden = onCanvas;
+      canvas.hidden = !onCanvas;
 
-    if (level) sizeCanvas(canvas, level);
+      if (level) sizeCanvas(canvas, level);
+    }
 
     if (this.#readyState >= MediaReadyState.HAVE_METADATA) return;
 
@@ -401,6 +432,12 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('durationchange'));
     this.dispatchEvent(new Event('streamtypechange'));
     this.#dispatchTargetLiveWindowChange(targetLiveWindow);
+  }
+
+  #onQualityChange(player: Player, canvas: HTMLCanvasElement | null, level: Level): void {
+    if (this.#failIfCanvasMissing(player, canvas)) return;
+
+    if (canvas) sizeCanvas(canvas, level);
   }
 
   // Playa reaches `ended` without the `timeupdate` and `pause` (when playing) a media element fires before `ended`.

@@ -35,13 +35,16 @@ afterEach(() => {
 });
 
 /** Mirrors the host template: the canvas playa may draw into sits beside the video. */
-function setup() {
+function setup({ canvas = true } = {}) {
   const container = document.createElement('div');
   const video = document.createElement('video');
   const media = new OpenMoqAdapter();
 
   adapters.push(media);
-  container.append(video, document.createElement('canvas'));
+  container.append(video);
+
+  if (canvas) container.append(document.createElement('canvas'));
+
   media.attach(video);
 
   return media;
@@ -218,20 +221,55 @@ class RejectingAudioContext extends FakeAudioContext {
 
 describe('OpenMoqAdapter', () => {
   describe('attach', () => {
-    it('builds no Player for a video without a sibling canvas', async () => {
-      const container = document.createElement('div');
-      const video = document.createElement('video');
-      const media = new OpenMoqAdapter();
-      const loadstart = vi.fn();
+    it('plays CMAF on a video without a sibling canvas', async () => {
+      const emit = stubPlaya();
+      const media = setup({ canvas: false });
+      const events = recordEvents(media, ['loadstart', 'loadedmetadata', 'playing', 'error']);
 
-      container.append(video);
-      media.addEventListener('loadstart', loadstart);
-      media.attach(video);
+      await startPlaying(media, emit, 'video');
+
+      expect(media.engine).toBeInstanceOf(Player);
+      // Playa takes a canvas it can never draw a visible frame on, instead of crashing on null in a teardown race.
+      expect(Reflect.get(media.engine!, 'canvas')).toMatchObject({ isConnected: false });
+      expect(events).toEqual(['loadstart', 'loadedmetadata', 'playing']);
+      expect(media.paused).toBe(false);
+      expect(media.target!.hidden).toBe(false);
+    });
+
+    it('plays audio-only LOC on a video without a sibling canvas', async () => {
+      const emit = stubPlaya();
+      const media = setup({ canvas: false });
+
+      vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('canvas');
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([]);
+      await loadMetadata(media, emit);
+
+      expect(media.error).toBeNull();
+      expect(media.engine).toBeInstanceOf(Player);
+      expect(media.readyState).toBe(MediaReadyState.HAVE_METADATA);
+      expect(media.target!.hidden).toBe(false);
+    });
+
+    it('takes a canvas added after attach on the next load', async () => {
+      const emit = stubPlaya();
+      const media = setup({ canvas: false });
+      const video = media.target!;
+      const canvas = document.createElement('canvas');
+
+      vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('canvas');
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([level(0, 'video-720p')]);
+      vi.spyOn(Player.prototype, 'currentLevel', 'get').mockReturnValue(0);
       media.source = SOURCE;
-      await flush();
+      await nextEvent(media, 'loadstart');
+      video.parentNode!.append(canvas);
+      media.load();
+      await nextEvent(media, 'loadstart');
+      emit('statechange', { state: 'loading' });
+      emit('ready', { levels: [], audioTracks: [] });
 
-      expect(media.engine).toBeNull();
-      expect(loadstart).not.toHaveBeenCalled();
+      expect(media.error).toBeNull();
+      expect(video.hidden).toBe(true);
+      expect(canvas).toMatchObject({ hidden: false, width: 1280, height: 720 });
     });
   });
 
@@ -466,6 +504,65 @@ describe('OpenMoqAdapter', () => {
       expect(emptied).toHaveBeenCalledOnce();
       expect(media.currentSrc).toBe('');
       expect(media.error).toBeNull();
+    });
+
+    it('fails LOC video without a canvas once, as an unsupported source, and releases the Player', async () => {
+      const emit = stubPlaya();
+      const loads = deferLoads();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const media = setup({ canvas: false });
+      const events = recordEvents(media, ['error', 'loadedmetadata']);
+
+      vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('canvas');
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([level(0, 'video-720p')]);
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const player = media.engine;
+
+      emit('statechange', { state: 'loading' });
+      // Playa announces the levels right after `ready`, in the same call.
+      emit('ready', { levels: [], audioTracks: [] });
+      emit('levelsloaded', { levels: [level(0, 'video-720p')] });
+      loads[0]!.reject(new Error('Player destroyed'));
+      await flush();
+
+      expect(events).toEqual(['error']);
+      expect([media.videoRenditions.length, media.audioTracks.length]).toEqual([0, 0]);
+      expect(media.error).toMatchObject({
+        code: MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED,
+        fatal: true,
+        message: MediaError.defaultMessages[MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED],
+        context: expect.stringContaining('<canvas>'),
+        data: { reason: 'canvas-required' },
+      });
+      expect(warn).toHaveBeenCalledOnce();
+      expect(media.engine).toBeNull();
+      expect(player?.state).toBe('idle');
+      expect(media.currentSrc).toBe(SOURCE.url);
+      expect(media.target!.hidden).toBe(false);
+      await expect(media.play()).resolves.toBeUndefined();
+    });
+
+    it('fails a switch to LOC video without a canvas the same way', async () => {
+      const emit = stubPlaya();
+      const media = setup({ canvas: false });
+      const onError = vi.fn();
+      const activeMediaType = vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('video');
+
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([level(0, 'video-720p')]);
+      media.addEventListener('error', onError);
+      await loadMetadata(media, emit);
+
+      expect(media.error).toBeNull();
+
+      activeMediaType.mockReturnValue('canvas');
+      emit('qualitychange', { level: level(0, 'video-720p'), auto: false });
+
+      expect(onError).toHaveBeenCalledOnce();
+      expect(media.error).toMatchObject({ code: MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, fatal: true });
+      expect(media.engine).toBeNull();
     });
 
     it('keeps the fatal error playa reported for the failed load', async () => {

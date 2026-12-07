@@ -41,6 +41,8 @@ export function OpenMoqMediaTracksMixin<Base extends Constructor<MediaTracksHost
       this.addEventListener('loadedmetadata', this.#onLoadedMetadata);
       this.addEventListener('loadeddata', this.#seedActiveRendition);
       this.addEventListener('emptied', this.#reset);
+      // Every error the adapter reports is fatal; a Player released by a failed load can still announce its levels.
+      this.addEventListener('error', this.#reset);
       this.videoRenditions.addEventListener('change', this.#switchRendition);
       this.audioTracks.addEventListener('change', this.#switchAudioTrack);
     }
@@ -56,6 +58,7 @@ export function OpenMoqMediaTracksMixin<Base extends Constructor<MediaTracksHost
       this.removeEventListener('loadedmetadata', this.#onLoadedMetadata);
       this.removeEventListener('loadeddata', this.#seedActiveRendition);
       this.removeEventListener('emptied', this.#reset);
+      this.removeEventListener('error', this.#reset);
       this.videoRenditions.removeEventListener('change', this.#switchRendition);
       this.audioTracks.removeEventListener('change', this.#switchAudioTrack);
 
