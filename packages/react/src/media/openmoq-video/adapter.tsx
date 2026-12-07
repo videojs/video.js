@@ -1,8 +1,7 @@
 'use client';
 
-import { OpenMoqAdapter, type OpenMoqAdapterProps, type OpenMoqSource } from '@videojs/openmoq-video';
-import { isUndefined } from '@videojs/utils/predicate';
-import { type CSSProperties, forwardRef, type ReactNode, useMemo, type VideoHTMLAttributes } from 'react';
+import { OpenMoqAdapter, type OpenMoqAdapterProps } from '@videojs/openmoq-video';
+import { type CSSProperties, forwardRef, type ReactNode, type VideoHTMLAttributes } from 'react';
 
 import { useAttachMedia } from '../../utils/use-attach-media';
 import { useComposedRefs } from '../../utils/use-composed-refs';
@@ -50,7 +49,6 @@ export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(func
     children,
     fallback = videoFallback,
     mediaRef,
-    source,
     // Not a prop, dropped for an untyped caller: alone it names no namespace, and beside a `source` the adapter would
     // reload on each of them, on every commit.
     src: _src,
@@ -59,13 +57,8 @@ export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(func
   ref
 ) {
   const media = useMediaInstance(OpenMoqAdapter);
-  const equalSource = useEqualSource(source);
   const { ref: eventsRef, props: videoProps } = useMediaEvents(
-    useSyncProps<OpenMoqAdapterProps, Record<string, unknown>>(
-      media,
-      { ...rawProps, ...(!isUndefined(equalSource) && { source: equalSource }) },
-      OpenMoqAdapter.defaultProps
-    ),
+    useSyncProps<OpenMoqAdapterProps, Record<string, unknown>>(media, rawProps, OpenMoqAdapter.defaultProps),
     media
   );
   const attachRef = useAttachMedia(media);
@@ -87,28 +80,4 @@ export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(func
 /** @internal */
 export namespace OpenMoqVideo {
   export type Props = OpenMoqVideoProps;
-}
-
-/** The adapter reloads on any new `source` object, so an inline source keeps its identity while its fields do. */
-function useEqualSource(source: OpenMoqSource | null | undefined): OpenMoqSource | null | undefined {
-  const { url = '', namespace = '', catalogTrackName, certHash, draftVersion } = source ?? {};
-  const given = source && true;
-  // Compared by its bytes: an inline source usually decodes a new buffer from the same hex on every render.
-  const certHashBytes = certHash && new Uint8Array(certHash).join();
-
-  return useMemo(
-    () =>
-      given
-        ? {
-            url,
-            namespace,
-            ...(!isUndefined(catalogTrackName) && { catalogTrackName }),
-            ...(!isUndefined(certHashBytes) && {
-              certHash: Uint8Array.from(certHashBytes.split(',').filter(Boolean), Number).buffer,
-            }),
-            ...(!isUndefined(draftVersion) && { draftVersion }),
-          }
-        : given,
-    [given, url, namespace, catalogTrackName, certHashBytes, draftVersion]
-  );
 }

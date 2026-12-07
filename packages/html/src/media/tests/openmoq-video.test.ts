@@ -70,6 +70,27 @@ describe('OpenMoqVideo', () => {
     });
   });
 
+  it('keeps the stream when an equal source is set again as a new object', async () => {
+    const element = createElement();
+    const onLoadStart = vi.fn();
+    const onEmptied = vi.fn();
+
+    element.addEventListener('loadstart', onLoadStart);
+    element.addEventListener('emptied', onEmptied);
+    element.source = SOURCE;
+    await vi.waitFor(() => expect(element.adapter.engine).not.toBeNull());
+
+    const engine = element.adapter.engine;
+
+    element.source = { ...SOURCE };
+    element.setAttribute('src', SOURCE.url);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(element.adapter.engine).toBe(engine);
+    expect(onLoadStart).toHaveBeenCalledOnce();
+    expect(onEmptied).not.toHaveBeenCalled();
+  });
+
   it('releases the stream when removed from the document', async () => {
     const element = createElement();
 
