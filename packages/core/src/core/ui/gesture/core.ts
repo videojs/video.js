@@ -1,10 +1,12 @@
-import type { MediaToggleAction } from '../input-action';
-
 export type GestureType = 'tap' | 'doubletap';
 export type GesturePointerType = 'mouse' | 'touch' | 'pen';
 export type GestureRegion = 'left' | 'center' | 'right';
 export type GestureActionName =
-  | MediaToggleAction
+  | 'togglePaused'
+  | 'toggleMuted'
+  | 'toggleFullscreen'
+  | 'toggleSubtitles'
+  | 'togglePictureInPicture'
   | 'toggleControls'
   | 'seekStep'
   | 'volumeStep'

@@ -1,15 +1,11 @@
 export type InputActionSource = 'gesture' | 'hotkey';
 
-/** Player state toggles that hotkeys and gestures both run the same way. */
-export type MediaToggleAction =
+export type InputAction =
   | 'togglePaused'
   | 'toggleMuted'
   | 'toggleFullscreen'
   | 'toggleSubtitles'
-  | 'togglePictureInPicture';
-
-export type InputAction =
-  | MediaToggleAction
+  | 'togglePictureInPicture'
   | 'toggleControls'
   | 'seekStep'
   | 'seekToPercent'
