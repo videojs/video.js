@@ -1,9 +1,25 @@
-import { type Level, Player, type PlayerEventMap, type VideoPresentation } from '@openmoq/playa';
+import { type Level, Player, type PlayerEventMap, type PlayerOptions, type VideoPresentation } from '@openmoq/playa';
 import { isMediaVolumeCapable, MediaError, MediaReadyState } from '@videojs/media';
 import { createPublicPromise, noop, type PublicPromise } from '@videojs/utils/function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OpenMoqAdapter, type OpenMoqSource } from '../index';
+
+// The options each Player was built with, since Playa keeps them private.
+const playerOptions = vi.hoisted((): PlayerOptions[] => []);
+
+vi.mock('@openmoq/playa', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@openmoq/playa')>();
+
+  class Player extends actual.Player {
+    constructor(...args: ConstructorParameters<typeof actual.Player>) {
+      super(...args);
+      playerOptions.push(args[1]);
+    }
+  }
+
+  return { ...actual, Player };
+});
 
 const SOURCE: OpenMoqSource = { url: 'https://relay.example.com/moq', namespace: 'live' };
 const OTHER_URL = 'https://relay.example.com/other';
@@ -30,11 +46,12 @@ const adapters: OpenMoqAdapter[] = [];
 afterEach(() => {
   for (const media of adapters.splice(0)) media.destroy();
 
+  playerOptions.length = 0;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
-/** Mirrors the host template: the canvas playa may draw into sits beside the video. */
+/** Mirrors the host template: the canvas Playa may draw into sits beside the video. */
 function setup({ canvas = true } = {}) {
   const container = document.createElement('div');
   const video = document.createElement('video');
@@ -70,7 +87,7 @@ function liveValues(media: OpenMoqAdapter) {
   return { streamType, duration, targetLiveWindow, liveEdgeStart };
 }
 
-/** Stubs the relay session out of `load()` and lets a test emit the events playa would. */
+/** Stubs the relay session out of `load()` and lets a test emit the events Playa would. */
 function stubPlaya() {
   const handlers: { player: Player; event: string; handler: (data: never) => void; off: boolean }[] = [];
   const on = Player.prototype.on;
@@ -93,8 +110,10 @@ function stubPlaya() {
     const player = handlers.at(-1)?.player;
 
     for (const entry of handlers) {
+      if (entry.player !== player || entry.event !== event || entry.off) continue;
+
       // SAFETY: The handler stored for `event` was registered by `on(event)`, so it takes this event's payload.
-      if (entry.player === player && entry.event === event && !entry.off) entry.handler(data as never);
+      entry.handler(data as never);
     }
   };
 }
@@ -130,7 +149,7 @@ async function loadMetadata(media: OpenMoqAdapter, emit: ReturnType<typeof stubP
   emit('ready', { levels: [], audioTracks: [] });
 }
 
-/** Plays a loaded live stream from 12.5 s and pauses it, with playa's state order. */
+/** Plays a loaded live stream from 12.5 s and pauses it, with Playa's state order. */
 async function playThenPause(media: OpenMoqAdapter, emit: ReturnType<typeof stubPlaya>): Promise<void> {
   const state = vi.spyOn(Player.prototype, 'state', 'get').mockReturnValue('playing');
 
@@ -143,7 +162,7 @@ async function playThenPause(media: OpenMoqAdapter, emit: ReturnType<typeof stub
   emit('pause', {});
 }
 
-/** Plays a loaded stream from 12.5 s up to playa's first frame on the given surface. */
+/** Plays a loaded stream from 12.5 s up to Playa's first frame on the given surface. */
 async function startPlaying(
   media: OpenMoqAdapter,
   emit: ReturnType<typeof stubPlaya>,
@@ -172,7 +191,7 @@ function flush(): Promise<void> {
 }
 
 /**
- * The Web Audio surface playa touches, which jsdom lacks. jsdom also lacks WebCodecs and MSE, so playa takes the LOC
+ * The Web Audio surface Playa touches, which jsdom lacks. jsdom also lacks WebCodecs and MSE, so Playa takes the LOC
  * path.
  */
 class FakeAudioContext {
@@ -230,7 +249,7 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.engine).toBeInstanceOf(Player);
       // Playa takes a canvas it can never draw a visible frame on, instead of crashing on null in a teardown race.
-      expect(Reflect.get(media.engine!, 'canvas')).toMatchObject({ isConnected: false });
+      expect(playerOptions.at(-1)?.canvas).toMatchObject({ isConnected: false });
       expect(events).toEqual(['loadstart', 'loadedmetadata', 'playing']);
       expect(media.paused).toBe(false);
       expect(media.target!.hidden).toBe(false);
@@ -324,7 +343,7 @@ describe('OpenMoqAdapter', () => {
   });
 
   describe('source', () => {
-    it('builds a playa Player and fires loadstart', async () => {
+    it('builds a Playa Player and fires loadstart', async () => {
       const media = setup();
       const loadstart = nextEvent(media, 'loadstart');
 
@@ -379,6 +398,7 @@ describe('OpenMoqAdapter', () => {
       ['certHash', { certHash: new Uint8Array([0x3b, 0x59, 0x05, 0x2c]).buffer }],
       ['certHash length', { certHash: new Uint8Array([0x3b, 0x59, 0x05, 0x2b, 0x00]).buffer }],
       ['draftVersion', { draftVersion: 14 }],
+      // SAFETY: a PlayerOptions field beside the typed ones, which the Player also receives.
       ['field beside the typed ones', { autoplay: true } as Partial<OpenMoqSource>],
     ])('builds a new Player when the %s differs', async (_field, change) => {
       stubPlaya();
@@ -564,7 +584,7 @@ describe('OpenMoqAdapter', () => {
       expect(media.engine).toBeNull();
     });
 
-    it('keeps the fatal error playa reported for the failed load', async () => {
+    it('keeps the fatal error Playa reported for the failed load', async () => {
       const emit = stubPlaya();
       const loads = deferLoads();
       const media = setup();
@@ -615,7 +635,7 @@ describe('OpenMoqAdapter', () => {
     it.each([
       { from: 'playing', events: ['timeupdate', 'pause', 'ended'] },
       { from: 'paused', events: ['timeupdate', 'ended'] },
-    ] as const)('has no live edge once playa ends while $from', async ({ from, events: expected }) => {
+    ] as const)('has no live edge once Playa ends while $from', async ({ from, events: expected }) => {
       const emit = stubPlaya();
       const media = setup();
 
@@ -636,7 +656,7 @@ describe('OpenMoqAdapter', () => {
       });
     });
 
-    it('fires no change when playa is ready again', async () => {
+    it('fires no change when Playa is ready again', async () => {
       const emit = stubPlaya();
       const media = setup();
 
@@ -812,7 +832,7 @@ describe('OpenMoqAdapter', () => {
   });
 
   describe('duration', () => {
-    it('stays Infinity when playa reports a duration', async () => {
+    it('stays Infinity when Playa reports a duration', async () => {
       const emit = stubPlaya();
       const media = setup();
 
@@ -1208,7 +1228,7 @@ describe('OpenMoqAdapter', () => {
       expect(media.muted).toBe(true);
     });
 
-    it('reports the mute playa settles on when an unmute overtakes a later mute', async () => {
+    it('reports the mute Playa settles on when an unmute overtakes a later mute', async () => {
       stubPlaya();
 
       const media = setup();
@@ -1267,7 +1287,7 @@ describe('OpenMoqAdapter', () => {
   });
 
   describe('readyState', () => {
-    it('drops to HAVE_CURRENT_DATA and fires timeupdate then waiting when playa stalls while playing', async () => {
+    it('drops to HAVE_CURRENT_DATA and fires timeupdate then waiting when Playa stalls while playing', async () => {
       const emit = stubPlaya();
       const media = setup();
 
@@ -1423,7 +1443,7 @@ describe('OpenMoqAdapter', () => {
       expect(events).toEqual(RECOVERY_EVENTS);
     });
 
-    it('ends the stall instead of firing loadeddata again when playa reports playing during it', async () => {
+    it('ends the stall instead of firing loadeddata again when Playa reports playing during it', async () => {
       const emit = stubPlaya();
       const media = setup();
 
@@ -1526,7 +1546,7 @@ describe('OpenMoqAdapter', () => {
       expect(events).toEqual(['play', 'waiting']);
     });
 
-    it('ends a stall without playing when playa reports playing while paused', async () => {
+    it('ends a stall without playing when Playa reports playing while paused', async () => {
       const emit = stubPlaya();
       const media = setup();
       const { state } = await startPlaying(media, emit);
@@ -1543,7 +1563,7 @@ describe('OpenMoqAdapter', () => {
       expect(events).toEqual(['canplay', 'canplaythrough']);
     });
 
-    it('follows playa currentTime again once playa ends during a LOC stall', async () => {
+    it('follows Playa currentTime again once Playa ends during a LOC stall', async () => {
       const emit = stubPlaya();
       const media = setup();
       const { currentTime } = await startPlaying(media, emit, 'canvas');
