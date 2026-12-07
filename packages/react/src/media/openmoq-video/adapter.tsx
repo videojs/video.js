@@ -25,23 +25,19 @@ export interface OpenMoqVideoProps
 // Scopes the adapter's canvas lookup, which searches the video's parent, to this component.
 const WRAPPER_STYLE: CSSProperties = { display: 'contents' };
 
-// No `display`, so the canvas's `hidden` applies before the adapter attaches. Top-aligned so the canvas, inline without
-// one, leaves no line-box gap below it.
-const CANVAS_STYLE: CSSProperties = {
-  width: '100%',
-  height: '100%',
-  verticalAlign: 'top',
-  borderRadius: 'var(--media-video-border-radius)',
-  // SAFETY: a custom property reference is a valid `object-fit` value; the type lists only its keywords.
-  objectFit: 'var(--media-object-fit, contain)' as CSSProperties['objectFit'],
-  objectPosition: 'var(--media-object-position, center)',
-};
+// Zero specificity, so a page's class, or any canvas rule, beats these defaults as it does on the `<video>`. No
+// `display`, so the canvas's `hidden` applies before the adapter attaches. Top-aligned so the canvas, inline without
+// one, leaves no line-box gap below it. React 19 hoists one copy by `href`; React 18 renders it in place.
+const CANVAS_CSS =
+  ':where([data-openmoq-canvas]){width:100%;height:100%;vertical-align:top;' +
+  'border-radius:var(--media-video-border-radius);object-fit:var(--media-object-fit,contain);' +
+  'object-position:var(--media-object-position,center)}';
 
 /**
  * Plays a Media over QUIC broadcast from a relay through OpenMoQ Playa: CMAF on the `<video>`, LOC on a canvas beside
  * it. `className` and `style` apply to both, and the adapter hides whichever one the catalog does not use, whatever
- * `display` they set. The canvas's sizing, radius and `object-fit` are inline, so a class cannot change them there;
- * `style` can. Other props, such as `id`, reach only the `<video>`.
+ * `display` they set. The canvas's own sizing, radius and `object-fit` have no specificity, so either overrides them.
+ * Other props, such as `id`, reach only the `<video>`.
  *
  * @internal
  */
@@ -75,13 +71,10 @@ export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(func
         {children}
         {fallback}
       </video>
-      <canvas
-        hidden
-        width={0}
-        height={0}
-        className={className}
-        style={style ? { ...CANVAS_STYLE, ...style } : CANVAS_STYLE}
-      />
+      <canvas hidden width={0} height={0} data-openmoq-canvas="" className={className} style={style} />
+      <style href="videojs-openmoq-video-canvas" precedence="default">
+        {CANVAS_CSS}
+      </style>
     </div>
   );
 });
