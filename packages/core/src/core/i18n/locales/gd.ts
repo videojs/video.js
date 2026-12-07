@@ -24,6 +24,10 @@ export default {
     enter: 'Dealbh am broinn deilbh',
     exit: 'Fàg dealbh am broinn deilbh',
   },
+  loop: {
+    enable: 'Cuir lùb air',
+    disable: 'Thoir lùb dheth',
+  },
   live: {
     playing: 'A’ cluich beò',
     seekToEdge: 'Sir an sruth beò',

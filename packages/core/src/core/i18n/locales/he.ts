@@ -24,6 +24,10 @@ export default {
     enter: 'תמונה בתוך תמונה',
     exit: 'יציאה מתמונה בתוך תמונה',
   },
+  loop: {
+    enable: 'הפעלת לולאה',
+    disable: 'השבתת לולאה',
+  },
   live: {
     playing: 'משדר חי',
     seekToEdge: 'עבור לשידור חי',

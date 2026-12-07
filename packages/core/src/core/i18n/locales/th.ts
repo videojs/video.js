@@ -24,6 +24,10 @@ export default {
     enter: 'ภาพซ้อนภาพ',
     exit: 'ออกจากภาพซ้อนภาพ',
   },
+  loop: {
+    enable: 'เปิดเล่นวนซ้ำ',
+    disable: 'ปิดเล่นวนซ้ำ',
+  },
   live: {
     playing: 'กำลังถ่ายทอดสด',
     seekToEdge: 'ไปยังจุดถ่ายทอดสด',

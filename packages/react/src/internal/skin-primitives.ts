@@ -14,6 +14,7 @@ export { FullscreenButton } from '../ui/fullscreen-button';
 export { Gesture } from '../ui/gesture';
 export { Hotkey } from '../ui/hotkey';
 export { LiveButton } from '../ui/live-button';
+export { LoopButton } from '../ui/loop-button';
 export { Menu } from '../ui/menu';
 export { MuteButton } from '../ui/mute-button';
 export { PiPButton } from '../ui/pip-button';

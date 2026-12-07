@@ -24,6 +24,10 @@ export default {
     enter: 'Bild-i-bild',
     exit: 'Avsluta bild-i-bild',
   },
+  loop: {
+    enable: 'Aktivera upprepning',
+    disable: 'Inaktivera upprepning',
+  },
   live: {
     playing: 'Sänds live',
     seekToEdge: 'Gå till live',

@@ -24,6 +24,10 @@ export default {
     enter: 'Imatge en imatge',
     exit: 'Surt de la imatge en imatge',
   },
+  loop: {
+    enable: 'Activa el bucle',
+    disable: 'Desactiva el bucle',
+  },
   live: {
     playing: 'Reproducció en directe',
     seekToEdge: 'Vés al directe',

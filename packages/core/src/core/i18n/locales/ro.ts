@@ -24,6 +24,10 @@ export default {
     enter: 'Imagine în imagine',
     exit: 'Ieși din modul imagine în imagine',
   },
+  loop: {
+    enable: 'Activează redarea în buclă',
+    disable: 'Dezactivează redarea în buclă',
+  },
   live: {
     playing: 'Redare în direct',
     seekToEdge: 'Salt la direct',
