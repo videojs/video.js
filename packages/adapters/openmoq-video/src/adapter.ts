@@ -8,6 +8,7 @@ import {
   type Video,
 } from '@videojs/media';
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
+import { abortable } from '@videojs/utils/events';
 import { noop } from '@videojs/utils/function';
 
 import { OpenMoqMediaTracksMixin } from './media-tracks';
@@ -54,14 +55,14 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #catalogTrack: CatalogVideoTrack | undefined;
   #liveEdgeAnchor: LiveEdgeAnchor | null = null;
   #pausedProgressInterval: ReturnType<typeof setInterval> | null = null;
-  // Last `play()`/`pause()` call, so a `pause()` while `load()` is in flight wins over an earlier `play()`.
-  #wantsPlay = false;
+  // Aborted on every load, detach and pause, so a pending `play()` rejects as on a media element.
+  #playAbort = new AbortController();
   // Guards async player creation across source changes and attach/detach cycles.
   #generation = 0;
   #loading: Promise<void> = Promise.resolve();
   #teardown: Promise<void> = Promise.resolve();
 
-  /** The playa `Player` for the current source (null until one is created). */
+  /** The playa `Player` for the current source (null until one is created, and once its load fails). */
   get engine(): Player | null {
     return this.#player;
   }
@@ -90,7 +91,9 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (!this.#video) return;
 
     this.#generation++;
+    this.#abortPlay();
     this.#release();
+    this.#error = null;
     this.#video = null;
     this.#canvas = null;
   }
@@ -108,7 +111,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   get currentSrc(): string {
-    return this.#player ? this.src : '';
+    return this.#player || this.#error ? this.src : '';
   }
 
   get source(): OpenMoqSource | null {
@@ -173,18 +176,19 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   async play(): Promise<void> {
-    this.#wantsPlay = true;
+    const { signal } = this.#playAbort;
 
-    await this.#loading;
+    await abortable(this.#loading, signal);
+    signal.throwIfAborted();
 
     const player = this.#player;
-    if (!this.#wantsPlay || (player?.state !== 'loading' && player?.state !== 'paused')) return;
+    if (player?.state !== 'loading' && player?.state !== 'paused') return;
 
     player.play();
   }
 
   pause(): void {
-    this.#wantsPlay = false;
+    this.#abortPlay('The play() request was interrupted by a call to pause().');
 
     // Playa throws when pausing from any state but `playing`.
     if (this.#player?.state === 'playing') this.#player.pause();
@@ -259,8 +263,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #reload(): void {
     const generation = ++this.#generation;
 
+    this.#abortPlay();
     this.#loading = this.#rebuild(generation).catch((cause) => {
       if (generation !== this.#generation) return;
+
+      this.#release();
 
       if (__DEV__) console.warn('[openmoq-video] Failed to load the source.', cause);
 
@@ -271,9 +278,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   async #rebuild(generation: number): Promise<void> {
-    const replaced = !!this.#player;
+    // A failed load has already released its Player, but its error is cleared only on `emptied`.
+    const replaced = !!this.#player || !!this.#error;
 
     this.#release();
+    this.#error = null;
 
     if (replaced) this.dispatchEvent(new Event('emptied'));
 
@@ -306,6 +315,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     await player.load();
   }
 
+  #abortPlay(message = 'The play() request was interrupted by a new load request.'): void {
+    this.#playAbort.abort(new DOMException(message, 'AbortError'));
+    this.#playAbort = new AbortController();
+  }
+
   #release(): void {
     const player = this.#player;
     const streamTypeKnown = this.streamType !== MediaStreamTypes.UNKNOWN;
@@ -317,12 +331,20 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.#player = null;
     this.#playerState = null;
     this.#readyState = MediaReadyState.HAVE_NOTHING;
-    this.#error = null;
     this.#catalogTrack = undefined;
     this.#liveEdgeAnchor = null;
     this.#stopPausedProgress();
 
     if (player) this.#teardown = player.destroy().catch(noop);
+
+    // Back to the host template's state: Playa leaves the last LOC frame on the canvas.
+    if (this.#video) this.#video.hidden = false;
+
+    if (this.#canvas) {
+      this.#canvas.hidden = true;
+      this.#canvas.width = 0;
+      this.#canvas.height = 0;
+    }
 
     if (!streamTypeKnown) return;
 
