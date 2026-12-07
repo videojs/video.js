@@ -1,4 +1,4 @@
-import { type AdapterType, resolveAdapterType } from '@videojs/media';
+import { type AdapterType, parseDailymotionSource, resolveAdapterType } from '@videojs/media';
 
 import type { UseCase } from './presets';
 import { getInstallationPreset } from './presets';
@@ -8,30 +8,38 @@ import { getInstallationRenderer, type Renderer } from './renderers';
 const ADAPTER_TYPE_RENDERERS: Record<AdapterType, readonly Renderer[]> = {
   youtube: ['youtube'],
   vimeo: ['vimeo'],
-  // No Wistia renderer is offered yet.
-  wistia: [],
+  wistia: ['wistia'],
   mux: ['mux-video', 'mux-audio', 'mux-background-video'],
   cloudflare: ['cloudflare'],
-  // No SoundCloud or Mixcloud renderer is offered yet.
-  soundcloud: [],
-  mixcloud: [],
+  soundcloud: ['soundcloud'],
+  mixcloud: ['mixcloud'],
   spotify: ['spotify'],
   tiktok: ['tiktok'],
   twitch: ['twitch'],
-  // No Dailymotion renderer is offered yet.
-  dailymotion: [],
+  dailymotion: ['dailymotion'],
   // No player.js renderer is offered yet.
   playerjs: [],
-  hls: ['hls', 'hls-background-video'],
+  hls: ['hls', 'hls-audio', 'hls-background-video'],
   dash: ['dash'],
   video: ['html5-video', 'background-video'],
   audio: ['html5-audio'],
 };
 
+/** The Dailymotion URL shape that carries the Player ID an embed needs. */
+export const DAILYMOTION_PLAYER_URL_FORMAT = 'https://geo.dailymotion.com/player/<playerId>.html?video=<videoId>';
+
+/**
+ * Whether a URL is a Dailymotion link without a Player ID. Dailymotion refuses to embed without one, and only a player
+ * embed URL carries it, so a video page or short link would generate code that never plays.
+ */
+export function isDailymotionUrlWithoutPlayer(url: string): boolean {
+  return resolveAdapterType(url) === 'dailymotion' && !parseDailymotionSource(url)?.player;
+}
+
 /** Renderers whose accepted source shape matches a URL: its adapter type's, then the generic stream renderers. */
 export function resolveRendererCandidates(url: string): readonly Renderer[] {
   const type = resolveAdapterType(url);
-  if (!type) return [];
+  if (!type || isDailymotionUrlWithoutPlayer(url)) return [];
 
   // A Mux or Cloudflare manifest, such as an `.m3u8`, also plays in the generic stream renderers. The file
   // name alone carries no host, so it resolves by extension.

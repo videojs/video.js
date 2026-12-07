@@ -1,3 +1,5 @@
+import { setAttributeIfChanged } from '@videojs/utils/dom';
+
 import type { StateAttrMap } from '../../core/ui/types';
 
 /**
@@ -67,11 +69,9 @@ export function applyStateDataAttrs<State extends object>(
     const name = map?.[key] ?? toDataAttrName(key),
       value = state[key];
 
-    if (value === true) {
-      element.setAttribute(name, '');
-    } else if (value) {
-      element.setAttribute(name, String(value));
-    } else {
+    if (value) {
+      setAttributeIfChanged(element, name, value === true ? '' : String(value));
+    } else if (element.hasAttribute(name)) {
       element.removeAttribute(name);
     }
   }

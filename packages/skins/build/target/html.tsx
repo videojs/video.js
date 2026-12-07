@@ -158,7 +158,7 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
   const Sup = element('sup');
   const HtmlTemplate = element('template');
   const I18nText = element('media-text', {
-    import: { from: '@videojs/html/i18n', sideEffect: true },
+    import: { from: '@videojs/html/ui/text', sideEffect: true },
   });
 
   // Both thumbnail elements adopt a light-DOM image and fill in its source, so the part is a plain `img`.
@@ -339,7 +339,6 @@ export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentT
       // Element registrations, the authoring runtime, and generated stylesheets have no effect on static markup.
       empty: (specifier) =>
         specifier.startsWith('@videojs/html/ui/') ||
-        specifier === '@videojs/html/i18n' ||
         specifier === 'vjsc/components' ||
         specifier.startsWith('virtual:vjsc/css/'),
       modules: (modules) => {

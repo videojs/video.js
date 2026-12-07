@@ -80,6 +80,23 @@ function getDurationFormatter(
   return formatter;
 }
 
+const leadingZeroPatterns = new Map<string, RegExp>();
+
+/** Matches a minutes field's leading zero in the locale's digits, such as the `0` in `05:30`. */
+function getLeadingZeroPattern(locale: string | string[]): RegExp {
+  const key = localeCacheKey(locale);
+  let pattern = leadingZeroPatterns.get(key);
+
+  if (!pattern) {
+    const zero = new Intl.NumberFormat(locale, { useGrouping: false }).format(0);
+
+    pattern = new RegExp(`^${zero}(?=\\p{Nd}\\D)`, 'u');
+    leadingZeroPatterns.set(key, pattern);
+  }
+
+  return pattern;
+}
+
 function isValidTime(value: number): boolean {
   return isNumber(value) && Number.isFinite(value);
 }
@@ -122,11 +139,7 @@ export function formatTime(seconds: number, guide?: number, options?: Pick<TimeF
   const { locale = DEFAULT_LOCALE } = options ?? {};
   let body = getDurationFormatter(locale, 'digital', showHours ? 'always' : 'auto').format(duration);
 
-  if (!padMinutes) {
-    const zero = new Intl.NumberFormat(locale, { useGrouping: false }).format(0);
-
-    body = body.replace(new RegExp(`^${zero}(?=\\p{Nd}\\D)`, 'u'), '');
-  }
+  if (!padMinutes) body = body.replace(getLeadingZeroPattern(locale), '');
 
   return `${negative ? '-' : ''}${body}`;
 }

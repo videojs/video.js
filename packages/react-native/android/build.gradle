@@ -39,7 +39,7 @@ if (project.extensions.findByName("kotlin") == null) {
 apply plugin: "com.facebook.react"
 
 android {
-  namespace "com.reactnative"
+  namespace "org.videojs"
 
   compileSdkVersion getExtOrDefault("compileSdkVersion")
 

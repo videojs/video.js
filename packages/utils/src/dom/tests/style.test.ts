@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import {
   addAnchorName,
+  applyStyles,
   getAnchorNames,
   readCSSLength,
   resolveCSSLength,
@@ -53,6 +54,40 @@ describe('addAnchorName', () => {
     cleanup();
 
     expect(getAnchorNames(el)).toEqual(['--settings-menu']);
+  });
+});
+
+describe('applyStyles', () => {
+  it('normalizes property names and skips undefined values', () => {
+    const element = document.createElement('div');
+
+    applyStyles(element, { pointerEvents: 'none', '--fill': '50%', width: undefined });
+
+    expect(element.style.getPropertyValue('pointer-events')).toBe('none');
+    expect(element.style.getPropertyValue('--fill')).toBe('50%');
+    expect(element.style.getPropertyValue('width')).toBe('');
+  });
+
+  it('writes only values that change', () => {
+    const element = document.createElement('div');
+
+    applyStyles(element, { '--fill': '50%' });
+    const setProperty = vi.spyOn(element.style, 'setProperty');
+
+    applyStyles(element, { '--fill': '50%' });
+    expect(setProperty).not.toHaveBeenCalled();
+
+    applyStyles(element, { '--fill': '51%' });
+    expect(setProperty).toHaveBeenCalledExactlyOnceWith('--fill', '51%');
+  });
+
+  it('replaces an important value with the same text', () => {
+    const element = document.createElement('div');
+
+    element.style.setProperty('--fill', '50%', 'important');
+    applyStyles(element, { '--fill': '50%' });
+
+    expect(element.style.getPropertyPriority('--fill')).toBe('');
   });
 });
 
