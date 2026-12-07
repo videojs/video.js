@@ -34,7 +34,7 @@ const controlsActionsByRequest = new WeakMap<RequestControlsLock, ControlsAction
 
 export const controlsFeature = definePlayerFeature({
   name: 'controls',
-  state: ({ get, set }): Required<MediaControlsState> => {
+  state: ({ get, set }): MediaControlsState => {
     const isHidden = () => get().controls === false;
 
     // Fallbacks before attach: no idle timer, just state.

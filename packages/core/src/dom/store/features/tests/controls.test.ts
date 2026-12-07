@@ -941,7 +941,7 @@ describe('controlsFeature', () => {
     it('keeps hidden controls hidden through activity', () => {
       const { store, container } = createPlayerStore();
 
-      store.state.setControls(false);
+      store.state.setControls!(false);
       flush();
 
       expect(store.state.controlsVisible).toBe(false);
@@ -962,8 +962,8 @@ describe('controlsFeature', () => {
       const video = createMockVideo({ paused: false });
       const { store } = createPlayerStore(video, container);
 
-      store.state.setControls(false);
-      store.state.setControls(true);
+      store.state.setControls!(false);
+      store.state.setControls!(true);
       flush();
 
       expect(store.state.controls).toBe(true);
@@ -975,7 +975,7 @@ describe('controlsFeature', () => {
 
       expect(store.state.controlsVisible).toBe(false);
 
-      store.state.setControls(false);
+      store.state.setControls!(false);
 
       expect(container.style.getPropertyValue('--media-controls-before-start')).toBe('hidden');
     });
@@ -985,7 +985,7 @@ describe('controlsFeature', () => {
       const store = createStore<PlayerTarget>()(controlsFeature);
       const detach = store.attach({ media: createMockVideo({ paused: true }), container });
 
-      store.state.setControls(true);
+      store.state.setControls!(true);
       detach();
 
       expect(container.style.getPropertyValue('--media-controls-before-start')).toBe('');

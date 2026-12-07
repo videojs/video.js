@@ -82,7 +82,7 @@ export const selectControlsButton = Object.assign(
     return {
       controls: controls.controls,
       controlsHiddenBeforeStart: controls.controlsHiddenBeforeStart,
-      setControls: controls.setControls,
+      ...(controls.setControls && { setControls: controls.setControls }),
       started: playback ? hasPlaybackStarted(playback) : true,
     };
   },
