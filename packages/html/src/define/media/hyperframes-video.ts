@@ -5,13 +5,16 @@ export type {
   HyperFramesAdapter,
   HyperFramesAdapterProps,
   HyperFramesContent,
+  HyperFramesDocumentSource,
+  HyperFramesInlineSource,
   HyperFramesMount,
   HyperFramesSource,
+  HyperFramesSourceBase,
   HyperFramesTimeline,
   HyperFramesTimelineFactory,
 } from '@videojs/hyperframes-video';
 
-/** @internal */
+/** @experimental */
 export class HyperFramesVideoElement extends HyperFramesVideo {
   static readonly tagName = 'hyperframes-video';
 }

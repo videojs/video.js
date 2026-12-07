@@ -1,5 +1,22 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/installation@10.7.1...@videojs/installation@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **hyperframes-video:** add reference page and installation option ([#9934](https://github.com/videojs/video.js/issues/9934)) ([1878d8b](https://github.com/videojs/video.js/commit/1878d8b9a022327aeb986ef20f4eeb952d5f5ede))
+* **installation:** offer Wistia, Dailymotion, SoundCloud, Mixcloud, and HLS audio ([#9938](https://github.com/videojs/video.js/issues/9938)) ([a9d70e8](https://github.com/videojs/video.js/commit/a9d70e8bf86a3adcdc7f47127bda595474da0803))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.8.0
+  * devDependencies
+    * @videojs/media bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/installation@10.7.0...@videojs/installation@10.7.1) (2026-11-30)
 
 

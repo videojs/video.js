@@ -12,3 +12,8 @@
   cache-control: public, max-age=900
   netlify-cdn-cache-control: public, s-maxage=31536000
   access-control-allow-origin: *
+
+# The installation flow's default HyperFrames source: `<hyperframes-video src>` fetches the composition, so the code it
+# generates plays from any origin only with CORS.
+/docs/demos/hyperframes-video/*
+  access-control-allow-origin: *

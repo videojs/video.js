@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays Vimeo sources with `VimeoVideo`.
  *
- * @internal
+ * @experimental
  */
 export const vimeoVideo: LazyMediaDefinition = {
   match: matchAdapterType('vimeo'),

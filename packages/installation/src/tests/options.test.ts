@@ -74,12 +74,12 @@ describe('installationOptionDefinitionsFor', () => {
       definitions.flatMap((option) => (option.appliesWhen ? [option.appliesWhen] : []));
 
     expect(appliesWhen(installationOptionDefinitionsFor(context))).toEqual([
-      '--preset is not background-video',
+      '--preset is not background-video and --media is not dailymotion',
       '--method is not cdn with --template none',
       '--method shadcn',
     ]);
     expect(appliesWhen(installationOptionDefinitionsFor(context, QUERY_OPTION_SYNTAX))).toEqual([
-      'preset is not background-video',
+      'preset is not background-video and media is not dailymotion',
       'method is not cdn with template none',
       'method=shadcn',
     ]);
@@ -164,7 +164,14 @@ describe('installationCompatibility', () => {
   });
 
   it('exposes the exact media choices for every preset', () => {
-    expect(installationCompatibility.mediaByPreset.audio).toEqual(['html5-audio', 'mux-audio', 'spotify']);
+    expect(installationCompatibility.mediaByPreset.audio).toEqual([
+      'html5-audio',
+      'hls-audio',
+      'mux-audio',
+      'spotify',
+      'soundcloud',
+      'mixcloud',
+    ]);
     expect(installationCompatibility.mediaByPreset['live-video']).toEqual(['hls', 'mux-video']);
     expect(installationCompatibility.mediaByPreset['background-video']).toEqual([
       'background-video',

@@ -1,5 +1,78 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/html@10.7.1...@videojs/html@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **core:** add muxStoryboard thumbnail format ([#9909](https://github.com/videojs/video.js/issues/9909)) ([900ed69](https://github.com/videojs/video.js/commit/900ed691a4dabeca1ddd911f19d94bd79fcb5078))
+* **hyperframes-video:** add reference page and installation option ([#9934](https://github.com/videojs/video.js/issues/9934)) ([1878d8b](https://github.com/videojs/video.js/commit/1878d8b9a022327aeb986ef20f4eeb952d5f5ede))
+* **mux-audio:** fall back to native hls playback on the spf flavor ([#9823](https://github.com/videojs/video.js/issues/9823)) ([cd670f5](https://github.com/videojs/video.js/commit/cd670f52b5de0a12e5a82b234ccb1ec0126c1e00))
+* **mux-video:** fall back to native hls playback on the spf flavor ([#9822](https://github.com/videojs/video.js/issues/9822)) ([9e881fc](https://github.com/videojs/video.js/commit/9e881fc27048c72b411db9ecaec75b668b4686fd))
+
+
+### Bug Fixes
+
+* **core:** snap the time slider fill to device pixels ([#9896](https://github.com/videojs/video.js/issues/9896)) ([76b22b8](https://github.com/videojs/video.js/commit/76b22b8af3834fc50cb928e04a3200fdcc326c39))
+* **skin:** register only media-text in generated HTML skins ([#9923](https://github.com/videojs/video.js/issues/9923)) ([1035191](https://github.com/videojs/video.js/commit/1035191ec32f8b44e8696509941702542a1d147f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/element bumped to 10.8.0
+    * @videojs/media bumped to 10.8.0
+    * @videojs/native-hls-video bumped to 10.8.0
+    * @videojs/spf bumped to 10.8.0
+    * @videojs/store bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.8.0
+    * @videojs/dailymotion-video bumped to 10.8.0
+    * @videojs/dash-video bumped to 10.8.0
+    * @videojs/google-analytics bumped to 10.8.0
+    * @videojs/google-cast bumped to 10.8.0
+    * @videojs/hlsjs-video bumped to 10.8.0
+    * @videojs/hyperframes-video bumped to 10.8.0
+    * @videojs/icons bumped to 10.8.0
+    * @videojs/mixcloud-audio bumped to 10.8.0
+    * @videojs/mux-audio bumped to 10.8.0
+    * @videojs/mux-data bumped to 10.8.0
+    * @videojs/mux-video bumped to 10.8.0
+    * @videojs/playerjs-video bumped to 10.8.0
+    * @videojs/shaka-video bumped to 10.8.0
+    * @videojs/skins bumped to 10.8.0
+    * @videojs/soundcloud-audio bumped to 10.8.0
+    * @videojs/spotify-audio bumped to 10.8.0
+    * @videojs/tiktok-video bumped to 10.8.0
+    * @videojs/twitch-video bumped to 10.8.0
+    * @videojs/vimeo-video bumped to 10.8.0
+    * @videojs/wistia-video bumped to 10.8.0
+    * @videojs/youtube-video bumped to 10.8.0
+  * peerDependencies
+    * @videojs/cloudflare-video bumped to 10.8.0
+    * @videojs/dailymotion-video bumped to 10.8.0
+    * @videojs/dash-video bumped to 10.8.0
+    * @videojs/google-analytics bumped to 10.8.0
+    * @videojs/google-cast bumped to 10.8.0
+    * @videojs/hlsjs-video bumped to 10.8.0
+    * @videojs/hyperframes-video bumped to 10.8.0
+    * @videojs/mixcloud-audio bumped to 10.8.0
+    * @videojs/mux-audio bumped to 10.8.0
+    * @videojs/mux-data bumped to 10.8.0
+    * @videojs/mux-video bumped to 10.8.0
+    * @videojs/playerjs-video bumped to 10.8.0
+    * @videojs/shaka-video bumped to 10.8.0
+    * @videojs/soundcloud-audio bumped to 10.8.0
+    * @videojs/spotify-audio bumped to 10.8.0
+    * @videojs/tiktok-video bumped to 10.8.0
+    * @videojs/twitch-video bumped to 10.8.0
+    * @videojs/vimeo-video bumped to 10.8.0
+    * @videojs/wistia-video bumped to 10.8.0
+    * @videojs/youtube-video bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/html@10.7.0...@videojs/html@10.7.1) (2026-11-30)
 
 
