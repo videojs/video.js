@@ -173,7 +173,7 @@ Player buttons keep their own data attributes, such as `data-paused` or `data-av
 
 ## Accessibility
 
-Menu content renders with `role="menu"`. Player buttons and links take the menu item role you give them; a `menuitemcheckbox` reflects its state with `aria-checked`. Development builds warn about a button or link in a menu without a menu item role or an accessible name.
+Menu content renders with `role="menu"`. Player buttons and links take the menu item role you give them; a `menuitemcheckbox` reflects its state with `aria-checked`, which a <DocsLink slug="reference/components/controls-button">ControlsButton</DocsLink> sets to `mixed` while the skin hides the controls until playback starts. Development builds warn about a button or link in a menu without a menu item role or an accessible name.
 
 Keyboard controls:
 

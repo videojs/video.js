@@ -255,6 +255,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/captions-button' },
           { slug: 'reference/components/playback-rate-button' },
           { slug: 'reference/components/loop-button' },
+          { slug: 'reference/components/controls-button' },
           { slug: 'reference/components/live-button' },
           { slug: 'reference/components/airplay-button' },
           { slug: 'reference/components/cast-button' },

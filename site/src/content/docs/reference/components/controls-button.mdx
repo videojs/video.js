@@ -1,0 +1,119 @@
+---
+title: ControlsButton
+frameworkTitle:
+  html: media-controls-button
+description: Accessible button that turns the player controls on and off, like a native player's Show controls item
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/controls-button/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/controls-button/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/controls-button/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/controls-button/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/controls-button/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/controls-button/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/controls-button/html/css/BasicUsage.ts?raw";
+
+## Import
+
+<ComponentImports component="ControlsButton" html="controls-button" />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<ControlsButton />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-controls-button></media-controls-button>
+```
+</FrameworkCase>
+
+## Behavior
+
+Turns the player controls on and off, like a native player's **Show controls** menu item. Turning them off keeps them hidden through pointer and keyboard activity until the viewer turns them on again. Turning them on shows them straight away, even before playback starts.
+
+The button's `controls` state is `true` while the controls are on and `false` while the viewer has turned them off. Before playback starts, a skin that hides its controls with `--media-controls-before-start: hidden` leaves them partly on, so the state is `mixed` until the viewer chooses or playback starts. Activating the button then shows the controls.
+
+The button fits best in a <DocsLink slug="reference/components/context-menu">ContextMenu</DocsLink>, since a button in the controls hides along with them. In a menu, give it `role="menuitemcheckbox"`; it reports its state as `aria-checked`, which is `mixed` before playback starts, and leaves the menu open when activated.
+
+The button stays hidden in a player that can't turn its controls on and off.
+
+## Styling
+
+<FrameworkCase frameworks={["html"]}>
+```css
+/* On */
+media-controls-button[data-controls=""] {
+  background: red;
+}
+
+/* Partly on before playback starts */
+media-controls-button[data-controls="mixed"] {
+  opacity: 0.7;
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+React renders a `<button>` element. Add a `className` to style it:
+
+```css
+/* On */
+.controls-button[data-controls=""] {
+  background: red;
+}
+
+/* Partly on before playback starts */
+.controls-button[data-controls="mixed"] {
+  opacity: 0.7;
+}
+```
+</FrameworkCase>
+
+While the controls are off, the <DocsLink slug="reference/components/player-container">player container</DocsLink> receives `data-controls-disabled`.
+
+## Accessibility
+
+The default English `aria-label` is "Hide controls" while the controls are on, and "Show controls" while they're off or partly on. The `label` prop overrides it. The button supports keyboard activation with <kbd>Enter</kbd> or <kbd>Space</kbd>.
+
+## Examples
+
+### Basic Usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<ComponentReference component="ControlsButton" />

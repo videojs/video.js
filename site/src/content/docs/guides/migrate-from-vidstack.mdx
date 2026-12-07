@@ -689,7 +689,7 @@ To build a layout from scratch, the way you might have composed Vidstack compone
 ### State attributes
 
 <FrameworkCase frameworks={["html"]}>
-Vidstack reflected about forty state attributes onto `<media-player>`, so any descendant could style against `media-player[data-paused]`. Video.js puts state on the component it belongs to. The player renders no box, and the container only reflects `data-controls-visible`.
+Vidstack reflected about forty state attributes onto `<media-player>`, so any descendant could style against `media-player[data-paused]`. Video.js puts state on the component it belongs to. The player renders no box, and the container only reflects `data-controls-visible` and `data-controls-disabled`, which marks controls the viewer turned off.
 
 | Vidstack | Video.js 10 |
 |---|---|
@@ -713,7 +713,7 @@ These selectors apply to layouts you compose and to skin source. Packaged HTML s
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
-Vidstack reflected about forty state attributes onto the player's element, so any descendant could style against `[data-media-player][data-paused]`. Video.js puts state on the component it belongs to. `VideoPlayer` renders no element, and `Container` only reflects `data-controls-visible`.
+Vidstack reflected about forty state attributes onto the player's element, so any descendant could style against `[data-media-player][data-paused]`. Video.js puts state on the component it belongs to. `VideoPlayer` renders no element, and `Container` only reflects `data-controls-visible` and `data-controls-disabled`, which marks controls the viewer turned off.
 
 | Vidstack | Video.js 10 |
 |---|---|
