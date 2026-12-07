@@ -1,11 +1,12 @@
 import { render } from '@testing-library/react';
 import type { OpenMoqAdapter, OpenMoqSource } from '@videojs/openmoq-video';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { OpenMoqVideo } from '../openmoq-video';
 
 const url = 'https://relay.example.com/moq';
+const otherUrl = 'https://relay.example.com/other';
 const certHash = () => new Uint8Array([0x3b, 0x59, 0x05, 0x2b]).buffer;
 
 describe('OpenMoqVideo', () => {
@@ -74,6 +75,45 @@ describe('OpenMoqVideo', () => {
     expect(mediaRef.current?.engine).toBe(engine);
     expect(onEmptied).not.toHaveBeenCalled();
     expect(onLoadStart).toHaveBeenCalledOnce();
+  });
+
+  it('keeps one stream under a parent that re-renders on its media events, whatever src it is handed', async () => {
+    const mediaRef = createRef<OpenMoqAdapter>();
+    const onLoadStart = vi.fn();
+    const onEmptied = vi.fn();
+    // A plain-JS caller can still pass `src`; it must reach neither the adapter nor the video.
+    const stray: Record<string, unknown> = { src: otherUrl };
+
+    function Parent() {
+      const [, setRenders] = useState(0);
+      const rerender = () => setRenders((renders) => renders + 1);
+
+      return (
+        <OpenMoqVideo
+          {...stray}
+          mediaRef={mediaRef}
+          source={{ url, namespace: 'live/room', certHash: certHash() }}
+          onLoadStart={() => {
+            onLoadStart();
+            rerender();
+          }}
+          onEmptied={() => {
+            onEmptied();
+            rerender();
+          }}
+        />
+      );
+    }
+
+    const { container } = render(<Parent />);
+
+    await vi.waitFor(() => expect(onLoadStart).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(onLoadStart).toHaveBeenCalledOnce();
+    expect(onEmptied).not.toHaveBeenCalled();
+    expect(mediaRef.current?.src).toBe(url);
+    expect(container.querySelector('video')!.hasAttribute('src')).toBe(false);
   });
 
   it('moves to another namespace, and releases the stream when the source is removed or it unmounts', async () => {

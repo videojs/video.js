@@ -16,7 +16,7 @@ import { type MediaFallbackProps, videoFallback } from '../fallback';
 export interface OpenMoqVideoProps
   extends
     Omit<VideoHTMLAttributes<HTMLVideoElement>, keyof OpenMoqAdapterProps | MediaEventPropName>,
-    Partial<OpenMoqAdapterProps>,
+    Partial<Omit<OpenMoqAdapterProps, 'src'>>,
     MediaEventProps<OpenMoqAdapter>,
     MediaRefProps<OpenMoqAdapter>,
     MediaFallbackProps {
@@ -44,7 +44,16 @@ const CANVAS_STYLE: CSSProperties = {
  * @internal
  */
 export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(function OpenMoqVideo(
-  { children, fallback = videoFallback, mediaRef, source, ...rawProps },
+  {
+    children,
+    fallback = videoFallback,
+    mediaRef,
+    source,
+    // Not a prop, dropped for an untyped caller: alone it names no namespace, and beside a `source` the adapter would
+    // reload on each of them, on every commit.
+    src: _src,
+    ...rawProps
+  }: OpenMoqVideoProps & { src?: unknown },
   ref
 ) {
   const media = useMediaInstance(OpenMoqAdapter);
