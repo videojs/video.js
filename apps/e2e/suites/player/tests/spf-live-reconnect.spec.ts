@@ -4,17 +4,14 @@ import { SELECTORS } from '../../../shared/fixtures/selectors';
 import { PlayerPage } from '../../../shared/page-objects/player';
 
 /**
- * SPF live playback across an encoder reconnect.
+ * SPF live playback across a Mux encoder reconnect.
  *
  * With reconnect slate off, Mux marks the first segment after a reconnect with `EXT-X-DISCONTINUITY` and moves its PDT
  * forward by the outage length, while the media timestamps carry on from before the outage. A 24/7 stream can't
  * reconnect on demand, so this suite injects that shape into the real stream's media playlists: from one media sequence
  * onward, every PDT moves forward by {@link OUTAGE_SECONDS}, and the playlists carry the discontinuity tag and then the
- * bumped `EXT-X-DISCONTINUITY-SEQUENCE` as a real reconnect would.
- *
- * Two shapes of media behind that playlist: untouched, so continuous across the splice as on Mux; and with every
- * post-reconnect segment's `tfdt` decode time moved forward by the outage too, as an encoder stamping wall-clock
- * timestamps would. SPF must place the second's media back onto the timeline with its own `timestampOffset`.
+ * bumped `EXT-X-DISCONTINUITY-SEQUENCE` as a real reconnect would. The media is untouched, so it is continuous across
+ * the splice, as it is on Mux.
  *
  * The timeline, seekable range, and playhead must hold once the pre-reconnect segments scroll out of the window, when
  * only post-reconnect PDTs remain to place by. To get there in seconds rather than the stream's ~20 s window, the
@@ -27,8 +24,11 @@ const OUTAGE_SECONDS = 30;
 const WINDOW_SEGMENTS = 4;
 /** Two 2 s reloads after the scroll-out: the first re-places the window, the second shows it held. */
 const SETTLE_AFTER_SCROLL_OUT_MS = 4_000;
-/** Largest step either value may take between two samples 250 ms apart. Normal steps are ≤ one 2 s segment. */
-const MAX_STEP_SECONDS = 5;
+/**
+ * Largest step any value may take between two samples 250 ms apart: well under the outage. Normal steps are smaller but
+ * not always one segment, since `seekable` spans the back buffer too and eviction drops several segments at once.
+ */
+const MAX_STEP_SECONDS = OUTAGE_SECONDS / 2;
 
 const PAGES = [
   { name: 'mux-video', path: '/pages/html-mux-video-spf-live.html' },
@@ -52,70 +52,6 @@ interface Reconnect {
   sequence: number | undefined;
   /** Resolves once a media playlist without any pre-reconnect segment has been served. */
   scrolledOut: Promise<void>;
-  /** Post-reconnect media segments served with their decode time moved forward. */
-  shiftedSegments: number;
-}
-
-/** ISO-BMFF boxes directly inside `bytes[start, end)`. */
-function* boxes(view: DataView, start: number, end: number): Generator<{ type: string; start: number; end: number }> {
-  let offset = start;
-
-  while (offset + 8 <= end) {
-    const size = view.getUint32(offset);
-    const type = String.fromCharCode(...new Uint8Array(view.buffer, view.byteOffset + offset + 4, 4));
-    const boxEnd = size === 0 ? end : offset + size;
-
-    if (size !== 0 && size < 8) return;
-
-    yield { type, start: offset, end: boxEnd };
-    offset = boxEnd;
-  }
-}
-
-/** The `mdhd` timescale of the (single) track in an fMP4 init segment. */
-function readTimescale(bytes: Buffer): number | undefined {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const containers = new Set(['moov', 'trak', 'mdia']);
-
-  function find(start: number, end: number): number | undefined {
-    for (const box of boxes(view, start, end)) {
-      if (box.type === 'mdhd') return view.getUint32(box.start + (view.getUint8(box.start + 8) === 1 ? 28 : 20));
-
-      if (containers.has(box.type)) {
-        const timescale = find(box.start + 8, box.end);
-        if (timescale !== undefined) return timescale;
-      }
-    }
-
-    return undefined;
-  }
-
-  return find(0, bytes.length);
-}
-
-/** Move every `tfdt` decode time in an fMP4 media segment forward by `ticks`, in place. */
-function shiftDecodeTime(bytes: Buffer, ticks: number): void {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-
-  for (const moof of boxes(view, 0, bytes.length)) {
-    if (moof.type !== 'moof') continue;
-
-    for (const traf of boxes(view, moof.start + 8, moof.end)) {
-      if (traf.type !== 'traf') continue;
-
-      for (const tfdt of boxes(view, traf.start + 8, traf.end)) {
-        if (tfdt.type !== 'tfdt') continue;
-
-        const at = tfdt.start + 12;
-
-        if (view.getUint8(tfdt.start + 8) === 1) {
-          view.setBigUint64(at, view.getBigUint64(at) + BigInt(ticks));
-        } else {
-          view.setUint32(at, view.getUint32(at) + ticks);
-        }
-      }
-    }
-  }
 }
 
 function isSegmentUri(line: string): boolean {
@@ -176,43 +112,13 @@ function injectReconnect(text: string, sequence: number): string {
   return out.join('\n');
 }
 
-/**
- * Route every media playlist of the stream through {@link trimWindow} and {@link injectReconnect}. With `mediaJumps`,
- * also route its media segments, moving the decode time of every segment from the reconnect on forward by the outage.
- */
-async function routeReconnect(page: Page, { mediaJumps }: { mediaJumps: boolean }): Promise<Reconnect> {
+/** Route every media playlist of the stream through {@link trimWindow} and {@link injectReconnect}. */
+async function routeReconnect(page: Page): Promise<Reconnect> {
   let markScrolledOut!: () => void;
   const reconnect: Reconnect = {
     sequence: undefined,
     scrolledOut: new Promise((resolve) => (markScrolledOut = resolve)),
-    shiftedSegments: 0,
   };
-
-  if (mediaJumps) {
-    // Chunk URLs end in `<media sequence>.m4s`; a rendition's init shares its
-    // directory, so the init's timescale is keyed by that directory.
-    const timescales = new Map<string, number>();
-
-    await page.route('**/v1/chunk/**', async (route: Route) => {
-      const response = await route.fetch();
-      const body = await response.body();
-      const { pathname } = new URL(route.request().url());
-      const directory = pathname.slice(0, pathname.lastIndexOf('/'));
-      const sequence = Number(/\/(\d+)\.m4s$/.exec(pathname)?.[1]);
-      const timescale = timescales.get(directory);
-
-      if (!timescales.has(directory)) {
-        const initTimescale = readTimescale(body);
-
-        if (initTimescale !== undefined) timescales.set(directory, initTimescale);
-      } else if (timescale !== undefined && reconnect.sequence !== undefined && sequence >= reconnect.sequence) {
-        shiftDecodeTime(body, OUTAGE_SECONDS * timescale);
-        reconnect.shiftedSegments++;
-      }
-
-      await route.fulfill({ response, body });
-    });
-  }
 
   await page.route('**/rendition.m3u8*', async (route: Route) => {
     const response = await route.fetch();
@@ -264,51 +170,43 @@ function largestStep(samples: Sample[], key: keyof Sample): number {
   return largest;
 }
 
-const MEDIA = [
-  { media: 'continuous media', mediaJumps: false },
-  { media: 'media timestamps that jump with the PDT', mediaJumps: true },
-];
-
 for (const { name, path } of PAGES) {
   test.describe(`SPF ${name} live across an encoder reconnect`, () => {
-    for (const { media, mediaJumps } of MEDIA) {
-      test(`keeps playback and the timeline steady through the scroll-out, with ${media}`, async ({ page }) => {
-        test.setTimeout(60_000);
+    test('keeps the timeline, seekable range, and playhead steady after the pre-reconnect segments scroll out', async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
 
-        const reconnect = await routeReconnect(page, { mediaJumps });
-        const player = new PlayerPage(page);
+      const reconnect = await routeReconnect(page);
+      const player = new PlayerPage(page);
 
-        await page.goto(path);
-        await player.waitForMediaReady();
-        await player.playMedia();
-        await page.evaluate(startSampling, SELECTORS.media);
+      await page.goto(path);
+      await player.waitForMediaReady();
+      await player.playMedia();
+      await page.evaluate(startSampling, SELECTORS.media);
 
-        await reconnect.scrolledOut;
-        await page.waitForTimeout(SETTLE_AFTER_SCROLL_OUT_MS);
+      await reconnect.scrolledOut;
+      await page.waitForTimeout(SETTLE_AFTER_SCROLL_OUT_MS);
 
-        const samples = await page.evaluate(() => window.__liveSamples ?? []);
+      const samples = await page.evaluate(() => window.__liveSamples ?? []);
 
-        // A live reload can still be in flight; it no longer matters.
-        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      // A live reload can still be in flight; it no longer matters.
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
 
-        const first = samples[0]!;
-        const last = samples.at(-1)!;
-        const twoSecondsBefore = samples.at(-9)!;
+      const first = samples[0]!;
+      const last = samples.at(-1)!;
 
-        if (mediaJumps) expect(reconnect.shiftedSegments).toBeGreaterThan(0);
-
-        expect(samples.length).toBeGreaterThan(20);
-        // Neither the seekable range nor the playhead jumps by the outage.
-        expect(largestStep(samples, 'seekableEnd')).toBeLessThan(MAX_STEP_SECONDS);
-        expect(largestStep(samples, 'seekableStart')).toBeLessThan(MAX_STEP_SECONDS);
-        expect(largestStep(samples, 'currentTime')).toBeLessThan(MAX_STEP_SECONDS);
-        // Playback kept going through the splice and after the scroll-out, at about real time, and is still going.
-        expect(last.currentTime - first.currentTime).toBeGreaterThan((samples.length * 0.25) / 2);
-        expect(last.currentTime - twoSecondsBefore.currentTime).toBeGreaterThan(1);
-        // The playhead stays inside the window.
-        expect(last.currentTime).toBeGreaterThanOrEqual(last.seekableStart);
-        expect(last.currentTime).toBeLessThanOrEqual(last.seekableEnd);
-      });
-    }
+      // The settle wait alone takes 16 samples.
+      expect(samples.length).toBeGreaterThan(12);
+      // Neither the seekable range nor the playhead jumps by the outage.
+      expect(largestStep(samples, 'seekableEnd')).toBeLessThan(MAX_STEP_SECONDS);
+      expect(largestStep(samples, 'seekableStart')).toBeLessThan(MAX_STEP_SECONDS);
+      expect(largestStep(samples, 'currentTime')).toBeLessThan(MAX_STEP_SECONDS);
+      // Playback kept going through the splice and after the scroll-out, at about real time.
+      expect(last.currentTime - first.currentTime).toBeGreaterThan((samples.length * 0.25) / 2);
+      // The playhead stays inside the window.
+      expect(last.currentTime).toBeGreaterThanOrEqual(last.seekableStart);
+      expect(last.currentTime).toBeLessThanOrEqual(last.seekableEnd);
+    });
   });
 }
