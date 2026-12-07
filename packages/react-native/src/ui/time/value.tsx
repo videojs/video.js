@@ -9,6 +9,7 @@ import { type GestureResponderEvent, Text, type TextProps } from 'react-native';
 
 import { usePlayer } from '../../player/context';
 import { selectBuffer, selectTime } from '../../store/selectors';
+import { useTheme } from '../theme/theme';
 import { toNativeA11yProps } from '../utils/accessibility';
 import { timeStyles } from './styles';
 
@@ -52,6 +53,7 @@ export function Value({
 }: ValueProps): ReactNode {
   const time = usePlayer(selectTime);
   const buffer = usePlayer(selectBuffer);
+  const theme = useTheme();
   const [core] = useState(() => new TimeCore());
 
   const defaultType = type ?? TimeCore.defaultProps.type;
@@ -100,7 +102,7 @@ export function Value({
       {...a11y}
       accessibilityHint={description ? translateText(description) : undefined}
       onPress={toggle ? handlePress : onPress}
-      style={[timeStyles.text, style]}
+      style={[timeStyles.text, theme.text, style]}
     >
       {isFunction(children) ? (
         children(state)

@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays HLS through the browser's own support with `<native-hls-video>`.
  *
- * @internal
+ * @experimental
  */
 export const nativeHlsVideo: LazyMediaDefinition = {
   match: matchHls('native'),

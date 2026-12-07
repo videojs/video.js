@@ -8,7 +8,7 @@ import type { HyperFramesSource } from './source';
  * A composition has no native chrome, so `controls` is ignored; `playsInline`, `preload`, and `poster` are stored and
  * reported without effect.
  *
- * @internal
+ * @experimental
  */
 export interface HyperFramesAdapterProps extends Pick<
   Video,

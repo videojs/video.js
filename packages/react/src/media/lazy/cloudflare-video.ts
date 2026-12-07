@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays Cloudflare Stream sources with `CloudflareVideo`.
  *
- * @internal
+ * @experimental
  */
 export const cloudflareVideo: LazyMediaDefinition = {
   match: matchAdapterType('cloudflare'),

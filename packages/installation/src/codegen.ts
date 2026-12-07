@@ -11,6 +11,7 @@ import {
   getMediaSubpath,
   isPresetRenderer,
   isVideoLikeRenderer,
+  rendererRequiresControls,
   type Renderer,
 } from './renderers';
 import type { InstallMethod } from './selection';
@@ -217,14 +218,19 @@ export function getSkinTag(useCase: UseCase, skin: Exclude<Skin, 'none'>): strin
   return `${prefix}-${getSkinFile(skin)}`;
 }
 
+/** The boolean HTML attributes a renderer's media element needs, each with a leading space. */
+function getHTMLMediaAttributes(renderer: Renderer): string {
+  return `${isVideoLikeRenderer(renderer) ? ' playsinline' : ''}${rendererRequiresControls(renderer) ? ' controls' : ''}`;
+}
+
 function generateMediaMarkup(
   tag: string,
   src: string,
-  playsInline: string,
+  attributes: string,
   extensions: readonly InstallationExtension[],
   indent: string
 ): string {
-  return generateMediaMarkupWithSource(tag, `src="${escapeHTMLAttribute(src)}"`, playsInline, extensions, indent);
+  return generateMediaMarkupWithSource(tag, `src="${escapeHTMLAttribute(src)}"`, attributes, extensions, indent);
 }
 
 /**
@@ -242,11 +248,11 @@ function generateMediaFallback(tag: string): string {
 function generateMediaMarkupWithSource(
   tag: string,
   sourceAttribute: string,
-  playsInline: string,
+  attributes: string,
   extensions: readonly InstallationExtension[],
   indent: string
 ): string {
-  const mediaEl = `${indent}<${tag} ${sourceAttribute}${playsInline}>${generateMediaFallback(tag)}</${tag}>`;
+  const mediaEl = `${indent}<${tag} ${sourceAttribute}${attributes}>${generateMediaFallback(tag)}</${tag}>`;
   const extensionMarkup = extensions.map((extension) => {
     const { htmlTag } = getInstallationExtension(extension);
 
@@ -275,10 +281,10 @@ function generateHTMLMarkup(
   const playerTag = getPlayerTag(useCase);
   const tag = getRendererTag(renderer);
   const src = resolveInstallationSourceUrl(url, renderer, useCase);
-  const playsInline = isVideoLikeRenderer(renderer) ? ' playsinline' : '';
+  const attributes = getHTMLMediaAttributes(renderer);
   const mediaMarkup = (indent: string) =>
     mediaSlot === undefined
-      ? generateMediaMarkup(tag, src, playsInline, extensions, indent)
+      ? generateMediaMarkup(tag, src, attributes, extensions, indent)
       : indentBlock(mediaSlot, indent);
 
   const skinMediaComment = `    <!--
@@ -558,9 +564,9 @@ export function generateVueUsageCode(
   const componentName = getInstallationPlayerComponentName(opts.useCase);
   const source = resolveInstallationSourceUrl(opts.sourceUrl, opts.media, opts.useCase);
   const tag = getRendererTag(opts.media);
-  const playsInline = isVideoLikeRenderer(opts.media) ? ' playsinline' : '';
+  const attributes = getHTMLMediaAttributes(opts.media);
   const extensions = opts.extensions ?? defaultInstallationExtensions(opts.media);
-  const media = generateMediaMarkup(tag, source, playsInline, extensions, '');
+  const media = generateMediaMarkup(tag, source, attributes, extensions, '');
 
   return {
     'App.vue': `<script setup lang="ts">
@@ -604,9 +610,9 @@ export function generateSvelteUsageCode(
   const componentName = getInstallationPlayerComponentName(opts.useCase);
   const source = resolveInstallationSourceUrl(opts.sourceUrl, opts.media, opts.useCase);
   const tag = getRendererTag(opts.media);
-  const playsInline = isVideoLikeRenderer(opts.media) ? ' playsinline' : '';
+  const attributes = getHTMLMediaAttributes(opts.media);
   const extensions = opts.extensions ?? defaultInstallationExtensions(opts.media);
-  const media = generateMediaMarkupWithSource(tag, `src={${JSON.stringify(source)}}`, playsInline, extensions, '');
+  const media = generateMediaMarkupWithSource(tag, `src={${JSON.stringify(source)}}`, attributes, extensions, '');
   const component = (path: string) => `<script lang="ts">
   import ${componentName} from '${path}';
 </script>
@@ -661,7 +667,7 @@ function generateReactRendererProps(renderer: Renderer, url: string): string {
   const muxSource = MUX_SOURCE_RENDERERS.includes(renderer) ? parseMuxVideoURL(url) : undefined;
   const sourceProp = muxSource ? `source={${formatMuxSource(muxSource)}}` : `src={${JSON.stringify(url)}}`;
 
-  return isVideoLikeRenderer(renderer) ? `${sourceProp} playsInline` : sourceProp;
+  return `${sourceProp}${isVideoLikeRenderer(renderer) ? ' playsInline' : ''}${rendererRequiresControls(renderer) ? ' controls' : ''}`;
 }
 
 // A parsed Mux URL carries only a playback ID, a custom domain, and playback params.
@@ -876,7 +882,7 @@ export function generateSourceHTMLUsageCode(
   const mediaSubpath = getMediaSubpath(renderer);
   const tag = getRendererTag(renderer);
   const source = resolveInstallationSourceUrl(opts.sourceUrl, renderer, useCase);
-  const playsInline = isVideoLikeRenderer(renderer) ? ' playsinline' : '';
+  const attributes = getHTMLMediaAttributes(renderer);
   const skinFile = `${opts.componentsDirectory ?? 'components'}/videojs/${preset.flag}/skin.html`;
   const skinPlaceholder = `<!-- Paste the contents of ${skinFile} here. -->`;
   const imports = [
@@ -890,7 +896,7 @@ export function generateSourceHTMLUsageCode(
 
   return {
     imports,
-    media: generateMediaMarkup(tag, source, playsInline, extensions, ''),
+    media: generateMediaMarkup(tag, source, attributes, extensions, ''),
     container: isSizedVideoPlayer(useCase)
       ? { anchor: '<media-container', code: `<media-container${htmlVideoLayout}` }
       : null,
