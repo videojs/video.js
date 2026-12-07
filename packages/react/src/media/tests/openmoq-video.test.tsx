@@ -41,11 +41,11 @@ describe('OpenMoqVideo', () => {
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
 
-  it('gives the canvas its defaults in a zero-specificity rule, which neither a class nor a style has to beat', () => {
+  it('gives the canvas its defaults in a zero-specificity rule of the base layer, which a class or style beats', () => {
     const { container } = render(<OpenMoqVideo />);
     const canvas = container.querySelector('canvas')!;
     const css = document.querySelector('style[data-href="videojs-openmoq-video-canvas"]')!.textContent!;
-    const [, selector, declarations] = css.match(/^(.+?)\{(.*)\}$/)!;
+    const [, selector, declarations] = css.match(/^@layer base\{(.+?)\{(.*)\}\}$/)!;
 
     expect(selector).toBe(':where([data-openmoq-canvas])');
     expect(canvas.matches(selector!)).toBe(true);
