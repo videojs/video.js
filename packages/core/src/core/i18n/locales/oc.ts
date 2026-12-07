@@ -24,6 +24,10 @@ export default {
     enter: 'Vidèo incrustada',
     exit: 'Sortir de la vidèo incrustada',
   },
+  loop: {
+    enable: 'Activar la bocla',
+    disable: 'Desactivar la bocla',
+  },
   live: {
     playing: 'Lectura dirècta',
     seekToEdge: 'Anar al dirècte',

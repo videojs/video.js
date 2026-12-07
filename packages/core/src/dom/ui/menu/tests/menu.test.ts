@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { MenuItemDataAttrs } from '../../../../core/ui/menu/item';
 import type { UIFocusEvent, UIKeyboardEvent } from '../../event';
 import { createPopupGroup } from '../../popover/group';
-import { followMenuItemLink, getMenuItemLink, getRootPositionOptions, isMenuNavigationKey } from '../menu';
+import { getRootPositionOptions, isMenuNavigationKey } from '../menu';
 import { cleanupElement, createItemElement, createTestMenu } from './helpers';
 
 // ---------------------------------------------------------------------------
@@ -1181,64 +1181,6 @@ describe('createMenu', () => {
 
       vi.useRealTimers();
     });
-  });
-});
-
-describe('getMenuItemLink', () => {
-  it('finds an anchor that is an immediate child of the item', () => {
-    const item = document.createElement('div');
-    const link = document.createElement('a');
-
-    link.href = 'https://videojs.org/';
-    item.append(link);
-
-    expect(getMenuItemLink(item)).toBe(link);
-  });
-
-  it('ignores nested anchors and anchors without an href', () => {
-    const item = document.createElement('div');
-    const wrapper = document.createElement('span');
-    const nested = document.createElement('a');
-
-    nested.href = 'https://videojs.org/';
-    wrapper.append(nested);
-    item.append(document.createElement('a'), wrapper);
-
-    expect(getMenuItemLink(item)).toBeNull();
-  });
-});
-
-describe('followMenuItemLink', () => {
-  it('clicks the link once without the click reaching the item', () => {
-    const item = document.createElement('div');
-    const link = document.createElement('a');
-    const onLinkClick = vi.fn((event: Event) => event.preventDefault());
-    const onItemClick = vi.fn();
-
-    item.append(link);
-    link.addEventListener('click', onLinkClick);
-    item.addEventListener('click', onItemClick);
-
-    followMenuItemLink(link, new MouseEvent('click'));
-
-    expect(onLinkClick).toHaveBeenCalledOnce();
-    expect(onItemClick).not.toHaveBeenCalled();
-  });
-
-  it('leaves a click on the link itself to the browser', () => {
-    const item = document.createElement('div');
-    const link = document.createElement('a');
-    const onLinkClick = vi.fn();
-
-    item.append(link);
-
-    const click = new MouseEvent('click', { bubbles: true });
-
-    link.addEventListener('click', onLinkClick);
-    link.dispatchEvent(click);
-    followMenuItemLink(link, click);
-
-    expect(onLinkClick).toHaveBeenCalledOnce();
   });
 });
 

@@ -45,7 +45,8 @@ export function createButton(options: ButtonOptions): ButtonProps {
     },
 
     onKeyDown(event) {
-      if (event.target !== event.currentTarget) return;
+      // A prevented key is already handled, such as Enter or Space on a menu item, which the menu activates itself.
+      if (event.target !== event.currentTarget || event.defaultPrevented) return;
 
       if (isDisabled()) {
         if (event.key !== 'Tab') event.preventDefault();
@@ -62,7 +63,7 @@ export function createButton(options: ButtonOptions): ButtonProps {
     },
 
     onKeyUp(event) {
-      if (event.target !== event.currentTarget) return;
+      if (event.target !== event.currentTarget || event.defaultPrevented) return;
 
       if (isDisabled()) return;
 

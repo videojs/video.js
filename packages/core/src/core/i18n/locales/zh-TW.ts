@@ -24,6 +24,10 @@ export default {
     enter: '子母畫面',
     exit: '離開子母畫面',
   },
+  loop: {
+    enable: '開啟循環播放',
+    disable: '關閉循環播放',
+  },
   live: {
     playing: '正在直播',
     seekToEdge: '跳轉至直播',

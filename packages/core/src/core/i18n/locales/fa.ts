@@ -24,6 +24,10 @@ export default {
     enter: 'تصویر در تصویر',
     exit: 'خروج از حالت تصویر در تصویر',
   },
+  loop: {
+    enable: 'فعال‌سازی تکرار',
+    disable: 'غیرفعال‌سازی تکرار',
+  },
   live: {
     playing: 'پخش زنده',
     seekToEdge: 'رفتن به پخش زنده',

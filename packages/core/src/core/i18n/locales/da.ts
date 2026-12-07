@@ -24,6 +24,10 @@ export default {
     enter: 'Billede i billede',
     exit: 'Afslut billede i billede',
   },
+  loop: {
+    enable: 'Aktivér gentagelse',
+    disable: 'Deaktivér gentagelse',
+  },
   live: {
     playing: 'Afspiller live',
     seekToEdge: 'Gå til live',

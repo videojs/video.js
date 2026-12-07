@@ -24,6 +24,10 @@ export default {
     enter: 'Resim içinde resim',
     exit: 'Resim içinde resimden çık',
   },
+  loop: {
+    enable: 'Döngüyü aç',
+    disable: 'Döngüyü kapat',
+  },
   live: {
     playing: 'Canlı oynatılıyor',
     seekToEdge: 'Canlı yayına git',

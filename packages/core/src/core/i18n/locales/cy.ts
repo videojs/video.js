@@ -24,6 +24,10 @@ export default {
     enter: 'Llun mewn llun',
     exit: 'Gadael llun mewn llun',
   },
+  loop: {
+    enable: 'Galluogi dolen',
+    disable: 'Analluogi dolen',
+  },
   live: {
     playing: 'Yn chwarae’n fyw',
     seekToEdge: 'Mynd i’r darllediad byw',

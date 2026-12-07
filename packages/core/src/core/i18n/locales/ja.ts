@@ -24,6 +24,10 @@ export default {
     enter: 'ピクチャー イン ピクチャー',
     exit: 'ピクチャー イン ピクチャーを終了',
   },
+  loop: {
+    enable: 'ループ再生をオン',
+    disable: 'ループ再生をオフ',
+  },
   live: {
     playing: 'ライブ再生中',
     seekToEdge: 'ライブ位置へ移動',
