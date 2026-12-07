@@ -665,6 +665,25 @@ describe('OpenMoqAdapter', () => {
       expect(media.liveEdgeStart).toBe(13.5);
     });
 
+    it('restarts from the new playback position when a LOC stall recovers', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+      const videoPresentation = vi
+        .spyOn(Player.prototype, 'videoPresentation', 'get')
+        .mockReturnValue(presentation(1_000_000));
+      const { currentTime } = await startPlaying(media, emit, 'canvas');
+
+      emit('stall', STALL);
+      currentTime.mockReturnValue(14_000);
+      now.mockReturnValue(5_000);
+      videoPresentation.mockReturnValue(presentation(2_500_000));
+      emit('timeupdate', { currentTime: 14_000 });
+      now.mockReturnValue(6_000);
+
+      expect(media.liveEdgeStart).toBe(15);
+    });
+
     it('follows the playback position again for a new source until it plays', async () => {
       const emit = stubPlaya();
       const media = setup();
@@ -1228,6 +1247,27 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.readyState).toBe(MediaReadyState.HAVE_ENOUGH_DATA);
       expect(events).toEqual([...RECOVERY_EVENTS, 'timeupdate']);
+    });
+
+    it('reports HAVE_CURRENT_DATA inside waiting and HAVE_ENOUGH_DATA inside canplay and playing', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const { currentTime } = await startPlaying(media, emit);
+      const seen: [string, number][] = [];
+
+      for (const type of ['waiting', 'canplay', 'playing']) {
+        media.addEventListener(type, () => seen.push([type, media.readyState]));
+      }
+
+      emit('stall', STALL);
+      currentTime.mockReturnValue(12_600);
+      emit('timeupdate', { currentTime: 12_600 });
+
+      expect(seen).toEqual([
+        ['waiting', MediaReadyState.HAVE_CURRENT_DATA],
+        ['canplay', MediaReadyState.HAVE_ENOUGH_DATA],
+        ['playing', MediaReadyState.HAVE_ENOUGH_DATA],
+      ]);
     });
 
     it('holds currentTime through a LOC stall and recovers on the next drawn frame', async () => {
