@@ -1,0 +1,42 @@
+---
+description: "Adds app-provided thumbnails, native playback fallback for SPF Mux media, and more installation options."
+date: 2026-12-05
+version: "10.8.0"
+prerelease: false
+breaking: false
+compareUrl: "https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0"
+---
+
+Video.js 10.8.0 gives you more ways to supply timeline previews, play Mux media, and choose media sources during installation.
+
+## Build thumbnail previews from app data
+
+You can now add pre-parsed thumbnail frames to a metadata track, so slider and standalone previews read them from the player store without a skin-specific `thumbnails` prop. The [thumbnails guide](/docs/guides/thumbnails/) covers inline cues, JSON files, and changing the track with the source ([#9908](https://github.com/videojs/video.js/pull/9908)).
+
+Mux storyboard JSON now works as a thumbnail-track format through `muxStoryboard`, including for media you play outside `MuxVideo`; see the [`muxStoryboard` reference](/docs/reference/api/mux-storyboard) for its input and setup ([#9909](https://github.com/videojs/video.js/pull/9909)).
+
+## Play Mux media where SPF cannot
+
+SPF-backed [`<mux-video>`](/docs/reference/components/mux-video) and [`<mux-audio>`](/docs/reference/components/mux-audio) now fall back to the browser's own playback when SPF cannot play the source. This covers browsers without Media Source Extensions, sources SPF does not play, and `source.preferPlayback: 'native'`; both flavors also accept `type` and `preferPlayback` on their sources ([#9822](https://github.com/videojs/video.js/pull/9822), [#9823](https://github.com/videojs/video.js/pull/9823)).
+
+## Choose more media during installation
+
+The [installation guide](/docs/guides/installation) now offers Wistia and Dailymotion for video, plus HLS audio, SoundCloud, and Mixcloud for audio. It recognizes HLS URLs in the audio flow, and keeps required third-party controls available where an embed needs them ([#9938](https://github.com/videojs/video.js/pull/9938)).
+
+You can also choose HyperFrames compositions during installation. The new [HyperFrames reference](/docs/reference/components/hyperframes-video) explains its HTML and React setup, and the bundled runtime now fixes Safari audio playing twice after a seek ([#9934](https://github.com/videojs/video.js/pull/9934), [#9935](https://github.com/videojs/video.js/pull/9935)).
+
+## Improve playback and error handling
+
+Several fixes reduce unnecessary work while media plays: equal derived store values retain their reference, the time slider updates at device-pixel boundaries, unchanged DOM values are not rewritten, and time formatting reuses its locale helpers ([#9894](https://github.com/videojs/video.js/pull/9894), [#9896](https://github.com/videojs/video.js/pull/9896), [#9897](https://github.com/videojs/video.js/pull/9897), [#9898](https://github.com/videojs/video.js/pull/9898)).
+
+hls.js playback errors now use localized standard error copy while preserving engine detail, and audio error dialogs fit the player instead of covering tall visible media ([#9855](https://github.com/videojs/video.js/pull/9855), [#9641](https://github.com/videojs/video.js/pull/9641)). Generated HTML skins also register only the text element they need, reducing their initial bundle size ([#9923](https://github.com/videojs/video.js/pull/9923)).
+
+## Documentation updates
+
+- The [Build your own component guide](/docs/guides/build-your-own-component/) now shows how to add a custom component to a skin's controls ([#9805](https://github.com/videojs/video.js/pull/9805)).
+- Lazy media matchers are now documented as experimental, and migration guides label the experimental DASH and Shaka components they recommend ([#9937](https://github.com/videojs/video.js/pull/9937)).
+- Contributors working on Video.js 8 are now directed to the `videojs/videojs-v8` repository ([#9846](https://github.com/videojs/video.js/pull/9846)).
+
+## In development
+
+`@videojs/react-native` is not published yet. Its in-development work adds basic components, automatic control visibility, a native default skin, and video-rendition and audio-track selection ([#9809](https://github.com/videojs/video.js/pull/9809), [#9810](https://github.com/videojs/video.js/pull/9810), [#9889](https://github.com/videojs/video.js/pull/9889), [#9892](https://github.com/videojs/video.js/pull/9892), [#9893](https://github.com/videojs/video.js/pull/9893)). Android now letterboxes media with mismatched aspect ratios, and the package uses React Native 0.86's `Event` and `EventTarget` polyfills ([#9905](https://github.com/videojs/video.js/pull/9905), [#9933](https://github.com/videojs/video.js/pull/9933)).

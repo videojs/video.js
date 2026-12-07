@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays SoundCloud sources with `SoundCloudAudio`.
  *
- * @internal
+ * @experimental
  */
 export const soundcloudAudio: LazyMediaDefinition = {
   match: matchAdapterType('soundcloud'),

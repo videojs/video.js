@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays player.js embeds marked with a `playerjs` query parameter with `<playerjs-video>`.
  *
- * @internal
+ * @experimental
  */
 export const playerJsVideo: LazyMediaDefinition = {
   match: matchAdapterType('playerjs'),
