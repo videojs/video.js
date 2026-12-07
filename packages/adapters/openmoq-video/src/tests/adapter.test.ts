@@ -773,6 +773,25 @@ describe('OpenMoqAdapter', () => {
       expect(media.liveEdgeStart).toBe(13.5);
     });
 
+    it('restarts from the new playback position when a LOC stall recovers', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+      const videoPresentation = vi
+        .spyOn(Player.prototype, 'videoPresentation', 'get')
+        .mockReturnValue(presentation(1_000_000));
+      const { currentTime } = await startPlaying(media, emit, 'canvas');
+
+      emit('stall', STALL);
+      currentTime.mockReturnValue(14_000);
+      now.mockReturnValue(5_000);
+      videoPresentation.mockReturnValue(presentation(2_500_000));
+      emit('timeupdate', { currentTime: 14_000 });
+      now.mockReturnValue(6_000);
+
+      expect(media.liveEdgeStart).toBe(15);
+    });
+
     it('follows the playback position again for a new source until it plays', async () => {
       const emit = stubPlaya();
       const media = setup();
@@ -899,6 +918,21 @@ describe('OpenMoqAdapter', () => {
       await playing;
 
       expect(play).toHaveBeenCalledOnce();
+    });
+
+    it('fires play then playing, without waiting, when it resumes with future data', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+
+      await playThenPause(media, emit);
+
+      const events = recordEvents(media, ['play', 'waiting', 'playing']);
+
+      vi.spyOn(Player.prototype, 'state', 'get').mockReturnValue('playing');
+      emit('statechange', { state: 'playing' });
+      emit('play', {});
+
+      expect(events).toEqual(['play', 'playing']);
     });
   });
 
@@ -1323,6 +1357,27 @@ describe('OpenMoqAdapter', () => {
       expect(events).toEqual([...RECOVERY_EVENTS, 'timeupdate']);
     });
 
+    it('reports HAVE_CURRENT_DATA inside waiting and HAVE_ENOUGH_DATA inside canplay and playing', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const { currentTime } = await startPlaying(media, emit);
+      const seen: [string, number][] = [];
+
+      for (const type of ['waiting', 'canplay', 'playing']) {
+        media.addEventListener(type, () => seen.push([type, media.readyState]));
+      }
+
+      emit('stall', STALL);
+      currentTime.mockReturnValue(12_600);
+      emit('timeupdate', { currentTime: 12_600 });
+
+      expect(seen).toEqual([
+        ['waiting', MediaReadyState.HAVE_CURRENT_DATA],
+        ['canplay', MediaReadyState.HAVE_ENOUGH_DATA],
+        ['playing', MediaReadyState.HAVE_ENOUGH_DATA],
+      ]);
+    });
+
     it('holds currentTime through a LOC stall and recovers on the next drawn frame', async () => {
       const emit = stubPlaya();
       const media = setup();
@@ -1395,18 +1450,80 @@ describe('OpenMoqAdapter', () => {
 
       expect(media.readyState).toBe(MediaReadyState.HAVE_CURRENT_DATA);
 
-      const events = recordEvents(media, ['play', ...RECOVERY_EVENTS]);
+      const events = recordEvents(media, ['play', 'waiting', ...RECOVERY_EVENTS]);
+      let waitingReadyState: number | undefined;
 
+      media.addEventListener('waiting', () => (waitingReadyState = media.readyState));
       state.mockReturnValue('playing');
       emit('statechange', { state: 'playing' });
       emit('play', {});
 
-      expect(events).toEqual(['play']);
+      expect(events).toEqual(['play', 'waiting']);
+      expect(waitingReadyState).toBe(MediaReadyState.HAVE_CURRENT_DATA);
 
       currentTime.mockReturnValue(12_600);
       emit('timeupdate', { currentTime: 12_600 });
 
-      expect(events).toEqual(['play', ...RECOVERY_EVENTS]);
+      expect(events).toEqual(['play', 'waiting', ...RECOVERY_EVENTS]);
+    });
+
+    it('keeps a CMAF stall when currentTime has moved by the time play resumes it', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const { state, currentTime } = await startPlaying(media, emit);
+
+      emit('stall', STALL);
+      state.mockReturnValue('paused');
+      emit('statechange', { state: 'paused' });
+      emit('pause', {});
+      currentTime.mockReturnValue(12_543);
+      state.mockReturnValue('playing');
+      emit('statechange', { state: 'playing' });
+      emit('play', {});
+
+      const events = recordEvents(media, RECOVERY_EVENTS);
+
+      emit('timeupdate', { currentTime: 12_543 });
+
+      expect(media.readyState).toBe(MediaReadyState.HAVE_CURRENT_DATA);
+      expect(events).toEqual([]);
+
+      currentTime.mockReturnValue(12_600);
+      emit('timeupdate', { currentTime: 12_600 });
+
+      expect(events).toEqual(RECOVERY_EVENTS);
+    });
+
+    it('keeps holding LOC currentTime when play resumes a LOC stall', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+      const { state, currentTime } = await startPlaying(media, emit, 'canvas');
+
+      emit('stall', STALL);
+      state.mockReturnValue('paused');
+      emit('statechange', { state: 'paused' });
+      emit('pause', {});
+      currentTime.mockReturnValue(14_000);
+      state.mockReturnValue('playing');
+      emit('statechange', { state: 'playing' });
+      emit('play', {});
+
+      expect(media.currentTime).toBe(12.5);
+    });
+
+    it('fires play then waiting, and no playing, when play starts before the first frame', async () => {
+      const emit = stubPlaya();
+      const media = setup();
+
+      vi.spyOn(Player.prototype, 'state', 'get').mockReturnValue('playing');
+      await loadMetadata(media, emit);
+
+      const events = recordEvents(media, ['play', 'waiting', 'playing']);
+
+      emit('statechange', { state: 'playing' });
+      emit('play', {});
+
+      expect(events).toEqual(['play', 'waiting']);
     });
 
     it('ends a stall without playing when playa reports playing while paused', async () => {

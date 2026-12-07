@@ -481,9 +481,15 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   #onPlay(): void {
+    const stall = this.#stall;
+
+    // Playa's CMAF time can be ahead of the stall by the time it resumes, with no new data, so only a later advance ends it.
+    if (stall && !stall.onCanvas && this.#player) stall.currentTime = this.#player.currentTime;
+
     this.dispatchEvent(new Event('play'));
 
     if (this.#readyState >= MediaReadyState.HAVE_FUTURE_DATA) this.#dispatchPlaying();
+    else this.dispatchEvent(new Event('waiting'));
   }
 
   // Playa emits no `timeupdate` with `pause`, which a media element fires just before it.
