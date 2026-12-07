@@ -7,15 +7,14 @@
  */
 import type { Segment, SegmentData, Track } from '../../media/types';
 
-export type AppendSegmentMeta = Pick<Segment, 'id' | 'startTime' | 'duration' | 'discontinuitySequence'> & {
+export type AppendSegmentMeta = Pick<Segment, 'id' | 'startTime' | 'duration'> & {
   trackId: Track['id'];
   /** Declared track bandwidth in bps (from playlist BANDWIDTH attribute). */
   trackBandwidth?: number;
   /**
    * Non-zero-PTS relocation: when present, applied as `SourceBuffer.timestampOffset` before this append so native PTS
    * is relocated onto a 0-based presentation timeline. A relocating composition stamps it (constant per source) onto
-   * each media segment's meta (constant per continuity range); the apply is idempotent-guarded. Absent = no
-   * relocation.
+   * each media segment's meta; the apply is idempotent-guarded. Absent = no relocation.
    */
   timestampOffset?: number;
 };

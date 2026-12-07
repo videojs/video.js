@@ -80,9 +80,8 @@ type ResolveTrack<T> = T extends PartiallyResolvedVideoTrack
  *   _only_ place EXT-X-TARGETDURATION is used for timing — an upper-bound estimate, since the actual rolled-off
  *   durations are gone (exact recovery is the deferred PDT decision).
  *
- * The PDT bridge only applies when both ends share a continuity range: a new range is placed right after the media
- * before it, and the relocation pipeline moves its media there (see `relocation-pipelines`), so its PDT jump is
- * wall-clock time, not timeline.
+ * With `bridgeAcrossDiscontinuities` off, the PDT bridge only applies when both ends share a continuity range: across a
+ * discontinuity on continuous media the PDT jump is wall-clock time the media never covered.
  *
  * Returns the rebased segments (the window edge is `segments[0].startTime`, derived — never stored on the track).
  */
@@ -90,7 +89,8 @@ function placeOnPreviousTimeline(
   previous: ResolvedTrack,
   segments: Segment[],
   mediaSequence: number,
-  targetDuration: number
+  targetDuration: number,
+  bridgeAcrossDiscontinuities = true
 ): Segment[] {
   const prevSegments = previous.segments;
   const localBase = segments[0]?.startTime ?? 0;
@@ -122,10 +122,12 @@ function placeOnPreviousTimeline(
     const last = prevSegments[prevSegments.length - 1]!;
     const newFirst = segments[0]!;
 
+    const sameRange = last.discontinuitySequence === newFirst.discontinuitySequence;
+
     if (
       last.startDate !== undefined &&
       newFirst.startDate !== undefined &&
-      last.discontinuitySequence === newFirst.discontinuitySequence
+      (bridgeAcrossDiscontinuities || sameRange)
     ) {
       // PDT bridges the gap exactly — the spec-consistent cross-reload reference,
       // immune to the target-duration over-estimate when actual segment durations
@@ -170,9 +172,9 @@ function placeOnAnchor(segments: Segment[], anchor: number): Segment[] {
  * Place a window by the PDT offset of a continuity range that `reference` already placed: the same track's previous
  * window on a reload, or another track of the stream on a first parse. Each range keeps its own `startDate − startTime`
  * offset, so a PDT jump at a discontinuity never moves segments of an earlier range, and PDT drift within a range is
- * still corrected. A range first seen in this window is placed by its position after the anchoring segment (EXTINF);
- * the relocation pipeline then moves that range's media to match, whether or not its decode clock jumped. Returns
- * `undefined` when no PDT-bearing segment in the window belongs to a known range.
+ * still corrected. A range first seen in this window is placed by its position after the anchoring segment (EXTINF),
+ * which assumes media timestamps continue across the discontinuity. Returns `undefined` when no PDT-bearing segment in
+ * the window belongs to a known range.
  */
 function placeOnKnownRange(reference: ResolvedTrack, segments: Segment[]): Segment[] | undefined {
   const rangeOffsets = new Map<number, number>();
@@ -227,9 +229,16 @@ export interface ParseMediaPlaylistConfig {
    */
   resolveKeyUri?: ResolveKeyUri;
   /**
-   * A resolved track of the same stream that is already on the timeline. A first parse places by its continuity-range
-   * offsets, so a rendition or audio track selected after a discontinuity lines up with the tracks already playing
-   * instead of landing at the new range's PDT. Ignored on reloads.
+   * Treat `#EXT-X-DISCONTINUITY` as a PDT jump over continuous media timestamps (a Mux encoder reconnect) rather than a
+   * jump of the media timeline. Live reloads then place each continuity range by its own PDT offset, so a range after
+   * the jump continues from the media before it, and the track's `startDate` stays frozen. Defaults to `false`: every
+   * window is placed by PDT against the track's single `startDate`.
+   */
+  continuousMediaAcrossDiscontinuities?: boolean;
+  /**
+   * A resolved track of the same stream that is already on the timeline. With `continuousMediaAcrossDiscontinuities`, a
+   * first parse places by its continuity-range offsets, so a rendition or audio track selected after a reconnect lines
+   * up with the tracks already playing instead of landing an outage ahead. Ignored on reloads.
    */
   timelineReference?: ResolvedTrack;
 }
@@ -460,24 +469,25 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   // turnovers. Media-sequence/EXTINF carry-forward is the fallback for
   // PDT-less windows; a first resolve with neither anchors at the local base 0.
   //
-  // PDT is per continuity range, though: a window is placed by the PDT offset
-  // of a range already on the timeline — the track's previous window on a
-  // reload, the `timelineReference` on a first parse — so a discontinuity's
-  // PDT jump never moves the timeline. A reload made only of new ranges
-  // carries forward; a first parse with no known range falls back to the
-  // anchor.
+  // With `continuousMediaAcrossDiscontinuities`, a window is placed by the PDT
+  // offset of a continuity range already on the timeline instead: the track's
+  // previous window on a reload, the `timelineReference` on a first parse. A
+  // reload made only of new ranges carries forward without bridging the PDT
+  // jump; a first parse with no known range falls back to the anchor.
+  const continuousMedia = config.continuousMediaAcrossDiscontinuities === true;
   const anchor = previous.startDate;
   const hasPdt = segments.some((segment) => !isUndefined(segment.startDate));
   const reload = isResolvedTrack(previous) && previous.segments.length > 0;
   const rangeReference = isResolvedTrack(previous) && reload ? previous : config.timelineReference;
-  const rangePlaced = isUndefined(rangeReference) ? undefined : placeOnKnownRange(rangeReference, segments);
+  const rangePlaced =
+    continuousMedia && !isUndefined(rangeReference) ? placeOnKnownRange(rangeReference, segments) : undefined;
 
   let placed: Segment[];
 
   if (rangePlaced) {
     placed = rangePlaced;
-  } else if (isResolvedTrack(previous) && reload) {
-    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration);
+  } else if (continuousMedia && isResolvedTrack(previous) && reload) {
+    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration, false);
   } else if (!isUndefined(anchor) && hasPdt) {
     placed = placeOnAnchor(segments, anchor);
   } else if (isResolvedTrack(previous)) {
@@ -499,12 +509,12 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   // Wall-clock anchor: `startDate − startTime` for the first PDT-bearing
   // segment (constant along a linear timeline). Maps this track's origin to
   // wall clock; recomputed each parse, so it stays stable as the window slides
-  // and is comparable across tracks for A/V alignment. The anchor the track
-  // already carries is kept: once earlier ranges scroll out, the first
-  // PDT-bearing segment carries a later range's offset.
+  // and is comparable across tracks for A/V alignment. With continuous media
+  // the anchor the track already carries is kept: once earlier ranges scroll
+  // out, the first PDT-bearing segment carries a later range's offset.
   const anchorSegment = placed.find((segment) => !isUndefined(segment.startDate));
   const startDate =
-    !isUndefined(anchor) && (reload || hasPdt)
+    continuousMedia && !isUndefined(anchor) && (reload || hasPdt)
       ? anchor
       : anchorSegment && !isUndefined(anchorSegment.startDate)
         ? anchorSegment.startDate - anchorSegment.startTime

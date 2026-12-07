@@ -1031,10 +1031,11 @@ s6.m4s`;
     };
     const epoch = (iso: string) => Date.parse(iso) / 1000;
     const t0 = epoch('2026-01-01T00:00:00.000Z');
+    const continuous = { continuousMediaAcrossDiscontinuities: true };
 
-    // An encoder reconnect: s0–s2 before a 30 s outage, s3 onward after it.
-    // s3 is placed right after s2, at 12 s, though its PDT reads 00:00:42
-    // (12 s + 30 s outage); the relocation pipeline moves its media there.
+    // A Mux encoder reconnect: s0–s2 before a 30 s outage, s3 onward after it.
+    // Media timestamps continue, so s3 follows s2 at 12 s, but its PDT reads
+    // 00:00:42 (12 s + 30 s outage).
     const beforeGap = `#EXTM3U
 #EXT-X-TARGETDURATION:4
 #EXT-X-MEDIA-SEQUENCE:0
@@ -1080,12 +1081,12 @@ s5.ts
 #EXTINF:4,
 s6.ts`;
 
-    function reloadAll(texts: string[]) {
-      let track: VideoTrack = parseMediaPlaylist(texts[0]!, { ...shell, startDate: t0 });
+    function reloadAll(texts: string[], config?: typeof continuous) {
+      let track: VideoTrack = parseMediaPlaylist(texts[0]!, { ...shell, startDate: t0 }, config);
       const results = [track];
 
       for (const text of texts.slice(1)) {
-        track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(text, track);
+        track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(text, track, config);
         results.push(track);
       }
 
@@ -1114,7 +1115,10 @@ s13.ts`;
     });
 
     it('keeps already-placed segments in place after the pre-gap range scrolls out', () => {
-      const [, gap, scrolled, removed] = reloadAll([beforeGap, acrossGap, preGapScrolledOut, discontinuityRemoved]);
+      const [, gap, scrolled, removed] = reloadAll(
+        [beforeGap, acrossGap, preGapScrolledOut, discontinuityRemoved],
+        continuous
+      );
 
       expect(gap!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
       expect(scrolled!.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
@@ -1123,9 +1127,16 @@ s13.ts`;
       expect(removed!.startDate).toBe(t0);
     });
 
+    it('shifts the window by the PDT jump without the option (default behavior)', () => {
+      const [, , scrolled] = reloadAll([beforeGap, acrossGap, preGapScrolledOut]);
+
+      expect(scrolled!.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
+      expect(scrolled!.startDate).toBe(t0);
+    });
+
     it('still corrects PDT drift within a known range', () => {
       const drifted = acrossGap.replace('00:00:04.000Z', '00:00:04.500Z');
-      const [, next] = reloadAll([beforeGap, drifted]);
+      const [, next] = reloadAll([beforeGap, drifted], continuous);
 
       expect(next!.segments.map((s) => s.startTime)).toEqual([4.5, 8.5, 12.5]);
     });
@@ -1141,7 +1152,7 @@ s13.ts`;
 s10.ts
 #EXTINF:4,
 s11.ts`;
-      const [, next] = reloadAll([beforeGap, turnover]);
+      const [, next] = reloadAll([beforeGap, turnover], continuous);
 
       // previous end (12) + (offset 10 − 3 segments) × 4 = 40.
       expect(next!.segments.map((s) => s.startTime)).toEqual([40, 44]);
@@ -1151,9 +1162,9 @@ s11.ts`;
     it('places a track first resolved after the scroll-out by the timeline reference', () => {
       // Another rendition, or another audio language, selected once only
       // post-reconnect segments remain: its shell carries the stamped anchor.
-      const [, timelineReference] = reloadAll([beforeGap, acrossGap]);
+      const [, timelineReference] = reloadAll([beforeGap, acrossGap], continuous);
       const rendition = { ...shell, id: 'video-1', startDate: t0 };
-      const r = parseMediaPlaylist(preGapScrolledOut, rendition, { timelineReference });
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, { ...continuous, timelineReference });
 
       expect(r.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
       expect(r.startDate).toBe(t0);
@@ -1161,7 +1172,7 @@ s11.ts`;
 
     it('places a first resolve by PDT when no timeline reference knows its range', () => {
       const rendition = { ...shell, id: 'video-1', startDate: t0 };
-      const r = parseMediaPlaylist(preGapScrolledOut, rendition);
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, continuous);
 
       expect(r.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
     });
