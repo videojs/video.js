@@ -61,7 +61,11 @@
   padding: 0 10px;
   color: inherit;
   text-decoration: none;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
+  background: none;
+  border: 0;
   border-radius: 4px;
 }
 
@@ -69,7 +73,7 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-/* Items whose action the player can't run, such as fullscreen where it's unsupported */
+/* Buttons the player can't use, such as fullscreen where it's unsupported */
 .html-context-menu-basic__item[data-availability]:not([data-availability="available"]) {
   display: none;
 }
@@ -79,8 +83,8 @@
   display: none;
 }
 
-.html-context-menu-basic__item:not([data-active]) .show-when-paused,
-.html-context-menu-basic__item[data-active] .show-when-playing {
+.html-context-menu-basic__item[data-paused] .show-when-paused,
+.html-context-menu-basic__item:not([data-paused]) .show-when-playing {
   display: inline;
 }
 
@@ -99,19 +103,6 @@
 }
 
 /* The link fills its item, so a click anywhere on the item lands on it */
-.html-context-menu-basic__link {
-  display: flex;
-  flex: 1;
-  gap: 16px;
-  align-items: center;
-  align-self: stretch;
-  justify-content: space-between;
-  margin: 0 -10px;
-  padding: 0 10px;
-  color: inherit;
-  text-decoration: none;
-  outline: none;
-}
 
 .html-context-menu-basic__version {
   color: rgba(255, 255, 255, 0.64);

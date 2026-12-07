@@ -24,6 +24,10 @@ export default {
     enter: 'Irudiz-irudi',
     exit: 'Irten irudiz-irudiztik',
   },
+  loop: {
+    enable: 'Aktibatu begizta',
+    disable: 'Desaktibatu begizta',
+  },
   live: {
     playing: 'Zuzenean erreproduzitzen',
     seekToEdge: 'Zuzeneko ertzeraino joan',

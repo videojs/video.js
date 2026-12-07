@@ -15,6 +15,8 @@ export interface TranslationParams {
   'captions.disable': never;
   'pip.enter': never;
   'pip.exit': never;
+  'loop.enable': never;
+  'loop.disable': never;
   'live.playing': never;
   'live.seekToEdge': never;
   'live.badge': never;

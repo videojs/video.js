@@ -4,12 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createPlayerWrapper } from '../../../testing/mocks';
 import { VERSION } from '../../../version';
-import { MenuActionItem } from '../../menu/action-item';
+import { LoopButton } from '../../loop-button';
 import { MenuContent } from '../../menu/content';
 import { MenuItem } from '../../menu/item';
 import { MenuPopup } from '../../menu/popup';
 import { MenuRoot } from '../../menu/root';
 import { MenuTrigger } from '../../menu/trigger';
+import { PlayButton } from '../../play-button';
 import { VideoJsVersion } from '../../videojs-version';
 import { ContextMenuPopup } from '../popup';
 import { ContextMenuRoot } from '../root';
@@ -145,20 +146,26 @@ describe('ContextMenuRoot', () => {
   });
 });
 
-describe('MenuActionItem', () => {
-  it('renders toggles as checkbox items reflecting player state', () => {
-    renderContextMenu(<MenuActionItem action="toggleLoop">Loop</MenuActionItem>, {}, { loop: true });
+describe('media buttons in a context menu', () => {
+  it('reports a toggle checkbox item as checked from player state', async () => {
+    renderContextMenu(<LoopButton role="menuitemcheckbox">Loop</LoopButton>, {}, { loop: true });
 
     const item = screen.getByRole('menuitemcheckbox', { name: 'Loop', hidden: true });
 
     expect(item.getAttribute('aria-checked')).toBe('true');
-    expect(item.hasAttribute('data-active')).toBe(true);
-    expect(item.getAttribute('data-availability')).toBe('available');
+    expect(item.hasAttribute('data-loop')).toBe(true);
+    await waitFor(() => expect(item.tabIndex).toBe(-1));
   });
 
-  it('runs its action and stays open when a toggle is selected', () => {
+  it('keeps a label it is given', () => {
+    renderContextMenu(<LoopButton role="menuitemcheckbox" label="Repeat" />);
+
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Repeat', hidden: true })).toBeTruthy();
+  });
+
+  it('runs a checkbox item and leaves the menu open', () => {
     const onOpenChange = vi.fn();
-    const { store, target } = renderContextMenu(<MenuActionItem action="toggleLoop">Loop</MenuActionItem>, {
+    const { store, target } = renderContextMenu(<LoopButton role="menuitemcheckbox">Loop</LoopButton>, {
       onOpenChange,
     });
 
@@ -170,26 +177,48 @@ describe('MenuActionItem', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('renders play/pause as a plain item that closes the menu', () => {
+  it('runs a plain item and closes the menu', async () => {
     const onOpenChange = vi.fn();
-    const { store, target } = renderContextMenu(<MenuActionItem action="togglePaused">Play</MenuActionItem>, {
-      onOpenChange,
-    });
+    const { store, target } = renderContextMenu(<PlayButton role="menuitem">Play</PlayButton>, { onOpenChange });
 
     rightClick(target);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Play', hidden: true }));
+
+    const item = screen.getByRole('menuitem', { name: 'Play', hidden: true });
+
+    expect(item.hasAttribute('aria-checked')).toBe(false);
+
+    await waitFor(() => expect(item.hasAttribute('data-item')).toBe(true));
+    fireEvent.click(item);
 
     expect(store.state.play).toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'click' }));
   });
 
-  it('marks an action the player lacks as unsupported and inert', () => {
-    renderContextMenu(<MenuActionItem action="togglePictureInPicture">Picture in picture</MenuActionItem>);
+  it('activates once when the menu handles Enter', async () => {
+    const { store, target } = renderContextMenu(<LoopButton role="menuitemcheckbox">Loop</LoopButton>);
 
-    const item = screen.getByRole('menuitemcheckbox', { name: 'Picture in picture', hidden: true });
+    rightClick(target);
 
-    expect(item.getAttribute('data-availability')).toBe('unsupported');
-    expect(item.getAttribute('aria-disabled')).toBe('true');
+    const item = screen.getByRole('menuitemcheckbox', { name: 'Loop', hidden: true });
+
+    await waitFor(() => expect(screen.getByTestId('popup').hasAttribute('data-open')).toBe(true));
+    act(() => item.focus());
+    fireEvent.keyDown(item, { key: 'Enter' });
+
+    expect(store.state.setLoop).toHaveBeenCalledTimes(1);
+  });
+
+  it('warns in development when it has no menu item role', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    renderContextMenu(<LoopButton>Loop</LoopButton>);
+
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('[menu] A button in a menu needs role="menuitem"'),
+        expect.any(HTMLElement)
+      )
+    );
   });
 });
 
@@ -205,48 +234,35 @@ describe('VideoJsVersion', () => {
   });
 });
 
-describe('MenuItem', () => {
-  function renderLinkItem(onOpenChange = vi.fn(), props: { disabled?: boolean } = {}) {
+describe('links in a context menu', () => {
+  function renderLink(onOpenChange = vi.fn(), props: { 'aria-disabled'?: boolean } = {}) {
     const { target } = renderContextMenu(
-      <MenuItem {...props}>
-        <a href="https://videojs.org/" target="_blank" rel="noopener">
-          Video.js
-        </a>
-      </MenuItem>,
+      <a href="https://videojs.org/" target="_blank" rel="noopener" role="menuitem" {...props}>
+        Video.js
+      </a>,
       { onOpenChange }
     );
 
     rightClick(target);
 
-    return {
-      item: screen.getByRole('menuitem', { name: 'Video.js', hidden: true }),
-      link: screen.getByText('Video.js'),
-    };
+    return screen.getByRole('menuitem', { name: 'Video.js', hidden: true });
   }
 
-  it('leaves a click on a wrapped link to the browser and closes the menu', () => {
+  it('joins the menu as an item and closes it when followed', async () => {
     const onOpenChange = vi.fn();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
-    const { link } = renderLinkItem(onOpenChange);
+    const link = renderLink(onOpenChange);
+
+    await waitFor(() => expect(link.hasAttribute('data-item')).toBe(true));
 
     expect(link.tabIndex).toBe(-1);
     expect(fireEvent.click(link)).toBe(true);
-    expect(click).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'click' }));
   });
 
-  it('follows a wrapped link when the item itself is activated', () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const { item, link } = renderLinkItem();
+  it('keeps a disabled link from navigating', async () => {
+    const link = renderLink(vi.fn(), { 'aria-disabled': true });
 
-    fireEvent.click(item);
-
-    expect(click).toHaveBeenCalledOnce();
-    expect(click.mock.contexts[0]).toBe(link);
-  });
-
-  it('keeps a wrapped link from navigating while disabled', () => {
-    const { link } = renderLinkItem(vi.fn(), { disabled: true });
+    await waitFor(() => expect(link.hasAttribute('data-item')).toBe(true));
 
     expect(fireEvent.click(link)).toBe(false);
   });

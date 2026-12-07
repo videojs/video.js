@@ -24,6 +24,10 @@ export default {
     enter: 'Imagem em imagem',
     exit: 'Sair do modo de imagem em imagem',
   },
+  loop: {
+    enable: 'Ativar repetição',
+    disable: 'Desativar repetição',
+  },
   live: {
     playing: 'A reproduzir em direto',
     seekToEdge: 'Ir para a emissão em direto',
