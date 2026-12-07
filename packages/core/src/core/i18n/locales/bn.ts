@@ -24,6 +24,10 @@ export default {
     enter: 'পিকচার-ইন-পিকচার',
     exit: 'পিকচার-ইন-পিকচার বন্ধ করুন',
   },
+  loop: {
+    enable: 'লুপ চালু করুন',
+    disable: 'লুপ বন্ধ করুন',
+  },
   live: {
     playing: 'লাইভ চলছে',
     seekToEdge: 'লাইভে যান',

@@ -2,8 +2,6 @@ export { ContextMenuPopup as Popup, type ContextMenuPopupProps as PopupProps } f
 export { ContextMenuRoot as Root, type ContextMenuRootProps as RootProps } from './root';
 // Pages and items are the menu's own parts, so a context menu adds nothing to the bundle for them.
 export {
-  ActionItem,
-  type ActionItemProps,
   CheckboxItem,
   type CheckboxItemProps,
   Content,

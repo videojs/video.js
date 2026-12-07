@@ -24,6 +24,10 @@ export default {
     enter: 'Riproduzione in finestra',
     exit: 'Chiudi riproduzione in finestra',
   },
+  loop: {
+    enable: 'Attiva la riproduzione continua',
+    disable: 'Disattiva la riproduzione continua',
+  },
   live: {
     playing: 'Riproduzione in diretta',
     seekToEdge: 'Vai alla diretta',

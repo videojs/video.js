@@ -1,10 +1,8 @@
-import type { MediaFeatureAvailability } from '@videojs/media';
 import { noop } from '@videojs/utils/function';
 import { isPromise, isUndefined } from '@videojs/utils/predicate';
 
 import type { MediaToggleAction } from '../core/ui/input-action';
 import { isPlaybackActive } from '../core/ui/playback';
-import { hasCaptionTracks } from '../core/ui/text-track';
 import { roundPlaybackRate } from '../core/ui/utils/playback-rates';
 import { isEffectivelyMuted } from '../core/ui/volume';
 import { getMediaInputActionValue } from './media-action-value';
@@ -21,13 +19,7 @@ import {
 
 export { getMediaInputActionValue } from './media-action-value';
 
-export type MediaInputActionName =
-  | MediaToggleAction
-  | 'toggleLoop'
-  | 'seekStep'
-  | 'volumeStep'
-  | 'speedUp'
-  | 'speedDown';
+export type MediaInputActionName = MediaToggleAction | 'seekStep' | 'volumeStep' | 'speedUp' | 'speedDown';
 
 export interface MediaInputActionContext {
   store: AnyPlayerStore;
@@ -79,12 +71,6 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
 
   toggleSubtitles({ store }) {
     selectTextTrack(store.state)?.toggleSubtitles();
-  },
-
-  toggleLoop({ store }) {
-    const playback = selectPlayback(store.state);
-
-    playback?.setLoop(!playback.loop);
   },
 
   seekStep({ store, value, key }) {
@@ -139,65 +125,3 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     rate.setPlaybackRate(Math.max(...slower));
   },
 };
-
-/** A toggle action's state: whether what it toggles is on, and whether the player can run it. */
-export interface MediaToggleState {
-  /**
-   * Whether the toggled state is on: playing (or waiting to autoplay), muted, looping, showing captions, in
-   * picture-in-picture, or fullscreen.
-   */
-  active: boolean;
-  /** Whether the player can run the action. `unsupported` when the player lacks the feature the action needs. */
-  availability: MediaFeatureAvailability;
-}
-
-/**
- * Derive a toggle action's state from the player store state, using the same rules its runner uses to pick a direction.
- *
- * @internal
- */
-export function getMediaToggleState(action: MediaToggleAction | 'toggleLoop', state: object): MediaToggleState {
-  switch (action) {
-    case 'togglePaused': {
-      const playback = selectPlayback(state);
-      if (!playback) return UNSUPPORTED;
-
-      return { active: isPlaybackActive(playback), availability: 'available' };
-    }
-    case 'toggleMuted': {
-      const volume = selectVolume(state);
-      if (!volume) return UNSUPPORTED;
-
-      return { active: isEffectivelyMuted(volume), availability: volume.mutedAvailability };
-    }
-    case 'toggleLoop': {
-      const playback = selectPlayback(state);
-      if (!playback) return UNSUPPORTED;
-
-      return { active: playback.loop, availability: 'available' };
-    }
-    case 'toggleSubtitles': {
-      const textTrack = selectTextTrack(state);
-      if (!textTrack) return UNSUPPORTED;
-
-      return {
-        active: textTrack.subtitlesShowing,
-        availability: hasCaptionTracks(textTrack) ? 'available' : 'unavailable',
-      };
-    }
-    case 'togglePictureInPicture': {
-      const pip = selectPiP(state);
-      if (!pip) return UNSUPPORTED;
-
-      return { active: pip.isPictureInPicture, availability: pip.pictureInPictureAvailability };
-    }
-    case 'toggleFullscreen': {
-      const fullscreen = selectFullscreen(state);
-      if (!fullscreen) return UNSUPPORTED;
-
-      return { active: fullscreen.isFullscreen, availability: fullscreen.fullscreenAvailability };
-    }
-  }
-}
-
-const UNSUPPORTED: MediaToggleState = { active: false, availability: 'unsupported' };

@@ -50,13 +50,12 @@ export type {
   InputIndicatorLabels,
   LiveButtonProps,
   LiveButtonState,
+  LoopButtonProps,
+  LoopButtonState,
   MediaButtonComponent,
   MediaSnapshot,
   MediaToggleAction,
   MediaUIComponent,
-  MenuAction,
-  MenuActionItemProps,
-  MenuActionItemState,
   MenuInput,
   MenuItemProps,
   MenuOptionState,
@@ -375,6 +374,7 @@ export { GestureElement } from './ui/gesture/element';
 export { AriaKeyShortcutsController } from './ui/hotkey/aria-key-shortcuts-controller';
 export { HotkeyElement } from './ui/hotkey/element';
 export { LiveButtonElement } from './ui/live-button/element';
+export { LoopButtonElement } from './ui/loop-button/element';
 export { MediaButtonElement } from './ui/media-button-element';
 export { MediaUIElement } from './ui/media-ui-element';
 export {
@@ -385,7 +385,6 @@ export {
   menuGroupContext,
   menuRadioGroupContext,
 } from './ui/menu/context';
-export { MenuActionItemElement } from './ui/menu/action-item';
 export { MenuCheckboxItemElement } from './ui/menu/checkbox-item';
 export { MenuContentElement } from './ui/menu/content';
 export { MenuElement } from './ui/menu/element';

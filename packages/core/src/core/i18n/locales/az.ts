@@ -24,6 +24,10 @@ export default {
     enter: 'Şəkildə şəkil rejimi',
     exit: 'Şəkildə şəkil rejimindən çıx',
   },
+  loop: {
+    enable: 'Təkrarı aktiv et',
+    disable: 'Təkrarı deaktiv et',
+  },
   live: {
     playing: 'Canlı yayımda',
     seekToEdge: 'Canlı yayıma keç',

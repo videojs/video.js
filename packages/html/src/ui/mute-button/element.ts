@@ -12,6 +12,7 @@ export class MuteButtonElement extends MediaButtonElement<MuteButtonState, Media
   protected readonly core = new MuteButtonCore();
   protected readonly stateAttrMap = MuteButtonDataAttrs;
   protected readonly mediaState = new PlayerController(this, playerContext, selectVolume);
+  protected override readonly checkedState = 'muted' as const;
   protected override readonly hotkeyAction = 'toggleMuted';
 
   protected activate(state: MediaVolumeState): void {

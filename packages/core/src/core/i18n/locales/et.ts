@@ -24,6 +24,10 @@ export default {
     enter: 'Pilt pildis',
     exit: 'Välju režiimist Pilt pildis',
   },
+  loop: {
+    enable: 'Lülita kordus sisse',
+    disable: 'Lülita kordus välja',
+  },
   live: {
     playing: 'Esitatakse reaalajas',
     seekToEdge: 'Mine otseülekande juurde',

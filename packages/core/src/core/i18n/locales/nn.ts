@@ -24,6 +24,10 @@ export default {
     enter: 'Bilete-i-bilete',
     exit: 'Avslutt bilete-i-bilete',
   },
+  loop: {
+    enable: 'Slå på gjentaking',
+    disable: 'Slå av gjentaking',
+  },
   live: {
     playing: 'Spelar direkte',
     seekToEdge: 'Gå til direktesendinga',

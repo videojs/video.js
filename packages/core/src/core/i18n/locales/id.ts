@@ -24,6 +24,10 @@ export default {
     enter: 'Masuk mode mini',
     exit: 'Keluar dari mode mini',
   },
+  loop: {
+    enable: 'Aktifkan pengulangan',
+    disable: 'Nonaktifkan pengulangan',
+  },
   live: {
     playing: 'Sedang diputar langsung',
     seekToEdge: 'Ke siaran langsung',

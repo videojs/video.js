@@ -24,6 +24,10 @@ export default {
     enter: 'Attēls attēlā',
     exit: 'Iziet no režīma “Attēls attēlā”',
   },
+  loop: {
+    enable: 'Ieslēgt atkārtošanu',
+    disable: 'Izslēgt atkārtošanu',
+  },
   live: {
     playing: 'Notiek tiešraide',
     seekToEdge: 'Pāriet uz tiešraidi',

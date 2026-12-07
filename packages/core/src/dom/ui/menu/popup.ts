@@ -17,6 +17,7 @@ import {
 
 import { MenuContentDataAttrs } from '../../../core/ui/menu/data';
 import { MenuCSSVars } from '../../../core/ui/menu/vars';
+import { observeMenuItems } from './items';
 import type { MenuApi } from './menu';
 
 export interface MenuContentRegistration {
@@ -36,6 +37,7 @@ export interface MenuPopupApi {
 interface RegisteredContent extends MenuContentRegistration {
   accessibility: AttributeSnapshot;
   stopObserving: () => void;
+  stopObservingItems: () => void;
   unsubscribe: () => void;
 }
 
@@ -273,6 +275,7 @@ export function createMenuPopup(): MenuPopupApi {
       ...registration,
       accessibility: snapshotAttributes(registration.element, ['aria-hidden', 'inert']),
       stopObserving: () => {},
+      stopObservingItems: observeMenuItems(registration.element, registration.menu),
       unsubscribe: () => {},
     };
 
@@ -292,6 +295,7 @@ export function createMenuPopup(): MenuPopupApi {
       contents.delete(registered);
       registered.unsubscribe();
       registered.stopObserving();
+      registered.stopObservingItems();
       restoreAttributes(registration.element, registered.accessibility);
       registration.element.removeAttribute(MenuContentDataAttrs.childOpen);
 
