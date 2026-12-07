@@ -22,7 +22,7 @@ const RECORDINGS = [
   { name: 'TS', playbackId: 'qAV01Zn27UnA02Zmbfrw01UCdxIYc6zaOfUCCXfPSXiacI', outage: 23.322 },
   { name: 'CMAF with demuxed audio', playbackId: 'JxJ2p00kftX01W02toU01w77V9RrZ4ThbvZUhMmHcdaezmA', outage: 26.62 },
 ];
-/** Both recordings open their second continuity range here. */
+/** Both recordings mark this segment with `EXT-X-DISCONTINUITY`. */
 const RECONNECT_SEGMENT = 19;
 const SEGMENT_SECONDS = 4;
 /** Segments per window: enough to start ahead of the reconnect (start sits 3 target durations back). */

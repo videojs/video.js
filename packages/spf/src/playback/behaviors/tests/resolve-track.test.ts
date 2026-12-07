@@ -948,7 +948,7 @@ http://example.com/segment1.m4s
   });
 });
 
-describe('resolveVideoTrack — continuity ranges', () => {
+describe('resolveVideoTrack — continuous media across discontinuities', () => {
   const T0 = Date.parse('2026-01-01T00:00:00.000Z') / 1000;
   // Before and across a reconnect: s1–s2 in range 0, then s3 with its PDT 30 s
   // ahead of its media position (12 s).

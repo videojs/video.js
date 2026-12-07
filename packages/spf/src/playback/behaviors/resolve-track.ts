@@ -68,9 +68,9 @@ function playlistFetch<K extends SelectedTrackKey>(
 }
 
 /**
- * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the freshest
- * view of the stream's continuity ranges for a first parse to place against. Text tracks are left out, since their
- * timing doesn't come from media timestamps.
+ * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the one most
+ * likely to share PDTs with a window parsed now, for a first parse to line up with. Text tracks are left out, since
+ * their timing doesn't come from media timestamps.
  */
 function findTimelineReference(presentation: MaybeResolvedPresentation, trackId: string): ResolvedTrack | undefined {
   if (!isResolvedPresentation(presentation)) return undefined;
@@ -117,7 +117,7 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
-  /** Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. */
+  /** Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. */
   continuousMediaAcrossDiscontinuities?: boolean;
 }
 
@@ -136,7 +136,7 @@ export interface ResolveTrackConfig extends RequestCredentialsConfig {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
-  /** Continuity-range placement for live playlists; see `ParseMediaPlaylistConfig`. Absent → off. */
+  /** Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. */
   continuousMediaAcrossDiscontinuities?: boolean;
 }
 
@@ -271,7 +271,7 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
                   // A first parse in continuous mode lines up with the tracks
-                  // already playing, by their continuity ranges.
+                  // already playing, by matching PDTs.
                   const timelineReference =
                     continuousMediaAcrossDiscontinuities && live && !isResolvedTrack(previous)
                       ? findTimelineReference(live, trackId)

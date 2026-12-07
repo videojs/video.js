@@ -1023,7 +1023,7 @@ s6.m4s`;
     });
   });
 
-  describe('continuity ranges', () => {
+  describe('continuous media across discontinuities', () => {
     const shell: PartiallyResolvedVideoTrack = {
       type: 'video',
       id: 'video-0',
@@ -1096,28 +1096,7 @@ s6.ts`;
       return results;
     }
 
-    it('assigns each segment the discontinuity sequence plus the discontinuity tags before it', () => {
-      const text = `#EXTM3U
-#EXT-X-MEDIA-SEQUENCE:10
-#EXT-X-DISCONTINUITY-SEQUENCE:3
-#EXTINF:4,
-s10.ts
-#EXT-X-DISCONTINUITY
-#EXTINF:4,
-s11.ts
-#EXTINF:4,
-s12.ts
-#EXT-X-DISCONTINUITY
-#EXTINF:4,
-s13.ts`;
-      const r = parseMediaPlaylist(text, shell);
-
-      expect(r.segments.map((s) => s.discontinuitySequence)).toEqual([3, 4, 4, 5]);
-      // Within one window, ranges stay contiguous by EXTINF.
-      expect(r.segments.map((s) => s.startTime)).toEqual([0, 4, 8, 12]);
-    });
-
-    it('keeps already-placed segments in place after the pre-gap range scrolls out', () => {
+    it('keeps already-placed segments in place after the pre-gap segments scroll out', () => {
       const [, gap, scrolled, removed] = reloadAll(
         [beforeGap, acrossGap, preGapScrolledOut, discontinuityRemoved],
         continuous
@@ -1126,7 +1105,7 @@ s13.ts`;
       expect(gap!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
       expect(scrolled!.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
       expect(removed!.segments.map((s) => s.startTime)).toEqual([16, 20, 24]);
-      // The wall-clock anchor stays on the first range.
+      // The wall-clock anchor stays where the first window put it.
       expect(removed!.startDate).toBe(t0);
     });
 
@@ -1137,14 +1116,14 @@ s13.ts`;
       expect(scrolled!.startDate).toBe(t0);
     });
 
-    it('still corrects PDT drift within a known range', () => {
+    it('carries reloads forward by media sequence, leaving PDT out of it', () => {
       const drifted = acrossGap.replace('00:00:04.000Z', '00:00:04.500Z');
       const [, next] = reloadAll([beforeGap, drifted], continuous);
 
-      expect(next!.segments.map((s) => s.startTime)).toEqual([4.5, 8.5, 12.5]);
+      expect(next!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
     });
 
-    it('estimates a full turnover into a new range instead of bridging the PDT jump', () => {
+    it('estimates a full turnover instead of bridging the PDT jump', () => {
       // 40 s of media (10 × 4 s) since s0, plus the 30 s outage on the PDT.
       const turnover = `#EXTM3U
 #EXT-X-TARGETDURATION:4
@@ -1173,7 +1152,7 @@ s11.ts`;
       expect(r.startDate).toBe(t0);
     });
 
-    it('places a first resolve by PDT when no timeline reference knows its range', () => {
+    it('places a first resolve by PDT when no reference segment shares one of its PDTs', () => {
       const rendition = { ...shell, id: 'video-1', startDate: t0 };
       const r = parseMediaPlaylist(preGapScrolledOut, rendition, continuous);
 
@@ -1182,7 +1161,7 @@ s11.ts`;
 
     describe('recorded Mux reconnects', () => {
       // VOD recordings of Mux live streams whose encoder reconnected with
-      // slate off: segment 19 opens a new range, its PDT a whole outage
+      // slate off: segment 19 follows a discontinuity, its PDT a whole outage
       // (23.322 s TS, 26.62 s CMAF) past the end of segment 18, while the
       // media timestamps run on.
       const RECONNECT_SEGMENT = 19;
@@ -1271,8 +1250,6 @@ s11.ts`;
           // One EXTINF-spaced timeline across the reconnect, as the media is.
           expect(new Set(startTimes)).toEqual(new Set([first + (sequence - FIRST_WINDOW) * 4]));
         }
-
-        expect(tracks.at(-1)!.segments[0]!.discontinuitySequence).toBe(1);
       });
 
       it('moves a TS recording by its outage without the option', () => {
