@@ -28,7 +28,7 @@ interface MediaButtonConfig<Core extends Required<MediaButtonComponent>> {
    * The state that is on while what the button toggles is on, such as `muted`. A button given `role="menuitemcheckbox"`
    * reports it as `aria-checked`; a button without one can only be a plain `menuitem`.
    */
-  checkedState?: BooleanKey<InferComponentState<Core>>;
+  checkedState?: CheckedKey<InferComponentState<Core>>;
   hotkeyValue?: (props: Record<string, unknown>) => number | undefined;
   /** Returns `false` to render `null` (e.g., when the underlying feature is unsupported). */
   isSupported?: (state: InferComponentState<Core>) => boolean;
@@ -38,8 +38,10 @@ interface MediaButtonConfig<Core extends Required<MediaButtonComponent>> {
 
 type LabelParams = Record<string, string | number>;
 
-/** The keys of a state whose values are booleans. */
-type BooleanKey<State> = { [Key in keyof State]-?: State[Key] extends boolean ? Key : never }[keyof State];
+/** The keys of a state whose values say whether something is on: `true`, `false`, or partly on as `mixed`. */
+type CheckedKey<State> = {
+  [Key in keyof State]-?: State[Key] extends boolean | 'mixed' ? Key : never;
+}[keyof State];
 type LabelParamsCore<State> = {
   getLabelParams?: (state: State) => LabelParams | undefined;
 };
@@ -202,7 +204,7 @@ export function createMediaButton<Core extends Required<MediaButtonComponent>, P
 
     const menuItemAttrs = getMenuItemRoleAttrs(
       elementProps.role as string | undefined,
-      checkedState && Boolean(state[checkedState])
+      checkedState && (state[checkedState] as boolean | 'mixed')
     );
 
     if (menuItemAttrs) {

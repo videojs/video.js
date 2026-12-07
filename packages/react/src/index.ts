@@ -18,6 +18,7 @@ export type {
   ChapterImage,
   ContextMenuProps,
   ContextMenuState,
+  ControlsButtonState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -348,6 +349,7 @@ export {
 } from './ui/captions-radio-group';
 export { CastButton, type CastButtonProps } from './ui/cast-button/component';
 export { ContextMenu } from './ui/context-menu';
+export { ControlsButton, type ControlsButtonProps } from './ui/controls-button/component';
 export { Controls } from './ui/controls';
 export type { ControlsContentProps } from './ui/controls/content';
 export type { ControlsGroupProps } from './ui/controls/group';
