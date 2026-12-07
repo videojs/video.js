@@ -42,7 +42,6 @@ export type {
   LiveButtonState,
   LoopButtonState,
   MediaSnapshot,
-  MediaToggleAction,
   MenuInput,
   MenuOptionState,
   MenuProps,

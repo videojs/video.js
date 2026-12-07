@@ -1,10 +1,7 @@
 import { noop } from '@videojs/utils/function';
 import { isPromise, isUndefined } from '@videojs/utils/predicate';
 
-import type { MediaToggleAction } from '../core/ui/input-action';
-import { isPlaybackActive } from '../core/ui/playback';
 import { roundPlaybackRate } from '../core/ui/utils/playback-rates';
-import { isEffectivelyMuted } from '../core/ui/volume';
 import { getMediaInputActionValue } from './media-action-value';
 import type { AnyPlayerStore } from './player';
 import {
@@ -12,14 +9,21 @@ import {
   selectPiP,
   selectPlayback,
   selectPlaybackRate,
-  selectTextTrack,
   selectTime,
   selectVolume,
 } from './store/selectors';
 
 export { getMediaInputActionValue } from './media-action-value';
 
-export type MediaInputActionName = MediaToggleAction | 'seekStep' | 'volumeStep' | 'speedUp' | 'speedDown';
+export type MediaInputActionName =
+  | 'togglePaused'
+  | 'toggleMuted'
+  | 'toggleFullscreen'
+  | 'togglePictureInPicture'
+  | 'seekStep'
+  | 'volumeStep'
+  | 'speedUp'
+  | 'speedDown';
 
 export interface MediaInputActionContext {
   store: AnyPlayerStore;
@@ -44,7 +48,7 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!playback) return;
 
     // A pending autoplay counts as playing, so the toggle cancels it, as the play button does.
-    ignoreRejection(isPlaybackActive(playback) ? playback.pause() : playback.play());
+    ignoreRejection(playback.paused && !playback.autoplaying ? playback.play() : playback.pause());
   },
 
   toggleMuted({ store }) {
@@ -52,7 +56,7 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!volume) return;
 
     // Volume 0 reads as muted, so the toggle unmutes it rather than muting again.
-    volume.setMuted(!isEffectivelyMuted(volume));
+    volume.setMuted(!(volume.muted || volume.volume === 0));
   },
 
   toggleFullscreen({ store }) {
@@ -67,10 +71,6 @@ export const MEDIA_INPUT_ACTION_OVERRIDES: Record<MediaInputActionName, MediaInp
     if (!pip) return;
 
     ignoreRejection(pip.isPictureInPicture ? pip.exitPictureInPicture() : pip.requestPictureInPicture());
-  },
-
-  toggleSubtitles({ store }) {
-    selectTextTrack(store.state)?.toggleSubtitles();
   },
 
   seekStep({ store, value, key }) {
