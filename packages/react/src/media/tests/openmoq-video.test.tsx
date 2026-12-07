@@ -34,9 +34,46 @@ describe('OpenMoqVideo', () => {
     expect(video.className).toBe('frame');
     expect(video.style.borderRadius).toBe('8px');
     expect(video.querySelector('a')?.getAttribute('href')).toBe('https://videojs.org/help');
+    expect(canvas.className).toBe('frame');
     expect(canvas.hidden).toBe(true);
     expect(canvas.style.verticalAlign).toBe('top');
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
+  });
+
+  it('gives the canvas the className and style the video gets, over its own sizing', () => {
+    const { container } = render(
+      <OpenMoqVideo id="player" className="frame" style={{ width: 320, borderRadius: 8 }} />
+    );
+    const canvas = container.querySelector('canvas')!;
+
+    expect(canvas.className).toBe('frame');
+    expect(canvas.style).toMatchObject({ width: '320px', height: '100%', verticalAlign: 'top', borderRadius: '8px' });
+    expect(canvas.hidden).toBe(true);
+    expect(canvas.id).toBe('');
+  });
+
+  it("rounds the canvas with the skin's video radius", () => {
+    const { container } = render(<OpenMoqVideo />);
+
+    expect(container.querySelector('canvas')!.style.borderRadius).toBe('var(--media-video-border-radius)');
+  });
+
+  it('keeps the surface the adapter shows, and the display it enforces, when className or style change', () => {
+    const { container, rerender } = render(<OpenMoqVideo className="frame" style={{ display: 'block' }} />);
+    const video = container.querySelector('video')!;
+    const canvas = container.querySelector('canvas')!;
+
+    // As the adapter leaves them once a LOC catalog is ready.
+    video.hidden = true;
+    video.style.setProperty('display', 'none', 'important');
+    canvas.hidden = false;
+    rerender(<OpenMoqVideo className="other" style={{ display: 'block', opacity: 0.5 }} />);
+
+    expect(video.hidden).toBe(true);
+    expect(video.style.getPropertyPriority('display')).toBe('important');
+    expect(canvas.hidden).toBe(false);
+    expect(canvas.className).toBe('other');
+    expect(canvas.style.opacity).toBe('0.5');
   });
 
   it('loads the source it is given and hands out the media that plays it', async () => {
