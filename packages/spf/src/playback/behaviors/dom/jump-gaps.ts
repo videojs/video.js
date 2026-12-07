@@ -25,7 +25,7 @@ export interface JumpGapsConfig {
   gapNudgeWindow?: number;
 }
 
-/** Covers splice gaps and small timestamp offsets between continuity ranges. */
+/** Well above the frame-length gap a live encoder reconnect leaves at its splice. */
 export const DEFAULT_MAX_GAP = 1;
 /** Matches the end-of-stream freeze window: browsers stall a few frames short of a range end. */
 export const DEFAULT_GAP_NUDGE_WINDOW = 0.2;

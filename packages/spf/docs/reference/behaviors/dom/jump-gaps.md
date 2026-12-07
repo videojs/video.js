@@ -43,7 +43,7 @@ The setup declares `config` as required.
 | Name | Kind | Description | Source |
 | --- | --- | --- | --- |
 | `DEFAULT_GAP_NUDGE_WINDOW` | const | Matches the end-of-stream freeze window: browsers stall a few frames short of a range end. | [src/playback/behaviors/dom/jump-gaps.ts](../../../../src/playback/behaviors/dom/jump-gaps.ts) |
-| `DEFAULT_MAX_GAP` | const | Covers splice gaps and small timestamp offsets between continuity ranges. | [src/playback/behaviors/dom/jump-gaps.ts](../../../../src/playback/behaviors/dom/jump-gaps.ts) |
+| `DEFAULT_MAX_GAP` | const | Well above the frame-length gap a live encoder reconnect leaves at its splice. | [src/playback/behaviors/dom/jump-gaps.ts](../../../../src/playback/behaviors/dom/jump-gaps.ts) |
 
 ## Types
 
