@@ -1,7 +1,7 @@
 import { type Level, Player, type PlayerEventMap, type VideoPresentation } from '@openmoq/playa';
 import { isMediaVolumeCapable, MediaError, MediaReadyState } from '@videojs/media';
 import { createPublicPromise, noop, type PublicPromise } from '@videojs/utils/function';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 
 import { OpenMoqAdapter, type OpenMoqSource } from '../index';
 
@@ -391,6 +391,117 @@ describe('OpenMoqAdapter', () => {
 
       expect(video.hidden).toBe(false);
       expect(canvas).toMatchObject({ hidden: true, width: 0, height: 0 });
+    });
+  });
+
+  describe('surfaces', () => {
+    /** A page outside a skin: an author class and inline style, one `!important`, set `display` on the surfaces. */
+    function setupStyled() {
+      const style = document.createElement('style');
+      const container = document.createElement('div');
+      const video = document.createElement('video');
+      const canvas = document.createElement('canvas');
+      const media = new OpenMoqAdapter();
+
+      adapters.push(media);
+      style.textContent = '.frame { display: block; }';
+      video.className = canvas.className = 'frame';
+      video.style.display = 'inline-block';
+      canvas.style.setProperty('display', 'inline-block', 'important');
+      container.append(video, canvas);
+      document.body.append(style, container);
+      onTestFinished(() => {
+        style.remove();
+        container.remove();
+      });
+      media.attach(video);
+
+      return { media, video, canvas };
+    }
+
+    function playOnCanvas(): void {
+      vi.spyOn(Player.prototype, 'activeMediaType', 'get').mockReturnValue('canvas');
+      vi.spyOn(Player.prototype, 'levels', 'get').mockReturnValue([level(0, 'video-720p')]);
+      vi.spyOn(Player.prototype, 'currentLevel', 'get').mockReturnValue(0);
+    }
+
+    const display = (element: HTMLElement) => getComputedStyle(element).display;
+
+    it('keeps the surface it hides invisible against an author display, and gives that display back on show', async () => {
+      const emit = stubPlaya();
+      const { media, video, canvas } = setupStyled();
+
+      expect(canvas.hidden).toBe(true);
+      expect(display(canvas)).toBe('none');
+      expect(display(video)).toBe('inline-block');
+
+      playOnCanvas();
+      await loadMetadata(media, emit);
+
+      expect(video.hidden).toBe(true);
+      expect(display(video)).toBe('none');
+      // Also wins over an author `!important` class, such as Tailwind's `!block`, which jsdom does not cascade.
+      expect(video.style.getPropertyPriority('display')).toBe('important');
+      expect(canvas.hidden).toBe(false);
+      expect(canvas.style.display).toBe('inline-block');
+      expect(canvas.style.getPropertyPriority('display')).toBe('important');
+
+      media.source = null;
+
+      expect(video.style.display).toBe('inline-block');
+      expect(display(video)).toBe('inline-block');
+      expect(display(canvas)).toBe('none');
+    });
+
+    it('removes only the display it set, and keeps one the author wrote while the surface was hidden', async () => {
+      const emit = stubPlaya();
+      const { media, video, canvas } = setupStyled();
+
+      video.style.removeProperty('display');
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+      canvas.style.display = 'flex';
+      playOnCanvas();
+      emit('ready', { levels: [], audioTracks: [] });
+
+      expect(canvas.style.display).toBe('flex');
+      expect(display(video)).toBe('none');
+
+      media.source = null;
+
+      expect(video.getAttribute('style')).toBe('');
+    });
+
+    it('hides a surface again after the author wrote a display while it was hidden', async () => {
+      const emit = stubPlaya();
+      const { media, canvas } = setupStyled();
+
+      // A React `style` change while the canvas is hidden replaces the adapter's `!important`.
+      canvas.style.display = 'flex';
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      expect(display(canvas)).toBe('none');
+
+      playOnCanvas();
+      emit('ready', { levels: [], audioTracks: [] });
+
+      expect(canvas.style.display).toBe('flex');
+    });
+
+    it('gives the author display back when another adapter shows the surface', async () => {
+      const emit = stubPlaya();
+      const { media, video, canvas } = setupStyled();
+      const next = new OpenMoqAdapter();
+
+      adapters.push(next);
+      media.detach();
+      next.attach(video);
+      playOnCanvas();
+      await loadMetadata(next, emit);
+
+      expect(canvas.style.display).toBe('inline-block');
+      expect(display(canvas)).toBe('inline-block');
     });
   });
 
