@@ -16,6 +16,7 @@ describe('controlsFeature', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('initial state', () => {
@@ -913,6 +914,81 @@ describe('controlsFeature', () => {
       // State was reset to initial on detach
       expect(store.state.userActive).toBe(true);
       expect(store.state.controlsVisible).toBe(true);
+    });
+  });
+
+  describe('controls', () => {
+    it('reads whether the skin hides the controls before playback starts', () => {
+      // jsdom caches computed custom properties, so stub the skin's value.
+      let beforeStart = '';
+
+      vi.spyOn(window, 'getComputedStyle').mockImplementation(
+        () => ({ getPropertyValue: () => beforeStart }) as unknown as CSSStyleDeclaration
+      );
+
+      const container = createContainer();
+      const { store } = createPlayerStore(undefined, container);
+
+      expect(store.state.controlsHiddenBeforeStart).toBe(true);
+
+      beforeStart = ' visible';
+      container.dispatchEvent(new Event('contextmenu'));
+      flush();
+
+      expect(store.state.controlsHiddenBeforeStart).toBe(false);
+    });
+
+    it('keeps hidden controls hidden through activity', () => {
+      const { store, container } = createPlayerStore();
+
+      store.state.setControls(false);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(false);
+
+      container!.dispatchEvent(new Event('pointermove'));
+      store.state.requestControlsLock();
+      store.state.toggleControls(true);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(false);
+    });
+
+    it('shows the controls and overrides the skin before playback starts', () => {
+      const container = createContainer();
+
+      container.style.setProperty('--media-controls-before-start', 'hidden');
+
+      const video = createMockVideo({ paused: false });
+      const { store } = createPlayerStore(video, container);
+
+      store.state.setControls(false);
+      store.state.setControls(true);
+      flush();
+
+      expect(store.state.controls).toBe(true);
+      expect(store.state.controlsVisible).toBe(true);
+      expect(container.style.getPropertyValue('--media-controls-before-start')).toBe('visible');
+
+      vi.advanceTimersByTime(IDLE_DELAY);
+      flush();
+
+      expect(store.state.controlsVisible).toBe(false);
+
+      store.state.setControls(false);
+
+      expect(container.style.getPropertyValue('--media-controls-before-start')).toBe('hidden');
+    });
+
+    it('restores the inline before-start value on detach', () => {
+      const container = createContainer();
+      const store = createStore<PlayerTarget>()(controlsFeature);
+      const detach = store.attach({ media: createMockVideo({ paused: true }), container });
+
+      store.state.setControls(true);
+      detach();
+
+      expect(container.style.getPropertyValue('--media-controls-before-start')).toBe('');
     });
   });
 });

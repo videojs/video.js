@@ -8,6 +8,10 @@ describe('getMenuItemRoleAttrs', () => {
     expect(getMenuItemRoleAttrs('menuitemcheckbox', undefined)).toEqual({ 'aria-checked': 'false' });
   });
 
+  it('reports a partly on state as mixed', () => {
+    expect(getMenuItemRoleAttrs('menuitemcheckbox', 'mixed')).toEqual({ 'aria-checked': 'mixed' });
+  });
+
   it('leaves a plain item unchecked', () => {
     expect(getMenuItemRoleAttrs('menuitem', true)).toEqual({ 'aria-checked': undefined });
   });

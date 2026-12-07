@@ -1,5 +1,7 @@
 import { createSelector } from '@videojs/store';
 
+import type { ControlsButtonMediaState } from '../../core/ui/controls-button/core';
+import { hasPlaybackStarted } from '../../core/ui/playback';
 import { controlsFeature } from './features/controls';
 import { fullscreenFeature } from './features/fullscreen';
 import { pipFeature } from './features/pip';
@@ -63,3 +65,26 @@ export const selectTextTrack = createSelector(textTrackFeature);
 export const selectTime = createSelector(timeFeature);
 /** Select the volume state (volume, muted, setVolume, setMuted). */
 export const selectVolume = createSelector(volumeFeature);
+
+/**
+ * Select what the controls button reads: the viewer's choice of controls, and whether playback has started, which
+ * decides whether a skin still hides the controls.
+ *
+ * @internal
+ */
+export const selectControlsButton = Object.assign(
+  (state: object): ControlsButtonMediaState | undefined => {
+    const controls = selectControls(state);
+    if (!controls) return undefined;
+
+    const playback = selectPlayback(state);
+
+    return {
+      controls: controls.controls,
+      controlsHiddenBeforeStart: controls.controlsHiddenBeforeStart,
+      setControls: controls.setControls,
+      started: playback ? hasPlaybackStarted(playback) : true,
+    };
+  },
+  { displayName: 'controls' }
+);

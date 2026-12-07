@@ -19,6 +19,8 @@ export * from './ui/container/core';
 export * from './ui/container/data';
 export * from './ui/context-menu/core';
 export * from './ui/context-menu/vars';
+export * from './ui/controls-button/core';
+export * from './ui/controls-button/data';
 export * from './ui/controls/core';
 export * from './ui/controls/data';
 export * from './ui/constants';
