@@ -10,6 +10,16 @@ pnpm add @videojs/html @videojs/dailymotion-video
 pnpm add @videojs/react @videojs/dailymotion-video
 ```
 
+## AI Quickstart
+
+Using an AI coding agent? Install the [Video.js skill](https://github.com/videojs/skills) so it reads the docs that
+match this package version before writing code. Then print installation instructions with this adapter selected:
+
+```sh
+npx @videojs/cli agents init --framework react --media dailymotion --skin none
+npx @videojs/cli agents init --framework html --media dailymotion --skin none
+```
+
 ## Usage
 
 ```ts

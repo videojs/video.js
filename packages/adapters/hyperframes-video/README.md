@@ -12,6 +12,16 @@ pnpm add @videojs/html @videojs/hyperframes-video
 pnpm add @videojs/react @videojs/hyperframes-video
 ```
 
+## AI Quickstart
+
+Using an AI coding agent? Install the [Video.js skill](https://github.com/videojs/skills) so it reads the docs that
+match this package version before writing code. Then print installation instructions with this adapter selected:
+
+```sh
+npx @videojs/cli agents init --framework react --media hyperframes
+npx @videojs/cli agents init --framework html --media hyperframes
+```
+
 ## Usage
 
 ```ts
