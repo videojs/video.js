@@ -99,8 +99,7 @@ describe('generated HTML package skins', () => {
 
     if (skin === 'compat-live-video' || skin === 'scaffold-live-video') {
       expect(tags).toContain('captions-radio-group');
-      // One in the control bar; the context menu's captions item is the other.
-      expect(template.match(/<media-captions-button\b(?![^>]*role="menuitemcheckbox")/g)).toHaveLength(1);
+      expect(template.match(/<media-captions-button\b/g)).toHaveLength(1);
       expect(template).not.toContain('media-settings-button');
     }
 
