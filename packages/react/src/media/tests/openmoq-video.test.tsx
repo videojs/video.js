@@ -26,7 +26,7 @@ describe('OpenMoqVideo', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders a video with its fallback and a hidden canvas with no bitmap beside it', () => {
+  it('renders a video with its fallback and a hidden, top-aligned canvas with no bitmap beside it', () => {
     const { container } = render(<OpenMoqVideo className="frame" style={{ borderRadius: 8 }} />);
     const video = container.querySelector('video')!;
     const canvas = video.parentElement!.querySelector('canvas')!;
@@ -35,6 +35,7 @@ describe('OpenMoqVideo', () => {
     expect(video.style.borderRadius).toBe('8px');
     expect(video.querySelector('a')?.getAttribute('href')).toBe('https://videojs.org/help');
     expect(canvas.hidden).toBe(true);
+    expect(canvas.style.verticalAlign).toBe('top');
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
 

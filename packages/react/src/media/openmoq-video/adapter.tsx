@@ -26,10 +26,12 @@ export interface OpenMoqVideoProps
 // Scopes the adapter's canvas lookup, which searches the video's parent, to this component.
 const WRAPPER_STYLE: CSSProperties = { display: 'contents' };
 
-// No `display`, so the `hidden` the adapter toggles still applies outside a skin.
+// No `display`, so the `hidden` the adapter toggles still applies outside a skin. Top-aligned so the canvas, inline
+// without one, leaves no line-box gap below it.
 const CANVAS_STYLE: CSSProperties = {
   width: '100%',
   height: '100%',
+  verticalAlign: 'top',
   borderRadius: 'inherit',
   // SAFETY: a custom property reference is a valid `object-fit` value; the type lists only its keywords.
   objectFit: 'var(--media-object-fit, contain)' as CSSProperties['objectFit'],
