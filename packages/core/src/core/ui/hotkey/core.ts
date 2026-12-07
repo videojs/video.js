@@ -1,7 +1,9 @@
-import type { MediaToggleAction } from '../input-action';
-
 export type HotkeyActionName =
-  | MediaToggleAction
+  | 'togglePaused'
+  | 'toggleMuted'
+  | 'toggleFullscreen'
+  | 'toggleSubtitles'
+  | 'togglePictureInPicture'
   | 'seekStep'
   | 'volumeStep'
   | 'speedUp'
