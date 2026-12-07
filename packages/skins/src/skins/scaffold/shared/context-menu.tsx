@@ -1,9 +1,8 @@
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
-import { captionsText, loopText } from '@videojs/core/i18n/text/menu';
+import { loopText } from '@videojs/core/i18n/text/menu';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
-  CaptionsOnIcon,
   CheckIcon,
   FullscreenEnterIcon,
   LoopIcon,
@@ -51,13 +50,6 @@ export function ContextMenu() {
               <CheckIcon className={menuStyles.radioIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.LoopButton>
-          <$.CaptionsButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
-            <CaptionsOnIcon className={menuStyles.triggerIcon} />
-            <Text token={captionsText.key}>{captionsText.text}</Text>
-            <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
-              <CheckIcon className={menuStyles.radioIcon} />
-            </$.ContextMenu.ItemIndicator>
-          </$.CaptionsButton>
           <$.PiPButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <PipEnterIcon className={menuStyles.triggerIcon} />
             <Text token={pipText.key}>{pipText.text}</Text>
