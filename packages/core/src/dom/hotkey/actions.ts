@@ -4,7 +4,7 @@ import { isUndefined } from '@videojs/utils/predicate';
 import type { HotkeyActionName } from '../../core/ui/hotkey/core';
 import { MEDIA_INPUT_ACTION_OVERRIDES } from '../media-actions';
 import type { AnyPlayerStore } from '../player';
-import { selectBuffer, selectTime } from '../store/selectors';
+import { selectBuffer, selectTextTrack, selectTime } from '../store/selectors';
 
 export type { HotkeyActionName } from '../../core/ui/hotkey/core';
 
@@ -31,7 +31,9 @@ const HOTKEY_ACTIONS: Record<HotkeyActionName, HotkeyActionResolver> = {
 
   toggleFullscreen: MEDIA_INPUT_ACTION_OVERRIDES.toggleFullscreen,
 
-  toggleSubtitles: MEDIA_INPUT_ACTION_OVERRIDES.toggleSubtitles,
+  toggleSubtitles({ store }) {
+    selectTextTrack(store.state)?.toggleSubtitles();
+  },
 
   togglePictureInPicture: MEDIA_INPUT_ACTION_OVERRIDES.togglePictureInPicture,
 
