@@ -7,7 +7,7 @@ import {
   type PartiallyResolvedVideoTrack,
   type VideoTrack,
 } from '../../types';
-import { parseMediaPlaylist } from '../parse-media-playlist';
+import { type ParseMediaPlaylistConfig, parseMediaPlaylist } from '../parse-media-playlist';
 import drmCmafAudio from './fixtures/drm-cmaf-audio.m3u8?raw';
 import drmCmafVideo from './fixtures/drm-cmaf-video.m3u8?raw';
 import liveCmafAudio from './fixtures/live-cmaf-audio.m3u8?raw';
@@ -15,6 +15,9 @@ import liveCmafVideo from './fixtures/live-cmaf-video.m3u8?raw';
 import liveTsVideo1 from './fixtures/live-ts-video-1.m3u8?raw';
 import liveTsVideo2 from './fixtures/live-ts-video-2.m3u8?raw';
 import liveTsVideo3 from './fixtures/live-ts-video-3.m3u8?raw';
+import reconnectCmafAudio from './fixtures/reconnect-cmaf-audio.m3u8?raw';
+import reconnectCmafVideo from './fixtures/reconnect-cmaf-video.m3u8?raw';
+import reconnectTsVideo from './fixtures/reconnect-ts-video.m3u8?raw';
 
 describe('parseMediaPlaylist', () => {
   describe('Video tracks', () => {
@@ -1175,6 +1178,124 @@ s11.ts`;
       const r = parseMediaPlaylist(preGapScrolledOut, rendition, continuous);
 
       expect(r.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
+    });
+
+    describe('recorded Mux reconnects', () => {
+      // VOD recordings of Mux live streams whose encoder reconnected with
+      // slate off: segment 19 opens a new range, its PDT a whole outage
+      // (23.322 s TS, 26.62 s CMAF) past the end of segment 18, while the
+      // media timestamps run on.
+      const RECONNECT_SEGMENT = 19;
+      const WINDOW_SEGMENTS = 3;
+      /** The first window holds the reconnect one segment before its live edge. */
+      const FIRST_WINDOW = RECONNECT_SEGMENT + 2 - WINDOW_SEGMENTS;
+      /** The first window with no pre-reconnect segment left, and one reload past it. */
+      const LAST_WINDOW = RECONNECT_SEGMENT + 1;
+      const audioShell: PartiallyResolvedAudioTrack = {
+        type: 'audio',
+        id: 'audio-0',
+        url: 'https://example.com/audio/playlist.m3u8',
+        groupId: 'audio-med-0',
+        name: 'Default',
+        language: 'und',
+        codecs: ['mp4a.40.2'],
+        mimeType: 'audio/mp4',
+        bandwidth: 0,
+        sampleRate: 48000,
+        channels: 2,
+      };
+
+      /** The `WINDOW_SEGMENTS` segments from `first` of a VOD playlist, as a live server would serve them. */
+      function liveWindow(vod: string, first: number): string {
+        const lines = vod
+          .split('\n')
+          .filter((line) => line !== '#EXT-X-ENDLIST' && !line.startsWith('#EXT-X-PLAYLIST-TYPE'));
+        const bodyStart = lines.findIndex((line) =>
+          /^#(EXTINF|EXT-X-PROGRAM-DATE-TIME|EXT-X-DISCONTINUITY$)/.test(line)
+        );
+        const segments: string[][] = [[]];
+
+        for (const line of lines.slice(bodyStart)) {
+          segments.at(-1)!.push(line);
+
+          if (line !== '' && !line.startsWith('#')) segments.push([]);
+        }
+
+        const removedDiscontinuities = segments
+          .slice(0, first)
+          .filter((segment) => segment.includes('#EXT-X-DISCONTINUITY')).length;
+
+        return [
+          ...lines.slice(0, bodyStart),
+          `#EXT-X-MEDIA-SEQUENCE:${first}`,
+          `#EXT-X-DISCONTINUITY-SEQUENCE:${removedDiscontinuities}`,
+          ...segments.slice(first, first + WINDOW_SEGMENTS).flat(),
+        ].join('\n');
+      }
+
+      /** Each segment's `startTime` by URL, across every window it appeared in. */
+      function placements(tracks: Array<{ segments: Array<{ url: string; startTime: number }> }>) {
+        const byUrl = new Map<string, number[]>();
+
+        for (const track of tracks) {
+          for (const segment of track.segments)
+            byUrl.set(segment.url, [...(byUrl.get(segment.url) ?? []), segment.startTime]);
+        }
+
+        return byUrl;
+      }
+
+      /** Reload a video track window by window, sliding one segment per reload. */
+      function replayVideo(vod: string, config?: ParseMediaPlaylistConfig) {
+        let track: VideoTrack = parseMediaPlaylist(liveWindow(vod, FIRST_WINDOW), shell, config);
+        const tracks = [track];
+
+        for (let first = FIRST_WINDOW + 1; first <= LAST_WINDOW; first++) {
+          track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(liveWindow(vod, first), track, config);
+          tracks.push(track);
+        }
+
+        return tracks;
+      }
+
+      it.each([
+        ['TS', reconnectTsVideo],
+        ['CMAF', reconnectCmafVideo],
+      ])('keeps every segment of a %s recording where it was first placed', (_, vod) => {
+        const tracks = replayVideo(vod, continuous);
+        const first = tracks[0]!.segments[0]!.startTime;
+
+        for (const [url, startTimes] of placements(tracks)) {
+          const sequence = Number(/(\d+)\.(ts|m4s)$/.exec(url)![1]);
+
+          // One EXTINF-spaced timeline across the reconnect, as the media is.
+          expect(new Set(startTimes)).toEqual(new Set([first + (sequence - FIRST_WINDOW) * 4]));
+        }
+
+        expect(tracks.at(-1)!.segments[0]!.discontinuitySequence).toBe(1);
+      });
+
+      it('moves a TS recording by its outage without the option', () => {
+        const tracks = replayVideo(reconnectTsVideo);
+        const before = tracks[0]!.segments.find((segment) => segment.url.endsWith('/20.ts'))!.startTime;
+        const after = tracks.at(-1)!.segments.find((segment) => segment.url.endsWith('/20.ts'))!.startTime;
+
+        expect(after - before).toBeCloseTo(23.322, 3);
+      });
+
+      it('lines up demuxed CMAF audio first resolved after the scroll-out with the video', () => {
+        const video = replayVideo(reconnectCmafVideo, continuous);
+        const reference = video.at(-2)!;
+        const audio = parseMediaPlaylist(
+          liveWindow(reconnectCmafAudio, LAST_WINDOW),
+          { ...audioShell, startDate: reference.startDate },
+          { ...continuous, timelineReference: reference }
+        );
+
+        expect(audio.segments.map((segment) => segment.startTime)).toEqual(
+          video.at(-1)!.segments.map((segment) => segment.startTime)
+        );
+      });
     });
   });
 });
