@@ -10,7 +10,6 @@ describe('resolveGestureAction', () => {
     ['toggleMuted', { volume: 0.5, muted: false }, 'setMuted', [true]],
     ['toggleFullscreen', { isFullscreen: false }, 'requestFullscreen', []],
     ['togglePictureInPicture', { isPictureInPicture: false }, 'requestPictureInPicture', []],
-    ['toggleSubtitles', { subtitlesShowing: false, textTrackList: [] }, 'toggleSubtitles', []],
     ['seekStep', { currentTime: 10, duration: 60, seeking: false }, 'seek', [20]],
     ['volumeStep', { volume: 0.5, muted: false }, 'setVolume', [0.55]],
     ['speedUp', { playbackRates: [0.5, 1, 2], playbackRate: 1 }, 'setPlaybackRate', [2]],
@@ -70,6 +69,13 @@ describe('direct store actions', () => {
 
     resolveGestureAction('toggleControls')!(ctx({ toggleControls }));
     expect(toggleControls).toHaveBeenCalledOnce();
+  });
+
+  it('calls toggleSubtitles on store state', () => {
+    const toggleSubtitles = vi.fn();
+
+    resolveGestureAction('toggleSubtitles')!(ctx({ toggleSubtitles }));
+    expect(toggleSubtitles).toHaveBeenCalledOnce();
   });
 });
 
