@@ -1,6 +1,6 @@
 'use client';
 
-import type { MenuState } from '@videojs/core';
+import { MenuItemDataAttrs, type MenuState } from '@videojs/core';
 import { completeMenuItemSelection } from '@videojs/core/dom';
 import { forwardRef, useCallback, useEffect, useRef } from 'react';
 
@@ -64,6 +64,8 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(func
           props: [
             {
               role: 'menuitemradio' as const,
+              // Marks the part as a menu item up front, so `observeMenuItems` doesn't register it a second time.
+              [MenuItemDataAttrs.item]: '',
               'aria-checked': checked,
               'aria-disabled': disabled ? true : undefined,
               onClick: handleClick,

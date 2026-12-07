@@ -1,7 +1,7 @@
 'use client';
 
 import type { InferComponentState, InferMediaState, MediaButtonComponent, StateAttrMap } from '@videojs/core';
-import { logMissingFeature } from '@videojs/core/dom';
+import { getMenuItemRoleAttrs, logMissingFeature } from '@videojs/core/dom';
 import { isText, type Text, translateText } from '@videojs/core/i18n';
 import type { Selector } from '@videojs/store';
 import { isFunction, isUndefined } from '@videojs/utils/predicate';
@@ -24,6 +24,11 @@ interface MediaButtonConfig<Core extends Required<MediaButtonComponent>> {
   selector: Selector<object, InferMediaState<Core> | undefined>;
   action: (core: Core, state: InferMediaState<Core>) => void | Promise<void>;
   hotkeyAction?: string;
+  /**
+   * The state that is on while what the button toggles is on, such as `muted`. A button given `role="menuitemcheckbox"`
+   * reports it as `aria-checked`; a button without one can only be a plain `menuitem`.
+   */
+  checkedState?: BooleanKey<InferComponentState<Core>>;
   hotkeyValue?: (props: Record<string, unknown>) => number | undefined;
   /** Returns `false` to render `null` (e.g., when the underlying feature is unsupported). */
   isSupported?: (state: InferComponentState<Core>) => boolean;
@@ -32,6 +37,9 @@ interface MediaButtonConfig<Core extends Required<MediaButtonComponent>> {
 }
 
 type LabelParams = Record<string, string | number>;
+
+/** The keys of a state whose values are booleans. */
+type BooleanKey<State> = { [Key in keyof State]-?: State[Key] extends boolean ? Key : never }[keyof State];
 type LabelParamsCore<State> = {
   getLabelParams?: (state: State) => LabelParams | undefined;
 };
@@ -76,7 +84,13 @@ function withCSSVars<Core extends MediaButtonComponent>(
   return { ...style, ...vars };
 }
 
-/** Creates a media button React component from a core class and config. */
+/**
+ * Creates a media button React component from a core class and config.
+ *
+ * To use the button as an item in a menu, give it `role="menuitem"`, or `role="menuitemcheckbox"` for a toggle, which
+ * then reports its state as `aria-checked`. Its children name it unless it has a `label`. The menu handles the rest,
+ * such as keyboard navigation and closing after a plain item.
+ */
 export function createMediaButton<Core extends Required<MediaButtonComponent>, Props extends object>(
   config: MediaButtonConfig<Core>
 ): ForwardRefExoticComponent<Props & RefAttributes<HTMLButtonElement>> {
@@ -87,6 +101,7 @@ export function createMediaButton<Core extends Required<MediaButtonComponent>, P
     selector,
     action,
     hotkeyAction,
+    checkedState,
     hotkeyValue,
     isSupported,
     focusContainerOnPointerActivation,
@@ -184,6 +199,18 @@ export function createMediaButton<Core extends Required<MediaButtonComponent>, P
         : undefined),
       'aria-keyshortcuts': shortcut.aria,
     };
+
+    const menuItemAttrs = getMenuItemRoleAttrs(
+      elementProps.role as string | undefined,
+      checkedState && Boolean(state[checkedState])
+    );
+
+    if (menuItemAttrs) {
+      // A menu item is named by its children, which the author writes to match the menu, unless it has a `label`.
+      if (!coreProps.label) delete resolvedAttrs['aria-label'];
+
+      Object.assign(resolvedAttrs, menuItemAttrs);
+    }
 
     return renderElement(
       'button',
