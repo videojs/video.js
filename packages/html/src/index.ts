@@ -23,6 +23,7 @@ export type {
   ContextMenuProps,
   ContextMenuState,
   ControlsButtonProps,
+  ControlsButtonMediaState,
   ControlsButtonState,
   ControlsProps,
   ControlsState,

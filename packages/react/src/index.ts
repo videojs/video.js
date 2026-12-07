@@ -18,6 +18,7 @@ export type {
   ChapterImage,
   ContextMenuProps,
   ContextMenuState,
+  ControlsButtonMediaState,
   ControlsButtonState,
   ControlsProps,
   ControlsState,

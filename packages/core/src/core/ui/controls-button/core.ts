@@ -15,11 +15,7 @@ export interface ControlsButtonProps {
   disabled?: boolean | undefined;
 }
 
-/**
- * The player state the controls button reads: the viewer's choice of controls, and whether playback has started.
- *
- * @internal
- */
+/** The player state the controls button reads: the viewer's choice of controls, and whether playback has started. */
 export type ControlsButtonMediaState = Pick<
   MediaControlsState,
   'controls' | 'controlsHiddenBeforeStart' | 'setControls'
