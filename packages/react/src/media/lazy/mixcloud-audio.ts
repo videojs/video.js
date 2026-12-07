@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays Mixcloud sources with `MixcloudAudio`.
  *
- * @internal
+ * @experimental
  */
 export const mixcloudAudio: LazyMediaDefinition = {
   match: matchAdapterType('mixcloud'),

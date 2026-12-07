@@ -1,34 +1,25 @@
 import { createStore, flush } from '@videojs/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { Event, EventTarget } from '../../../media/event-target';
 import type { NativeMedia } from '../../../media/native-capability';
 import type { NativePlayerTarget } from '../../native-player-target';
 import { nativeControlsFeature } from '../controls';
 
 const IDLE_DELAY = 2000;
 
-class MockMedia {
+class MockMedia extends EventTarget {
   paused: boolean;
-  #listeners = new Map<string, Set<() => void>>();
 
   constructor(paused: boolean) {
+    super();
+
     this.paused = paused;
-  }
-
-  addEventListener(type: string, listener: () => void) {
-    if (!this.#listeners.has(type)) this.#listeners.set(type, new Set());
-
-    this.#listeners.get(type)!.add(listener);
-  }
-
-  removeEventListener(type: string, listener: () => void) {
-    this.#listeners.get(type)?.delete(listener);
   }
 
   setPaused(paused: boolean, type = paused ? 'pause' : 'play') {
     this.paused = paused;
-
-    for (const listener of this.#listeners.get(type) ?? []) listener();
+    this.dispatchEvent(new Event(type));
   }
 }
 

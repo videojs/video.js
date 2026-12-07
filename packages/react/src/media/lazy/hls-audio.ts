@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays HLS through an engine with `HlsAudio`.
  *
- * @internal
+ * @experimental
  */
 export const hlsAudio: LazyMediaDefinition = {
   match: matchHls('mse'),

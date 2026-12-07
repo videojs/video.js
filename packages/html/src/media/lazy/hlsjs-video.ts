@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays HLS through hls.js with `<hlsjs-video>`.
  *
- * @internal
+ * @experimental
  */
 export const hlsjsVideo: LazyMediaDefinition = {
   match: matchHls('mse'),
