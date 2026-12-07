@@ -39,7 +39,7 @@ import {
  * HyperFrames runtime, which the adapter drives as media.
  *
  * @fires sourcechange - Fired when `source` names a different composition. Read `source` for the new value.
- * @internal
+ * @experimental
  */
 export class HyperFramesAdapter extends MediaPlayedRangesMixin(EventTarget) implements Partial<Video> {
   static readonly defaultProps: HyperFramesAdapterProps = {
@@ -191,11 +191,15 @@ export class HyperFramesAdapter extends MediaPlayedRangesMixin(EventTarget) impl
     this.dispatchEvent(new Event('sourcechange'));
   }
 
-  get runtimeSrc() {
+  /**
+   * URL of the HyperFrames runtime build to inject. Defaults to a pinned jsDelivr copy of `@hyperframes/core`, loaded
+   * with subresource integrity; a runtime set here loads without it. Read when a composition loads, so a change applies
+   * from the next one. An empty value restores the default.
+   */
+  get runtimeSrc(): string {
     return this.#runtimeSrc;
   }
-  /** Read when a composition loads, so a change applies from the next one. */
-  set runtimeSrc(value) {
+  set runtimeSrc(value: string) {
     this.#runtimeSrc = value || DEFAULT_RUNTIME_SRC;
   }
 

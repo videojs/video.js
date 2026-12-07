@@ -1,10 +1,7 @@
-import type { EventLike, VideoRenditionLike, VideoRenditionListLike } from '@videojs/media';
-import { isUndefined } from '@videojs/utils/predicate';
+import type { VideoRenditionLike, VideoRenditionListLike } from '@videojs/media';
 
+import { Event, EventTarget } from './event-target';
 import type { PlayerVideoRendition } from './NativeEngineStore';
-
-type ListEvent = 'addrendition' | 'removerendition' | 'change' | 'activechange';
-type Listener = (event: never) => void;
 
 /** One rendition as the list last read it from native. Setting `selected` selects it, or returns to automatic. */
 class NativeVideoRendition implements VideoRenditionLike {
@@ -43,18 +40,18 @@ class NativeVideoRendition implements VideoRenditionLike {
 }
 
 /**
- * The react-native player's `videoRenditions`: a DOM-free `VideoRenditionListLike` over the native rendition snapshot.
+ * The react-native player's `videoRenditions`: a `VideoRenditionListLike` over the native rendition snapshot, built on
+ * React Native's `EventTarget` polyfill.
  *
- * `@videojs/media`'s `VideoRenditionList` builds on the DOM's `EventTarget` and an `HTMLMediaElement`, neither of which
- * exists here. This one holds the renditions native last reported, re-read by `ReactNativeMedia` when native announces
- * a change and after a selection, so the indices stay stable between those points while a reader iterates.
+ * `@videojs/media`'s `VideoRenditionList` builds on an `HTMLMediaElement`, which doesn't exist here. This one holds the
+ * renditions native last reported, re-read by `ReactNativeMedia` when native announces a change and after a selection,
+ * so the indices stay stable between those points while a reader iterates.
  *
  * @internal
  */
-export class NativeVideoRenditionList implements VideoRenditionListLike {
+export class NativeVideoRenditionList extends EventTarget implements VideoRenditionListLike {
   [index: number]: VideoRenditionLike;
 
-  #listeners = new Map<string, Set<Listener>>();
   #renditions: NativeVideoRendition[] = [];
   readonly #read: () => readonly PlayerVideoRendition[];
   readonly #select: (index: number) => void;
@@ -64,6 +61,8 @@ export class NativeVideoRenditionList implements VideoRenditionListLike {
    * @param select - Selects an index, or `-1` for automatic, writing the selection into the snapshot before returning.
    */
   constructor(read: () => readonly PlayerVideoRendition[], select: (index: number) => void) {
+    super();
+
     this.#read = read;
     this.#select = select;
   }
@@ -90,35 +89,7 @@ export class NativeVideoRenditionList implements VideoRenditionListLike {
 
     this.#select(index);
     this.refresh();
-    this.#dispatch('change');
-  }
-
-  addEventListener(type: ListEvent, listener: (event: never) => void, options?: { signal?: AbortSignal }): void {
-    if (options?.signal?.aborted) return;
-
-    let listeners = this.#listeners.get(type);
-
-    if (isUndefined(listeners)) {
-      listeners = new Set();
-      this.#listeners.set(type, listeners);
-    }
-
-    listeners.add(listener);
-
-    options?.signal?.addEventListener('abort', () => this.removeEventListener(type, listener), { once: true });
-  }
-
-  removeEventListener(type: ListEvent, listener: (event: never) => void): void {
-    this.#listeners.get(type)?.delete(listener);
-  }
-
-  dispatchEvent(event: EventLike): boolean {
-    // Copy first so a listener that unsubscribes mid-dispatch doesn't mutate the set being iterated.
-    for (const listener of [...(this.#listeners.get(event.type) ?? [])]) {
-      (listener as (event: EventLike) => void)(event);
-    }
-
-    return true;
+    this.dispatchEvent(new Event('change'));
   }
 
   /** Re-reads the native snapshot, replacing the renditions and their indices. */
@@ -136,10 +107,6 @@ export class NativeVideoRenditionList implements VideoRenditionListLike {
   /** Re-reads the snapshot, then announces what native reported changed. */
   sync(type: 'change' | 'activechange'): void {
     this.refresh();
-    this.#dispatch(type);
-  }
-
-  #dispatch(type: ListEvent): void {
-    this.dispatchEvent({ type, timeStamp: Date.now() });
+    this.dispatchEvent(new Event(type));
   }
 }
