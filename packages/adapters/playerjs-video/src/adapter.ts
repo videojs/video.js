@@ -82,8 +82,9 @@ export class PlayerJsAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
   #source: PlayerJsSource | null = PlayerJsAdapter.defaultProps.source;
 
   // Names this host's subscriptions and requests to the embed. Renewed per load, so the late reports of a document
-  // the frame has navigated away from carry an id nothing answers to.
-  #listenerId = createListenerId();
+  // the frame has navigated away from carry an id nothing answers to. Not created on construction: the React player
+  // constructs adapters during render, where randomness breaks prerendering.
+  #currentListenerId: string | null = null;
   #requestCount = 0;
   #requests = new Map<string, (value: unknown) => void>();
   #ready = false;
@@ -884,6 +885,10 @@ export class PlayerJsAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
     return true;
   }
 
+  get #listenerId(): string {
+    return (this.#currentListenerId ??= createListenerId());
+  }
+
   // Ask the embed a getter, keeping its answer only if it has the expected type. Resolves `undefined` at once for a
   // getter the embed lacks, and never for a load replaced before it answers: the reset drops the request, so no
   // stale answer lands on the next embed.
@@ -927,7 +932,7 @@ export class PlayerJsAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
   }
 
   #resetState() {
-    this.#listenerId = createListenerId();
+    this.#currentListenerId = null;
     this.#requests.clear();
     this.#ready = false;
     this.#methods = EMPTY_SET;
