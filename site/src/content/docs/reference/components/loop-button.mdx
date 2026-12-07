@@ -7,6 +7,7 @@ description: Accessible button that turns looping on and off, with keyboard supp
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -43,6 +44,8 @@ import basicUsageHtmlTs from "@/components/docs/demos/loop-button/html/css/Basic
 ## Behavior
 
 Turns looping on and off. While looping is on, the media restarts from the beginning when it ends instead of stopping.
+
+The button works in the control bar and as an item in a <DocsLink slug="reference/components/menu">Menu</DocsLink> or <DocsLink slug="reference/components/context-menu">ContextMenu</DocsLink>. In a menu, give it `role="menuitemcheckbox"`; it reports whether looping is on as `aria-checked` and leaves the menu open when activated.
 
 ## Styling
 

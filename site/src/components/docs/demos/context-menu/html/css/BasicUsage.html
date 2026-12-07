@@ -4,30 +4,34 @@
     <p class="html-context-menu-basic__hint">Right-click the video</p>
     <media-context-menu class="html-context-menu-basic__popup">
       <media-menu-content class="html-context-menu-basic__content">
-        <media-menu-action-item action="togglePaused" class="html-context-menu-basic__item">
+        <media-play-button role="menuitem" class="html-context-menu-basic__item">
           <span class="show-when-paused">Play</span>
           <span class="show-when-playing">Pause</span>
-        </media-menu-action-item>
+        </media-play-button>
         <media-menu-separator class="html-context-menu-basic__separator"></media-menu-separator>
-        <media-menu-action-item action="toggleMuted" class="html-context-menu-basic__item">
+        <media-mute-button role="menuitemcheckbox" class="html-context-menu-basic__item">
           Mute
           <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
-        </media-menu-action-item>
-        <media-menu-action-item action="toggleLoop" class="html-context-menu-basic__item">
+        </media-mute-button>
+        <media-loop-button role="menuitemcheckbox" class="html-context-menu-basic__item">
           Loop
           <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
-        </media-menu-action-item>
-        <media-menu-action-item action="toggleFullscreen" class="html-context-menu-basic__item">
+        </media-loop-button>
+        <media-fullscreen-button role="menuitemcheckbox" class="html-context-menu-basic__item">
           Fullscreen
           <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
-        </media-menu-action-item>
+        </media-fullscreen-button>
         <media-menu-separator class="html-context-menu-basic__separator"></media-menu-separator>
-        <media-menu-item class="html-context-menu-basic__item">
-          <a href="https://videojs.org" target="_blank" rel="noopener" class="html-context-menu-basic__link">
-            Video.js
-            <media-videojs-version class="html-context-menu-basic__version"></media-videojs-version>
-          </a>
-        </media-menu-item>
+        <a
+          href="https://videojs.org"
+          target="_blank"
+          rel="noopener"
+          role="menuitem"
+          class="html-context-menu-basic__item"
+        >
+          Video.js
+          <media-videojs-version class="html-context-menu-basic__version"></media-videojs-version>
+        </a>
       </media-menu-content>
     </media-context-menu>
   </media-container>

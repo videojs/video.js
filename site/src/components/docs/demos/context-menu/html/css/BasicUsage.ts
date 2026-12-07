@@ -1,8 +1,10 @@
 import '@videojs/html/video/player';
 import '@videojs/html/ui/container';
 import '@videojs/html/ui/context-menu';
-import '@videojs/html/ui/menu-action-item';
+import '@videojs/html/ui/fullscreen-button';
+import '@videojs/html/ui/loop-button';
 import '@videojs/html/ui/menu-content';
-import '@videojs/html/ui/menu-item';
 import '@videojs/html/ui/menu-separator';
+import '@videojs/html/ui/mute-button';
+import '@videojs/html/ui/play-button';
 import '@videojs/html/ui/videojs-version';
