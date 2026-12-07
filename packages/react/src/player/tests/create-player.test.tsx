@@ -203,6 +203,29 @@ describe('createPlayer', () => {
         ObserverExtension.instances.length = 0;
       });
 
+      it('gives an extension added later the time the player mounted', () => {
+        vi.useFakeTimers({ now: 1_000 });
+
+        try {
+          const { Player } = createPlayer({ features: [volumeFeature] });
+
+          function App({ observe }: { observe: boolean }) {
+            return <Player>{observe && <Observer />}</Player>;
+          }
+
+          const { rerender } = render(<App observe={false} />);
+
+          vi.setSystemTime(5_000);
+          rerender(<App observe />);
+
+          expect(ObserverExtension.instances[0]!.connect).toHaveBeenCalledWith(
+            expect.objectContaining({ initTime: 1_000 })
+          );
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
       it('attaches extensions to a plain video and routes store reads through their overrides', () => {
         const { Player, usePlayer } = createPlayer({ features: [volumeFeature] });
         let store!: PlayerStore<[typeof volumeFeature]>;

@@ -19,9 +19,10 @@ function overridesMedia(extension: PlayerExtension | undefined): boolean {
 /**
  * Holds one extension per class for a player and keeps them attached to the player's current media.
  *
- * Create one per player, when the player is created: its creation time is the player's `initTime`, and it outlives any
- * store the player replaces. Registered extensions connect to its {@link ExtensionPlayer}. The player wraps its media
- * with {@link PlayerExtensionCoordinator.getStoreMedia} before attaching the store, and re-attaches the store whenever
+ * Create one per player, and call {@link PlayerExtensionCoordinator.start} outside render when the player is created:
+ * that time is the player's `initTime`. The coordinator outlives any store the player replaces. Registered extensions
+ * connect to its {@link ExtensionPlayer}. The player wraps its media with
+ * {@link PlayerExtensionCoordinator.getStoreMedia} before attaching the store, and re-attaches the store whenever
  * `onChange` fires so features re-read members an extension now owns (such as `remote`). The player also has it
  * {@link PlayerExtensionCoordinator.followStore | follow} the store it attaches, which keeps the player's `title`
  * current for extensions.
@@ -34,21 +35,18 @@ export class PlayerExtensionCoordinator {
   readonly #facades = new WeakMap<Media, Media>();
   readonly #playerListeners = new Set<() => void>();
   // Handed to extensions as a read-only `ExtensionPlayer`; only the coordinator writes it.
-  readonly #player: { -readonly [Key in keyof ExtensionPlayer]: ExtensionPlayer[Key] } = {
-    initTime: Date.now(),
-    title: '',
-    subscribe: (callback) => {
-      this.#playerListeners.add(callback);
-
-      return () => this.#playerListeners.delete(callback);
-    },
-  };
+  #player: { -readonly [Key in keyof ExtensionPlayer]: ExtensionPlayer[Key] } | null = null;
+  #title = '';
   readonly #onChange: () => void;
   #target: PlayerTarget | null = null;
 
   /** @param onChange - Called after an extension that overrides media members is registered or released. */
   constructor(onChange: () => void) {
     this.#onChange = onChange;
+  }
+
+  start(): void {
+    this.#getPlayer();
   }
 
   get size(): number {
@@ -71,7 +69,7 @@ export class PlayerExtensionCoordinator {
       if (previous) this.#leave(previous);
 
       this.#extensions.set(Extension, extension);
-      extension.connect?.(this.#player);
+      extension.connect?.(this.#getPlayer());
 
       if (this.#target) extension.attach?.(this.#target);
 
@@ -150,11 +148,25 @@ export class PlayerExtensionCoordinator {
     return facade as T;
   }
 
+  #getPlayer(): ExtensionPlayer {
+    return (this.#player ??= {
+      initTime: Date.now(),
+      title: this.#title,
+      subscribe: (callback) => {
+        this.#playerListeners.add(callback);
+
+        return () => this.#playerListeners.delete(callback);
+      },
+    });
+  }
+
   #setTitle(value: unknown): void {
     const title = isString(value) ? value : '';
-    if (title === this.#player.title) return;
+    if (title === this.#title) return;
 
-    this.#player.title = title;
+    this.#title = title;
+
+    if (this.#player) this.#player.title = title;
 
     for (const listener of this.#playerListeners) {
       listener();

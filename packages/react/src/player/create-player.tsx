@@ -119,9 +119,12 @@ export function createPlayer(config: CreatePlayerConfig<AnyPlayerFeature[]>): Cr
 
     // Re-attaches the store to the current target; set by the attach effect below while a target is attached.
     const reattach = useRef<(() => void) | null>(null);
-    // Created with the player, so its creation time is the player's init time.
     const [extensions] = useState(() => new PlayerExtensionCoordinator(() => reattach.current?.()));
     const registerExtension = useCallback((extension: PlayerExtension) => extensions.register(extension), [extensions]);
+
+    // A clock read during render breaks prerendering (Next.js Cache Components). Layout effects run before the passive
+    // effects that register extensions.
+    useLayoutEffect(() => extensions.start(), [extensions]);
 
     // Sync committed configuration props to the existing store.
     useLayoutEffect(() => {
