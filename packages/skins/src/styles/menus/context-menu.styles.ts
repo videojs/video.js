@@ -49,6 +49,16 @@ export default styles({
         'group-media-highlighted/menu-item:text-inherit group-media-highlighted/menu-checkbox-item:text-inherit',
       ],
     },
+    // A Show controls item the skin hides until playback starts reads as mixed, with a dash in place of the check.
+    mixedIndicator: {
+      utilities: 'group-aria-[checked=mixed]/menu-checkbox-item:opacity-100',
+    },
+    checkedIcon: {
+      utilities: 'group-aria-[checked=mixed]/menu-checkbox-item:hidden',
+    },
+    mixedIcon: {
+      utilities: 'not-group-aria-[checked=mixed]/menu-checkbox-item:hidden',
+    },
     playLabel: {
       utilities: 'not-group-data-paused/menu-item:hidden',
     },

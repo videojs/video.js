@@ -1,12 +1,15 @@
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
+import { showText as showControlsText } from '@videojs/core/i18n/text/controls';
 import { captionsText, loopText } from '@videojs/core/i18n/text/menu';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
   CaptionsOnIcon,
   CheckIcon,
+  ControlsIcon,
   FullscreenEnterIcon,
   LoopIcon,
+  MinusIcon,
   PauseIcon,
   PipEnterIcon,
   PlayIcon,
@@ -72,6 +75,15 @@ export function ContextMenu() {
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
           </$.FullscreenButton>
+          {/* Mixed while the skin hides the controls until playback starts; selecting it shows them now. */}
+          <$.ControlsButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
+            <ControlsIcon className={styles.icon} />
+            <Text token={showControlsText.key}>{showControlsText.text}</Text>
+            <$.ContextMenu.ItemIndicator forceMount className={[menuStyles.indicator, styles.mixedIndicator]}>
+              <CheckIcon className={[styles.checkIcon, styles.checkedIcon]} />
+              <MinusIcon className={[styles.checkIcon, styles.mixedIcon]} />
+            </$.ContextMenu.ItemIndicator>
+          </$.ControlsButton>
           <$.ContextMenu.Separator className={menuStyles.separator} />
           <Link
             href={ABOUT_URL}

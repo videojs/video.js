@@ -50,6 +50,16 @@ export default styles({
     checkIcon: {
       utilities: 'size-media-icon shrink-0',
     },
+    // A Show controls item the skin hides until playback starts reads as mixed, with a dash in place of the check.
+    mixedIndicator: {
+      utilities: 'group-aria-[checked=mixed]/context-menu-item:opacity-100',
+    },
+    checkedIcon: {
+      utilities: 'group-aria-[checked=mixed]/context-menu-item:hidden',
+    },
+    mixedIcon: {
+      utilities: 'not-group-aria-[checked=mixed]/context-menu-item:hidden',
+    },
     playLabel: {
       utilities: 'not-group-data-paused/context-menu-item:hidden',
     },
