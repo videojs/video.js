@@ -79,6 +79,23 @@ describe('OpenMoqVideo', () => {
     });
   });
 
+  it('loads on a slotted video without a canvas of its own', async () => {
+    const element = createElement();
+    const video = document.createElement('video');
+    const onLoadStart = vi.fn();
+
+    video.slot = 'media';
+    element.append(video);
+    element.addEventListener('loadstart', onLoadStart);
+    element.source = SOURCE;
+
+    await vi.waitFor(() => expect(element.adapter.engine).not.toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(element.adapter.target).toBe(video);
+    expect(onLoadStart).toHaveBeenCalledOnce();
+  });
+
   it('keeps the stream when an equal source is set again as a new object', async () => {
     const element = createElement();
     const onLoadStart = vi.fn();
