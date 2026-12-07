@@ -40,7 +40,6 @@ export * from './ui/live-button/core';
 export * from './ui/live-button/data';
 export * from './ui/loop-button/core';
 export * from './ui/loop-button/data';
-export * from './ui/menu/action-item';
 export * from './ui/menu/core';
 export * from './ui/menu/data';
 export * from './ui/menu/item';
