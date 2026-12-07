@@ -45,7 +45,7 @@
     "@videojs/utils": "workspace:*"
   },
   "devDependencies": {
-    "jsdom": "^27.0.0",
+    "jsdom": "^26.1.0",
     "vite-plus": "catalog:"
   }
 }
