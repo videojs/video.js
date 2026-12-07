@@ -26,7 +26,7 @@ export function ContextMenu() {
     <$.ContextMenu.Root>
       <$.ContextMenu.Popup keepMounted className={[popupStyles.popup, menuStyles.popup, styles.popup]}>
         <$.ContextMenu.Content className={[menuStyles.content, styles.content]}>
-          <$.ContextMenu.ActionItem action="togglePaused" className={[menuStyles.item, styles.item]}>
+          <$.PlayButton role="menuitem" className={[menuStyles.item, styles.item]}>
             <PlayIcon className={[styles.icon, styles.playLabel]} />
             <PauseIcon className={[styles.icon, styles.pauseLabel]} />
             <Text className={styles.playLabel} token={playText.key}>
@@ -35,50 +35,54 @@ export function ContextMenu() {
             <Text className={styles.pauseLabel} token={pauseText.key}>
               {pauseText.text}
             </Text>
-          </$.ContextMenu.ActionItem>
+          </$.PlayButton>
           <$.ContextMenu.Separator className={menuStyles.separator} />
-          <$.ContextMenu.ActionItem action="toggleMuted" className={[menuStyles.radioItem, styles.item]}>
+          <$.MuteButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <VolumeOffIcon className={styles.icon} />
             <Text token={muteText.key}>{muteText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleLoop" className={[menuStyles.radioItem, styles.item]}>
+          </$.MuteButton>
+          <$.LoopButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <LoopIcon className={styles.icon} />
             <Text token={loopText.key}>{loopText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleSubtitles" className={[menuStyles.radioItem, styles.item]}>
+          </$.LoopButton>
+          <$.CaptionsButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <CaptionsOnIcon className={styles.icon} />
             <Text token={captionsText.key}>{captionsText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="togglePictureInPicture" className={[menuStyles.radioItem, styles.item]}>
+          </$.CaptionsButton>
+          <$.PiPButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <PipEnterIcon className={styles.icon} />
             <Text token={pipText.key}>{pipText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleFullscreen" className={[menuStyles.radioItem, styles.item]}>
+          </$.PiPButton>
+          <$.FullscreenButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <FullscreenEnterIcon className={styles.icon} />
             <Text token={fullscreenText.key}>{fullscreenText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.indicator}>
               <CheckIcon className={styles.checkIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
+          </$.FullscreenButton>
           <$.ContextMenu.Separator className={menuStyles.separator} />
-          <$.ContextMenu.Item className={[menuStyles.item, styles.item, styles.about]}>
-            <Link href={ABOUT_URL} target="_blank" rel="noopener" className={styles.link}>
-              <Text>Video.js</Text>
-              <$.VideoJsVersion className={styles.version} />
-            </Link>
-          </$.ContextMenu.Item>
+          <Link
+            href={ABOUT_URL}
+            target="_blank"
+            rel="noopener"
+            role="menuitem"
+            className={[menuStyles.item, styles.item, styles.about]}
+          >
+            <Text>Video.js</Text>
+            <$.VideoJsVersion className={styles.version} />
+          </Link>
         </$.ContextMenu.Content>
       </$.ContextMenu.Popup>
     </$.ContextMenu.Root>

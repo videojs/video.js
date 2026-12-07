@@ -58,7 +58,6 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
-    ActionItem: 'MenuActionItem',
   },
   // Pages and items render as the menu's own elements.
   ContextMenu: {
@@ -73,7 +72,6 @@ const componentParts: ComponentPartNameMap = {
     RadioItem: 'MenuRadioItem',
     Separator: 'MenuSeparator',
     CheckboxItem: 'MenuCheckboxItem',
-    ActionItem: 'MenuActionItem',
   },
   Popover: {
     Root: 'Popover',

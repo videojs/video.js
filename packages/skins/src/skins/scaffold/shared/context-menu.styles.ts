@@ -23,17 +23,13 @@ export default styles({
       ],
     },
     playLabel: {
-      utilities: 'group-data-active/context-menu-item:hidden',
+      utilities: 'not-group-data-paused/context-menu-item:hidden',
     },
     pauseLabel: {
-      utilities: 'not-group-data-active/context-menu-item:hidden',
+      utilities: 'group-data-paused/context-menu-item:hidden',
     },
     about: {
-      utilities: 'text-media-sm',
-    },
-    // The item lays out the link's text and version; the link itself only carries the URL.
-    link: {
-      utilities: 'contents text-inherit no-underline',
+      utilities: 'text-media-sm text-inherit no-underline',
     },
     version: {
       utilities: "ms-auto ps-4 tabular-nums opacity-70 before:content-['v']",

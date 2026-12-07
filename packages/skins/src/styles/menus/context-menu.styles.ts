@@ -45,25 +45,18 @@ export default styles({
     },
     icon: {
       utilities: [
-        'size-4 shrink-0 text-media-muted-foreground',
+        'size-media-icon shrink-0 text-media-muted-foreground',
         'group-media-highlighted/menu-item:text-inherit group-media-highlighted/menu-checkbox-item:text-inherit',
       ],
     },
-    checkIcon: {
-      utilities: 'size-4!',
-    },
     playLabel: {
-      utilities: 'group-data-active/menu-item:hidden',
+      utilities: 'not-group-data-paused/menu-item:hidden',
     },
     pauseLabel: {
-      utilities: 'not-group-data-active/menu-item:hidden',
+      utilities: 'group-data-paused/menu-item:hidden',
     },
     about: {
-      utilities: 'text-media-sm',
-    },
-    // The item lays out the link's text and version; the link itself only carries the URL.
-    link: {
-      utilities: 'contents text-inherit no-underline',
+      utilities: 'text-media-sm text-inherit no-underline',
     },
     version: {
       utilities:

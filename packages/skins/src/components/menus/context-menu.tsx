@@ -35,7 +35,7 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
         className={[popupStyles.popup, popupStyles.surface, menuStyles.popup, styles.popup, className]}
       >
         <$.ContextMenu.Content className={[menuStyles.content, styles.content]}>
-          <$.ContextMenu.ActionItem action="togglePaused" className={[menuStyles.item, styles.item]}>
+          <$.PlayButton role="menuitem" className={[menuStyles.item, styles.item]}>
             <PlayIcon className={[styles.icon, styles.playLabel]} />
             <PauseIcon className={[styles.icon, styles.pauseLabel]} />
             <Text className={styles.playLabel} token={playText.key}>
@@ -44,51 +44,55 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
             <Text className={styles.pauseLabel} token={pauseText.key}>
               {pauseText.text}
             </Text>
-          </$.ContextMenu.ActionItem>
+          </$.PlayButton>
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
-          <$.ContextMenu.ActionItem action="toggleMuted" className={[menuStyles.checkboxItem, styles.item]}>
+          <$.MuteButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <VolumeOffIcon className={styles.icon} />
             <Text token={muteText.key}>{muteText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.checkboxItemIndicator}>
-              <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkIcon]} />
+              <CheckIcon className={menuStyles.checkboxItemIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleLoop" className={[menuStyles.checkboxItem, styles.item]}>
+          </$.MuteButton>
+          <$.LoopButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <LoopIcon className={styles.icon} />
             <Text token={loopText.key}>{loopText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.checkboxItemIndicator}>
-              <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkIcon]} />
+              <CheckIcon className={menuStyles.checkboxItemIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleSubtitles" className={[menuStyles.checkboxItem, styles.item]}>
+          </$.LoopButton>
+          <$.CaptionsButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <CaptionsOnIcon className={styles.icon} />
             <Text token={captionsText.key}>{captionsText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.checkboxItemIndicator}>
-              <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkIcon]} />
+              <CheckIcon className={menuStyles.checkboxItemIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="togglePictureInPicture" className={[menuStyles.checkboxItem, styles.item]}>
+          </$.CaptionsButton>
+          <$.PiPButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <PipEnterIcon className={styles.icon} />
             <Text token={pipText.key}>{pipText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.checkboxItemIndicator}>
-              <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkIcon]} />
+              <CheckIcon className={menuStyles.checkboxItemIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
-          <$.ContextMenu.ActionItem action="toggleFullscreen" className={[menuStyles.checkboxItem, styles.item]}>
+          </$.PiPButton>
+          <$.FullscreenButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <FullscreenEnterIcon className={styles.icon} />
             <Text token={fullscreenText.key}>{fullscreenText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={menuStyles.checkboxItemIndicator}>
-              <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkIcon]} />
+              <CheckIcon className={menuStyles.checkboxItemIcon} />
             </$.ContextMenu.ItemIndicator>
-          </$.ContextMenu.ActionItem>
+          </$.FullscreenButton>
           {children}
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
-          <$.ContextMenu.Item className={[menuStyles.item, styles.item, styles.about]}>
-            <Link href={ABOUT_URL} target="_blank" rel="noopener" className={styles.link}>
-              <Text>Video.js</Text>
-              <$.VideoJsVersion className={styles.version} />
-            </Link>
-          </$.ContextMenu.Item>
+          <Link
+            href={ABOUT_URL}
+            target="_blank"
+            rel="noopener"
+            role="menuitem"
+            className={[menuStyles.item, styles.item, styles.about]}
+          >
+            <Text>Video.js</Text>
+            <$.VideoJsVersion className={styles.version} />
+          </Link>
         </$.ContextMenu.Content>
       </$.ContextMenu.Popup>
     </$.ContextMenu.Root>

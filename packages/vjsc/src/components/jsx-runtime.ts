@@ -47,6 +47,8 @@ export type CompilerDirectives = { [Name in `$${string}`]?: unknown };
 type ComponentAttributes<Props extends object> = Omit<PropsWithChildren<Props>, 'className'> &
   CompilerDirectives & {
     className?: ClassNameValue;
+    /** ARIA role the rendered element takes in place of its own, such as `menuitem` for a button in a menu. */
+    role?: string | undefined;
   };
 
 export interface SlotProps {
@@ -81,6 +83,8 @@ export interface LinkProps extends BaseProps {
   target?: string | undefined;
   /** Relationship of the linked page, as for an anchor's `rel`. */
   rel?: string | undefined;
+  /** ARIA role the link takes, such as `menuitem` for a link in a menu. */
+  role?: string | undefined;
 }
 
 export interface Component<Props extends object> {
