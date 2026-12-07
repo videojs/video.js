@@ -69,18 +69,30 @@ function liveValues(media: OpenMoqAdapter) {
 
 /** Stubs the relay session out of `load()` and lets a test emit the events playa would. */
 function stubPlaya() {
-  const handlers = new Map<string, (data: never) => void>();
+  const handlers: { player: Player; event: string; handler: (data: never) => void; off: boolean }[] = [];
   const on = Player.prototype.on;
 
   vi.spyOn(Player.prototype, 'load').mockResolvedValue();
   vi.spyOn(Player.prototype, 'on').mockImplementation(function (this: Player, event, handler) {
-    handlers.set(event, handler);
-    return on.call(this, event, handler);
+    const entry = { player: this, event, handler, off: false };
+    const unsubscribe = on.call(this, event, handler);
+
+    handlers.push(entry);
+
+    return () => {
+      entry.off = true;
+      unsubscribe();
+    };
   });
 
+  // Reaches every current listener of the newest Player, as the adapter and its track mixin both listen to some events.
   return <K extends keyof PlayerEventMap>(event: K, data: PlayerEventMap[K]): void => {
-    // SAFETY: The handler stored for `event` was registered by `on(event)`, so it takes this event's payload.
-    handlers.get(event)?.(data as never);
+    const player = handlers.at(-1)?.player;
+
+    for (const entry of handlers) {
+      // SAFETY: The handler stored for `event` was registered by `on(event)`, so it takes this event's payload.
+      if (entry.player === player && entry.event === event && !entry.off) entry.handler(data as never);
+    }
   };
 }
 
