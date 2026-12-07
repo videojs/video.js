@@ -1,5 +1,24 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.1...@videojs/skins@10.8.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **skin:** fit the audio error dialog to the player height ([#9641](https://github.com/videojs/video.js/issues/9641)) ([2741a2a](https://github.com/videojs/video.js/commit/2741a2a73679b456c05442224b48db97e6f2bfdb))
+* **skin:** register only media-text in generated HTML skins ([#9923](https://github.com/videojs/video.js/issues/9923)) ([1035191](https://github.com/videojs/video.js/commit/1035191ec32f8b44e8696509941702542a1d147f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/element bumped to 10.8.0
+    * @videojs/icons bumped to 10.8.0
+    * @videojs/installation bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.0...@videojs/skins@10.7.1) (2026-11-30)
 
 
