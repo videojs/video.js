@@ -24,6 +24,10 @@ export default {
     enter: 'Obraz w obrazie',
     exit: 'Wyjdź z trybu obraz w obrazie',
   },
+  loop: {
+    enable: 'Włącz zapętlenie',
+    disable: 'Wyłącz zapętlenie',
+  },
   live: {
     playing: 'Odtwarzanie na żywo',
     seekToEdge: 'Przejdź na transmisję na żywo',

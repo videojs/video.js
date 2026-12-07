@@ -24,6 +24,10 @@ export default {
     enter: 'Vaizdas vaizde',
     exit: 'Išjungti vaizdą vaizde',
   },
+  loop: {
+    enable: 'Įjungti kartojimą',
+    disable: 'Išjungti kartojimą',
+  },
   live: {
     playing: 'Rodoma tiesiogiai',
     seekToEdge: 'Pereiti prie tiesioginės transliacijos',

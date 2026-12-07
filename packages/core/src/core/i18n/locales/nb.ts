@@ -24,6 +24,10 @@ export default {
     enter: 'Bilde-i-bilde',
     exit: 'Avslutt bilde-i-bilde',
   },
+  loop: {
+    enable: 'Slå på gjentakelse',
+    disable: 'Slå av gjentakelse',
+  },
   live: {
     playing: 'Spiller direkte',
     seekToEdge: 'Gå til direktesendingen',

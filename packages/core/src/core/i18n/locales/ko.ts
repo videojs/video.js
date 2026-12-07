@@ -24,6 +24,10 @@ export default {
     enter: '화면 속 화면',
     exit: '화면 속 화면 종료',
   },
+  loop: {
+    enable: '반복 재생 켜기',
+    disable: '반복 재생 끄기',
+  },
   live: {
     playing: '라이브 재생 중',
     seekToEdge: '라이브 지점으로 이동',

@@ -24,6 +24,10 @@ export default {
     enter: 'Enter picture-in-picture',
     exit: 'Exit picture-in-picture',
   },
+  loop: {
+    enable: 'Enable loop',
+    disable: 'Disable loop',
+  },
   live: {
     playing: 'Playing live',
     seekToEdge: 'Seek to live edge',

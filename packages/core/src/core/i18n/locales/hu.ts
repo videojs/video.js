@@ -24,6 +24,10 @@ export default {
     enter: 'Kép a képben',
     exit: 'Kilépés kép a képben módból',
   },
+  loop: {
+    enable: 'Ismétlés bekapcsolása',
+    disable: 'Ismétlés kikapcsolása',
+  },
   live: {
     playing: 'Élő adás',
     seekToEdge: 'Ugrás az élő adáshoz',

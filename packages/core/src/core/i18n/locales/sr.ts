@@ -24,6 +24,10 @@ export default {
     enter: 'Slika u slici',
     exit: 'Izađi iz slike u slici',
   },
+  loop: {
+    enable: 'Uključi ponavljanje',
+    disable: 'Isključi ponavljanje',
+  },
   live: {
     playing: 'Reprodukcija uživo',
     seekToEdge: 'Idi na prenos uživo',
