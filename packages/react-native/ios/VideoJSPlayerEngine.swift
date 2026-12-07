@@ -21,6 +21,7 @@ enum VideoJSPlayerEventType {
   case seeking
   case seeked
   case contentdatachange
+  case audiotrackchange
   case videorenditionchange
   case videorenditionactivechange
 
@@ -44,6 +45,7 @@ enum VideoJSPlayerEventType {
     case .seeking: "seeking"
     case .seeked: "seeked"
     case .contentdatachange: "contentdatachange"
+    case .audiotrackchange: "audiotrackchange"
     case .videorenditionchange: "videorenditionchange"
     case .videorenditionactivechange: "videorenditionactivechange"
     }
@@ -124,6 +126,10 @@ public final class VideoJSPlayerEngine: NSObject {
   private var likelyToKeepUp = false
   private var atEnd = false
   private var hasContentData = false
+
+  // The audible selection group behind `audioTracks`; its options are the
+  // tracks, in the same order.
+  private var audioGroup: AVMediaSelectionGroup?
 
   // The variants behind `videoRenditions`, in the same order, and the one
   // pinned by `selectVideoRendition` (nil while adaptive).
@@ -281,6 +287,30 @@ public final class VideoJSPlayerEngine: NSObject {
     }
   }
 
+  // Switches the audible selection to the option at `index`. The snapshot's
+  // `enabled` flags change at once.
+  @objc(selectAudioTrack:)
+  public func selectAudioTrack(_ index: Int) {
+    var accepted = false
+
+    update { state in
+      guard state.audioTracks.indices.contains(index) else { return state }
+
+      accepted = true
+      return state.copy(audioTracks: state.audioTracks.enumerated().map { i, track in
+        track.merging(["enabled": i == index]) { _, new in new }
+      })
+    }
+
+    guard accepted else { return }
+
+    onMainQueue { engine in
+      guard let item = engine.item, let group = engine.audioGroup, group.options.indices.contains(index) else { return }
+
+      item.select(group.options[index], in: group)
+    }
+  }
+
   // AVPlayer can't switch to a variant directly. It picks the best variant
   // within `preferredPeakBitRate` and `preferredMaximumResolution`, so pinning
   // caps both at the chosen variant's; `-1` lifts the caps. The snapshot's
@@ -355,8 +385,9 @@ public final class VideoJSPlayerEngine: NSObject {
 
     player.insert(next, after: nil)
 
-    // Variants come from the multivariant playlist alone, so they needn't wait
-    // for the item to be ready.
+    // Tracks and variants come from the multivariant playlist alone, so they
+    // needn't wait for the item to be ready.
+    loadAudioTracks(for: next)
     loadVideoRenditions(for: next)
 
     if wasPlaying {
@@ -504,10 +535,19 @@ public final class VideoJSPlayerEngine: NSObject {
     renditions = []
     pinnedRendition = nil
     activeRendition = nil
+    audioGroup = nil
 
     NotificationCenter.default.removeObserver(self, name: AVPlayerItem.newAccessLogEntryNotification, object: nil)
+    NotificationCenter.default.removeObserver(self, name: AVPlayerItem.mediaSelectionDidChangeNotification, object: nil)
 
     guard let next else { return }
+
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleMediaSelectionDidChange(_:)),
+      name: AVPlayerItem.mediaSelectionDidChangeNotification,
+      object: next
+    )
 
     // The access log names the variant playing by its declared bandwidth.
     NotificationCenter.default.addObserver(
@@ -715,6 +755,47 @@ public final class VideoJSPlayerEngine: NSObject {
     if changed {
       hasContentData = !next.isEmpty
       emit(.contentdatachange)
+    }
+  }
+
+  // The selection group loads separately from the item, like the asset
+  // metadata, so it can land after a source swap and is dropped if so.
+  private func loadAudioTracks(for item: AVPlayerItem) {
+    Task { [weak self] in
+      let group = try? await item.asset.loadMediaSelectionGroup(for: .audible)
+
+      self?.onMainQueue(for: item) { engine in
+        engine.audioGroup = group
+        engine.syncAudioTracks()
+      }
+    }
+  }
+
+  @objc
+  private func handleMediaSelectionDidChange(_ notification: Notification) {
+    onMainQueue(forNotification: notification) { $0.syncAudioTracks() }
+  }
+
+  // Writes the group's options with the selected one enabled, and announces a
+  // change.
+  private func syncAudioTracks() {
+    guard let item, let group = audioGroup else { return }
+
+    let selected = item.currentMediaSelection.selectedMediaOption(in: group)
+    let next = group.options.enumerated().map { index, option in
+      audioTrackPayload(option, index: index, enabled: option == selected)
+    }
+    var changed = false
+
+    updateForSource { state in
+      guard !(state.audioTracks as NSArray).isEqual(to: next) else { return state }
+
+      changed = true
+      return state.copy(audioTracks: next)
+    }
+
+    if changed {
+      emit(.audiotrackchange)
     }
   }
 
@@ -961,4 +1042,25 @@ private func fourCharacterCode(_ code: FourCharCode) -> String {
   let bytes = [24, 16, 8, 0].map { UInt8((code >> $0) & 0xFF) }
 
   return String(decoding: bytes, as: UTF8.self)
+}
+
+/// A `PlayerAudioTrack`. AVFoundation gives options no identifier, so the id
+/// is the track's position.
+private func audioTrackPayload(_ option: AVMediaSelectionOption, index: Int, enabled: Bool) -> [String: Any] {
+  [
+    "id": String(index),
+    "kind": audioTrackKind(option),
+    "label": option.displayName,
+    "language": option.extendedLanguageTag ?? option.locale?.identifier ?? "",
+    "enabled": enabled,
+  ]
+}
+
+/// The `AudioTrack.kind` closest to the characteristics the manifest gives the
+/// option.
+private func audioTrackKind(_ option: AVMediaSelectionOption) -> String {
+  if option.hasMediaCharacteristic(.describesVideoForAccessibility) { return "descriptions" }
+  if option.hasMediaCharacteristic(.isMainProgramContent) { return "main" }
+
+  return "alternative"
 }

@@ -87,6 +87,13 @@ RCT_EXPORT_MODULE(VideoJSEngineStore)
   return @(engine != nil);
 }
 
+- (NSNumber *)selectAudioTrack:(NSInteger)handle index:(NSInteger)index
+{
+  VideoJSPlayerEngine *engine = [self engineForHandle:handle];
+  [engine selectAudioTrack:index];
+  return @(engine != nil);
+}
+
 - (NSNumber *)selectVideoRendition:(NSInteger)handle index:(NSInteger)index
 {
   VideoJSPlayerEngine *engine = [self engineForHandle:handle];
@@ -152,6 +159,11 @@ RCT_EXPORT_MODULE(VideoJSEngineStore)
 - (NSNumber *)getPlaybackRate:(NSInteger)handle
 {
   return @([self stateForHandle:handle].playbackRate);
+}
+
+- (NSArray<NSDictionary *> *)getAudioTracks:(NSInteger)handle
+{
+  return [self stateForHandle:handle].audioTracks;
 }
 
 - (NSArray<NSDictionary *> *)getVideoRenditions:(NSInteger)handle
