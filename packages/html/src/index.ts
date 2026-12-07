@@ -56,9 +56,6 @@ export type {
   MediaSnapshot,
   MediaToggleAction,
   MediaUIComponent,
-  MenuAction,
-  MenuActionItemProps,
-  MenuActionItemState,
   MenuInput,
   MenuItemProps,
   MenuOptionState,
@@ -388,7 +385,6 @@ export {
   menuGroupContext,
   menuRadioGroupContext,
 } from './ui/menu/context';
-export { MenuActionItemElement } from './ui/menu/action-item';
 export { MenuCheckboxItemElement } from './ui/menu/checkbox-item';
 export { MenuContentElement } from './ui/menu/content';
 export { MenuElement } from './ui/menu/element';

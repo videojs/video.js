@@ -10,7 +10,6 @@ import { DialogDescriptionElement } from '../ui/dialog/description';
 import { DialogPopupElement } from '../ui/dialog/popup';
 import { DialogTitleElement } from '../ui/dialog/title';
 import { ErrorDialogElement } from '../ui/error-dialog/element';
-import { MenuActionItemElement } from '../ui/menu/action-item';
 import { MenuCheckboxItemElement } from '../ui/menu/checkbox-item';
 import { MenuContentElement } from '../ui/menu/content';
 import { MenuElement } from '../ui/menu/element';
@@ -64,11 +63,10 @@ export function defineMenu(): void {
   safeDefine(MenuItemIndicatorElement);
 }
 
-/** Defines the context menu, the action item for its player toggles, and the menu parts its pages share. */
+/** Defines the context menu and the menu parts its pages share. */
 export function defineContextMenu(): void {
   defineMenu();
   safeDefine(ContextMenuElement);
-  safeDefine(MenuActionItemElement);
 }
 
 export function defineControls(): void {
