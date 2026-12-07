@@ -6,6 +6,7 @@ import { MediaAttachMixin } from '../../store/media-attach-mixin';
 
 class OpenMoqCustomMediaElement extends CustomMediaElement('video', OpenMoqAdapter) {
   // Playa renders CMAF through the `<video>` and LOC onto the `<canvas>`; the adapter shows the one the catalog picks.
+  // `hidden` is important here: an important declaration from the shadow tree beats one in a page's `::part(canvas)`.
   static override getTemplateHTML = (attrs: Record<string, string>): string => /*html*/ `
     <style>
       :host {
@@ -24,7 +25,7 @@ class OpenMoqCustomMediaElement extends CustomMediaElement('video', OpenMoqAdapt
 
       video[hidden],
       canvas[hidden] {
-        display: none;
+        display: none !important;
       }
     </style>
     <slot name="media">

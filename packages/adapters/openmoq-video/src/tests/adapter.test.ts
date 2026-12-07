@@ -391,6 +391,8 @@ describe('OpenMoqAdapter', () => {
 
       expect(video.hidden).toBe(false);
       expect(canvas).toMatchObject({ hidden: true, width: 0, height: 0 });
+      // The host's stylesheet enforces `hidden`; the adapter writes no inline `display`.
+      expect([video.style.display, canvas.style.display]).toEqual(['', '']);
     });
   });
 

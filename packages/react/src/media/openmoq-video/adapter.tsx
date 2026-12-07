@@ -25,28 +25,34 @@ export interface OpenMoqVideoProps
 // Scopes the adapter's canvas lookup, which searches the video's parent, to this component.
 const WRAPPER_STYLE: CSSProperties = { display: 'contents' };
 
-// No `display`, so the `hidden` the adapter toggles still applies outside a skin. Top-aligned so the canvas, inline
-// without one, leaves no line-box gap below it.
-const CANVAS_STYLE: CSSProperties = {
-  width: '100%',
-  height: '100%',
-  verticalAlign: 'top',
-  borderRadius: 'inherit',
-  // SAFETY: a custom property reference is a valid `object-fit` value; the type lists only its keywords.
-  objectFit: 'var(--media-object-fit, contain)' as CSSProperties['objectFit'],
-  objectPosition: 'var(--media-object-position, center)',
-};
+// In `base`, the layer Tailwind v4 and the skins declare, so a page's class or style beats the canvas defaults as it
+// does on the `<video>`; unlayered, the defaults would beat every layered utility. An important `base` rule wins the
+// other way, so the surface the adapter marks `hidden` stays hidden, from SSR on, against React's `style` and against
+// a class, `!important` too, from a later layer or none. Top-aligned so the canvas, inline, leaves no line-box gap.
+// React 19 hoists one copy by `href`; React 18 renders it in place.
+const HOST_CSS =
+  '@layer base{' +
+  ':where([data-openmoq-canvas]){width:100%;height:100%;vertical-align:top;' +
+  'border-radius:var(--media-video-border-radius);object-fit:var(--media-object-fit,contain);' +
+  'object-position:var(--media-object-position,center)}' +
+  '[data-openmoq-video]>[hidden]{display:none!important}' +
+  '}';
 
 /**
  * Plays a Media over QUIC broadcast from a relay through OpenMoQ Playa: CMAF on the `<video>`, LOC on a canvas beside
- * it. The adapter hides whichever one the catalog does not use, so a `className` outside a skin must not set
- * `display`.
+ * it. `className` and `style` apply to both, and whichever one the catalog does not use stays hidden, whatever
+ * `display` they set. The canvas's own sizing, radius and `object-fit` sit in the `base` cascade layer with no
+ * specificity, so either overrides them, Tailwind v4's layered utilities included. A page that declares other layers
+ * before `base` puts `base` after them, so their rules do not override these defaults. Other props, such as `id`, reach
+ * only the `<video>`.
  *
  * @internal
  */
 export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(function OpenMoqVideo(
   {
     children,
+    className,
+    style,
     fallback = videoFallback,
     mediaRef,
     // Not a prop, dropped for an untyped caller: alone it names no namespace, and beside a `source` the adapter would
@@ -67,12 +73,15 @@ export const OpenMoqVideo = forwardRef<HTMLVideoElement, OpenMoqVideoProps>(func
   const composedRef = useComposedRefs(eventsRef, attachRef, exposeRef, ref);
 
   return (
-    <div style={WRAPPER_STYLE}>
-      <video ref={composedRef} {...videoProps}>
+    <div data-openmoq-video="" style={WRAPPER_STYLE}>
+      <video ref={composedRef} className={className} style={style} {...videoProps}>
         {children}
         {fallback}
       </video>
-      <canvas hidden width={0} height={0} style={CANVAS_STYLE} />
+      <canvas hidden width={0} height={0} data-openmoq-canvas="" className={className} style={style} />
+      <style href="videojs-openmoq-video" precedence="default">
+        {HOST_CSS}
+      </style>
     </div>
   );
 });
