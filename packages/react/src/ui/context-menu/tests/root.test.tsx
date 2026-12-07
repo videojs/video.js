@@ -254,7 +254,9 @@ describe('links in a context menu', () => {
 
     await waitFor(() => expect(link.hasAttribute('data-item')).toBe(true));
 
-    expect(link.tabIndex).toBe(-1);
+    // The menu's first highlight may already land on its only item, so point at it rather than read `tabIndex`.
+    fireEvent.pointerEnter(link);
+    expect(link.hasAttribute('data-highlighted')).toBe(true);
     expect(fireEvent.click(link)).toBe(true);
     expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: 'click' }));
   });
