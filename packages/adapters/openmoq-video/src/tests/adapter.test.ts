@@ -532,8 +532,7 @@ describe('OpenMoqAdapter', () => {
       expect(media.error).toMatchObject({
         code: MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED,
         fatal: true,
-        message: MediaError.defaultMessages[MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED],
-        context: expect.stringContaining('<canvas>'),
+        message: expect.stringContaining('<canvas>'),
         data: { reason: 'canvas-required' },
       });
       expect(warn).toHaveBeenCalledOnce();

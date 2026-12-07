@@ -400,7 +400,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     if (__DEV__) console.warn(`[openmoq-video] ${reason}`);
 
-    const error = new MediaError(undefined, MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, true, reason);
+    const error = new MediaError(reason, MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, true);
 
     error.data = { reason: 'canvas-required', activeMediaType: player.activeMediaType };
     this.#failLoad(error);
