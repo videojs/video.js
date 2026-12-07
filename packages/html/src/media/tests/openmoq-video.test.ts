@@ -44,13 +44,13 @@ describe('OpenMoqVideo', () => {
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
 
-  it('keeps its hidden canvas hidden against a page ::part(canvas) that sets display', () => {
+  it('hides a hidden surface with an important template rule, which a page ::part(canvas) display cannot beat', () => {
     const element = createElement();
+    const css = element.shadowRoot!.querySelector('style')!.textContent!;
     const canvas = element.shadowRoot!.querySelector('canvas')!;
 
-    // An outer `::part(canvas) { display: block }` beats the template's `canvas[hidden]`, not an inline `!important`.
-    expect(canvas.style.getPropertyValue('display')).toBe('none');
-    expect(canvas.style.getPropertyPriority('display')).toBe('important');
+    expect(css.replace(/\s+/g, ' ')).toContain('video[hidden], canvas[hidden] { display: none !important; }');
+    expect(canvas.style.display).toBe('');
   });
 
   it('takes source as a property and the relay URL from the src attribute', () => {

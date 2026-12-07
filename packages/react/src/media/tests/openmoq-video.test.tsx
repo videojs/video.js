@@ -41,14 +41,18 @@ describe('OpenMoqVideo', () => {
     expect([canvas.width, canvas.height]).toEqual([0, 0]);
   });
 
-  it('gives the canvas its defaults in a zero-specificity rule of the base layer, which a class or style beats', () => {
+  it('puts the canvas defaults and the hidden rule in the base layer, scoped to its own wrapper', () => {
     const { container } = render(<OpenMoqVideo />);
-    const canvas = container.querySelector('canvas')!;
-    const css = document.querySelector('style[data-href="videojs-openmoq-video-canvas"]')!.textContent!;
-    const [, selector, declarations] = css.match(/^@layer base\{(.+?)\{(.*)\}\}$/)!;
+    const wrapper = container.firstElementChild!;
+    const canvas = wrapper.querySelector('canvas')!;
+    const css = document.querySelector('style[data-href="videojs-openmoq-video"]')!.textContent!;
+    const [, defaultsSelector, declarations, hiddenSelector, hiddenDeclarations] = css.match(
+      /^@layer base\{(.+?)\{(.*?)\}(.+?)\{(.*?)\}\}$/
+    )!;
 
-    expect(selector).toBe(':where([data-openmoq-canvas])');
-    expect(canvas.matches(selector!)).toBe(true);
+    expect(wrapper.hasAttribute('data-openmoq-video')).toBe(true);
+    expect(defaultsSelector).toBe(':where([data-openmoq-canvas])');
+    expect(canvas.matches(defaultsSelector!)).toBe(true);
     expect(declarations!.split(';')).toEqual([
       'width:100%',
       'height:100%',
@@ -57,6 +61,9 @@ describe('OpenMoqVideo', () => {
       'object-fit:var(--media-object-fit,contain)',
       'object-position:var(--media-object-position,center)',
     ]);
+    expect(hiddenSelector).toBe('[data-openmoq-video]>[hidden]');
+    expect(canvas.matches(hiddenSelector!)).toBe(true);
+    expect(hiddenDeclarations).toBe('display:none!important');
     expect(canvas.style).toMatchObject({ width: '', height: '', verticalAlign: '', borderRadius: '', objectFit: '' });
   });
 
@@ -79,7 +86,7 @@ describe('OpenMoqVideo', () => {
     expect(html.match(/<style /g)).toHaveLength(1);
     expect(html.match(/<canvas hidden="" width="0" height="0" data-openmoq-canvas="">/g)).toHaveLength(2);
     expect(client.querySelector('style')).toBeNull();
-    expect(document.head.querySelectorAll('style[data-href="videojs-openmoq-video-canvas"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('style[data-href="videojs-openmoq-video"]')).toHaveLength(1);
     expect(server.querySelectorAll('style')).toHaveLength(1);
     expect(server.querySelectorAll('canvas[data-openmoq-canvas]')).toHaveLength(2);
     expect(onRecoverableError).not.toHaveBeenCalled();
@@ -98,19 +105,18 @@ describe('OpenMoqVideo', () => {
     expect(canvas.id).toBe('');
   });
 
-  it('keeps the surface the adapter shows, and the display it enforces, when className or style change', () => {
+  it('keeps the surface the adapter shows when className or style change', () => {
     const { container, rerender } = render(<OpenMoqVideo className="frame" style={{ display: 'block' }} />);
     const video = container.querySelector('video')!;
     const canvas = container.querySelector('canvas')!;
 
     // As the adapter leaves them once a LOC catalog is ready.
     video.hidden = true;
-    video.style.setProperty('display', 'none', 'important');
     canvas.hidden = false;
-    rerender(<OpenMoqVideo className="other" style={{ display: 'block', opacity: 0.5 }} />);
+    rerender(<OpenMoqVideo className="other" style={{ display: 'flex', opacity: 0.5 }} />);
 
     expect(video.hidden).toBe(true);
-    expect(video.style.getPropertyPriority('display')).toBe('important');
+    expect(video.style.display).toBe('flex');
     expect(canvas.hidden).toBe(false);
     expect(canvas.className).toBe('other');
     expect(canvas.style.opacity).toBe('0.5');

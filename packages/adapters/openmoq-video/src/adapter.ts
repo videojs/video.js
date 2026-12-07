@@ -353,10 +353,10 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (player) this.#teardown = player.destroy().catch(noop);
 
     // Back to the host template's state: Playa leaves the last LOC frame on the canvas.
-    if (this.#video) setSurfaceHidden(this.#video, false);
+    if (this.#video) this.#video.hidden = false;
 
     if (this.#canvas) {
-      setSurfaceHidden(this.#canvas, true);
+      this.#canvas.hidden = true;
       this.#canvas.width = 0;
       this.#canvas.height = 0;
     }
@@ -384,8 +384,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     const onCanvas = player.activeMediaType === 'canvas';
     const level = player.levels[player.currentLevel] ?? player.levels[0];
 
-    setSurfaceHidden(video, onCanvas);
-    setSurfaceHidden(canvas, !onCanvas);
+    video.hidden = onCanvas;
+    canvas.hidden = !onCanvas;
 
     if (level) sizeCanvas(canvas, level);
 
@@ -570,43 +570,6 @@ function hasResumed(player: Player, stall: Stall): boolean {
   const renderedAtUs = player.videoPresentation?.renderedAtUs;
 
   return !isUndefined(renderedAtUs) && renderedAtUs !== stall.renderedAtUs;
-}
-
-// The inline `display` each hidden surface had before `setSurfaceHidden` replaced it. Module-wide, so an adapter that
-// attaches after another one does not mistake the previous one's `none` for the author's.
-const authorDisplays = new WeakMap<HTMLElement, { value: string; priority: string }>();
-
-// `hidden` alone loses to an author `display`, from a class or an inline style; an inline `!important` does not.
-function setSurfaceHidden(surface: HTMLElement, hidden: boolean): void {
-  const { style } = surface;
-  // False too once the author (React, for one) has written another `display` since the surface was hidden.
-  const enforced = authorDisplays.has(surface) && isDisplayNoneImportant(style);
-
-  surface.hidden = hidden;
-
-  if (hidden) {
-    if (enforced) return;
-
-    authorDisplays.set(surface, {
-      value: style.getPropertyValue('display'),
-      priority: style.getPropertyPriority('display'),
-    });
-    style.setProperty('display', 'none', 'important');
-    return;
-  }
-
-  const author = authorDisplays.get(surface);
-
-  authorDisplays.delete(surface);
-
-  if (!author || !enforced) return;
-
-  if (author.value) style.setProperty('display', author.value, author.priority);
-  else style.removeProperty('display');
-}
-
-function isDisplayNoneImportant(style: CSSStyleDeclaration): boolean {
-  return style.getPropertyValue('display') === 'none' && style.getPropertyPriority('display') === 'important';
 }
 
 // Playa draws each frame scaled to the canvas bitmap and never resizes it. Assigning a dimension clears the bitmap,
