@@ -28,6 +28,10 @@ export default {
     enable: 'הפעלת לולאה',
     disable: 'השבתת לולאה',
   },
+  controls: {
+    show: 'הצגת פקדים',
+    hide: 'הסתרת פקדים',
+  },
   live: {
     playing: 'משדר חי',
     seekToEdge: 'עבור לשידור חי',

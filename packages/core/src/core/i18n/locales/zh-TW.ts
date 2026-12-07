@@ -28,6 +28,10 @@ export default {
     enable: '開啟循環播放',
     disable: '關閉循環播放',
   },
+  controls: {
+    show: '顯示控制按鈕',
+    hide: '隱藏控制按鈕',
+  },
   live: {
     playing: '正在直播',
     seekToEdge: '跳轉至直播',

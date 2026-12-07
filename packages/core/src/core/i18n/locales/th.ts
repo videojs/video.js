@@ -28,6 +28,10 @@ export default {
     enable: 'เปิดเล่นวนซ้ำ',
     disable: 'ปิดเล่นวนซ้ำ',
   },
+  controls: {
+    show: 'แสดงปุ่มควบคุม',
+    hide: 'ซ่อนปุ่มควบคุม',
+  },
   live: {
     playing: 'กำลังถ่ายทอดสด',
     seekToEdge: 'ไปยังจุดถ่ายทอดสด',

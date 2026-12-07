@@ -28,6 +28,10 @@ export default {
     enable: 'Activar bucle',
     disable: 'Desactivar bucle',
   },
+  controls: {
+    show: 'Amosar controis',
+    hide: 'Agochar controis',
+  },
   live: {
     playing: 'Reproducindo en directo',
     seekToEdge: 'Ir ao directo',

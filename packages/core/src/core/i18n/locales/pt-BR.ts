@@ -28,6 +28,10 @@ export default {
     enable: 'Ativar repetição',
     disable: 'Desativar repetição',
   },
+  controls: {
+    show: 'Mostrar controles',
+    hide: 'Ocultar controles',
+  },
   live: {
     playing: 'Reproduzindo ao vivo',
     seekToEdge: 'Ir para a transmissão ao vivo',

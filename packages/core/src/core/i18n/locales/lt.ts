@@ -28,6 +28,10 @@ export default {
     enable: 'Įjungti kartojimą',
     disable: 'Išjungti kartojimą',
   },
+  controls: {
+    show: 'Rodyti mygtukus',
+    hide: 'Slėpti mygtukus',
+  },
   live: {
     playing: 'Rodoma tiesiogiai',
     seekToEdge: 'Pereiti prie tiesioginės transliacijos',

@@ -28,6 +28,10 @@ export default {
     enable: 'تفعيل التكرار',
     disable: 'إيقاف التكرار',
   },
+  controls: {
+    show: 'أظهر أزرار التحكم',
+    hide: 'أخفِ أزرار التحكم',
+  },
   live: {
     playing: 'بث مباشر',
     seekToEdge: 'الانتقال إلى البث المباشر',

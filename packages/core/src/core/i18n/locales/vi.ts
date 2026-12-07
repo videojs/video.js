@@ -28,6 +28,10 @@ export default {
     enable: 'Bật lặp lại',
     disable: 'Tắt lặp lại',
   },
+  controls: {
+    show: 'Hiển thị điều khiển',
+    hide: 'Ẩn điều khiển',
+  },
   live: {
     playing: 'Đang phát trực tiếp',
     seekToEdge: 'Tua đến phần đang phát trực tiếp',

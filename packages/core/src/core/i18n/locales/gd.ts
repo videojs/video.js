@@ -28,6 +28,10 @@ export default {
     enable: 'Cuir lùb air',
     disable: 'Thoir lùb dheth',
   },
+  controls: {
+    show: 'Seall na h-uidheaman-smachd',
+    hide: 'Falaich na h-uidheaman-smachd',
+  },
   live: {
     playing: 'A’ cluich beò',
     seekToEdge: 'Sir an sruth beò',

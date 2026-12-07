@@ -28,6 +28,10 @@ export default {
     enable: 'ループ再生をオン',
     disable: 'ループ再生をオフ',
   },
+  controls: {
+    show: 'コントロールを表示',
+    hide: 'コントロールを非表示',
+  },
   live: {
     playing: 'ライブ再生中',
     seekToEdge: 'ライブ位置へ移動',

@@ -28,6 +28,10 @@ export default {
     enable: 'লুপ চালু করুন',
     disable: 'লুপ বন্ধ করুন',
   },
+  controls: {
+    show: 'কন্ট্রোলসমূহ প্রদর্শন',
+    hide: 'কন্ট্রোলসমূহ লুকান',
+  },
   live: {
     playing: 'লাইভ চলছে',
     seekToEdge: 'লাইভে যান',

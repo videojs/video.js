@@ -28,6 +28,10 @@ export default {
     enable: 'Təkrarı aktiv et',
     disable: 'Təkrarı deaktiv et',
   },
+  controls: {
+    show: 'Düymələri göstər',
+    hide: 'Düymələri gizlət',
+  },
   live: {
     playing: 'Canlı yayımda',
     seekToEdge: 'Canlı yayıma keç',

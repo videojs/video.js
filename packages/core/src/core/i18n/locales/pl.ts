@@ -28,6 +28,10 @@ export default {
     enable: 'Włącz zapętlenie',
     disable: 'Wyłącz zapętlenie',
   },
+  controls: {
+    show: 'Wyświetl elementy sterujące',
+    hide: 'Ukryj elementy sterujące',
+  },
   live: {
     playing: 'Odtwarzanie na żywo',
     seekToEdge: 'Przejdź na transmisję na żywo',

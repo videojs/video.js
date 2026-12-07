@@ -28,6 +28,10 @@ export default {
     enable: 'Attiva la riproduzione continua',
     disable: 'Disattiva la riproduzione continua',
   },
+  controls: {
+    show: 'Mostra controlli',
+    hide: 'Nascondi controlli',
+  },
   live: {
     playing: 'Riproduzione in diretta',
     seekToEdge: 'Vai alla diretta',

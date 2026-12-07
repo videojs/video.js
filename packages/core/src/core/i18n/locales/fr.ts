@@ -28,6 +28,10 @@ export default {
     enable: 'Activer la lecture en boucle',
     disable: 'Désactiver la lecture en boucle',
   },
+  controls: {
+    show: 'Afficher les contrôles',
+    hide: 'Masquer les contrôles',
+  },
   live: {
     playing: 'Lecture en direct',
     seekToEdge: 'Aller au direct',

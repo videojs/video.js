@@ -28,6 +28,10 @@ export default {
     enable: 'Schleife einschalten',
     disable: 'Schleife ausschalten',
   },
+  controls: {
+    show: 'Steuerung anzeigen',
+    hide: 'Steuerung ausblenden',
+  },
   live: {
     playing: 'Wird live wiedergegeben',
     seekToEdge: 'Zum Livestream springen',

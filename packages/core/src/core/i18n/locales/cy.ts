@@ -28,6 +28,10 @@ export default {
     enable: 'Galluogi dolen',
     disable: 'Analluogi dolen',
   },
+  controls: {
+    show: 'Dangos rheolydd',
+    hide: 'Cuddio rheolydd',
+  },
   live: {
     playing: 'Yn chwarae’n fyw',
     seekToEdge: 'Mynd i’r darllediad byw',

@@ -28,6 +28,10 @@ export default {
     enable: 'Herhalen inschakelen',
     disable: 'Herhalen uitschakelen',
   },
+  controls: {
+    show: 'Bedieningselementen tonen',
+    hide: 'Bedieningselementen verbergen',
+  },
   live: {
     playing: 'Wordt live afgespeeld',
     seekToEdge: 'Naar de livestream gaan',

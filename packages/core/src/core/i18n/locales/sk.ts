@@ -28,6 +28,10 @@ export default {
     enable: 'Zapnúť opakovanie',
     disable: 'Vypnúť opakovanie',
   },
+  controls: {
+    show: 'Zobraziť ovládače',
+    hide: 'Skryť ovládače',
+  },
   live: {
     playing: 'Prehráva sa naživo',
     seekToEdge: 'Prejsť na živé vysielanie',
