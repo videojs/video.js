@@ -24,6 +24,10 @@ export default {
     enter: 'Obraz v obraze',
     exit: 'Ukončiť obraz v obraze',
   },
+  loop: {
+    enable: 'Zapnúť opakovanie',
+    disable: 'Vypnúť opakovanie',
+  },
   live: {
     playing: 'Prehráva sa naživo',
     seekToEdge: 'Prejsť na živé vysielanie',

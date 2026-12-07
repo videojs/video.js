@@ -24,6 +24,10 @@ export default {
     enter: 'Entrar em picture-in-picture',
     exit: 'Sair do picture-in-picture',
   },
+  loop: {
+    enable: 'Ativar repetição',
+    disable: 'Desativar repetição',
+  },
   live: {
     playing: 'Reproduzindo ao vivo',
     seekToEdge: 'Ir para a transmissão ao vivo',

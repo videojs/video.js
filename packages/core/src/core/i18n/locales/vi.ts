@@ -24,6 +24,10 @@ export default {
     enter: 'Hình trong hình',
     exit: 'Thoát chế độ hình trong hình',
   },
+  loop: {
+    enable: 'Bật lặp lại',
+    disable: 'Tắt lặp lại',
+  },
   live: {
     playing: 'Đang phát trực tiếp',
     seekToEdge: 'Tua đến phần đang phát trực tiếp',

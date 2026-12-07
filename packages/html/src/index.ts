@@ -50,6 +50,8 @@ export type {
   InputIndicatorLabels,
   LiveButtonProps,
   LiveButtonState,
+  LoopButtonProps,
+  LoopButtonState,
   MediaButtonComponent,
   MediaSnapshot,
   MediaToggleAction,
@@ -375,6 +377,7 @@ export { GestureElement } from './ui/gesture/element';
 export { AriaKeyShortcutsController } from './ui/hotkey/aria-key-shortcuts-controller';
 export { HotkeyElement } from './ui/hotkey/element';
 export { LiveButtonElement } from './ui/live-button/element';
+export { LoopButtonElement } from './ui/loop-button/element';
 export { MediaButtonElement } from './ui/media-button-element';
 export { MediaUIElement } from './ui/media-ui-element';
 export {

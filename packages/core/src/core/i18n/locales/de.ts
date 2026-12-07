@@ -24,6 +24,10 @@ export default {
     enter: 'Bild-im-Bild-Modus starten',
     exit: 'Bild-im-Bild-Modus beenden',
   },
+  loop: {
+    enable: 'Schleife einschalten',
+    disable: 'Schleife ausschalten',
+  },
   live: {
     playing: 'Wird live wiedergegeben',
     seekToEdge: 'Zum Livestream springen',

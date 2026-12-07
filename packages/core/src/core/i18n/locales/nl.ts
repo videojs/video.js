@@ -24,6 +24,10 @@ export default {
     enter: 'Beeld-in-beeld starten',
     exit: 'Beeld-in-beeld stoppen',
   },
+  loop: {
+    enable: 'Herhalen inschakelen',
+    disable: 'Herhalen uitschakelen',
+  },
   live: {
     playing: 'Wordt live afgespeeld',
     seekToEdge: 'Naar de livestream gaan',

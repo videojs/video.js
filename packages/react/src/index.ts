@@ -40,6 +40,7 @@ export type {
   InputActionSource,
   InputIndicatorLabels,
   LiveButtonState,
+  LoopButtonState,
   MediaSnapshot,
   MediaToggleAction,
   MenuInput,
@@ -360,6 +361,7 @@ export { Hotkey, type HotkeyProps, MediaHotkey, type MediaHotkeyProps } from './
 export { type UseHotkeyOptions, useHotkey } from './ui/hotkey/use-hotkey';
 export { useHotkeyShortcut } from './ui/hotkey/use-hotkey-shortcut';
 export { LiveButton, type LiveButtonProps } from './ui/live-button/component';
+export { LoopButton, type LoopButtonProps } from './ui/loop-button/component';
 export { Menu, type MenuContextValue, useMenuContext, useOptionalMenuContext } from './ui/menu';
 export { MuteButton, type MuteButtonProps } from './ui/mute-button/component';
 export { PiPButton, type PiPButtonProps } from './ui/pip-button/component';
