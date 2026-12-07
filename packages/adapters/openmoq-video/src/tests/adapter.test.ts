@@ -264,6 +264,73 @@ describe('OpenMoqAdapter', () => {
       expect(media.engine).toBeInstanceOf(Player);
       expect(media.engine).not.toBe(previous);
     });
+
+    it('keeps the Player for a source equal field by field, a certHash by its bytes', async () => {
+      stubPlaya();
+      const media = setup();
+      const certHash = () => new Uint8Array([0x3b, 0x59, 0x05, 0x2b]).buffer;
+      const events = recordEvents(media, ['loadstart', 'emptied', 'sourcechange']);
+
+      media.source = { ...SOURCE, catalogTrackName: 'catalog', certHash: certHash(), draftVersion: 18 };
+      await nextEvent(media, 'loadstart');
+
+      const engine = media.engine;
+
+      media.source = { ...SOURCE, catalogTrackName: 'catalog', certHash: certHash(), draftVersion: 18 };
+      media.src = SOURCE.url;
+      await flush();
+
+      expect(media.engine).toBe(engine);
+      expect(events).toEqual(['sourcechange', 'loadstart']);
+    });
+
+    it.each<[string, Partial<OpenMoqSource>]>([
+      ['url', { url: OTHER_URL }],
+      ['namespace', { namespace: 'other' }],
+      ['catalogTrackName', { catalogTrackName: 'other' }],
+      ['certHash', { certHash: new Uint8Array([0x3b, 0x59, 0x05, 0x2c]).buffer }],
+      ['certHash length', { certHash: new Uint8Array([0x3b, 0x59, 0x05, 0x2b, 0x00]).buffer }],
+      ['draftVersion', { draftVersion: 14 }],
+      ['field beside the typed ones', { autoplay: true } as Partial<OpenMoqSource>],
+    ])('builds a new Player when the %s differs', async (_field, change) => {
+      stubPlaya();
+      const media = setup();
+      const initial: OpenMoqSource = {
+        ...SOURCE,
+        catalogTrackName: 'catalog',
+        certHash: new Uint8Array([0x3b, 0x59, 0x05, 0x2b]).buffer,
+        draftVersion: 18,
+      };
+
+      media.source = initial;
+      await nextEvent(media, 'loadstart');
+
+      const previous = media.engine;
+      const emptied = vi.fn();
+
+      media.addEventListener('emptied', emptied);
+      media.source = { ...initial, ...change };
+      await nextEvent(media, 'loadstart');
+
+      expect(emptied).toHaveBeenCalledOnce();
+      expect(media.engine).not.toBe(previous);
+    });
+
+    it('reconnects an equal source on load()', async () => {
+      stubPlaya();
+      const media = setup();
+
+      media.source = SOURCE;
+      await nextEvent(media, 'loadstart');
+
+      const previous = media.engine;
+
+      media.source = { ...SOURCE };
+      media.load();
+      await nextEvent(media, 'loadstart');
+
+      expect(media.engine).not.toBe(previous);
+    });
   });
 
   describe('error', () => {

@@ -114,10 +114,14 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get source(): OpenMoqSource | null {
     return this.#source;
   }
+  /** A source equal field by field to the current one keeps the stream; `load()` reconnects it. */
   set source(value: OpenMoqSource | null) {
-    if (value === this.#source) return;
+    const same = isSameSource(this.#source, value);
 
     this.#source = value;
+
+    if (same) return;
+
     this.#reload();
     this.dispatchEvent(new Event('sourcechange'));
   }
@@ -454,6 +458,35 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
 /** @internal */
 export class OpenMoqAdapter extends OpenMoqMediaTracksMixin(MediaTracksMixin(OpenMoqAdapterCore)) {}
+
+// Every field counts, including any `PlayerOptions` field passed beside the typed ones, since the Player gets them all.
+// A `certHash` is compared by its bytes: a page usually decodes a new buffer from the same hex on every render.
+function isSameSource(a: OpenMoqSource | null, b: OpenMoqSource | null): boolean {
+  if (a === b) return true;
+
+  if (!a || !b) return false;
+
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+
+  for (const key of keys) {
+    // SAFETY: an own key of either source, read as one of its fields.
+    const field = key as keyof OpenMoqSource;
+    if (!isSameField(a[field], b[field])) return false;
+  }
+
+  return true;
+}
+
+function isSameField(a: unknown, b: unknown): boolean {
+  if (!(a instanceof ArrayBuffer) || !(b instanceof ArrayBuffer)) return Object.is(a, b);
+
+  if (a.byteLength !== b.byteLength) return false;
+
+  const bytesA = new Uint8Array(a);
+  const bytesB = new Uint8Array(b);
+
+  return bytesA.every((byte, index) => byte === bytesB[index]);
+}
 
 // Playa draws each frame scaled to the canvas bitmap and never resizes it. Assigning a dimension clears the bitmap,
 // even when the value is unchanged.
