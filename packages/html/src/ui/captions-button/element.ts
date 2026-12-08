@@ -30,6 +30,7 @@ export class CaptionsButtonElement extends MediaButtonElement<CaptionsButtonStat
   protected readonly core = new CaptionsButtonCore();
   protected readonly stateAttrMap = CaptionsButtonDataAttrs;
   protected readonly mediaState = new PlayerController(this, playerContext, selectTextTrack);
+  protected override readonly checkedState = 'subtitlesShowing' as const;
   protected override readonly hotkeyAction = 'toggleSubtitles';
 
   override connectedCallback(): void {

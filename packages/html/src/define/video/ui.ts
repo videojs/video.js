@@ -5,6 +5,7 @@
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
+  defineContextMenu,
   defineControls,
   defineErrorDialog,
   defineInputIndicators,
@@ -37,6 +38,7 @@ import { SeekButtonElement } from '../../ui/seek-button/element';
 import { TextElement } from '../../ui/text/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -52,6 +54,7 @@ safeDefine(TimeSliderChaptersElement);
 safeDefine(TimeSliderChapterTitleElement);
 defineTime();
 defineMenu();
+defineContextMenu();
 defineTooltip();
 
 // Standalone elements.
@@ -76,3 +79,4 @@ safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
 safeDefine(TextElement);
 safeDefine(LoopButtonElement);
+safeDefine(VideoJsVersionElement);

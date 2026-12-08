@@ -13,6 +13,7 @@ export class LoopButtonElement extends MediaButtonElement<LoopButtonState, Media
   protected readonly core = new LoopButtonCore();
   protected readonly stateAttrMap = LoopButtonDataAttrs;
   protected readonly mediaState = new PlayerController(this, playerContext, selectPlayback);
+  protected override readonly checkedState = 'loop' as const;
 
   protected activate(state: MediaPlaybackState): void {
     this.core.toggle(state);
