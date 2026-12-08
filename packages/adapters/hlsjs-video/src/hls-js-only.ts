@@ -45,6 +45,24 @@ const defaultHlsConfig: Partial<HlsConfig> = {
   autoStartLoad: false,
 };
 
+/** Deprecated options that hls.js maps onto `playlistLoadPolicy` only while no policy is set. */
+const deprecatedPlaylistOptions = [
+  'levelLoadingTimeOut',
+  'levelLoadingMaxRetry',
+  'levelLoadingRetryDelay',
+  'levelLoadingMaxRetryTimeout',
+] as const;
+
+function withDefaultConfig(config: Partial<HlsConfig>): Partial<HlsConfig> {
+  const merged = { ...defaultHlsConfig, ...config };
+
+  if (!config.playlistLoadPolicy && deprecatedPlaylistOptions.some((option) => config[option] !== undefined)) {
+    delete merged.playlistLoadPolicy;
+  }
+
+  return merged;
+}
+
 export interface HlsJsOnlyMediaParams {
   /** Options forwarded to the hls.js constructor, merged over {@link defaultHlsConfig}. */
   config: Partial<HlsConfig>;
@@ -63,7 +81,7 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
 
   constructor(params: HlsJsOnlyMediaParams) {
     super();
-    const config = { ...defaultHlsConfig, ...params.config };
+    const config = withDefaultConfig(params.config);
 
     this.#engine = new Hls({
       ...config,

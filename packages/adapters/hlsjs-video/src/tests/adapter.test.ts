@@ -721,6 +721,12 @@ describe('HlsJsAdapter', () => {
 
       expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503)).toBe(true);
     });
+
+    it('lets a deprecated levelLoading option replace it', () => {
+      const engine = setupEngine({ engine: { hlsJs: { levelLoadingMaxRetry: 0 } } });
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503)).toBe(true);
+    });
   });
 
   describe('rendition caps', () => {
