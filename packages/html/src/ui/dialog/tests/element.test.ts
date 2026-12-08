@@ -385,6 +385,24 @@ describe('DialogPopupElement', () => {
     expect(rendered('media')[0]).not.toBe(media);
   });
 
+  it('keeps the contents when an open dialog moves', async () => {
+    const { dialog, popup, rendered } = await renderWithTemplate({ open: true });
+    const media = rendered('media')[0];
+    const host = document.createElement('div');
+
+    document.body.append(host);
+    host.append(dialog);
+    await dialog.updateComplete;
+    await popup.updateComplete;
+
+    // Let the popup register with the reconnected dialog before checking what it kept.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    expect(dialog.open).toBe(true);
+    expect(rendered('media')).toHaveLength(1);
+    expect(rendered('media')[0]).toBe(media);
+  });
+
   it('renders fresh contents on each open', async () => {
     const { dialog, rendered } = await renderWithTemplate({ open: true });
     const firstMedia = rendered('media')[0];

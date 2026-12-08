@@ -186,7 +186,8 @@ export class DialogElementBase extends UIElement {
     if (!content) return;
 
     // The popup registers after the dialog's first update, so it misses an open from `open` or `default-open`. It also
-    // registers again after a move, which drops a closing transition without `open-change-complete`.
+    // registers again after a move, which drops a closing transition without `open-change-complete`. An open dialog
+    // that moves keeps its contents.
     if (this.#dialog?.input.current.active) content.render();
     else if (!this.open) content.release();
   }
