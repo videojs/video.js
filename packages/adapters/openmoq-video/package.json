@@ -1,7 +1,7 @@
 {
   "name": "@videojs/openmoq-video",
   "version": "10.8.0",
-  "description": "OpenMoQ Playa (Media over QUIC) playback adapter for Video.js",
+  "description": "OpenMOQ Playa (Media over QUIC) playback adapter for Video.js",
   "keywords": [
     "media",
     "moq",
@@ -45,7 +45,7 @@
     "@videojs/utils": "workspace:*"
   },
   "devDependencies": {
-    "jsdom": "^27.0.0",
+    "jsdom": "^26.1.0",
     "vite-plus": "catalog:"
   }
 }

@@ -1,5 +1,5 @@
-// <openmoq-video> on a MoQ relay, by default moq-playa's local examples/node-relay.
-// http://localhost:5173/openmoq-video/
+// <openmoq-video> on a MoQ relay, by default the local `examples/node-relay` of moq-playa.
+// http://localhost:5173/openmoq-video-html/
 //
 // Query params prefill the form, and `ns` connects at once:
 //   url=<relay URL>   Defaults to https://127.0.0.1:4433/moq.

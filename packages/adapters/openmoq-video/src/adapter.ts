@@ -8,12 +8,14 @@ import {
   type Video,
 } from '@videojs/media';
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
+import { abortable } from '@videojs/utils/events';
 import { noop } from '@videojs/utils/function';
+import { isUndefined } from '@videojs/utils/predicate';
 
 import { OpenMoqMediaTracksMixin } from './media-tracks';
 
 /**
- * Connection fields for one broadcast, passed to the playa `Player` as-is.
+ * Connection fields for one broadcast, passed to the Playa `Player` as-is.
  *
  * @internal
  */
@@ -24,6 +26,13 @@ type CatalogVideoTrack = Player['videoGroups'][number]['tracks'][number];
 interface LiveEdgeAnchor {
   currentTime: number;
   wallTime: number;
+}
+
+// LOC play time runs through stalls, so a LOC stall holds `currentTime` and ends on the next drawn frame instead.
+interface Stall {
+  currentTime: number;
+  onCanvas: boolean;
+  renderedAtUs: number | undefined;
 }
 
 /** @internal */
@@ -53,15 +62,16 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #muted = false;
   #catalogTrack: CatalogVideoTrack | undefined;
   #liveEdgeAnchor: LiveEdgeAnchor | null = null;
+  #stall: Stall | null = null;
   #pausedProgressInterval: ReturnType<typeof setInterval> | null = null;
-  // Last `play()`/`pause()` call, so a `pause()` while `load()` is in flight wins over an earlier `play()`.
-  #wantsPlay = false;
+  // Aborted on every load, detach and pause, so a pending `play()` rejects as on a media element.
+  #playAbort = new AbortController();
   // Guards async player creation across source changes and attach/detach cycles.
   #generation = 0;
   #loading: Promise<void> = Promise.resolve();
   #teardown: Promise<void> = Promise.resolve();
 
-  /** The playa `Player` for the current source (null until one is created). */
+  /** The Playa `Player` for the current source (null until one is created, and once its load fails). */
   get engine(): Player | null {
     return this.#player;
   }
@@ -70,7 +80,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.#video;
   }
 
-  /** Bind the `<video>` and the `<canvas>` the host renders beside it; playa draws into whichever the catalog needs. */
+  /** Bind the `<video>`; each load also takes the `<canvas>` beside it, which Playa needs only for LOC video. */
   attach(target: HTMLVideoElement | null): void {
     if (!target) {
       this.detach();
@@ -82,7 +92,6 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.#video) this.detach();
 
     this.#video = target;
-    this.#canvas = target.parentNode?.querySelector('canvas') ?? null;
     this.#reload();
   }
 
@@ -90,7 +99,9 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (!this.#video) return;
 
     this.#generation++;
+    this.#abortPlay();
     this.#release();
+    this.#error = null;
     this.#video = null;
     this.#canvas = null;
   }
@@ -102,22 +113,32 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get src(): string {
     return this.#source?.url ?? '';
   }
-  /** Relay URL. Setting it keeps the rest of `source`. */
+  /**
+   * Relay URL. It only replaces the URL of the current `source`; with no `source` there is no namespace, so nothing
+   * loads.
+   */
   set src(value: string) {
+    if (__DEV__ && value && !this.#source?.namespace)
+      console.warn('[openmoq-video] `src` only sets the relay URL; set `source` with a `namespace` to load a stream.');
+
     this.source = value ? { namespace: '', ...this.#source, url: value } : null;
   }
 
   get currentSrc(): string {
-    return this.#player ? this.src : '';
+    return this.#player || this.#error ? this.src : '';
   }
 
   get source(): OpenMoqSource | null {
     return this.#source;
   }
+  /** A source equal field by field to the current one keeps the stream; `load()` reconnects it. */
   set source(value: OpenMoqSource | null) {
-    if (value === this.#source) return;
+    const same = isSameSource(this.#source, value);
 
     this.#source = value;
+
+    if (same) return;
+
     this.#reload();
     this.dispatchEvent(new Event('sourcechange'));
   }
@@ -153,8 +174,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.streamType === MediaStreamTypes.LIVE ? 0 : Number.NaN;
   }
 
-  // Temporary until Playa exposes its live edge (openmoq/moq-playa#92). It starts at the newest group, then runs on
-  // wall time from `playing`, so a pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
+  // Playa exposes no live edge, so it is estimated: it starts at the newest group and then runs on wall time from
+  // `playing`. A pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
   get liveEdgeStart(): number {
     if (this.streamType !== MediaStreamTypes.LIVE || this.ended) return Number.NaN;
 
@@ -169,18 +190,19 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   async play(): Promise<void> {
-    this.#wantsPlay = true;
+    const { signal } = this.#playAbort;
 
-    await this.#loading;
+    await abortable(this.#loading, signal);
+    signal.throwIfAborted();
 
     const player = this.#player;
-    if (!this.#wantsPlay || (player?.state !== 'loading' && player?.state !== 'paused')) return;
+    if (player?.state !== 'loading' && player?.state !== 'paused') return;
 
     player.play();
   }
 
   pause(): void {
-    this.#wantsPlay = false;
+    this.#abortPlay('The play() request was interrupted by a call to pause().');
 
     // Playa throws when pausing from any state but `playing`.
     if (this.#player?.state === 'playing') this.#player.pause();
@@ -189,7 +211,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get volume(): number {
     return this.#volume;
   }
-  // Throws as `HTMLMediaElement` does; playa would clamp the level, and its `<video>` throws on a non-finite one.
+  // Throws as `HTMLMediaElement` does; Playa would clamp the level, and its `<video>` throws on a non-finite one.
   set volume(value: number) {
     if (!Number.isFinite(value)) throw new TypeError('The provided volume is non-finite.');
 
@@ -236,9 +258,12 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     }
   }
 
-  // CMAF: <video>.currentTime; LOC: elapsed playback time.
+  // CMAF: <video>.currentTime; LOC: elapsed playback time, held through a stall.
   get currentTime(): number {
-    return (this.#player?.currentTime ?? 0) / 1000;
+    const stall = this.#stall;
+    const time = stall?.onCanvas ? stall.currentTime : this.#player?.currentTime;
+
+    return (time ?? 0) / 1000;
   }
   // Seeking is not supported yet. A settled seek is still announced, so callers awaiting `seeked` resume.
   set currentTime(_value: number) {
@@ -255,21 +280,25 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #reload(): void {
     const generation = ++this.#generation;
 
+    this.#abortPlay();
     this.#loading = this.#rebuild(generation).catch((cause) => {
-      if (generation !== this.#generation) return;
+      // A load the adapter has already failed and released may still reject.
+      if (generation !== this.#generation || (this.#error && !this.#player)) return;
 
       if (__DEV__) console.warn('[openmoq-video] Failed to load the source.', cause);
 
       const message = cause instanceof Error ? cause.message : String(cause);
 
-      this.#fail(new MediaError(message, MediaError.MEDIA_ERR_NETWORK, true));
+      this.#failLoad(new MediaError(message, MediaError.MEDIA_ERR_NETWORK, true));
     });
   }
 
   async #rebuild(generation: number): Promise<void> {
-    const replaced = !!this.#player;
+    // A failed load has already released its Player, but its error is cleared only on `emptied`.
+    const replaced = !!this.#player || !!this.#error;
 
     this.#release();
+    this.#error = null;
 
     if (replaced) this.dispatchEvent(new Event('emptied'));
 
@@ -278,19 +307,30 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     const source = this.#source;
     const video = this.#video;
-    const canvas = this.#canvas;
-    if (generation !== this.#generation || !source?.url || !source.namespace || !video || !canvas) return;
+    if (generation !== this.#generation || !source?.url || !source.namespace || !video) return;
 
-    const player = new Player(null, { ...source, video, canvas, volume: this.#volume, muted: this.#muted });
+    const canvas = video.parentNode?.querySelector('canvas') ?? null;
+    // Playa may build a LOC renderer even after `destroy()`, so it always gets a canvas. LOC video without a real one
+    // fails at `ready`.
+    const player = new Player(null, {
+      ...source,
+      video,
+      canvas: canvas ?? document.createElement('canvas'),
+      volume: this.#volume,
+      muted: this.#muted,
+    });
 
+    this.#canvas = canvas;
     this.#player = player;
     this.#unsubscribes = [
       player.on('ready', () => this.#onReady(player, video, canvas)),
-      player.on('qualitychange', ({ level }) => sizeCanvas(canvas, level)),
+      player.on('qualitychange', ({ level }) => this.#onQualityChange(player, canvas, level)),
       player.on('play', () => this.#onPlay()),
       player.on('pause', () => this.#onPause()),
       player.on('playing', () => this.#onPlaying()),
-      player.on('timeupdate', () => this.dispatchEvent(new Event('timeupdate'))),
+      player.on('timeupdate', () => this.#onTimeUpdate(player)),
+      player.on('stall', () => this.#onStall(player)),
+      player.on('unstall', () => this.#endStall()),
       player.on('volumechange', ({ volume }) => this.#onVolumeChange(volume)),
       player.on('statechange', ({ state }) => this.#onStateChange(state)),
       player.on('ended', () => this.dispatchEvent(new Event('ended'))),
@@ -300,6 +340,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('loadstart'));
 
     await player.load();
+  }
+
+  #abortPlay(message = 'The play() request was interrupted by a new load request.'): void {
+    this.#playAbort.abort(new DOMException(message, 'AbortError'));
+    this.#playAbort = new AbortController();
   }
 
   #release(): void {
@@ -313,12 +358,21 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.#player = null;
     this.#playerState = null;
     this.#readyState = MediaReadyState.HAVE_NOTHING;
-    this.#error = null;
     this.#catalogTrack = undefined;
     this.#liveEdgeAnchor = null;
+    this.#stall = null;
     this.#stopPausedProgress();
 
     if (player) this.#teardown = player.destroy().catch(noop);
+
+    // Back to the host template's state: Playa leaves the last LOC frame on the canvas.
+    if (this.#video) this.#video.hidden = false;
+
+    if (this.#canvas) {
+      this.#canvas.hidden = true;
+      this.#canvas.width = 0;
+      this.#canvas.height = 0;
+    }
 
     if (!streamTypeKnown) return;
 
@@ -339,19 +393,43 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('error'));
   }
 
-  #onReady(player: Player, video: HTMLVideoElement, canvas: HTMLCanvasElement): void {
+  #failLoad(error: MediaError): void {
+    this.#release();
+    this.#fail(error);
+  }
+
+  // Playa draws LOC video only on a canvas. Audio-only LOC has no video level and needs none.
+  #failIfCanvasMissing(player: Player, canvas: HTMLCanvasElement | null): boolean {
+    if (canvas || player.activeMediaType !== 'canvas' || player.levels.length === 0) return false;
+
+    const reason = 'LOC video needs a <canvas> beside the <video>; none was found under its parent.';
+
+    if (__DEV__) console.warn(`[openmoq-video] ${reason}`);
+
+    const error = new MediaError(reason, MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, true);
+
+    error.data = { reason: 'canvas-required', activeMediaType: player.activeMediaType };
+    this.#failLoad(error);
+    return true;
+  }
+
+  #onReady(player: Player, video: HTMLVideoElement, canvas: HTMLCanvasElement | null): void {
+    if (this.#failIfCanvasMissing(player, canvas)) return;
+
     const onCanvas = player.activeMediaType === 'canvas';
     const level = player.levels[player.currentLevel] ?? player.levels[0];
 
-    video.hidden = onCanvas;
-    canvas.hidden = !onCanvas;
+    if (canvas) {
+      video.hidden = onCanvas;
+      canvas.hidden = !onCanvas;
 
-    if (level) sizeCanvas(canvas, level);
+      if (level) sizeCanvas(canvas, level);
+    }
 
     if (this.#readyState >= MediaReadyState.HAVE_METADATA) return;
 
     const targetLiveWindow = this.targetLiveWindow;
-    // Temporary until Playa exposes isLive (openmoq/moq-playa#93). Read once at ready; catalog updates are not reported.
+    // Playa has no `isLive`, so liveness is read once from the catalog at `ready`; catalog updates are not reported.
     const catalogTracks = player.videoGroups.flatMap((group) => group.tracks);
 
     this.#catalogTrack = catalogTracks.find((track) => track.name === level?.trackName) ?? catalogTracks[0];
@@ -360,6 +438,12 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     this.dispatchEvent(new Event('durationchange'));
     this.dispatchEvent(new Event('streamtypechange'));
     this.#dispatchTargetLiveWindowChange(targetLiveWindow);
+  }
+
+  #onQualityChange(player: Player, canvas: HTMLCanvasElement | null, level: Level): void {
+    if (this.#failIfCanvasMissing(player, canvas)) return;
+
+    if (canvas) sizeCanvas(canvas, level);
   }
 
   // Playa reaches `ended` without the `timeupdate` and `pause` (when playing) a media element fires before `ended`.
@@ -372,12 +456,13 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
     if (state !== 'ended') return;
 
+    this.#stall = null;
     this.dispatchEvent(new Event('timeupdate'));
 
     if (previous === 'playing') this.dispatchEvent(new Event('pause'));
   }
 
-  // Only a fatal error stops playback; playa keeps going after a recoverable one.
+  // Only a fatal error stops playback; Playa keeps going after a recoverable one.
   #onError(severity: 'fatal' | 'recoverable', code: number, message: string): void {
     if (severity !== 'fatal') return;
 
@@ -402,9 +487,15 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   #onPlay(): void {
+    const stall = this.#stall;
+
+    // Playa's CMAF time can be ahead of the stall by the time it resumes, with no new data, so only a later advance ends it.
+    if (stall && !stall.onCanvas && this.#player) stall.currentTime = this.#player.currentTime;
+
     this.dispatchEvent(new Event('play'));
 
     if (this.#readyState >= MediaReadyState.HAVE_FUTURE_DATA) this.#dispatchPlaying();
+    else this.dispatchEvent(new Event('waiting'));
   }
 
   // Playa emits no `timeupdate` with `pause`, which a media element fires just before it.
@@ -415,7 +506,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.streamType === MediaStreamTypes.LIVE) this.#startPausedProgress();
   }
 
-  // Not a Playa workaround: the store re-reads `liveEdgeStart` only on events, and nothing fires while paused, so the edge would look frozen.
+  // The store re-reads `liveEdgeStart` only on events, and nothing fires while paused, so the edge would look frozen.
   #startPausedProgress(): void {
     this.#stopPausedProgress();
     this.#pausedProgressInterval = setInterval(() => this.dispatchEvent(new Event('progress')), 1_000);
@@ -431,6 +522,11 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   // Playa reports its first rendered frame, which the MSE path presents before `play()`. Starting after it is announced
   // by `#onPlay`.
   #onPlaying(): void {
+    if (this.#stall) {
+      this.#endStall();
+      return;
+    }
+
     if (this.#readyState === MediaReadyState.HAVE_ENOUGH_DATA) return;
 
     this.#readyState = MediaReadyState.HAVE_ENOUGH_DATA;
@@ -442,8 +538,41 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (!this.paused) this.#dispatchPlaying();
   }
 
+  // Before the first frame the store already shows waiting from `play`, and while paused there is nothing to show.
+  #onStall(player: Player): void {
+    if (this.#readyState < MediaReadyState.HAVE_FUTURE_DATA || this.paused) return;
+
+    const onCanvas = player.activeMediaType === 'canvas';
+
+    this.#stall = { currentTime: player.currentTime, onCanvas, renderedAtUs: player.videoPresentation?.renderedAtUs };
+    this.#readyState = MediaReadyState.HAVE_CURRENT_DATA;
+    this.dispatchEvent(new Event('timeupdate'));
+    this.dispatchEvent(new Event('waiting'));
+  }
+
+  // Time-based, since Playa sends no `unstall` for a stall it cancels or skips (jump to live, gap-jump).
+  #onTimeUpdate(player: Player): void {
+    const stall = this.#stall;
+
+    if (stall && hasResumed(player, stall)) this.#endStall();
+
+    this.dispatchEvent(new Event('timeupdate'));
+  }
+
+  #endStall(): void {
+    if (!this.#stall) return;
+
+    this.#stall = null;
+    this.#readyState = MediaReadyState.HAVE_ENOUGH_DATA;
+    this.dispatchEvent(new Event('canplay'));
+
+    if (!this.paused) this.#dispatchPlaying();
+
+    this.dispatchEvent(new Event('canplaythrough'));
+  }
+
   #dispatchPlaying(): void {
-    // Temporary (openmoq/moq-playa#92): Playa resumes LOC at live, but its LOC play time only counts time played, so the edge restarts from it.
+    // Playa resumes LOC at live, but its LOC play time counts only time played, so the edge is re-anchored.
     if (!this.#liveEdgeAnchor || this.#player?.activeMediaType === 'canvas') {
       this.#liveEdgeAnchor = { currentTime: this.currentTime, wallTime: performance.now() };
     }
@@ -454,6 +583,44 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
 
 /** @internal */
 export class OpenMoqAdapter extends OpenMoqMediaTracksMixin(MediaTracksMixin(OpenMoqAdapterCore)) {}
+
+// Every field counts, including any `PlayerOptions` field passed beside the typed ones, since the Player gets them all.
+// A `certHash` is compared by its bytes: a page usually decodes a new buffer from the same hex on every render.
+function isSameSource(a: OpenMoqSource | null, b: OpenMoqSource | null): boolean {
+  if (a === b) return true;
+
+  if (!a || !b) return false;
+
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+
+  for (const key of keys) {
+    // SAFETY: an own key of either source, read as one of its fields.
+    const field = key as keyof OpenMoqSource;
+    const same = field === 'certHash' ? isSameBytes(a.certHash, b.certHash) : Object.is(a[field], b[field]);
+    if (!same) return false;
+  }
+
+  return true;
+}
+
+function isSameBytes(a?: ArrayBuffer, b?: ArrayBuffer): boolean {
+  if (!a || !b) return a === b;
+
+  if (a.byteLength !== b.byteLength) return false;
+
+  const bytesA = new Uint8Array(a);
+  const bytesB = new Uint8Array(b);
+
+  return bytesA.every((byte, index) => byte === bytesB[index]);
+}
+
+function hasResumed(player: Player, stall: Stall): boolean {
+  if (!stall.onCanvas) return player.currentTime > stall.currentTime;
+
+  const renderedAtUs = player.videoPresentation?.renderedAtUs;
+
+  return !isUndefined(renderedAtUs) && renderedAtUs !== stall.renderedAtUs;
+}
 
 // Playa draws each frame scaled to the canvas bitmap and never resizes it. Assigning a dimension clears the bitmap,
 // even when the value is unchanged.
