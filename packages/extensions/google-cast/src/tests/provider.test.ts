@@ -640,6 +640,38 @@ describe('GoogleCastProvider', () => {
       expect(request.media.hlsSegmentFormat).toBe(segmentFormat);
       expect(request.media.hlsVideoSegmentFormat).toBe(videoSegmentFormat);
     });
+    it('trusts an HLS content type the user set without probing the source', async () => {
+      const config: GoogleCastExtensionProps = { contentType: 'application/vnd.apple.mpegurl' };
+      const { provider, session } = await createCastingProvider(config);
+
+      vi.mocked(isHls).mockClear();
+      vi.mocked(getPlaylistSegmentFormat).mockResolvedValueOnce({ videoFormat: 'm4s', audioFormat: 'm4s' });
+      config.src = 'https://example.com/stream';
+      await provider.load();
+
+      const [request] = session.loadMedia.mock.calls.at(-1) as unknown as [chrome.cast.media.LoadRequest];
+
+      expect(isHls).not.toHaveBeenCalled();
+      expect(request.media.contentType).toBe('application/vnd.apple.mpegurl');
+      expect(request.media.hlsSegmentFormat).toBe('fmp4');
+    });
+
+    it('trusts a non-HLS content type the user set without probing the source', async () => {
+      const config: GoogleCastExtensionProps = { contentType: 'video/mp4' };
+      const { provider, session } = await createCastingProvider(config);
+
+      vi.mocked(isHls).mockClear();
+      vi.mocked(getPlaylistSegmentFormat).mockClear();
+      config.src = 'https://example.com/video';
+      await provider.load();
+
+      const [request] = session.loadMedia.mock.calls.at(-1) as unknown as [chrome.cast.media.LoadRequest];
+
+      expect(isHls).not.toHaveBeenCalled();
+      expect(getPlaylistSegmentFormat).not.toHaveBeenCalled();
+      expect(request.media.contentType).toBe('video/mp4');
+      expect(request.media.hlsSegmentFormat).toBeUndefined();
+    });
   });
 
   describe('text tracks', () => {

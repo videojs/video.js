@@ -14,6 +14,7 @@ import {
   getPlaylistSegmentFormat,
   InvalidStateError,
   isHls,
+  isHlsContentType,
   NotSupportedError,
   setCastOptions,
   setPlaybackRate,
@@ -269,7 +270,11 @@ export class GoogleCastProvider {
     mediaInfo.metadata = new chrome.cast.media.GenericMediaMetadata();
     mediaInfo.metadata.images = [new chrome.cast.Image((target as HTMLVideoElement | null)?.poster ?? '')];
 
-    if (await isHls(src)) {
+    // A content type the user set is trusted as is, so the source is only probed when there is none.
+    const { contentType } = this.#googleCast;
+    const hls = contentType ? isHlsContentType(contentType) : await isHls(src);
+
+    if (hls) {
       mediaInfo.contentType ||= 'application/x-mpegURL';
 
       const { videoFormat, audioFormat } = await getPlaylistSegmentFormat(src);
