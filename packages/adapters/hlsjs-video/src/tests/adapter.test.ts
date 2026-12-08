@@ -1,6 +1,6 @@
 import { MediaError, type RemotePlaybackLike } from '@videojs/media';
 import { CustomMediaElement } from '@videojs/media/dom';
-import type { LoaderContext } from 'hls.js';
+import type { ErrorData, LoaderContext } from 'hls.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { RenditionCapController } from '../cap-level';
@@ -639,6 +639,93 @@ describe('HlsJsAdapter', () => {
 
       expect(xhr.withCredentials).toBe(true);
       expect(own).toHaveBeenCalledWith(xhr, M3U8, { url: M3U8 });
+    });
+  });
+
+  describe('playlist load retries', () => {
+    const built: HlsJsAdapter[] = [];
+
+    afterEach(() => {
+      while (built.length) built.pop()!.destroy();
+    });
+
+    function setupEngine(source: HlsSource = {}) {
+      vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+      const media = new HlsJsAdapter();
+
+      built.push(media);
+      media.attach(document.createElement('video'));
+      media.source = { ...source, src: 'https://example.com/live.m3u8' };
+      media.load();
+
+      return media.engine!;
+    }
+
+    /** Reports a failed playlist request the way hls.js's loaders do; returns whether hls.js gave up on it. */
+    function failLoad(engine: Hls, details: string, code?: number) {
+      const data = {
+        type: Hls.ErrorTypes.NETWORK_ERROR,
+        details,
+        fatal: false,
+        context: { level: 0 },
+        response: code === undefined ? undefined : { code, text: '' },
+      } as unknown as ErrorData;
+
+      engine.trigger(Hls.Events.ERROR, data);
+
+      return data.fatal;
+    }
+
+    function failRepeatedly(engine: Hls, attempts: number, details: string, code?: number) {
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        expect(failLoad(engine, details, code)).toBe(false);
+      }
+    }
+
+    it('reloads through 30 server errors before giving up', () => {
+      const engine = setupEngine();
+
+      failRepeatedly(engine, 30, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503);
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503)).toBe(true);
+    });
+
+    it('reloads through 6 timeouts before giving up', () => {
+      const engine = setupEngine();
+
+      failRepeatedly(engine, 6, Hls.ErrorDetails.LEVEL_LOAD_TIMEOUT);
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_TIMEOUT)).toBe(true);
+    });
+
+    it('gives up on a client error at once', () => {
+      const engine = setupEngine();
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 404)).toBe(true);
+    });
+
+    it('lets a configured playlistLoadPolicy replace it', () => {
+      const engine = setupEngine({
+        engine: {
+          hlsJs: {
+            playlistLoadPolicy: {
+              default: {
+                ...Hls.DefaultConfig.playlistLoadPolicy.default,
+                errorRetry: { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 },
+              },
+            },
+          },
+        },
+      });
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503)).toBe(true);
+    });
+
+    it('lets a deprecated levelLoading option replace it', () => {
+      const engine = setupEngine({ engine: { hlsJs: { levelLoadingMaxRetry: 0 } } });
+
+      expect(failLoad(engine, Hls.ErrorDetails.LEVEL_LOAD_ERROR, 503)).toBe(true);
     });
   });
 
