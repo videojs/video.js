@@ -50,6 +50,11 @@ export function currentMedia() {
   return session?.getMediaSession() ?? session?.getSessionObj().media.at(-1) ?? undefined;
 }
 
+/** The tracks of `type` the receiver lists for its current media. */
+export function getRemoteTracks(type: chrome.cast.media.TrackType) {
+  return (currentMedia()?.media?.tracks ?? []).filter((track) => track.type === type);
+}
+
 export function editTracksInfo(request: chrome.cast.media.EditTracksInfoRequest) {
   return new Promise<void>((resolve, reject) => {
     currentMedia()!.editTracksInfo(request, resolve, reject);

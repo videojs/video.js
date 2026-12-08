@@ -1,5 +1,5 @@
 import type { MediaOverride, PlayerTarget } from '@videojs/core/dom';
-import type { MediaStreamType } from '@videojs/media';
+import { isMediaAudioTrackCapable, type MediaStreamType } from '@videojs/media';
 import { getMediaElement, type HTMLMediaTargetLike } from '@videojs/media/dom';
 import { isNil, isPlainObject, isUndefined } from '@videojs/utils/predicate';
 
@@ -105,7 +105,8 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
   /**
    * Point the provider at the native element behind the media: its `<track>` children carry the real modes, and events
    * dispatched there already forward through any custom element or adapter to the player's listeners. A custom element
-   * or adapter can swap that element (an engine change, for example), so this runs again on every `loadstart`.
+   * or adapter can swap that element (an engine change, for example), so this runs again on every `loadstart`. The
+   * audio tracks come from the media itself, which may only list them once it loads.
    */
   #bindProvider() {
     const provider = this.#provider;
@@ -113,11 +114,14 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
     if (!provider || !media) return;
 
     const element = (getMediaElement(media) as HTMLMediaTargetLike | null) ?? media;
-    if (provider.target === element) return;
 
-    if (provider.target) provider.detach();
+    if (provider.target !== element) {
+      if (provider.target) provider.detach();
 
-    provider.attach(element);
+      provider.attach(element);
+    }
+
+    provider.bindAudioTracks(isMediaAudioTrackCapable(media) ? media.audioTracks : null);
   }
 
   /** Google's default receiver can't license DRM, so a protected source needs a custom `receiver`. */

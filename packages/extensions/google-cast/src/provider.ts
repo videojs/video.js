@@ -1,7 +1,8 @@
-import type { TextTrackLike } from '@videojs/media';
+import type { AudioTrackListLike, TextTrackLike } from '@videojs/media';
 import type { HTMLMediaTargetLike } from '@videojs/media/dom';
 import { isCaptionOrSubtitleTrack } from '@videojs/utils/dom';
 
+import { CastAudioTracks } from './audio-tracks';
 import type { GoogleCastExtensionProps } from './index';
 import { ensureCastFramework, whenCastFramework } from './registry';
 import { RemotePlayback, type RemotePlaybackHooks } from './remote-playback';
@@ -12,6 +13,7 @@ import {
   getCastContext,
   getMediaStatus,
   getPlaylistSegmentFormat,
+  getRemoteTracks,
   InvalidStateError,
   isHls,
   NotSupportedError,
@@ -54,11 +56,16 @@ export class GoogleCastProvider {
   #resumedTrackIds: number[] | null = null;
   /** The receiver can list a manifest's text tracks after the media loaded, so their ids are watched. */
   #remoteTrackKey = '';
+  #audioTracks = new CastAudioTracks({
+    isCasting: () => this.#isCasting,
+    isMediaLoaded: () => !!this.#remotePlayer?.isMediaLoaded,
+  });
   #onTextTrackChange = () => this.#updateRemoteTextTrack();
   #onTextTrackListChange = () => this.#syncTextTracks();
   #onMediaUpdate = () => {
     this.#checkPlaybackRate();
     this.#checkRemoteTracks();
+    this.#audioTracks.onMediaUpdate();
   };
 
   /**
@@ -101,7 +108,16 @@ export class GoogleCastProvider {
     this.#textTracks?.removeEventListener('addtrack', this.#onTextTrackListChange);
     this.#textTracks?.removeEventListener('removetrack', this.#onTextTrackListChange);
     this.#textTracks = null;
+    this.#audioTracks.bind(null);
     this.target = null;
+  }
+
+  /**
+   * Follow the audio tracks the player lists. An engine such as hls.js keeps them on a custom element or adapter in
+   * front of {@link GoogleCastProvider#target}, and only once it starts loading, so this runs again on every load.
+   */
+  bindAudioTracks(list: AudioTrackListLike | null) {
+    this.#audioTracks.bind(list);
   }
 
   destroy() {
@@ -199,6 +215,7 @@ export class GoogleCastProvider {
     // sees it as already on its way to the receiver.
     this.#loadedSrc = src;
     this.#resumedTrackIds = null;
+    this.#audioTracks.onLoad();
 
     try {
       const request = await this.#createLoadRequest(src);
@@ -481,6 +498,7 @@ export class GoogleCastProvider {
         // Take on the receiver's captions before anything pushes the local ones over them.
         this.#resumedTrackIds = currentMedia()?.activeTrackIds ?? [];
         this.#applyResumedTextTracks();
+        this.#audioTracks.onResume();
 
         this.#listenToRemotePlayer(true);
 
@@ -548,6 +566,7 @@ export class GoogleCastProvider {
     this.#isCasting = false;
     this.#loadedSrc = null;
     this.#resumedTrackIds = null;
+    this.#audioTracks.onDisconnect();
 
     const { target } = this;
     if (!target) return;
@@ -578,6 +597,7 @@ export class GoogleCastProvider {
     currentMedia()?.addUpdateListener(this.#onMediaUpdate);
     this.#remoteTrackKey = getTrackIdKey();
     this.#syncTextTracks();
+    this.#audioTracks.onMediaLoaded();
   }
 
   #checkPlaybackRate() {
@@ -705,7 +725,7 @@ export class GoogleCastProvider {
 }
 
 function getRemoteTextTracks() {
-  return (currentMedia()?.media?.tracks ?? []).filter(({ type }) => type === chrome.cast.media.TrackType.TEXT);
+  return getRemoteTracks(chrome.cast.media.TrackType.TEXT);
 }
 
 function getTrackIdKey() {
