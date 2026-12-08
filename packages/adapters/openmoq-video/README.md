@@ -29,6 +29,9 @@ import { OpenMoqVideo } from '@videojs/react/media/openmoq-video';
 
 A relay with a self-signed certificate also needs its SHA-256 hash as `certHash`.
 
+Set `source`, not `src`: a stream is identified by its relay URL and its namespace. `src` (and the `src` attribute)
+only replaces the relay URL of the current `source`, so on its own it loads nothing; development builds warn about it.
+
 ## Requirements
 
 - The browser must support WebTransport.

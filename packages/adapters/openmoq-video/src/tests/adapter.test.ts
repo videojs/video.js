@@ -322,6 +322,22 @@ describe('OpenMoqAdapter', () => {
       expect(media.source).toEqual({ ...SOURCE, catalogTrackName: 'catalog', url: OTHER_URL });
     });
 
+    it('warns that src alone loads nothing without a source namespace', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const media = new OpenMoqAdapter();
+
+      media.src = OTHER_URL;
+
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0]![0]).toContain('namespace');
+
+      warn.mockClear();
+      media.source = SOURCE;
+      media.src = OTHER_URL;
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
     it('clears the source and drops the load in flight when emptied', async () => {
       const media = setup();
       const onError = vi.fn();

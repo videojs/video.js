@@ -113,8 +113,14 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get src(): string {
     return this.#source?.url ?? '';
   }
-  /** Relay URL. Setting it keeps the rest of `source`. */
+  /**
+   * Relay URL. It only replaces the URL of the current `source`; with no `source` there is no namespace, so nothing
+   * loads.
+   */
   set src(value: string) {
+    if (__DEV__ && value && !this.#source?.namespace)
+      console.warn('[openmoq-video] `src` only sets the relay URL; set `source` with a `namespace` to load a stream.');
+
     this.source = value ? { namespace: '', ...this.#source, url: value } : null;
   }
 
