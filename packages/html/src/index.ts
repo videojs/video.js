@@ -109,6 +109,7 @@ export type {
   TextTracksSource,
   ThumbnailCoords,
   ThumbnailCrossOrigin,
+  ThumbnailCueValue,
   ThumbnailFetchPriority,
   ThumbnailImage,
   ThumbnailImageProps,
@@ -146,6 +147,7 @@ export {
   getTextTracks,
   hlsMetadataTrack,
   jsonLdChapters,
+  muxStoryboard,
   podcastChapters,
 } from '@videojs/core';
 export type { Text, TextParams, TranslationKey, TranslationOptions } from '@videojs/core/i18n';
