@@ -16,6 +16,8 @@ export type {
   CastButtonState,
   ChapterCueValue,
   ChapterImage,
+  ContextMenuProps,
+  ContextMenuState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -344,6 +346,7 @@ export {
   useCaptionsOptions,
 } from './ui/captions-radio-group';
 export { CastButton, type CastButtonProps } from './ui/cast-button/component';
+export { ContextMenu } from './ui/context-menu';
 export { Controls } from './ui/controls';
 export type { ControlsContentProps } from './ui/controls/content';
 export type { ControlsGroupProps } from './ui/controls/group';
@@ -415,6 +418,7 @@ export type { TimeSliderMarkerState, TimeSliderMarkersProps, TimeSliderMarkersSt
 export { Title } from './ui/title';
 export type { TitleProps } from './ui/title/component';
 export { Tooltip, type TooltipContent, type TooltipContextValue, useTooltipContext } from './ui/tooltip';
+export { VideoJsVersion, type VideoJsVersionProps } from './ui/videojs-version';
 export { VolumeIndicator } from './ui/volume-indicator';
 export type { VolumeIndicatorFillProps } from './ui/volume-indicator/fill';
 export type { VolumeIndicatorRootProps } from './ui/volume-indicator/root';

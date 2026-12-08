@@ -20,6 +20,7 @@ export const LoopButton = createMediaButton<LoopButtonCore, LoopButtonProps>({
   stateAttrMap: LoopButtonDataAttrs,
   selector: selectPlayback,
   action: (core, state) => core.toggle(state),
+  checkedState: 'loop',
 });
 
 export namespace LoopButton {
