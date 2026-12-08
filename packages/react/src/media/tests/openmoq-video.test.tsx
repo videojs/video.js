@@ -166,7 +166,7 @@ describe('OpenMoqVideo', () => {
     const onLoadStart = vi.fn();
     const onEmptied = vi.fn();
     // A plain-JS caller can still pass `src`; it must reach neither the adapter nor the video.
-    const stray: Record<string, unknown> = { src: otherUrl };
+    const stray = { src: otherUrl } satisfies Record<string, string>;
 
     function Parent() {
       const [, setRenders] = useState(0);

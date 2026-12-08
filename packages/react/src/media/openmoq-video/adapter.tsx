@@ -25,11 +25,8 @@ export interface OpenMoqVideoProps
 // Scopes the adapter's canvas lookup, which searches the video's parent, to this component.
 const WRAPPER_STYLE: CSSProperties = { display: 'contents' };
 
-// In `base`, the layer Tailwind v4 and the skins declare, so a page's class or style beats the canvas defaults as it
-// does on the `<video>`; unlayered, the defaults would beat every layered utility. An important `base` rule wins the
-// other way, so the surface the adapter marks `hidden` stays hidden, from SSR on, against React's `style` and against
-// a class, `!important` too, from a later layer or none. Top-aligned so the canvas, inline, leaves no line-box gap.
-// React 19 hoists one copy by `href`; React 18 renders it in place.
+// In `base`, the layer Tailwind v4 and the skins declare, so a page's class or style beats the canvas defaults. The
+// important `[hidden]` rule wins the other way, so the surface the adapter hides stays hidden whatever the page sets.
 const HOST_CSS =
   '@layer base{' +
   ':where([data-openmoq-canvas]){width:100%;height:100%;vertical-align:top;' +
@@ -39,12 +36,9 @@ const HOST_CSS =
   '}';
 
 /**
- * Plays a Media over QUIC broadcast from a relay through OpenMoQ Playa: CMAF on the `<video>`, LOC on a canvas beside
- * it. `className` and `style` apply to both, and whichever one the catalog does not use stays hidden, whatever
- * `display` they set. The canvas's own sizing, radius and `object-fit` sit in the `base` cascade layer with no
- * specificity, so either overrides them, Tailwind v4's layered utilities included. A page that declares other layers
- * before `base` puts `base` after them, so their rules do not override these defaults. Other props, such as `id`, reach
- * only the `<video>`.
+ * Plays a Media over QUIC broadcast from a relay through OpenMOQ Playa: CMAF on the `<video>`, LOC on a canvas beside
+ * it. `className` and `style` apply to both, and the one the stream does not use stays hidden. Other props, such as
+ * `id`, reach only the `<video>`.
  *
  * @internal
  */

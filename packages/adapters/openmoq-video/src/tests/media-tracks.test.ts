@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 
 import { OpenMoqMediaTracksMixin } from '../media-tracks';
 
-// playa's Level.id = msf identityKey(namespace, trackName)
+// Playa builds `Level.id` from the MSF identity key of the namespace and track name.
 function trackId(trackName: string, namespace = 'live'): string {
   return JSON.stringify([[namespace], trackName]);
 }
@@ -54,7 +54,7 @@ class FakePlayer {
   audioTracks: AudioTrack[] = [];
   currentAudioTrack = -1;
   setQuality = vi.fn(async (_level: number | 'auto') => {});
-  // playa emits audiochange before it resolves
+  // Playa emits `audiochange` before the switch resolves.
   selectAudioTrack = vi.fn(async (id: string) => this.adoptAudio(id));
   #listeners = new Map<string, Set<(data: any) => void>>();
 
@@ -156,7 +156,7 @@ function settle(): Promise<void> {
   });
 }
 
-// the host dispatches loadedmetadata on playa's ready, before the first audio is adopted
+// The adapter fires `loadedmetadata` on Playa's `ready`, before the first audio track is adopted.
 function loadAudioTracks(
   media: InstanceType<typeof OpenMoqMediaTracks>,
   player: FakePlayer,
@@ -166,7 +166,7 @@ function loadAudioTracks(
   media.dispatchEvent(new Event('loadedmetadata'));
 }
 
-// as the store does: writes every track
+// Writes every track, as the store does.
 function enableAudioTrack(media: InstanceType<typeof OpenMoqMediaTracks>, index: number): void {
   for (const [trackIndex, audioTrack] of [...media.audioTracks].entries()) audioTrack.enabled = trackIndex === index;
 }
@@ -219,7 +219,7 @@ describe('OpenMoqMediaTracksMixin', () => {
     expect(player.setQuality).toHaveBeenCalledWith(2);
   });
 
-  it('switches to the picked level after playa replaced its levels without an announcement', async () => {
+  it('switches to the picked level after Playa replaced its levels without an announcement', async () => {
     const media = new OpenMoqMediaTracks();
     const player = load(media);
 
@@ -247,7 +247,7 @@ describe('OpenMoqMediaTracksMixin', () => {
   describe('when the levels change', () => {
     const LEVELS_WITHOUT_1080 = [LEVELS[1]!, LEVELS[2]!].map((level, index) => ({ ...level, index }));
 
-    it('keeps the pinned level selected while playa renumbers it, without switching again', async () => {
+    it('keeps the pinned level selected while Playa renumbers it, without switching again', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -378,7 +378,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(media.videoTracks.length).toBe(0);
     });
 
-    it('refuses a pick playa already dropped: restores the previous one and drops it from the list', async () => {
+    it('refuses a pick Playa already dropped: restores the previous one and drops it from the list', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -430,7 +430,7 @@ describe('OpenMoqMediaTracksMixin', () => {
     });
   });
 
-  describe('when playa rejects a switch', () => {
+  describe('when Playa rejects a switch', () => {
     const cause = new Error('Cannot select a track while a switch is committing');
 
     function setup() {
@@ -538,7 +538,7 @@ describe('OpenMoqMediaTracksMixin', () => {
     });
   });
 
-  it('does not switch while playa has no levels', async () => {
+  it('does not switch while Playa has no levels', async () => {
     const media = new OpenMoqMediaTracks();
     const player = load(media);
 
@@ -550,7 +550,7 @@ describe('OpenMoqMediaTracksMixin', () => {
     expect(player.setQuality).not.toHaveBeenCalled();
   });
 
-  it('marks the level playa adopts once the first frame is rendered, and follows qualitychange', async () => {
+  it('marks the level Playa adopts once the first frame is rendered, and follows qualitychange', async () => {
     const media = new OpenMoqMediaTracks();
     const player = load(media);
 
@@ -629,7 +629,7 @@ describe('OpenMoqMediaTracksMixin', () => {
   });
 
   describe('audioTracks', () => {
-    it('lists playa audio tracks on loadedmetadata as main tracks, none enabled before the first adoption', () => {
+    it('lists Playa audio tracks on loadedmetadata as main tracks, none enabled before the first adoption', () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -667,7 +667,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(enabledAudioTracks(media)).toEqual([trackId('audio-es')]);
     });
 
-    it('keeps the tracks when playa adopts audio from the same set', () => {
+    it('keeps the tracks when Playa adopts audio from the same set', () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -683,7 +683,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect([...media.audioTracks].every((audioTrack, index) => audioTrack === audioTracks[index])).toBe(true);
     });
 
-    it('re-reads tracks playa replaced without an announcement before enabling the adopted one', () => {
+    it('re-reads tracks Playa replaced without an announcement before enabling the adopted one', () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
       const updated = [
@@ -703,7 +703,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       ]);
     });
 
-    it('re-reads tracks playa replaced without an announcement when it announces its levels', () => {
+    it('re-reads tracks Playa replaced without an announcement when it announces its levels', () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -714,7 +714,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect([...media.audioTracks].map(({ id }) => id)).toEqual([trackId('audio-es')]);
     });
 
-    it('replaces a track playa swapped for another id with the same label and language', () => {
+    it('replaces a track Playa swapped for another id with the same label and language', () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
       const swapped = createAudioTrack(2, 'audio-other');
@@ -739,7 +739,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(media.audioTracks[1]).toMatchObject({ label: updated.label, language: updated.language });
     });
 
-    it('switches with the playa id of the enabled track, and keeps it enabled after the adoption', async () => {
+    it('switches with the Playa id of the enabled track, and keeps it enabled after the adoption', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -800,7 +800,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(player.selectAudioTrack).toHaveBeenCalledTimes(1);
     });
 
-    it('enables the track playa adopts while a switch is pending, without switching again', async () => {
+    it('enables the track Playa adopts while a switch is pending, without switching again', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -831,10 +831,10 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(player.selectAudioTrack).not.toHaveBeenCalled();
     });
 
-    it('re-enables the playing track on a pick of a track without a playa id, and still follows the next pick', async () => {
+    it('re-enables the playing track on a pick of a track without a Playa id, and still follows the next pick', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
-      // playa leaves id, trackName and namespace out while the namespace is unresolved
+      // Playa leaves out `id`, `trackName` and `namespace` while the namespace is unresolved.
       const unresolved: AudioTrack = { index: 1, label: 'Audio 2', codec: 'opus' };
 
       loadAudioTracks(media, player, [AUDIO_TRACKS[0]!, unresolved, { ...AUDIO_TRACKS[1]!, index: 2 }]);
@@ -856,7 +856,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(player.selectAudioTrack.mock.calls).toEqual([[trackId('audio-es')]]);
     });
 
-    it('refuses a pick playa already dropped: keeps the playing track and drops the pick from the list', async () => {
+    it('refuses a pick Playa already dropped: keeps the playing track and drops the pick from the list', async () => {
       const media = new OpenMoqMediaTracks();
       const player = load(media);
 
@@ -886,7 +886,7 @@ describe('OpenMoqMediaTracksMixin', () => {
       expect(onRemoveTrack).toHaveBeenCalledTimes(AUDIO_TRACKS.length);
     });
 
-    describe('when playa rejects a switch', () => {
+    describe('when Playa rejects a switch', () => {
       const cause = new Error('Audio timelines have no proven relationship; an explicit timeline mapping is required');
 
       function setup() {

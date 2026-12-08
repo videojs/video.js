@@ -15,7 +15,7 @@ import { isUndefined } from '@videojs/utils/predicate';
 import { OpenMoqMediaTracksMixin } from './media-tracks';
 
 /**
- * Connection fields for one broadcast, passed to the playa `Player` as-is.
+ * Connection fields for one broadcast, passed to the Playa `Player` as-is.
  *
  * @internal
  */
@@ -71,7 +71,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   #loading: Promise<void> = Promise.resolve();
   #teardown: Promise<void> = Promise.resolve();
 
-  /** The playa `Player` for the current source (null until one is created, and once its load fails). */
+  /** The Playa `Player` for the current source (null until one is created, and once its load fails). */
   get engine(): Player | null {
     return this.#player;
   }
@@ -80,7 +80,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.#video;
   }
 
-  /** Bind the `<video>`; each load also takes the `<canvas>` beside it, which playa needs only for LOC video. */
+  /** Bind the `<video>`; each load also takes the `<canvas>` beside it, which Playa needs only for LOC video. */
   attach(target: HTMLVideoElement | null): void {
     if (!target) {
       this.detach();
@@ -113,8 +113,14 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get src(): string {
     return this.#source?.url ?? '';
   }
-  /** Relay URL. Setting it keeps the rest of `source`. */
+  /**
+   * Relay URL. It only replaces the URL of the current `source`; with no `source` there is no namespace, so nothing
+   * loads.
+   */
   set src(value: string) {
+    if (__DEV__ && value && !this.#source?.namespace)
+      console.warn('[openmoq-video] `src` only sets the relay URL; set `source` with a `namespace` to load a stream.');
+
     this.source = value ? { namespace: '', ...this.#source, url: value } : null;
   }
 
@@ -168,8 +174,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     return this.streamType === MediaStreamTypes.LIVE ? 0 : Number.NaN;
   }
 
-  // Temporary until Playa exposes its live edge (openmoq/moq-playa#92). It starts at the newest group, then runs on
-  // wall time from `playing`, so a pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
+  // Playa exposes no live edge, so it is estimated: it starts at the newest group and then runs on wall time from
+  // `playing`. A pause leaves the playhead behind it, and so does a CMAF stall (LOC play time runs through stalls).
   get liveEdgeStart(): number {
     if (this.streamType !== MediaStreamTypes.LIVE || this.ended) return Number.NaN;
 
@@ -205,7 +211,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   get volume(): number {
     return this.#volume;
   }
-  // Throws as `HTMLMediaElement` does; playa would clamp the level, and its `<video>` throws on a non-finite one.
+  // Throws as `HTMLMediaElement` does; Playa would clamp the level, and its `<video>` throws on a non-finite one.
   set volume(value: number) {
     if (!Number.isFinite(value)) throw new TypeError('The provided volume is non-finite.');
 
@@ -304,8 +310,8 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (generation !== this.#generation || !source?.url || !source.namespace || !video) return;
 
     const canvas = video.parentNode?.querySelector('canvas') ?? null;
-    // Playa may still build a LOC renderer after `destroy()` (it first awaits closing its AudioContext), so it never
-    // gets a null canvas. A LOC video without a real one fails at `ready`.
+    // Playa may build a LOC renderer even after `destroy()`, so it always gets a canvas. LOC video without a real one
+    // fails at `ready`.
     const player = new Player(null, {
       ...source,
       video,
@@ -423,7 +429,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.#readyState >= MediaReadyState.HAVE_METADATA) return;
 
     const targetLiveWindow = this.targetLiveWindow;
-    // Temporary until Playa exposes isLive (openmoq/moq-playa#93). Read once at ready; catalog updates are not reported.
+    // Playa has no `isLive`, so liveness is read once from the catalog at `ready`; catalog updates are not reported.
     const catalogTracks = player.videoGroups.flatMap((group) => group.tracks);
 
     this.#catalogTrack = catalogTracks.find((track) => track.name === level?.trackName) ?? catalogTracks[0];
@@ -456,7 +462,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (previous === 'playing') this.dispatchEvent(new Event('pause'));
   }
 
-  // Only a fatal error stops playback; playa keeps going after a recoverable one.
+  // Only a fatal error stops playback; Playa keeps going after a recoverable one.
   #onError(severity: 'fatal' | 'recoverable', code: number, message: string): void {
     if (severity !== 'fatal') return;
 
@@ -500,7 +506,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
     if (this.streamType === MediaStreamTypes.LIVE) this.#startPausedProgress();
   }
 
-  // Not a Playa workaround: the store re-reads `liveEdgeStart` only on events, and nothing fires while paused, so the edge would look frozen.
+  // The store re-reads `liveEdgeStart` only on events, and nothing fires while paused, so the edge would look frozen.
   #startPausedProgress(): void {
     this.#stopPausedProgress();
     this.#pausedProgressInterval = setInterval(() => this.dispatchEvent(new Event('progress')), 1_000);
@@ -566,7 +572,7 @@ class OpenMoqAdapterCore extends EventTarget implements Partial<Video> {
   }
 
   #dispatchPlaying(): void {
-    // Temporary (openmoq/moq-playa#92): Playa resumes LOC at live, but its LOC play time only counts time played, so the edge restarts from it.
+    // Playa resumes LOC at live, but its LOC play time counts only time played, so the edge is re-anchored.
     if (!this.#liveEdgeAnchor || this.#player?.activeMediaType === 'canvas') {
       this.#liveEdgeAnchor = { currentTime: this.currentTime, wallTime: performance.now() };
     }
@@ -590,14 +596,15 @@ function isSameSource(a: OpenMoqSource | null, b: OpenMoqSource | null): boolean
   for (const key of keys) {
     // SAFETY: an own key of either source, read as one of its fields.
     const field = key as keyof OpenMoqSource;
-    if (!isSameField(a[field], b[field])) return false;
+    const same = field === 'certHash' ? isSameBytes(a.certHash, b.certHash) : Object.is(a[field], b[field]);
+    if (!same) return false;
   }
 
   return true;
 }
 
-function isSameField(a: unknown, b: unknown): boolean {
-  if (!(a instanceof ArrayBuffer) || !(b instanceof ArrayBuffer)) return Object.is(a, b);
+function isSameBytes(a?: ArrayBuffer, b?: ArrayBuffer): boolean {
+  if (!a || !b) return a === b;
 
   if (a.byteLength !== b.byteLength) return false;
 
