@@ -65,10 +65,10 @@ export const Value = forwardRef(function Value(
   core.setMedia({ ...time, seekable: buffer?.seekable ?? [] });
   core.setFormatLocale(locale);
   const state = core.getState();
-  const { role, tabIndex, ...attrs } = core.getAttrs(state, defaultType);
-  // A toggle's default `<button>` already has the role and tab stop, so it only needs `-1` to leave the tab order while
-  // disabled. A custom `render` element may not be a button.
-  const buttonAttrs = toggle && !render ? { tabIndex: state.disabled ? tabIndex : undefined } : { role, tabIndex };
+  const { role, ...attrs } = core.getAttrs(state, defaultType);
+  // A toggle's default `<button>` already has the role, but a custom `render` element may not be a button. Keep
+  // `tabIndex` either way: Safari leaves buttons without one out of the Tab order.
+  const roleAttrs = toggle && !render ? undefined : { role };
   const labelParams = core.getLabelParams(state);
   const suffixText = {
     current: elapsedSuffixText,
@@ -131,7 +131,7 @@ export const Value = forwardRef(function Value(
           dateTime: toggle || state.unavailable ? undefined : state.datetime,
           children: content,
           ...attrs,
-          ...buttonAttrs,
+          ...roleAttrs,
           'aria-label': translateText(attrs['aria-label'], translator, resolvedLabelParams),
           'aria-description': attrs['aria-description']
             ? translateText(attrs['aria-description'], translator)

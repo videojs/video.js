@@ -84,7 +84,7 @@ describe('Time.Value', () => {
     expect(time.tagName).toBe('BUTTON');
     expect(time.getAttribute('type')).toBe('button');
     expect(time.hasAttribute('role')).toBe(false);
-    expect(time.hasAttribute('tabindex')).toBe(false);
+    expect(time.getAttribute('tabindex')).toBe('0');
     expect(time.getAttribute('datetime')).toBeNull();
     expect(time.getAttribute('aria-description')).toBe('Toggle between elapsed and remaining time.');
     fireEvent.click(time);
