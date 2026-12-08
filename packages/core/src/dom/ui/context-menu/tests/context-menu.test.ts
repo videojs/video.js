@@ -196,6 +196,104 @@ describe('createContextMenu', () => {
     expect(contextMenu.point).toEqual({ x: 10, y: 20 });
   });
 
+  describe('presses that open or dismiss the menu', () => {
+    let surface: HTMLElement;
+    let received: string[];
+
+    function press(button: number, { detail = 1 } = {}): void {
+      surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button, pointerId: 1 }));
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button, pointerId: 1 }));
+
+      if (button === 0) surface.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
+    }
+
+    beforeEach(() => {
+      // Stands in for the media or a control beneath the menu, where gestures and buttons listen.
+      surface = document.createElement('div');
+      received = [];
+      target.append(surface);
+
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        surface.addEventListener(type, () => received.push(type));
+      }
+    });
+
+    it('keeps a press that dismisses the menu from the player beneath', () => {
+      rightClick(surface);
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 2 }));
+      received = [];
+
+      press(0);
+
+      expect(received).toEqual([]);
+    });
+
+    it('keeps the rest of a press that opens the menu from the player beneath', () => {
+      // Control-click on macOS presses the primary button and requests the menu before it is released.
+      surface.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, pointerId: 1 })
+      );
+      surface.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true }));
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0, pointerId: 1 }));
+      surface.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+
+      expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+      expect(received).toEqual(['pointerdown']);
+    });
+
+    it('leaves a click from the keyboard alone after a captured press', () => {
+      surface.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, pointerId: 1 })
+      );
+      surface.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true }));
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0, pointerId: 1 }));
+      received = [];
+
+      surface.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
+
+      expect(received).toEqual(['click']);
+    });
+
+    it('lets presses through once the menu is closed', () => {
+      rightClick(surface);
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 2 }));
+      contextMenu.menu.close('click');
+      received = [];
+
+      press(0);
+
+      expect(received).toEqual(['pointerdown', 'pointerup', 'click']);
+    });
+
+    it('lets presses through while outside clicks keep the menu open', () => {
+      closeOnOutsideClick = false;
+      rightClick(surface);
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 2 }));
+      received = [];
+
+      press(0);
+
+      expect(received).toEqual(['pointerdown', 'pointerup', 'click']);
+    });
+
+    it('leaves presses inside its own popup alone', () => {
+      const item = document.createElement('button');
+
+      rightClick(surface);
+      surface.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 2 }));
+      popup.append(item);
+      received = [];
+
+      for (const type of ['pointerdown', 'pointerup', 'click']) item.addEventListener(type, () => received.push(type));
+
+      item.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0, pointerId: 1 }));
+      item.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true, button: 0, pointerId: 1 }));
+      item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+
+      expect(received).toEqual(['pointerdown', 'pointerup', 'click']);
+    });
+  });
+
   it('stops listening when the target changes', () => {
     contextMenu.setTargetElement(null);
 

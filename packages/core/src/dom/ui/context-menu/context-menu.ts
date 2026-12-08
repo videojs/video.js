@@ -117,6 +117,9 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
   let pointerDownTime = Number.NEGATIVE_INFINITY;
   let menuKeyTime = Number.NEGATIVE_INFINITY;
   let openAtPointerDown = false;
+  let pressedPointer: number | null = null;
+  let capturedPointer: number | null = null;
+  let captureClick = false;
   let resizeObserver: ResizeObserver | null = null;
 
   const menu = createMenu({
@@ -212,11 +215,46 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
   // --- Target ---
 
   function handlePointerDown(event: PointerEvent): void {
-    if (!targetElement || !event.composedPath().includes(targetElement)) return;
+    capturedPointer = null;
+    captureClick = false;
+
+    const path = event.composedPath();
+    if (!targetElement || !path.includes(targetElement)) return;
 
     // Registered on the document ahead of the open menu's outside-click listener, so this still sees it open.
     pointerDownTime = event.timeStamp;
     openAtPointerDown = isOpen();
+    pressedPointer = event.pointerId;
+
+    const popup = menu.popupElement;
+
+    // A press that dismisses the menu only dismisses it, as with the browser's own menu, so the player beneath doesn't
+    // also act on it. The menu's outside-click listener, on this same document, still closes it.
+    if (openAtPointerDown && options.closeOnOutsideClick() && !(popup && path.includes(popup))) {
+      event.stopPropagation();
+      capturedPointer = event.pointerId;
+    }
+  }
+
+  // The rest of a press that opened or dismissed the menu, and the click it makes, stays away from the player beneath.
+  function handlePointerUp(event: PointerEvent): void {
+    if (event.pointerId === pressedPointer) pressedPointer = null;
+
+    if (event.pointerId !== capturedPointer) return;
+
+    capturedPointer = null;
+    // Only a completed press of the primary button goes on to make a click.
+    captureClick = event.type === 'pointerup' && event.button === 0;
+    event.stopPropagation();
+  }
+
+  function handleClick(event: MouseEvent): void {
+    // A click from the keyboard has no `detail`, and never belongs to a captured press.
+    if (!captureClick || event.detail === 0) return;
+
+    captureClick = false;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   function handleKeyDown(event: KeyboardEvent): void {
@@ -247,6 +285,10 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
 
     event.preventDefault();
     openAt(fromPointer ? { x: event.clientX, y: event.clientY } : getElementCenter(path[0], targetElement));
+
+    // Some platforms request the menu while the button is still down, such as on Control-click on macOS, which also
+    // presses the primary button.
+    if (fromPointer && pressedPointer !== null) capturedPointer = pressedPointer;
   }
 
   function setTargetElement(element: HTMLElement | null): void {
@@ -263,6 +305,9 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
     const { signal } = targetAbort;
 
     listen(element.ownerDocument, 'pointerdown', handlePointerDown, { capture: true, signal });
+    listen(element.ownerDocument, 'pointerup', handlePointerUp, { capture: true, signal });
+    listen(element.ownerDocument, 'pointercancel', handlePointerUp, { capture: true, signal });
+    listen(element.ownerDocument, 'click', handleClick, { capture: true, signal });
     listen(element.ownerDocument, 'keydown', handleKeyDown, { capture: true, signal });
     listen(element, 'contextmenu', handleContextMenu, { signal });
   }

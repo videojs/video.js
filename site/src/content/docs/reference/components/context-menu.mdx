@@ -87,6 +87,8 @@ import basicUsageHtmlTs from "@/components/docs/demos/context-menu/html/css/Basi
 
 Right-clicking inside the <DocsLink slug="reference/components/player-container">player container</DocsLink> opens the menu at the pointer instead of the browser's context menu. Right-clicking again while the menu is open closes it and lets the browser's menu open. Right-clicks inside another popup, such as a settings menu or popover, keep the browser's menu. Set `disabled` to leave the browser's menu in place.
 
+The press that opens the menu, or that closes it by landing outside it, stays with the menu, so it doesn't also play, pause, or press a control beneath it.
+
 <FrameworkCase frameworks={["react"]}>
 Outside a player container, the menu listens on the parent element of `ContextMenu.Popup`, which stays mounted while closed to keep listening.
 </FrameworkCase>
