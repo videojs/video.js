@@ -1,11 +1,7 @@
 import { VERSION } from '../../version';
 import { UIElement } from '../ui-element';
 
-/**
- * Text of the Video.js version, such as `10.0.0`, for an about item in a menu.
- *
- * @internal
- */
+/** Text of the Video.js version, such as `10.0.0`, for an about item in a menu. */
 export class VideoJsVersionElement extends UIElement {
   static readonly tagName = 'videojs-version';
 

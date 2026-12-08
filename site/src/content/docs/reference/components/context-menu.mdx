@@ -1,0 +1,214 @@
+---
+title: ContextMenu
+frameworkTitle:
+  html: media-context-menu
+description: A menu that replaces the browser's context menu over the player and opens at the pointer
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/context-menu/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/context-menu/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/context-menu/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/context-menu/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/context-menu/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/context-menu/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/context-menu/html/css/BasicUsage.ts?raw";
+
+## Import
+
+<ComponentImports component="ContextMenu" html={["context-menu", "menu-content", "menu-item", "menu-group", "menu-group-label", "menu-separator", "menu-radio-group", "menu-radio-item", "menu-checkbox-item", "menu-item-indicator"]} />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+`ContextMenu.Root` owns the open state and one `ContextMenu.Popup`, which is placed at the pointer. Pages and items are the <DocsLink slug="reference/components/menu">Menu</DocsLink> parts, also available under `ContextMenu`: `ContextMenu.Item` is `Menu.Item`, and so on.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+`<media-context-menu>` is both the root and the popup placed at the pointer. It holds `<media-menu-content>` pages and the other <DocsLink slug="reference/components/menu">Menu</DocsLink> item elements, the same way `<media-menu>` does.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+  ```tsx
+  <ContextMenu.Root>
+    <ContextMenu.Popup>
+      <ContextMenu.Content>
+        <PlayButton role="menuitem" />
+        <ContextMenu.Separator />
+        <MuteButton role="menuitemcheckbox">
+          <ContextMenu.ItemIndicator />
+        </MuteButton>
+        <ContextMenu.CheckboxItem>
+          <ContextMenu.ItemIndicator />
+        </ContextMenu.CheckboxItem>
+        <ContextMenu.Item />
+        <ContextMenu.Separator />
+        <a href="https://videojs.org" role="menuitem">
+          Video.js <VideoJsVersion />
+        </a>
+      </ContextMenu.Content>
+    </ContextMenu.Popup>
+  </ContextMenu.Root>
+  ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  ```html
+  <media-context-menu>
+    <media-menu-content>
+      <media-play-button role="menuitem"></media-play-button>
+      <media-menu-separator></media-menu-separator>
+      <media-mute-button role="menuitemcheckbox">
+        <media-menu-item-indicator></media-menu-item-indicator>
+      </media-mute-button>
+      <media-menu-checkbox-item>
+        <media-menu-item-indicator></media-menu-item-indicator>
+      </media-menu-checkbox-item>
+      <media-menu-item></media-menu-item>
+      <media-menu-separator></media-menu-separator>
+      <a href="https://videojs.org" role="menuitem">
+        Video.js <videojs-version></videojs-version>
+      </a>
+    </media-menu-content>
+  </media-context-menu>
+  ```
+</FrameworkCase>
+
+## Behavior
+
+Right-clicking inside the <DocsLink slug="reference/components/player-container">player container</DocsLink> opens the menu at the pointer instead of the browser's context menu. Right-clicking again while the menu is open closes it and lets the browser's menu open. Right-clicks inside another popup, such as a settings menu or popover, keep the browser's menu. Set `disabled` to leave the browser's menu in place.
+
+The press that opens the menu, or that closes it by landing outside it, stays with the menu, so it doesn't also play, pause, or press a control beneath it.
+
+<FrameworkCase frameworks={["react"]}>
+Outside a player container, the menu listens on the parent element of `ContextMenu.Popup`, which stays mounted while closed to keep listening.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Outside a player container, the menu listens on the parent element of `<media-context-menu>`.
+</FrameworkCase>
+
+The popup opens with its corner at the pointer. On each axis where it would cross the viewport, it flips to the other side of the pointer, and it shifts inside the viewport when it fits on neither side. `--media-popover-boundary-offset` keeps it that far from the viewport edges.
+
+A context menu request from the keyboard (<kbd>ContextMenu</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd>) opens the menu centered on the focused element.
+
+<FrameworkCase frameworks={["react"]}>
+Opening the menu through the controlled `open` prop centers it over the player container.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Call `openMenu()` with viewport coordinates, such as `{ x: event.clientX, y: event.clientY }`, to open the menu at a point, or with no argument to center it over the player container. Call `close()` to close it. An `open-change` event fires before the open state changes; cancel it to keep the current state.
+</FrameworkCase>
+
+Inside a player container, the context menu joins the container's popup group, so opening it closes any open menu or popover in the same container. Selecting an item or pressing <kbd>Escape</kbd> returns focus to the element that had it before the menu opened, unless focus has since moved elsewhere. Keyboard navigation, type-ahead, and dismissal work as they do for <DocsLink slug="reference/components/menu">Menu</DocsLink>.
+
+### Player buttons and links
+
+<FrameworkCase frameworks={["react"]}>
+Player buttons, such as `PlayButton` and `MuteButton`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">VideoJsVersion</DocsLink> renders the player version, such as `10.0.0`, for an about item.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Player buttons, such as `<media-play-button>` and `<media-mute-button>`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">`<videojs-version>`</DocsLink> renders the player version, such as `10.0.0`, for an about item.
+</FrameworkCase>
+
+## Styling
+
+<FrameworkCase frameworks={["react"]}>
+`ContextMenu.Popup` receives `data-open`, `data-starting-style`, and `data-ending-style`. It has no `data-side` or `data-align`, because it opens at a point rather than beside a trigger.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+`<media-context-menu>` receives `data-open`, `data-starting-style`, and `data-ending-style`. It has no `data-side` or `data-align`, because it opens at a point rather than beside a trigger.
+</FrameworkCase>
+
+The popup sets `--media-context-menu-transform-origin` to the pointer's position within it, so it can scale in from where it opened. It also sets `--media-menu-available-width` and `--media-menu-available-height` to the viewport size less the boundary offset.
+
+Player buttons keep their own data attributes, such as `data-paused` or `data-availability`, along with the `data-item` and `data-highlighted` attributes every menu item receives. Hide buttons the player can't use.
+
+<FrameworkCase frameworks={["react"]}>
+  ```css
+  .context-menu-popup {
+    transform-origin: var(--media-context-menu-transform-origin);
+    transition: scale 120ms ease-out, opacity 120ms ease-out;
+  }
+
+  .context-menu-popup[data-starting-style],
+  .context-menu-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.9;
+  }
+
+  .context-menu-item[data-availability]:not([data-availability="available"]) {
+    display: none;
+  }
+  ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  ```css
+  media-context-menu {
+    transform-origin: var(--media-context-menu-transform-origin);
+    transition: scale 120ms ease-out, opacity 120ms ease-out;
+  }
+
+  media-context-menu[data-starting-style],
+  media-context-menu[data-ending-style] {
+    opacity: 0;
+    scale: 0.9;
+  }
+
+  media-context-menu [data-availability]:not([data-availability="available"]) {
+    display: none;
+  }
+  ```
+</FrameworkCase>
+
+## Accessibility
+
+Menu content renders with `role="menu"`. Player buttons and links take the menu item role you give them; a `menuitemcheckbox` reflects its state with `aria-checked`. Development builds warn about a button or link in a menu without a menu item role or an accessible name.
+
+Keyboard controls:
+
+- <kbd>ContextMenu</kbd> / <kbd>Shift</kbd>+<kbd>F10</kbd>: Open the menu over the focused element.
+- <kbd>Enter</kbd> / <kbd>Space</kbd>: Select the highlighted item.
+- <kbd>Arrow Up</kbd> / <kbd>Arrow Down</kbd>: Move between items.
+- <kbd>Escape</kbd>: Close the menu and return focus.
+
+## Examples
+
+### Basic usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<ComponentReference component="ContextMenu" />

@@ -29,7 +29,6 @@ import { UIElement } from '../ui-element';
  * while it is open closes it and lets the browser's own menu through.
  *
  * @fires open-change - Fired before the menu's open state changes. Cancel the event to prevent the change.
- * @internal
  */
 export class ContextMenuElement extends UIElement {
   static readonly tagName = 'media-context-menu';
