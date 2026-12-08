@@ -1,7 +1,7 @@
 import type { EventLike, EventTargetLike } from '@videojs/media';
-import { isUndefined } from '@videojs/utils/predicate';
 import type { HostInstance } from 'react-native';
 
+import { Event, EventTarget } from './event-target';
 import type { NativeEvents } from './native-capability';
 
 /**
@@ -13,8 +13,6 @@ import type { NativeEvents } from './native-capability';
  */
 export type PlayerSurface = HostInstance;
 
-type Listener = (event: never) => void;
-
 /**
  * Base for react-native media adapters: an `EventTargetLike` emitter plus the attach/detach/destroy lifecycle.
  *
@@ -22,15 +20,11 @@ type Listener = (event: never) => void;
  * playback engine and owns `paused`/`currentTime`, so the web host can delegate reads to it. A Fabric view owns no
  * playback state — it renders frames for a handle — so subclasses read state from the native engine behind the handle
  * instead.
- *
- * The emitter is hand-rolled rather than `TypedEventTarget()` from core: that returns the global `EventTarget`, whose
- * `dispatchEvent` demands a real `Event` instance, and `Event` is not available as a value under this package's
- * DOM-free `lib`. A plain map needs no globals and dispatches the `EventLike` objects the contract actually specifies.
  */
-export class PlayerSurfaceHost<
-  Events extends { [K in keyof Events]: EventLike } = NativeEvents,
-> implements EventTargetLike<Events> {
-  #listeners = new Map<string, Set<Listener>>();
+export class PlayerSurfaceHost<Events extends { [K in keyof Events]: EventLike } = NativeEvents>
+  extends EventTarget<Events>
+  implements EventTargetLike<Events>
+{
   #surface: PlayerSurface | null = null;
   #destroyed = false;
 
@@ -42,50 +36,14 @@ export class PlayerSurfaceHost<
     return this.#destroyed;
   }
 
-  addEventListener<K extends keyof Events & string>(
-    type: K,
-    listener: (event: Events[K]) => void,
-    options?: { signal?: AbortSignal }
-  ): void {
-    if (options?.signal?.aborted) return;
-
-    let listeners = this.#listeners.get(type);
-
-    if (isUndefined(listeners)) {
-      listeners = new Set();
-      this.#listeners.set(type, listeners);
-    }
-
-    listeners.add(listener as Listener);
-
-    options?.signal?.addEventListener('abort', () => this.removeEventListener(type, listener), { once: true });
-  }
-
-  removeEventListener<K extends keyof Events & string>(type: K, listener: (event: Events[K]) => void): void {
-    const listeners = this.#listeners.get(type);
-    if (isUndefined(listeners)) return;
-
-    listeners.delete(listener as Listener);
-
-    if (listeners.size === 0) this.#listeners.delete(type);
-  }
-
-  dispatchEvent(event: EventLike): boolean {
-    const listeners = this.#listeners.get(event.type);
-    if (isUndefined(listeners)) return true;
-
-    // Copy first so a listener that unsubscribes mid-dispatch doesn't mutate
-    // the set being iterated.
-    for (const listener of [...listeners]) {
-      (listener as (event: EventLike) => void)(event);
-    }
-
-    return true;
+  // An `EventTarget` can't drop its listeners, so a destroyed host stops delivering to them instead.
+  override dispatchEvent(event: EventLike): boolean {
+    return this.#destroyed || super.dispatchEvent(event);
   }
 
   /** Emit a contract event. Subclasses call this from their native event demux. */
   protected emit(type: keyof Events & string): void {
-    this.dispatchEvent({ type, timeStamp: Date.now() });
+    this.dispatchEvent(new Event(type));
   }
 
   /**
@@ -111,6 +69,5 @@ export class PlayerSurfaceHost<
 
     this.#destroyed = true;
     this.detach();
-    this.#listeners.clear();
   }
 }

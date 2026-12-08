@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays Wistia sources with `WistiaVideo`.
  *
- * @internal
+ * @experimental
  */
 export const wistiaVideo: LazyMediaDefinition = {
   match: matchAdapterType('wistia'),

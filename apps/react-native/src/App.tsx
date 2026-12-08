@@ -7,6 +7,7 @@ const SOURCE_LIVE = 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk
 // warning - this asset's encoding doesn't work well in android emulator, but that's just an emulator quirk. It works fine on a real device.
 const SOURCE_VOD = 'https://stream.mux.com/Q3ikJX28joohwD02j01Ew7yyPYeraJwRjVVXrwZjt9xUo.m3u8';
 //const SOURCE_VOD = 'https://stream.mux.com/u02xH9SB1ZZNNjPiQp4l6mhzBKJ101uExYx4LU02J5Xm88.m3u8';
+const SOURCE_VOD_TEARS_TRANSLATIONS = 'https://stream.mux.com/zyII9g3ndjv9jOQi7JQh37oAUfLok2kvtdHmlGBPuVc.m3u8';
 
 /**
  * React Native supplies no themed defaults for `Text` or view backgrounds, so an unstyled screen renders near-black
@@ -27,7 +28,7 @@ function useTheme() {
  * Nothing here holds a ref or a status callback — the play button reads the store and the store mirrors the adapter.
  */
 function SkinnedPlayer() {
-  const [src, setSrc] = useState(SOURCE_VOD);
+  const [src, setSrc] = useState(SOURCE_VOD_TEARS_TRANSLATIONS);
   const theme = useTheme();
 
   return (
