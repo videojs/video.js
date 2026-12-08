@@ -1,14 +1,12 @@
 ---
 title: React Native Installation Guide
-description: Run the alpha Video.js player for React Native in the example app in the Video.js repository
+description: Install the alpha Video.js player for React Native from npm and add it to your app
 ---
 
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import JSPicker from '@/components/installation/JSPicker.astro';
 import HumanCase from '@/components/docs/HumanCase.astro';
 import DocsLink from '@/components/docs/DocsLink.astro';
-
-**`@videojs/react-native` is not published to npm, so you cannot add it to your own app yet.** The only way to try it is the example app in the Video.js repository, which builds the package from source. The steps below run that app.
 
 `@videojs/react-native` renders video through a native player view on iOS and Android and connects it to the same player store the web packages use.
 
@@ -36,62 +34,54 @@ Volume, captions, fullscreen, picture-in-picture, casting, and the other feature
 
 ## Requirements
 
-These are what the package declares and what the example app runs. Anything else is untested, not known to fail.
+These are what the package declares and what the example app in the Video.js repository runs. Anything else is untested, not known to fail.
 
-- **React Native 0.86 or later, with the New Architecture.** The package's player view is a Fabric component, so it needs the New Architecture. It also relies on the `Event` and `EventTarget` globals that React Native sets up from 0.86. The example app runs React Native 0.86.2.
+- **React Native 0.86 or later, with the New Architecture**, which React Native turns on by default. The package's player view is a Fabric component, so it needs the New Architecture. It also relies on the `Event` and `EventTarget` globals that React Native sets up from 0.86. The example app runs React Native 0.86.2.
 - **React 19.** The package accepts React 18 or 19, and the example app runs React 19.2. React 18 is untested.
-- **`react-native-svg` 15.16 or a later 15.x release.** The icons in the controls render through it.
-- **`react-native-safe-area-context` 5.11.1 or a later 5.x release.** The settings sheet uses its `SafeAreaView` to keep its rows clear of the home indicator and the screen edges. That view measures its own insets, so you do not need to add a `SafeAreaProvider`.
-- **iOS 15.1 and Android 7.0 (API level 24)** are the oldest versions the example app builds for.
-- **Expo** is untested. The repository has no Expo setup, and the package includes its own native code.
+- **`react-native-svg` 15.16 or a later 15.x release.**
+- **`react-native-safe-area-context` 5.11.1 or a later 5.x release.**
+- **Expo** is untested. The package includes its own native code, so it cannot run in Expo Go.
 
-Both `react-native-svg` and `react-native-safe-area-context` have native code, so rebuild the app, and run `pod install` on iOS, after adding them.
+### Supported OS versions
+
+Currently, only Android and iOS are supported. Future releases may support additional desktop and TV platforms through React Native, but the package does not yet support them. The example app runs on Android 13 and iOS 17.
+
+Android 7.0 or later is required, and iOS 15 or later.
+
+### Supported stream formats
+
+Stream formats are supported on a per-platform basis, and support comes directly from the native player underneath. 
+
+Only VOD streams are explicitly supported in the alpha version. Live streams will play, but the skin's quality and audio track selectors may not update when the stream changes. A `live` preset is planned for the production release. 
+
+| Format | android | iOS |
+| HLS (cmaf and plain) | ✅ | ✅ |
+| DASH | ✅ | ❌ |
+| mp4 | ✅ | ✅ |
+| mkv | ✅ | ❌ |
+| webm| ✅ | ❌ |
 
 The example app plays HLS streams. iOS plays them with `AVPlayer`, and Android with Media3 ExoPlayer and its HLS module. Other formats are untested.
 
-## Run the example app
+## Install the package
 
-The example app is a React Native app in `apps/react-native`. Its [README](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md) lists the native toolchain each platform needs: Xcode and CocoaPods for iOS, which builds only on macOS, and the Android SDK and JDK 17 for Android. It uses [mise](https://mise.jdx.dev) to install Ruby, CocoaPods, and the JDK.
-
-Clone the repository, install its dependencies, and build the packages the example app depends on. Use the Node.js version in `.nvmrc` and the pnpm version in `package.json`:
+Add `@videojs/react-native` and its two peer dependencies to your app:
 
 ```bash
-git clone https://github.com/videojs/video.js.git
-cd video.js
-pnpm install
-pnpm build:packages
+npm install @videojs/react-native react-native-svg react-native-safe-area-context
 ```
 
-The remaining commands run in the example app's directory. With mise activated in your shell, as the README describes, install the app's toolchain:
+The skin's icons and gradient render through `react-native-svg`, and the settings sheet uses `react-native-safe-area-context` to keep its rows clear of the home indicator and the screen edges. The sheet measures its own insets, so you do not need to add a `SafeAreaProvider`.
+
+For iOS, install the CocoaPods dependencies:
 
 ```bash
-cd apps/react-native
-mise trust && mise install
+cd ios && pod install
 ```
 
-For iOS, install the Ruby gems and the CocoaPods dependencies. Run `pnpm pods` again whenever `pnpm-lock.yaml` changes:
+Then rebuild the app, for example with `npx react-native run-ios` or `npx react-native run-android`. Reloading the JavaScript bundle is not enough after you add native code.
 
-```bash
-bundle install
-pnpm pods
-```
-
-Start Metro:
-
-```bash
-pnpm start
-```
-
-In a second terminal in the same directory, build and launch the app:
-
-```bash
-pnpm ios --simulator "<device name>"
-pnpm android
-```
-
-For iOS, name a simulator your Xcode has installed; `xcrun simctl list devices available` prints them. Android needs an emulator running or a device attached. The first Android build downloads the Android SDK packages it needs and can take 10 to 20 minutes.
-
-The app opens with one titled `VideoPlayer` and a button that swaps its `src` to other streams. Edit `apps/react-native/src/App.tsx` to try the examples below; JavaScript changes to the package in `packages/react-native/src` reload in the app without a rebuild.
+For apple platforms, the new Swift Package Manager build system is not yet supported. Support is planned before the production release, but for now you must use CocoaPods.
 
 ## Create a player
 
@@ -127,3 +117,13 @@ The skin hides its controls after two seconds of playback without a touch. A tap
   </VideoSkin>
 </VideoPlayer>
 ```
+
+### Use your own components
+
+You can use your own components instead of the skin. `VideoPlayer` provides a player store to its children, and `Video` connects to it. The store is the same one the web packages use, so you can use the same selectors and actions in your own components.
+
+We don't yet support shadcn UI, but the skin components can be imported from the package and used in your own layout. For example, you can use the skin's `Controls` and `PlayButton` in a custom layout
+
+## Try the example app
+
+The Video.js repository has an example app in `apps/react-native` that builds the package from source, so you can try changes to the package itself. Its [README](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md) lists the native toolchain each platform needs and the commands that build and launch it.
