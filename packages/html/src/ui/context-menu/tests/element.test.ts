@@ -233,7 +233,7 @@ describe('media buttons in a context menu', () => {
 describe('VideoJsVersionElement', () => {
   it('renders the player version', async () => {
     const { menu } = await createContextMenu(
-      '<a href="https://videojs.org/" role="menuitem">Video.js <media-videojs-version></media-videojs-version></a>'
+      '<a href="https://videojs.org/" role="menuitem">Video.js <videojs-version></videojs-version></a>'
     );
 
     expect(menu.querySelector(VideoJsVersionElement.tagName)!.textContent).toBe(VERSION);
