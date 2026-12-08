@@ -1,5 +1,48 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **core:** add muxStoryboard thumbnail format ([#9909](https://github.com/videojs/video.js/issues/9909)) ([900ed69](https://github.com/videojs/video.js/commit/900ed691a4dabeca1ddd911f19d94bd79fcb5078))
+* **core:** read thumbnail frames from cue values ([#9908](https://github.com/videojs/video.js/issues/9908)) ([7dddcce](https://github.com/videojs/video.js/commit/7dddccee97f6cf35fe7def2a379375c025dc9408))
+* **react-native:** basic components + skin for react-native ([#9809](https://github.com/videojs/video.js/issues/9809)) ([bc9131a](https://github.com/videojs/video.js/commit/bc9131ac21a13239bbb82571b7f3205fb1a19228))
+
+
+### Bug Fixes
+
+* **core:** skip DOM writes that leave the value unchanged ([#9897](https://github.com/videojs/video.js/issues/9897)) ([afbcd62](https://github.com/videojs/video.js/commit/afbcd62dd44c80b89c65d013e6ad5e79838f6eb6))
+* **core:** snap the time slider fill to device pixels ([#9896](https://github.com/videojs/video.js/issues/9896)) ([76b22b8](https://github.com/videojs/video.js/commit/76b22b8af3834fc50cb928e04a3200fdcc326c39))
+* **store:** keep equal derived values by reference ([#9894](https://github.com/videojs/video.js/issues/9894)) ([1a56f15](https://github.com/videojs/video.js/commit/1a56f15d47b5fa8c8c5a81f056155941d6a1f247))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.8.0
+    * @videojs/store bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+    * video.js bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/issues/9792)) ([c41f3e5](https://github.com/videojs/video.js/commit/c41f3e58ec1110ccb9405cc3de90ea259083210f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/store bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+    * video.js bumped to 10.7.1
+
 ## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/core@10.6.0...@videojs/core@10.7.0) (2026-11-24)
 
 

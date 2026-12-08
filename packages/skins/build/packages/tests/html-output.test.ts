@@ -31,7 +31,7 @@ describe('generated HTML package skins', () => {
     const template = readFileSync(resolve(root, 'template.ts'), 'utf8');
     const registration = readFileSync(resolve(root, 'register.ts'), 'utf8');
     const stylesheet = readFileSync(resolve(root, 'skin.css'), 'utf8');
-    const tags = uniqueMatches(template, /<media-([a-z0-9-]+)\b/g).filter((tag) => tag !== 'icon' && tag !== 'text');
+    const tags = uniqueMatches(template, /<media-([a-z0-9-]+)\b/g).filter((tag) => tag !== 'icon');
     const registeredTags = uniqueMatches(registration, /^import '\.\.\/\.\.\/\.\.\/define\/ui\/([a-z0-9-]+)';$/gm);
     const iconNames = uniqueMatches(template, /<media-icon\b[^>]*\bname="([^"]+)"/g).sort();
     const registeredIcons = uniqueMatches(
@@ -43,6 +43,8 @@ describe('generated HTML package skins', () => {
     expect(template).toContain('<media-container');
     expect(template).not.toMatch(/(?:virtual:vjsc|vjsc\/components|vjsc\/target)/);
     expect(registeredTags).toEqual(tags);
+    // Skins render labels but never the locale provider, which the page adds when it wants translations.
+    expect(registration).not.toContain('define/i18n');
     expect(registeredIcons).toEqual(iconNames);
     expect(stylesheet.length).toBeGreaterThan(10_000);
     expect(stylesheet).toContain('.media-container');
@@ -82,9 +84,21 @@ describe('generated HTML package skins', () => {
     if (['compat-live-video', 'compat-live-audio', 'scaffold-live-video', 'scaffold-live-audio'].includes(skin)) {
       expect(tags).not.toContain('time-slider');
       expect(tags).not.toContain('time');
+      expect(tags).not.toContain('playback-rate-radio-group');
+    }
+
+    if (skin.endsWith('live-audio')) {
       expect(tags).not.toContain('quality-radio-group');
       expect(tags).not.toContain('audio-track-radio-group');
+    }
+
+    // Live video matches the video settings menu without playback rate.
+    if (skin.endsWith('live-video')) {
+      expect(tags).toContain('quality-radio-group');
+      expect(tags).toContain('audio-track-radio-group');
       expect(tags).not.toContain('playback-rate-radio-group');
+      expect(tags).toContain('captions-button');
+      expect(template.match(/<media-captions-radio-group\b/g)).toHaveLength(1);
     }
 
     if (skin.startsWith('scaffold-')) {
@@ -93,12 +107,6 @@ describe('generated HTML package skins', () => {
       if (skin.endsWith('video')) {
         expect(template).not.toContain('<media-status-indicator actions="togglePaused"');
       }
-    }
-
-    if (skin === 'compat-live-video' || skin === 'scaffold-live-video') {
-      expect(tags).toContain('captions-radio-group');
-      expect(template.match(/<media-captions-button\b/g)).toHaveLength(1);
-      expect(template).not.toContain('media-settings-button');
     }
 
     for (const tag of registeredTags) {

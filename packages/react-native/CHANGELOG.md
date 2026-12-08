@@ -1,5 +1,50 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/react-native@10.7.1...@videojs/react-native@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **react-native:** Add `AudioTrackLike`/`AudioTrackListLike` audio track selection ([#9893](https://github.com/videojs/video.js/issues/9893)) ([ee35747](https://github.com/videojs/video.js/commit/ee35747cd149b629b4a1c06850de069a1878b002))
+* **react-native:** Add `controls` feature for RN ([#9810](https://github.com/videojs/video.js/issues/9810)) ([6b8a01a](https://github.com/videojs/video.js/commit/6b8a01a36223de7a73fa243e05f0aa0881f9ae76))
+* **react-native:** Add `VideoRenditionListLike` renditon lists to `ReactNativeMedia` ([#9892](https://github.com/videojs/video.js/issues/9892)) ([9d34ab4](https://github.com/videojs/video.js/commit/9d34ab42c667f93a3ec24595a1bbf7041da07301))
+* **react-native:** Add native version of the default skin ([#9889](https://github.com/videojs/video.js/issues/9889)) ([8f54548](https://github.com/videojs/video.js/commit/8f54548f714da11a5b22d99a86b5ef26bea0f756))
+* **react-native:** basic components + skin for react-native ([#9809](https://github.com/videojs/video.js/issues/9809)) ([bc9131a](https://github.com/videojs/video.js/commit/bc9131ac21a13239bbb82571b7f3205fb1a19228))
+
+
+### Bug Fixes
+
+* **react-native:** android should letterbox videos with mismatched aspect ratios ([#9905](https://github.com/videojs/video.js/issues/9905)) ([7e8c2f7](https://github.com/videojs/video.js/commit/7e8c2f7377edecb94fbc2e1b0f0129537f2f1656))
+* **react-native:** use React Native v0.86's Event/EventTarget polyfills instead of our own ([#9933](https://github.com/videojs/video.js/issues/9933)) ([02d1e17](https://github.com/videojs/video.js/commit/02d1e1723ff573bfd5859a13a8bed4ab76dd3735))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/icons bumped to 10.8.0
+    * @videojs/media bumped to 10.8.0
+    * @videojs/store bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/react-native@10.7.0...@videojs/react-native@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/react-native:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.7.1
+    * @videojs/media bumped to 10.7.1
+    * @videojs/store bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
 ## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/react-native@10.6.0...@videojs/react-native@10.7.0) (2026-11-24)
 
 

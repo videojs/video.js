@@ -1,5 +1,33 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.7.1...@videojs/icons@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **react-native:** basic components + skin for react-native ([#9809](https://github.com/videojs/video.js/issues/9809)) ([bc9131a](https://github.com/videojs/video.js/commit/bc9131ac21a13239bbb82571b7f3205fb1a19228))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/icons@10.7.0...@videojs/icons@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/icons:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.7.1
+
 ## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.6.0...@videojs/icons@10.7.0) (2026-11-24)
 
 

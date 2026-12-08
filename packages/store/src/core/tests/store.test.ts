@@ -356,6 +356,54 @@ describe('createStore', () => {
       expect(listener).toHaveBeenCalledOnce();
     });
 
+    describe('derived references', () => {
+      const listSlice = defineSlice<MockMedia>()({
+        state: ({ set }) => ({
+          items: [1, 2, 3] as readonly number[],
+          max: 10,
+          tick: 0,
+          setMax: (max: number) => set({ max }),
+          advance: () => set({ tick: Math.random() }),
+        }),
+        derived: {
+          fitted: ({ get }) => get().items.filter((item) => item <= get().max),
+        },
+      });
+
+      it('keeps an equal derived array when unrelated source state changes', () => {
+        const store = createStore<MockMedia>()(listSlice);
+        const fitted = store.fitted;
+
+        store.advance();
+
+        expect(store.fitted).toBe(fitted);
+      });
+
+      it('publishes a new derived array when its contents change', () => {
+        const store = createStore<MockMedia>()(listSlice);
+        const fitted = store.fitted;
+
+        store.setMax(2);
+
+        expect(store.fitted).not.toBe(fitted);
+        expect(store.fitted).toEqual([1, 2]);
+      });
+
+      it('keeps an equal derived array in the published snapshot', () => {
+        const store = createStore<MockMedia>()(listSlice);
+        const listener = vi.fn();
+
+        store.subscribe(listener);
+        const fitted = store.state.fitted;
+
+        store.advance();
+        flush();
+
+        expect(listener).toHaveBeenCalledOnce();
+        expect(store.state.fitted).toBe(fitted);
+      });
+    });
+
     it('resets attachment state on detach while preserving declared source keys', () => {
       const store = createStore<MockMedia>()(responsiveSlice);
 

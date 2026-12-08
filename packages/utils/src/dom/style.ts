@@ -1,3 +1,4 @@
+import { isString } from '../predicate/predicate';
 import { kebabCase } from '../string/casing';
 
 /** @internal */
@@ -51,8 +52,13 @@ export function addAnchorName(element: HTMLElement, name: string): () => void {
 /** @internal */
 export function applyStyles(element: HTMLElement, styles: Record<string, string | undefined>): void {
   for (const [prop, value] of Object.entries(styles)) {
-    if (typeof value === 'string') {
-      element.style.setProperty(normalizeStyleProperty(prop), value);
+    if (!isString(value)) continue;
+
+    const property = normalizeStyleProperty(prop);
+
+    // An identical inline value is already a no-op for the browser; skipping it also skips the CSSOM write.
+    if (element.style.getPropertyValue(property) !== value || element.style.getPropertyPriority(property)) {
+      element.style.setProperty(property, value);
     }
   }
 }

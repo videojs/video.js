@@ -7,6 +7,12 @@ import { type CodegenTypes, type TurboModule, TurboModuleRegistry } from 'react-
  *
  * Each `type` is named after, and fires under the same conditions as, the `HTMLMediaElement` event of that name. Events
  * that report a value carry it in the optional field named for the media element property it updates.
+ *
+ * The exceptions are the track and rendition events, which a media element fires on its `audioTracks` and
+ * `videoRenditions` lists instead: `audiotrackchange` stands for `audioTracks`' `addtrack`, `removetrack` and `change`
+ * (the tracks or the enabled one changed); `videorenditionchange` for `videoRenditions`' `addrendition`,
+ * `removerendition` and `change` (the list or the manual selection changed); and `videorenditionactivechange` for its
+ * `activechange` (the rendition playing changed).
  */
 export type PlayerEvent = Readonly<{
   handle: CodegenTypes.Int32;
@@ -28,7 +34,10 @@ export type PlayerEvent = Readonly<{
     | 'seeked'
     | 'timeupdate'
     | 'ratechange'
-    | 'contentdatachange';
+    | 'contentdatachange'
+    | 'audiotrackchange'
+    | 'videorenditionchange'
+    | 'videorenditionactivechange';
   /** Set on `timeupdate`. Seconds. */
   currentTime?: CodegenTypes.Double;
   /** Set on `durationchange`. Seconds; `Infinity` for live. */
@@ -51,6 +60,37 @@ export type PlayerTimeRange = Readonly<{
 export type PlayerError = Readonly<{
   code: CodegenTypes.Int32;
   message: string;
+}>;
+
+/** One audio track of the current source, such as a language or a described-video mix. */
+export type PlayerAudioTrack = Readonly<{
+  id: string;
+  /** An `AudioTrack.kind`, such as `main`, `alternative` or `descriptions`; absent when the source doesn't say. */
+  kind?: string;
+  /** `''` when the source names none. */
+  label: string;
+  /** A BCP 47 tag, or `''` when the source declares none. */
+  language: string;
+  /** The track playing. Exactly one is, once the tracks are known. */
+  enabled: boolean;
+}>;
+
+/**
+ * One video rendition (an HLS variant or a DASH representation) of the current source. A dimension, rate or codec is
+ * present only when the manifest declares it.
+ */
+export type PlayerVideoRendition = Readonly<{
+  id: string;
+  width?: CodegenTypes.Int32;
+  height?: CodegenTypes.Int32;
+  /** Bits per second. */
+  bitrate?: CodegenTypes.Int32;
+  frameRate?: CodegenTypes.Double;
+  codec?: string;
+  /** Chosen manually with `selectVideoRendition`; none is while selection is automatic. */
+  selected: boolean;
+  /** The rendition playing, whether chosen manually or by adaptive selection. */
+  active: boolean;
 }>;
 
 /**
@@ -92,6 +132,10 @@ export interface Spec extends TurboModule {
    * `src`, the adapter owns it.
    */
   setLoop(handle: CodegenTypes.Int32, loop: boolean): boolean;
+  /** An index into `getAudioTracks`. Out-of-range indices are ignored. */
+  selectAudioTrack(handle: CodegenTypes.Int32, index: CodegenTypes.Int32): boolean;
+  /** An index into `getVideoRenditions`, or `-1` for automatic selection. Out-of-range indices are ignored. */
+  selectVideoRendition(handle: CodegenTypes.Int32, index: CodegenTypes.Int32): boolean;
 
   /** Seconds. */
   getCurrentTime(handle: CodegenTypes.Int32): CodegenTypes.Double;
@@ -110,6 +154,10 @@ export interface Spec extends TurboModule {
   getReadyState(handle: CodegenTypes.Int32): CodegenTypes.Int32;
   getContentData(handle: CodegenTypes.Int32): PlayerContentData;
   getPlaybackRate(handle: CodegenTypes.Int32): CodegenTypes.Double;
+  /** In manifest order; empty until the source's tracks are known. */
+  getAudioTracks(handle: CodegenTypes.Int32): ReadonlyArray<PlayerAudioTrack>;
+  /** In manifest order; empty until the source's renditions are known. */
+  getVideoRenditions(handle: CodegenTypes.Int32): ReadonlyArray<PlayerVideoRendition>;
 
   readonly onPlayerEvent: CodegenTypes.EventEmitter<PlayerEvent>;
 }

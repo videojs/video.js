@@ -144,12 +144,9 @@ export function createHtmlSkinRegistration(
   const tags = new Set<string>();
   const define = (tag: string): string =>
     destination === 'package' ? `../../../define/ui/${tag}` : `@videojs/html/ui/${tag}`;
-  const i18n = destination === 'package' ? '../../../define/i18n' : '@videojs/html/i18n';
   const iconsRoot = destination === 'package' ? '../../../icons' : '@videojs/html/icons';
 
   for (const match of html.matchAll(/<media-([a-z0-9-]+)\b/g)) tags.add(match[1]!);
-
-  if (tags.delete('text')) output.push(`import ${quote(i18n)};`);
 
   tags.delete('icon');
   output.push(...[...tags].map((tag) => `import ${quote(define(tag))};`));
