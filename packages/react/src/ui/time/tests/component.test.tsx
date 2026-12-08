@@ -56,7 +56,7 @@ describe('Time.Value', () => {
 
     expect(time.hasAttribute('data-disabled')).toBe(true);
     expect(time.hasAttribute('data-unavailable')).toBe(false);
-    expect(time.getAttribute('role')).toBe('button');
+    expect(time.hasAttribute('role')).toBe(false);
     expect(time.getAttribute('aria-disabled')).toBe('true');
     expect(time.getAttribute('tabindex')).toBe('-1');
 
@@ -81,9 +81,10 @@ describe('Time.Value', () => {
 
     const time = screen.getByTestId('time');
 
-    expect(time.tagName).toBe('TIME');
-    expect(time.getAttribute('role')).toBe('button');
-    expect(time.getAttribute('tabindex')).toBe('0');
+    expect(time.tagName).toBe('BUTTON');
+    expect(time.getAttribute('type')).toBe('button');
+    expect(time.hasAttribute('role')).toBe(false);
+    expect(time.hasAttribute('tabindex')).toBe(false);
     expect(time.getAttribute('datetime')).toBeNull();
     expect(time.getAttribute('aria-description')).toBe('Toggle between elapsed and remaining time.');
     fireEvent.click(time);
@@ -227,8 +228,6 @@ describe('Time.Value', () => {
 
     expect(time.textContent).toBe('5:00');
     expect(time.getAttribute('data-type')).toBe('duration');
-    expect(time.tagName).toBe('TIME');
-    expect(time.getAttribute('role')).toBe('button');
 
     fireEvent.click(time);
 
@@ -267,8 +266,7 @@ describe('Time.Value', () => {
       </Wrapper>
     );
 
-    expect(screen.getByTestId('time').tagName).toBe('TIME');
-    expect(screen.getByTestId('time').getAttribute('role')).toBe('button');
+    expect(screen.getByTestId('time').tagName).toBe('BUTTON');
     expect(screen.getByTestId('time').textContent).toBe('1:30');
     expect(screen.getByTestId('time').getAttribute('data-type')).toBe('current');
   });
@@ -287,6 +285,22 @@ describe('Time.Value', () => {
 
     expect(time.textContent).toBe('5:00');
     expect(time.getAttribute('data-type')).toBe('duration');
+  });
+
+  it('keeps toggling when rendered as a custom element', () => {
+    setup({ toggle: true, render: <time /> });
+
+    const time = screen.getByTestId('time');
+
+    expect(time.tagName).toBe('TIME');
+    expect(time.getAttribute('role')).toBe('button');
+    expect(time.getAttribute('tabindex')).toBe('0');
+
+    fireEvent.click(time);
+    expect(time.getAttribute('data-type')).toBe('remaining');
+
+    fireEvent.keyDown(time, { key: ' ' });
+    expect(time.getAttribute('data-type')).toBe('current');
   });
 
   it('chains user event handlers with toggling', () => {
