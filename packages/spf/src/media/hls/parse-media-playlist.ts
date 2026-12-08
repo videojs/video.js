@@ -218,7 +218,8 @@ export interface ParseMediaPlaylistConfig {
   /**
    * A resolved track of the same stream that is already on the timeline. With `continuousMediaAcrossDiscontinuities`, a
    * first parse lines up with it by matching PDTs, so a rendition or audio track selected after a reconnect lands with
-   * the tracks already playing instead of an outage ahead. Ignored on reloads.
+   * the tracks already playing instead of an outage ahead. So does a reload whose media sequence has moved past the
+   * whole previous window, which leaves nothing to carry forward from; other reloads ignore it.
    */
   timelineReference?: ResolvedTrack;
 }
@@ -437,23 +438,27 @@ export function parseMediaPlaylist<T extends PartiallyResolvedTrack>(
   //
   // With `continuousMediaAcrossDiscontinuities`, PDT doesn't place reloads:
   // they carry forward by media sequence, so a PDT jump over continuous media
-  // never moves the timeline. A first parse lines up with the
-  // `timelineReference` by matching PDTs, and falls back to the anchor.
+  // never moves the timeline. A window with nothing to carry forward from — a
+  // first parse, or a reload past a full turnover, as when a rendition is
+  // selected again after its window slid on unseen — lines up with the
+  // `timelineReference` by matching PDTs instead, before any fallback.
   const continuousMedia = config.continuousMediaAcrossDiscontinuities === true;
   const anchor = previous.startDate;
   const hasPdt = segments.some((segment) => !isUndefined(segment.startDate));
   const reload = isResolvedTrack(previous) && previous.segments.length > 0;
+  const turnedOver =
+    reload && mediaSequence - (getMediaPlaylistMetadata(previous)?.mediaSequence ?? 0) >= previous.segments.length;
   const referencePlaced =
-    continuousMedia && !reload && !isUndefined(config.timelineReference)
+    continuousMedia && (!reload || turnedOver) && !isUndefined(config.timelineReference)
       ? placeOnReference(config.timelineReference, segments)
       : undefined;
 
   let placed: Segment[];
 
-  if (continuousMedia && isResolvedTrack(previous) && reload) {
-    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration, false);
-  } else if (referencePlaced) {
+  if (referencePlaced) {
     placed = referencePlaced;
+  } else if (continuousMedia && isResolvedTrack(previous) && reload) {
+    placed = placeOnPreviousTimeline(previous, segments, mediaSequence, targetDuration, false);
   } else if (!isUndefined(anchor) && hasPdt) {
     placed = placeOnAnchor(segments, anchor);
   } else if (isResolvedTrack(previous)) {

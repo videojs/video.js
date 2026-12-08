@@ -1118,9 +1118,14 @@ s6.ts`;
 
     it('carries reloads forward by media sequence, leaving PDT out of it', () => {
       const drifted = acrossGap.replace('00:00:04.000Z', '00:00:04.500Z');
-      const [, next] = reloadAll([beforeGap, drifted], continuous);
+      const [previous] = reloadAll([beforeGap], continuous);
+      // A sibling placed by the drifted PDTs, at 4.5 s: an overlapping reload
+      // doesn't line up with it.
+      const timelineReference = parseMediaPlaylist(drifted, { ...shell, id: 'video-1', startDate: t0 });
+      const next = parseMediaPlaylist(drifted, previous!, { ...continuous, timelineReference });
 
-      expect(next!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
+      expect(timelineReference.segments[0]!.startTime).toBe(4.5);
+      expect(next.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
     });
 
     it('estimates a full turnover instead of bridging the PDT jump', () => {
@@ -1149,6 +1154,28 @@ s11.ts`;
       const r = parseMediaPlaylist(preGapScrolledOut, rendition, { ...continuous, timelineReference });
 
       expect(r.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(r.startDate).toBe(t0);
+    });
+
+    it('places a reload past a full turnover by the timeline reference', () => {
+      // A rendition switched away from before the reconnect, then selected
+      // again once its window has slid on unseen. The declared target duration
+      // (5 s) overstates the 4 s segments, so estimating the turnover would
+      // land s5 at 12 + (5 − 3) × 5 = 22 s.
+      const [stale] = reloadAll([beforeGap], continuous);
+      const [, , timelineReference] = reloadAll([beforeGap, acrossGap, preGapScrolledOut], continuous);
+      const reselected = `#EXTM3U
+#EXT-X-TARGETDURATION:5
+#EXT-X-MEDIA-SEQUENCE:5
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:50.000Z
+#EXTINF:4,
+s5.ts
+#EXTINF:4,
+s6.ts`;
+      const r = parseMediaPlaylist(reselected, stale!, { ...continuous, timelineReference });
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([20, 24]);
       expect(r.startDate).toBe(t0);
     });
 

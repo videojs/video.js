@@ -69,8 +69,8 @@ function playlistFetch<K extends SelectedTrackKey>(
 
 /**
  * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the one most
- * likely to share PDTs with a window parsed now, for a first parse to line up with. Text tracks are left out, since
- * their timing doesn't come from media timestamps.
+ * likely to share PDTs with a window parsed now, for a window with nothing to carry forward from to line up with. Text
+ * tracks are left out, since their timing doesn't come from media timestamps.
  */
 function findTimelineReference(presentation: MaybeResolvedPresentation, trackId: string): ResolvedTrack | undefined {
   if (!isResolvedPresentation(presentation)) return undefined;
@@ -270,12 +270,11 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   const previous = live ? findTrackToResolve(live, trackId) : undefined;
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
-                  // A first parse in continuous mode lines up with the tracks
-                  // already playing, by matching PDTs.
+                  // In continuous mode, a first parse, or a reload past a full
+                  // turnover, lines up with the tracks already playing by
+                  // matching PDTs; the parser decides whether it needs to.
                   const timelineReference =
-                    continuousMediaAcrossDiscontinuities && live && !isResolvedTrack(previous)
-                      ? findTimelineReference(live, trackId)
-                      : undefined;
+                    continuousMediaAcrossDiscontinuities && live ? findTimelineReference(live, trackId) : undefined;
                   const mediaTrack = parseMediaPlaylist(text, previous, {
                     resolveKeyUri,
                     continuousMediaAcrossDiscontinuities,

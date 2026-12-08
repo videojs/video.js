@@ -1037,4 +1037,45 @@ http://example.com/v4.m4s`;
 
     reactor.destroy();
   });
+
+  it('places a rendition selected again after a full turnover on the playing tracks’ timeline', async () => {
+    const presentation = presentationWithPlayingAudio();
+    const videoSet = presentation.selectionSets[0]!;
+    const shell = videoSet.switchingSets[0]!.tracks[0]! as PartiallyResolvedVideoTrack;
+    // Resolved before the reconnect, then left behind: v0–v1 at 0 and 4 s.
+    const stale = parseMediaPlaylist(
+      `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-MAP:URI="http://example.com/init.mp4"
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z
+#EXTINF:4,
+http://example.com/v0.m4s
+#EXTINF:4,
+http://example.com/v1.m4s`,
+      shell,
+      { continuousMediaAcrossDiscontinuities: true }
+    );
+
+    videoSet.switchingSets[0]!.tracks[0] = stale;
+    const state = makeState({ presentation, selectedVideoTrackId: 'video-1' });
+
+    // Mux declares a target duration above its 4 s segments, so estimating
+    // the turnover would land v3 at 4 + 4 + (3 − 2) × 5 = 13 s.
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(AFTER_GAP.replace('#EXT-X-TARGETDURATION:4', '#EXT-X-TARGETDURATION:5'))
+    );
+
+    const reactor = resolveVideoTrack.setup({ state, config: { continuousMediaAcrossDiscontinuities: true } });
+
+    await vi.waitFor(() => {
+      expect(findTrackById(state.presentation.get()!, 'video-1').segments[0].url).toBe('http://example.com/v3.m4s');
+    });
+
+    const video = findTrackById(state.presentation.get()!, 'video-1');
+
+    expect(video.segments.map((segment: { startTime: number }) => segment.startTime)).toEqual([12, 16]);
+
+    reactor.destroy();
+  });
 });
