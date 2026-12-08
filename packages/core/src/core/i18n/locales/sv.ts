@@ -28,6 +28,10 @@ export default {
     enable: 'Aktivera upprepning',
     disable: 'Inaktivera upprepning',
   },
+  controls: {
+    show: 'Visa kontroller',
+    hide: 'Dölj kontroller',
+  },
   live: {
     playing: 'Sänds live',
     seekToEdge: 'Gå till live',

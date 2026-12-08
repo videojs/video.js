@@ -28,6 +28,10 @@ export default {
     enable: 'लुप अन गर्नुहोस्',
     disable: 'लुप अफ गर्नुहोस्',
   },
+  controls: {
+    show: 'नियन्त्रकहरू देखाउ',
+    hide: 'नियन्त्रकहरू लुकाउ',
+  },
   live: {
     playing: 'लाइभ चलिरहेको छ',
     seekToEdge: 'लाइभमा जानुहोस्',

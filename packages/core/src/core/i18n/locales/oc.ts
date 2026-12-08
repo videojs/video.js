@@ -28,6 +28,10 @@ export default {
     enable: 'Activar la bocla',
     disable: 'Desactivar la bocla',
   },
+  controls: {
+    show: 'Afichar los contraròtles',
+    hide: 'Amagar los contraròtles',
+  },
   live: {
     playing: 'Lectura dirècta',
     seekToEdge: 'Anar al dirècte',

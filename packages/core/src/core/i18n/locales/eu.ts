@@ -28,6 +28,10 @@ export default {
     enable: 'Aktibatu begizta',
     disable: 'Desaktibatu begizta',
   },
+  controls: {
+    show: 'Erakutsi kontrolak',
+    hide: 'Ezkutatu kontrolak',
+  },
   live: {
     playing: 'Zuzenean erreproduzitzen',
     seekToEdge: 'Zuzeneko ertzeraino joan',

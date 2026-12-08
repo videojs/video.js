@@ -28,6 +28,10 @@ export default {
     enable: 'فعال‌سازی تکرار',
     disable: 'غیرفعال‌سازی تکرار',
   },
+  controls: {
+    show: 'نمایش دکمه‌های کنترلی',
+    hide: 'پنهان کردن دکمه‌های کنترلی',
+  },
   live: {
     playing: 'پخش زنده',
     seekToEdge: 'رفتن به پخش زنده',

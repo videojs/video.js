@@ -28,6 +28,10 @@ export default {
     enable: 'Enable loop',
     disable: 'Disable loop',
   },
+  controls: {
+    show: 'Show controls',
+    hide: 'Hide controls',
+  },
   live: {
     playing: 'Playing live',
     seekToEdge: 'Seek to live edge',

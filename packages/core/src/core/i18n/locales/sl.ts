@@ -28,6 +28,10 @@ export default {
     enable: 'Vklopi ponavljanje',
     disable: 'Izklopi ponavljanje',
   },
+  controls: {
+    show: 'Prikaži gradnike',
+    hide: 'Skrij gradnike',
+  },
   live: {
     playing: 'Predvajanje v živo',
     seekToEdge: 'Skoči na predvajanje v živo',

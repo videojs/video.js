@@ -28,6 +28,10 @@ export default {
     enable: 'Ieslēgt atkārtošanu',
     disable: 'Izslēgt atkārtošanu',
   },
+  controls: {
+    show: 'Rādīt vadīklas',
+    hide: 'Paslēpt vadīklas',
+  },
   live: {
     playing: 'Notiek tiešraide',
     seekToEdge: 'Pāriet uz tiešraidi',

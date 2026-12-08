@@ -28,6 +28,10 @@ export default {
     enable: 'Aktivér gentagelse',
     disable: 'Deaktivér gentagelse',
   },
+  controls: {
+    show: 'Vis knapper',
+    hide: 'Skjul knapper',
+  },
   live: {
     playing: 'Afspiller live',
     seekToEdge: 'Gå til live',

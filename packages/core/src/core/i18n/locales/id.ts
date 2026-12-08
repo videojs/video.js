@@ -28,6 +28,10 @@ export default {
     enable: 'Aktifkan pengulangan',
     disable: 'Nonaktifkan pengulangan',
   },
+  controls: {
+    show: 'Tampilkan kendali',
+    hide: 'Sembunyikan kendali',
+  },
   live: {
     playing: 'Sedang diputar langsung',
     seekToEdge: 'Ke siaran langsung',

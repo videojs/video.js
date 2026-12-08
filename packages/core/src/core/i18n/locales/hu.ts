@@ -28,6 +28,10 @@ export default {
     enable: 'Ismétlés bekapcsolása',
     disable: 'Ismétlés kikapcsolása',
   },
+  controls: {
+    show: 'Vezérlők megjelenítése',
+    hide: 'Vezérlők elrejtése',
+  },
   live: {
     playing: 'Élő adás',
     seekToEdge: 'Ugrás az élő adáshoz',

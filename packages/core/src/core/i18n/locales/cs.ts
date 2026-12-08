@@ -28,6 +28,10 @@ export default {
     enable: 'Zapnout opakování',
     disable: 'Vypnout opakování',
   },
+  controls: {
+    show: 'Zobrazit ovládání',
+    hide: 'Skrýt ovládání',
+  },
   live: {
     playing: 'Přehrává se živě',
     seekToEdge: 'Přejít na živé vysílání',

@@ -28,6 +28,10 @@ export default {
     enable: 'Activează redarea în buclă',
     disable: 'Dezactivează redarea în buclă',
   },
+  controls: {
+    show: 'Afișează comenzile',
+    hide: 'Ascunde comenzile',
+  },
   live: {
     playing: 'Redare în direct',
     seekToEdge: 'Salt la direct',

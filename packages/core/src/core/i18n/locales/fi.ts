@@ -28,6 +28,10 @@ export default {
     enable: 'Ota silmukka käyttöön',
     disable: 'Poista silmukka käytöstä',
   },
+  controls: {
+    show: 'Näytä säätimet',
+    hide: 'Piilota säätimet',
+  },
   live: {
     playing: 'Toistetaan livenä',
     seekToEdge: 'Siirry liveen',

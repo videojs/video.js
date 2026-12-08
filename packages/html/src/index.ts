@@ -22,6 +22,9 @@ export type {
   ChapterImage,
   ContextMenuProps,
   ContextMenuState,
+  ShowControlsButtonProps,
+  ShowControlsButtonMediaState,
+  ShowControlsButtonState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -355,6 +358,7 @@ export { CaptionsRadioGroupElement } from './ui/captions-radio-group/element';
 export { CastButtonElement } from './ui/cast-button/element';
 export { ContainerElement } from './ui/container/element';
 export { ContextMenuElement } from './ui/context-menu/element';
+export { ShowControlsButtonElement } from './ui/show-controls-button/element';
 export { ContextPartElement, type PartContextValue } from './ui/context-part-element';
 export { ControlsBackdropElement } from './ui/controls/backdrop';
 export { ControlsContentElement } from './ui/controls/content';

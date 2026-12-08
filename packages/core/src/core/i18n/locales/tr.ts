@@ -28,6 +28,10 @@ export default {
     enable: 'Döngüyü aç',
     disable: 'Döngüyü kapat',
   },
+  controls: {
+    show: 'Düğmeleri göster',
+    hide: 'Düğmeleri gizle',
+  },
   live: {
     playing: 'Canlı oynatılıyor',
     seekToEdge: 'Canlı yayına git',

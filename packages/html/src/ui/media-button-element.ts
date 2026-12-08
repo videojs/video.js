@@ -22,8 +22,10 @@ import { UIElement } from './ui-element';
 
 type LabelParams = Record<string, string | number>;
 
-/** The keys of a state whose values are booleans. */
-type BooleanKey<State> = { [Key in keyof State]-?: State[Key] extends boolean ? Key : never }[keyof State];
+/** The keys of a state whose values say whether something is on: `true`, `false`, or partly on as `mixed`. */
+type CheckedKey<State> = {
+  [Key in keyof State]-?: State[Key] extends boolean | 'mixed' ? Key : never;
+}[keyof State];
 
 /** The core a media button element drives: it reads `MediaState` and computes `ComponentState`. */
 type MediaButtonCore<ComponentState extends ButtonState, MediaState> = MediaButtonComponent<object, ComponentState> & {
@@ -85,7 +87,7 @@ export abstract class MediaButtonElement<
    * Override to name the state that is on while what the button toggles is on, such as `muted`. A button given
    * `role="menuitemcheckbox"` reports it as `aria-checked`; a button without one can only be a plain `menuitem`.
    */
-  protected readonly checkedState: BooleanKey<ComponentState> | undefined = undefined;
+  protected readonly checkedState: CheckedKey<ComponentState> | undefined = undefined;
 
   /** Override to match hotkeys that use action values, such as seek steps. */
   protected get hotkeyValue(): number | undefined {
@@ -185,7 +187,10 @@ export abstract class MediaButtonElement<
     // A menu item is named by its text, which the author writes to match the menu, unless it has a `label`. Clear only
     // a label this button wrote, so an author's `aria-label` stays.
     const role = this.getAttribute('role');
-    const menuItemAttrs = getMenuItemRoleAttrs(role, this.checkedState && Boolean(state[this.checkedState]));
+    const menuItemAttrs = getMenuItemRoleAttrs(
+      role,
+      this.checkedState && (state[this.checkedState] as boolean | 'mixed')
+    );
 
     if (menuItemAttrs && !this.label) {
       if (this.getAttribute('aria-label') === this.#appliedAriaLabel) attrs['aria-label'] = undefined;

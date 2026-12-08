@@ -28,6 +28,10 @@ export default {
     enable: 'Lülita kordus sisse',
     disable: 'Lülita kordus välja',
   },
+  controls: {
+    show: 'Näita juhtnuppe',
+    hide: 'Peida juhtnupud',
+  },
   live: {
     playing: 'Esitatakse reaalajas',
     seekToEdge: 'Mine otseülekande juurde',

@@ -28,6 +28,10 @@ export default {
     enable: 'Slå på gjentakelse',
     disable: 'Slå av gjentakelse',
   },
+  controls: {
+    show: 'Vis kontroller',
+    hide: 'Skjul kontroller',
+  },
   live: {
     playing: 'Spiller direkte',
     seekToEdge: 'Gå til direktesendingen',

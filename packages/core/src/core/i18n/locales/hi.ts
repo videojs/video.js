@@ -28,6 +28,10 @@ export default {
     enable: 'लूप चालू करें',
     disable: 'लूप बंद करें',
   },
+  controls: {
+    show: 'नियंत्रण दिखाएँ',
+    hide: 'नियंत्रण छिपाएँ',
+  },
   live: {
     playing: 'लाइव चल रहा है',
     seekToEdge: 'लाइव पर जाएँ',

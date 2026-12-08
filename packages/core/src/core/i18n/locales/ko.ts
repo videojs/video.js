@@ -28,6 +28,10 @@ export default {
     enable: '반복 재생 켜기',
     disable: '반복 재생 끄기',
   },
+  controls: {
+    show: '컨트롤 표시',
+    hide: '컨트롤 숨기기',
+  },
   live: {
     playing: '라이브 재생 중',
     seekToEdge: '라이브 지점으로 이동',
