@@ -24,7 +24,7 @@
 }
 
 .html-dialog-basic__backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 1;
   background: rgb(3 7 18 / 80%);
@@ -32,7 +32,7 @@
 }
 
 .html-dialog-basic__dialog {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 2;
   display: flex;
