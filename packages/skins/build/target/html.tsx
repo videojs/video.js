@@ -160,6 +160,9 @@ const publicNames: PublicNameMap = {
   VideoJsVersion: 'videojs-version',
 };
 
+/** Public names of elements tied to the Video.js package rather than media, whose tags skip the `media-` prefix. */
+export const unprefixedTagNames: ReadonlySet<string> = new Set(['videojs-version']);
+
 export const htmlComponentTarget: ComponentTarget<CoreSchema> = defineComponentTarget<CoreSchema>()(({
   target,
   element,
@@ -385,7 +388,9 @@ function htmlElementTarget(name: string, element: TargetHelpers<CoreSchema>['ele
   const publicName = publicNames[name] ?? kebabCase(name === 'MediaContainer' ? 'container' : name);
   const source = `@videojs/html/ui/${publicName}`;
 
-  return element(`media-${publicName}`, { import: { from: source, sideEffect: true } });
+  const tagName = unprefixedTagNames.has(publicName) ? publicName : `media-${publicName}`;
+
+  return element(tagName, { import: { from: source, sideEffect: true } });
 }
 
 function kebabCase(value: string): string {

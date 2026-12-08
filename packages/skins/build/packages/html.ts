@@ -5,7 +5,7 @@ import type { SkinModuleMeta } from '../../src/meta.ts';
 import { skinCatalogEntry } from '../catalog.ts';
 import { skinBaseStylesheet } from '../skin.ts';
 import { iconImports } from '../target/html-render.ts';
-import { htmlComponentTarget } from '../target/html.tsx';
+import { htmlComponentTarget, unprefixedTagNames } from '../target/html.tsx';
 import { type SkinRoot, skinRoots } from '../variants.ts';
 import type { GeneratedPackageFile } from './files.ts';
 import { propertyStyles } from './properties.ts';
@@ -146,7 +146,10 @@ export function createHtmlSkinRegistration(
     destination === 'package' ? `../../../define/ui/${tag}` : `@videojs/html/ui/${tag}`;
   const iconsRoot = destination === 'package' ? '../../../icons' : '@videojs/html/icons';
 
-  for (const match of html.matchAll(/<media-([a-z0-9-]+)\b/g)) tags.add(match[1]!);
+  for (const [, tag = ''] of html.matchAll(/<([a-z][a-z0-9]*-[a-z0-9-]+)\b/g)) {
+    if (tag.startsWith('media-')) tags.add(tag.slice('media-'.length));
+    else if (unprefixedTagNames.has(tag)) tags.add(tag);
+  }
 
   tags.delete('icon');
   output.push(...[...tags].map((tag) => `import ${quote(define(tag))};`));
