@@ -1,11 +1,13 @@
 import type { AudioTrackListLike } from '@videojs/media';
 
-import { currentMedia, editTracksInfo, getRemoteTracks } from './utils';
-
-export interface CastAudioTracksState {
-  isCasting(): boolean;
-  isMediaLoaded(): boolean;
-}
+import {
+  type CastTrackState,
+  currentMedia,
+  editActiveTracks,
+  getRemoteTracks,
+  getTrackIdKey,
+  pairRemoteTracks,
+} from './utils';
 
 /**
  * Keeps the receiver's audio track and the player's audio track list in step while casting. The receiver lists a
@@ -13,7 +15,7 @@ export interface CastAudioTracksState {
  * local track switches the receiver, and a switch made on the receiver selects the local track.
  */
 export class CastAudioTracks {
-  #state: CastAudioTracksState;
+  #state: CastTrackState;
   #list: AudioTrackListLike | null = null;
   /** The receiver lists a manifest's audio tracks after the media loaded, so their ids are watched. */
   #remoteKey = '';
@@ -25,7 +27,7 @@ export class CastAudioTracks {
   #onChange = () => this.#updateRemote();
   #onAddTrack = () => this.#sync();
 
-  constructor(state: CastAudioTracksState) {
+  constructor(state: CastTrackState) {
     this.#state = state;
   }
 
@@ -99,13 +101,7 @@ export class CastAudioTracks {
 
   /** The receiver's audio tracks paired with the local tracks they play. */
   #pair() {
-    const local = [...(this.#list ?? [])];
-
-    return getRemoteAudioTracks().flatMap(({ language, name, trackId }) => {
-      const track = local.find((l) => l.language === language && l.label === name);
-
-      return track ? [{ trackId, track }] : [];
-    });
+    return pairRemoteTracks(chrome.cast.media.TrackType.AUDIO, this.#list ?? []);
   }
 
   /** Enable the local track paired with the receiver's `trackId`, reporting whether there was one. */
@@ -131,16 +127,9 @@ export class CastAudioTracks {
     const next = [...active.filter((id) => !audioIds.has(id)), enabled];
 
     this.#editsPending++;
-
-    try {
-      await editTracksInfo(new chrome.cast.media.EditTracksInfoRequest(next));
-    } catch (error) {
-      console.error(error);
-      // Keep the audio menu from claiming a track the receiver isn't playing.
-      this.#enableLocal(getActiveAudioTrackId());
-    } finally {
-      this.#editsPending--;
-    }
+    // Keep the audio menu from claiming a track the receiver isn't playing.
+    await editActiveTracks(next, () => this.#enableLocal(getActiveAudioTrackId()));
+    this.#editsPending--;
   }
 }
 
@@ -155,7 +144,5 @@ function getActiveAudioTrackId() {
 }
 
 function getAudioTrackIdKey() {
-  return getRemoteAudioTracks()
-    .map(({ trackId }) => trackId)
-    .join();
+  return getTrackIdKey(chrome.cast.media.TrackType.AUDIO);
 }

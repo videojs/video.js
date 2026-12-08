@@ -55,10 +55,50 @@ export function getRemoteTracks(type: chrome.cast.media.TrackType) {
   return (currentMedia()?.media?.tracks ?? []).filter((track) => track.type === type);
 }
 
+/** The receiver's tracks of `type`, each paired with the local track of the same language and label. */
+export function pairRemoteTracks<T extends { language: string; label: string }>(
+  type: chrome.cast.media.TrackType,
+  local: Iterable<T>
+) {
+  const tracks = [...local];
+
+  return getRemoteTracks(type).flatMap(({ language, name, trackId }) => {
+    const track = tracks.find((t) => t.language === language && t.label === name);
+
+    return track ? [{ trackId, track }] : [];
+  });
+}
+
+/** The ids of the receiver's tracks of `type`, which change once it lists a manifest's tracks after loading. */
+export function getTrackIdKey(type: chrome.cast.media.TrackType) {
+  return getRemoteTracks(type)
+    .map(({ trackId }) => trackId)
+    .join();
+}
+
 export function editTracksInfo(request: chrome.cast.media.EditTracksInfoRequest) {
   return new Promise<void>((resolve, reject) => {
     currentMedia()!.editTracksInfo(request, resolve, reject);
   });
+}
+
+/** What the track classes read from the provider before they touch the receiver's tracks. */
+export interface CastTrackState {
+  isCasting(): boolean;
+  isMediaLoaded(): boolean;
+}
+
+/**
+ * Make `ids` the receiver's active tracks. An edit replaces every active track, so `ids` lists the ones to keep too.
+ * Never rejects: when the receiver refuses, `onRejected` puts the local tracks back to what it plays.
+ */
+export async function editActiveTracks(ids: number[], onRejected: () => void) {
+  try {
+    await editTracksInfo(new chrome.cast.media.EditTracksInfoRequest(ids));
+  } catch (error) {
+    console.error(error);
+    onRejected();
+  }
 }
 
 export function getMediaStatus(request: chrome.cast.media.GetStatusRequest) {

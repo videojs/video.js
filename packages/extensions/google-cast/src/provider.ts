@@ -1,19 +1,17 @@
-import type { AudioTrackListLike, TextTrackLike } from '@videojs/media';
+import type { AudioTrackListLike } from '@videojs/media';
 import type { HTMLMediaTargetLike } from '@videojs/media/dom';
-import { isCaptionOrSubtitleTrack } from '@videojs/utils/dom';
 
 import { CastAudioTracks } from './audio-tracks';
 import type { GoogleCastExtensionProps } from './index';
 import { ensureCastFramework, whenCastFramework } from './registry';
 import { RemotePlayback, type RemotePlaybackHooks } from './remote-playback';
+import { CastTextTracks } from './text-tracks';
 import {
   currentMedia,
   currentSession,
-  editTracksInfo,
   getCastContext,
   getMediaStatus,
   getPlaylistSegmentFormat,
-  getRemoteTracks,
   InvalidStateError,
   isHls,
   NotSupportedError,
@@ -34,8 +32,6 @@ type GoogleCastConfig = GoogleCastExtensionProps;
  */
 export class GoogleCastProvider {
   target: HTMLMediaTargetLike | null = null;
-  // The list subscribed on attach; the target may drop or swap its own before detach.
-  #textTracks: HTMLMediaTargetLike['textTracks'] | null = null;
   #googleCast: GoogleCastConfig;
   #canCast: () => boolean;
   #loadedSrc: string | null = null;
@@ -50,21 +46,19 @@ export class GoogleCastProvider {
   #listenersAttached = false;
   #playbackRate = 1;
   #localPaused = false;
-  /** The sidecar tracks sent to the receiver, or `null` when they came from an earlier page that resumed the session. */
-  #castTrackKey: string | null = null;
-  /** The receiver's active track ids after a resumed session, until a local track takes them on. */
-  #resumedTrackIds: number[] | null = null;
-  /** The receiver can list a manifest's text tracks after the media loaded, so their ids are watched. */
-  #remoteTrackKey = '';
+  #textTracks = new CastTextTracks({
+    isCasting: () => this.#isCasting,
+    isMediaLoaded: () => !!this.#remotePlayer?.isMediaLoaded,
+    isSourceLoaded: () => !!this.#googleCast.src && this.#loadedSrc === this.#googleCast.src,
+    reload: () => this.#loadRemote(this.currentTime, !this.paused).catch((error) => console.error(error)),
+  });
   #audioTracks = new CastAudioTracks({
     isCasting: () => this.#isCasting,
     isMediaLoaded: () => !!this.#remotePlayer?.isMediaLoaded,
   });
-  #onTextTrackChange = () => this.#updateRemoteTextTrack();
-  #onTextTrackListChange = () => this.#syncTextTracks();
   #onMediaUpdate = () => {
     this.#checkPlaybackRate();
-    this.#checkRemoteTracks();
+    this.#textTracks.onMediaUpdate();
     this.#audioTracks.onMediaUpdate();
   };
 
@@ -97,17 +91,11 @@ export class GoogleCastProvider {
 
   attach(target: HTMLMediaTargetLike) {
     this.target = target;
-    this.#textTracks = target.textTracks ?? null;
-    this.#textTracks?.addEventListener('change', this.#onTextTrackChange);
-    this.#textTracks?.addEventListener('addtrack', this.#onTextTrackListChange);
-    this.#textTracks?.addEventListener('removetrack', this.#onTextTrackListChange);
+    this.#textTracks.bind(target);
   }
 
   detach() {
-    this.#textTracks?.removeEventListener('change', this.#onTextTrackChange);
-    this.#textTracks?.removeEventListener('addtrack', this.#onTextTrackListChange);
-    this.#textTracks?.removeEventListener('removetrack', this.#onTextTrackListChange);
-    this.#textTracks = null;
+    this.#textTracks.bind(null);
     this.#audioTracks.bind(null);
     this.target = null;
   }
@@ -214,7 +202,7 @@ export class GoogleCastProvider {
     // Claim the source before anything is awaited, so a `loadstart` that lands while the request is still being built
     // sees it as already on its way to the receiver.
     this.#loadedSrc = src;
-    this.#resumedTrackIds = null;
+    this.#textTracks.onLoad();
     this.#audioTracks.onLoad();
 
     try {
@@ -254,29 +242,9 @@ export class GoogleCastProvider {
     mediaInfo.customData = this.#googleCast.customData ?? null;
 
     const { target } = this;
-    const subtitles = this.#getSidecarTracks();
+    const { tracks, activeTrackIds } = this.#textTracks.createLoadTracks();
 
-    const { Track, TrackType, TextTrackType } = chrome.cast.media;
-    const activeTrackIds: number[] = [];
-
-    this.#castTrackKey = getTrackKey(subtitles);
-
-    if (subtitles.length) {
-      mediaInfo.tracks = subtitles.map((el, i) => {
-        const trackId = i + 1;
-
-        if (!activeTrackIds.length && el.track.mode === 'showing') activeTrackIds.push(trackId);
-
-        const track = new Track(trackId, TrackType.TEXT);
-
-        track.trackContentId = el.src;
-        track.trackContentType = 'text/vtt';
-        track.subtype = el.kind === 'captions' ? TextTrackType.CAPTIONS : TextTrackType.SUBTITLES;
-        track.name = el.label;
-        track.language = el.srclang;
-        return track;
-      });
-    }
+    if (tracks.length) mediaInfo.tracks = tracks;
 
     mediaInfo.streamType =
       this.#googleCast.streamType === 'live'
@@ -494,10 +462,7 @@ export class GoogleCastProvider {
       if (src && src === currentMedia()?.media?.contentId) {
         this.#isCasting = true;
         this.#loadedSrc = src;
-        this.#castTrackKey = null;
-        // Take on the receiver's captions before anything pushes the local ones over them.
-        this.#resumedTrackIds = currentMedia()?.activeTrackIds ?? [];
-        this.#applyResumedTextTracks();
+        this.#textTracks.onResume();
         this.#audioTracks.onResume();
 
         this.#listenToRemotePlayer(true);
@@ -565,7 +530,7 @@ export class GoogleCastProvider {
     this.#playbackRate = 1;
     this.#isCasting = false;
     this.#loadedSrc = null;
-    this.#resumedTrackIds = null;
+    this.#textTracks.onDisconnect();
     this.#audioTracks.onDisconnect();
 
     const { target } = this;
@@ -595,8 +560,7 @@ export class GoogleCastProvider {
   #onRemoteMediaLoaded() {
     this.#playbackRate = currentMedia()?.playbackRate ?? 1;
     currentMedia()?.addUpdateListener(this.#onMediaUpdate);
-    this.#remoteTrackKey = getTrackIdKey();
-    this.#syncTextTracks();
+    this.#textTracks.onMediaLoaded();
     this.#audioTracks.onMediaLoaded();
   }
 
@@ -608,132 +572,4 @@ export class GoogleCastProvider {
       this.target?.dispatchEvent(new Event('ratechange'));
     }
   }
-
-  #checkRemoteTracks() {
-    const key = getTrackIdKey();
-
-    if (key !== this.#remoteTrackKey) {
-      this.#remoteTrackKey = key;
-      this.#syncTextTracks();
-    }
-  }
-
-  #syncTextTracks() {
-    // Tracks can only be added to or removed from the receiver with a new load request.
-    if (this.#haveSidecarTracksChanged()) {
-      this.#loadRemote(this.currentTime, !this.paused).catch((error) => console.error(error));
-      return;
-    }
-
-    this.#applyResumedTextTracks();
-    this.#updateRemoteTextTrack();
-  }
-
-  /**
-   * Caption and subtitle `<track>` children with a file, which the receiver only gets through the load request.
-   * Manifest tracks are left out because the receiver reads them from the stream; `#pairTextTracks()` syncs both kinds.
-   * Embeds have no children to query.
-   */
-  #getSidecarTracks() {
-    return [...(this.target?.querySelectorAll?.<HTMLTrackElement>('track') ?? [])].filter(
-      (el) => el.src && isCaptionOrSubtitleTrack(el)
-    );
-  }
-
-  /** Whether the page's sidecar tracks differ from the ones the receiver has. */
-  #haveSidecarTracksChanged() {
-    const { src } = this.#googleCast;
-    // A source change sends its own tracks.
-    if (!this.#isCasting || !this.#remotePlayer.isMediaLoaded || !src || this.#loadedSrc !== src) return false;
-
-    const sidecars = this.#getSidecarTracks();
-
-    if (this.#castTrackKey === null) {
-      // Only side-loaded tracks have a content id on the receiver, so only sidecars it's missing count.
-      const remote = new Set(getRemoteTextTracks().map(({ trackContentId }) => trackContentId));
-
-      return !sidecars.every((el) => remote.has(el.src));
-    }
-
-    return getTrackKey(sidecars) !== this.#castTrackKey;
-  }
-
-  /** The receiver's text tracks paired with the local tracks they show. */
-  #pairTextTracks() {
-    const localSubs = [...(this.#textTracks ?? [])].filter(isCaptionOrSubtitleTrack);
-
-    return getRemoteTextTracks().flatMap(({ language, name, trackId }) => {
-      const local = localSubs.find((l) => l.language === language && l.label === name);
-
-      return local ? [{ trackId, local }] : [];
-    });
-  }
-
-  /** The local track paired with one of the receiver's active track ids. */
-  #findLocalTextTrack(ids: readonly number[]) {
-    return this.#pairTextTracks().find(({ trackId }) => ids.includes(trackId))?.local;
-  }
-
-  /** After a resumed session, wait for the local track the receiver shows before showing it. */
-  #applyResumedTextTracks() {
-    const ids = this.#resumedTrackIds;
-    if (!ids) return;
-
-    const active = this.#findLocalTextTrack(ids);
-    // The receiver shows a track the page hasn't added yet.
-    if (!active && getRemoteTextTracks().some(({ trackId }) => ids.includes(trackId))) return;
-
-    this.#resumedTrackIds = null;
-    this.#showLocalTextTrack(active);
-  }
-
-  /** Show `active` and turn the other local captions off. */
-  #showLocalTextTrack(active: TextTrackLike | undefined) {
-    const textTracks = this.#textTracks;
-    if (!textTracks) return;
-
-    for (const track of [...textTracks].filter(isCaptionOrSubtitleTrack)) {
-      if (track === active) track.mode = 'showing';
-      else if (track.mode === 'showing') track.mode = 'disabled';
-    }
-  }
-
-  async #updateRemoteTextTrack() {
-    // Media that isn't loaded can't change tracks; loading it syncs them.
-    if (!this.#isCasting || !this.#remotePlayer.isMediaLoaded || !this.#textTracks) return;
-
-    const matched = this.#pairTextTracks().map(({ trackId, local }) => ({ trackId, mode: local.mode }));
-
-    const hidden = new Set(matched.filter((m) => m.mode !== 'showing').map((m) => m.trackId));
-    const showing = matched.find((m) => m.mode === 'showing')?.trackId;
-
-    const active = currentMedia()?.activeTrackIds ?? [];
-    const next = new Set(active.filter((id) => !hidden.has(id)));
-
-    if (showing) next.add(showing);
-
-    if (next.size === active.length && active.every((id) => next.has(id))) return;
-
-    try {
-      await editTracksInfo(new chrome.cast.media.EditTracksInfoRequest([...next]));
-    } catch (error) {
-      console.error(error);
-      // Keep the captions menu from claiming captions the receiver isn't showing.
-      this.#showLocalTextTrack(this.#findLocalTextTrack(currentMedia()?.activeTrackIds ?? []));
-    }
-  }
-}
-
-function getRemoteTextTracks() {
-  return getRemoteTracks(chrome.cast.media.TrackType.TEXT);
-}
-
-function getTrackIdKey() {
-  return getRemoteTextTracks()
-    .map(({ trackId }) => trackId)
-    .join();
-}
-
-function getTrackKey(tracks: HTMLTrackElement[]) {
-  return tracks.map((el) => el.src).join('\n');
 }
