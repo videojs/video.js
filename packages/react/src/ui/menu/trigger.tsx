@@ -1,6 +1,6 @@
 'use client';
 
-import type { MenuCore, MenuOptionState, MenuState } from '@videojs/core';
+import { type MenuCore, MenuItemDataAttrs, type MenuOptionState, type MenuState } from '@videojs/core';
 import { isMenuNavigationKey } from '@videojs/core/dom';
 import { isInteractiveActivation } from '@videojs/utils/dom';
 import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
@@ -227,6 +227,8 @@ function MenuTriggerSubmenu({
         {
           id: triggerId,
           role: 'menuitem' as const,
+          // Marks the part as a menu item up front, so `observeMenuItems` doesn't register it a second time.
+          [MenuItemDataAttrs.item]: '',
           ...triggerAttrs,
           'aria-disabled': disabled ? true : undefined,
           'data-availability': availability,
