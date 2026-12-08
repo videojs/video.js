@@ -1,6 +1,7 @@
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { type ReactNode, startTransition, Suspense, useState } from 'react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { useSyncProps } from '../use-sync-props';
 
@@ -177,5 +178,24 @@ describe('useSyncProps', () => {
 
     expect(rendered).toBe('b.mp4');
     expect(target.src).toBe('a.mp4');
+  });
+
+  it('does not write props during a server render', () => {
+    const target: TargetProps = { ...defaults };
+
+    function Probe() {
+      useSyncProps(target, { src: 'video.mp4' }, defaults);
+      return null;
+    }
+
+    vi.stubGlobal('document', undefined);
+
+    try {
+      renderToString(<Probe />);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(target.src).toBe('');
   });
 });

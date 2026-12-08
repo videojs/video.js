@@ -93,4 +93,47 @@ describe('mapCuesToThumbnails', () => {
     expect(images[0]!.url).toBe('thumb-001.jpg');
     expect(images[0]!.coords).toBeUndefined();
   });
+
+  it('reads a thumbnail from a cue value', () => {
+    const cues = [
+      {
+        startTime: 0,
+        endTime: 5,
+        text: '',
+        value: { url: 'sprite.jpg', width: 284, height: 160, coords: { x: 284, y: 0 } },
+      },
+    ];
+
+    const images = mapCuesToThumbnails(cues, 'https://cdn.example.com/media/storyboard.json');
+
+    expect(images).toEqual([
+      {
+        url: 'https://cdn.example.com/media/sprite.jpg',
+        startTime: 0,
+        endTime: 5,
+        width: 284,
+        height: 160,
+        coords: { x: 284, y: 0 },
+      },
+    ]);
+  });
+
+  it('drops malformed fields from a cue value', () => {
+    const cues = [
+      {
+        startTime: 0,
+        endTime: 5,
+        text: '',
+        value: { url: 'sprite.jpg', width: '284', height: -1, coords: { x: 0 } },
+      },
+    ];
+
+    expect(mapCuesToThumbnails(cues)).toEqual([{ url: 'sprite.jpg', startTime: 0, endTime: 5 }]);
+  });
+
+  it('parses the text when the cue value has no url', () => {
+    const cues = [{ startTime: 0, endTime: 5, text: 'sprite.jpg#xywh=0,0,256,160', value: { title: 'Intro' } }];
+
+    expect(mapCuesToThumbnails(cues)[0]!.coords).toEqual({ x: 0, y: 0 });
+  });
 });

@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { namedNodeMapToObject, restoreAttributes, serializeAttributes, snapshotAttributes } from '../attributes';
+import {
+  namedNodeMapToObject,
+  restoreAttributes,
+  serializeAttributes,
+  setAttributeIfChanged,
+  snapshotAttributes,
+} from '../attributes';
 
 describe('serializeAttributes', () => {
   it('serializes a boolean (empty-string) attribute without a value', () => {
@@ -80,5 +86,28 @@ describe('namedNodeMapToObject', () => {
     const el = document.createElement('div');
 
     expect(namedNodeMapToObject(el.attributes)).toEqual({});
+  });
+});
+
+describe('setAttributeIfChanged', () => {
+  it('sets a missing or different value', () => {
+    const element = document.createElement('div');
+
+    setAttributeIfChanged(element, 'data-state', 'open');
+    expect(element.getAttribute('data-state')).toBe('open');
+
+    setAttributeIfChanged(element, 'data-state', 'closed');
+    expect(element.getAttribute('data-state')).toBe('closed');
+  });
+
+  it('skips writing an identical value', () => {
+    const element = document.createElement('div');
+
+    element.setAttribute('dir', 'ltr');
+    const setAttribute = vi.spyOn(element, 'setAttribute');
+
+    setAttributeIfChanged(element, 'dir', 'ltr');
+
+    expect(setAttribute).not.toHaveBeenCalled();
   });
 });

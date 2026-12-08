@@ -10,5 +10,8 @@
  */
 export type { MuxContentData, MuxSourceBase } from '@videojs/mux';
 export type { MuxAdapterAPI, MuxAdapterProps } from './mixin';
-export { MuxMixin } from './mixin';
-export { MuxVideoAdapter } from './adapter';
+export { MUX_ALTERNATIVE_MEDIA_SUGGESTION, MuxMixin } from './mixin';
+export type { MuxSource, MuxVideoAdapterProps } from './adapter';
+export { MuxVideoAdapter, SpfVideoAdapter } from './adapter';
+export type { SpfAdapterLike, SpfPlaybackAPI, SpfPlaybackProps, SpfPlaybackSource, SpfPlaybackType } from './playback';
+export { SpfPlaybackMixin } from './playback';

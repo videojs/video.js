@@ -1,5 +1,50 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/wistia-video@10.7.1...@videojs/wistia-video@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **installation:** offer Wistia, Dailymotion, SoundCloud, Mixcloud, and HLS audio ([#9938](https://github.com/videojs/video.js/issues/9938)) ([a9d70e8](https://github.com/videojs/video.js/commit/a9d70e8bf86a3adcdc7f47127bda595474da0803))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/wistia-video@10.7.0...@videojs/wistia-video@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/wistia-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/wistia-video@10.6.0...@videojs/wistia-video@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/wistia-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
 ## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/wistia-video@10.5.0...@videojs/wistia-video@10.6.0) (2026-11-20)
 
 
