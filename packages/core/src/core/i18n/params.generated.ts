@@ -34,11 +34,9 @@ export interface TranslationParams {
   'time.elapsedSuffix': { duration: string | number };
   'time.durationSuffix': { duration: string | number };
   'time.remainingSuffix': { duration: string | number };
-  'time.showElapsed': { duration: string | number };
-  'time.showDuration': { duration: string | number };
-  'time.showRemaining': { duration: string | number };
-  'time.toggleElapsed': never;
-  'time.toggleDuration': never;
+  'time.showElapsed': { time: string | number; duration: string | number };
+  'time.showDuration': { time: string | number; duration: string | number };
+  'time.showRemaining': { time: string | number; duration: string | number };
   'time.position': { current: string | number; duration: string | number };
   'time.unknown': never;
   'playback.rate': { rate: string | number };

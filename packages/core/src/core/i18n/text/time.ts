@@ -36,27 +36,17 @@ export const remainingSuffixText = {
 
 export const showElapsedText = {
   key: `${prefix}showElapsed`,
-  text: 'Show elapsed time, {duration}.',
+  text: '{time}, {duration}. Show elapsed time.',
 } as const satisfies Text;
 
 export const showDurationText = {
   key: `${prefix}showDuration`,
-  text: 'Show duration, {duration}.',
+  text: '{time}, {duration}. Show duration.',
 } as const satisfies Text;
 
 export const showRemainingText = {
   key: `${prefix}showRemaining`,
-  text: 'Show remaining time, {duration}.',
-} as const satisfies Text;
-
-export const toggleElapsedText = {
-  key: `${prefix}toggleElapsed`,
-  text: 'Toggle between elapsed and remaining time.',
-} as const satisfies Text;
-
-export const toggleDurationText = {
-  key: `${prefix}toggleDuration`,
-  text: 'Toggle between duration and remaining time.',
+  text: '{time}, {duration}. Show remaining time.',
 } as const satisfies Text;
 
 export const positionText = {

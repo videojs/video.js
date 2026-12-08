@@ -3,9 +3,7 @@
 import { TimeCore, TimeDataAttrs, type TimeProps, type TimeState } from '@videojs/core';
 import { logMissingFeature, selectBuffer, selectTime } from '@videojs/core/dom';
 import { translateText } from '@videojs/core/i18n';
-import { durationSuffixText, elapsedSuffixText, remainingSuffixText } from '@videojs/core/i18n/text/time';
 import { isInteractiveActivation } from '@videojs/utils/dom';
-import { formatTimeAsPhrase } from '@videojs/utils/time';
 import type { ForwardedRef, KeyboardEvent, MouseEvent } from 'react';
 import { forwardRef, useEffect, useState } from 'react';
 
@@ -69,19 +67,7 @@ export const Value = forwardRef(function Value(
   // A toggle's default `<button>` already has the role, but a custom `render` element may not be a button. Keep
   // `tabIndex` either way: Safari leaves buttons without one out of the Tab order.
   const roleAttrs = toggle && !render ? undefined : { role };
-  const labelParams = core.getLabelParams(state);
-  const suffixText = {
-    current: elapsedSuffixText,
-    duration: durationSuffixText,
-    remaining: remainingSuffixText,
-  }[state.type];
-  const resolvedLabelParams = labelParams
-    ? {
-        duration: translateText(suffixText, translator, {
-          duration: formatTimeAsPhrase(Math.abs(state.seconds), { locale }),
-        }),
-      }
-    : undefined;
+  const labelParams = core.getLabelParams(state, translator);
 
   const content = state.negative ? (
     <>
@@ -132,10 +118,7 @@ export const Value = forwardRef(function Value(
           children: content,
           ...attrs,
           ...roleAttrs,
-          'aria-label': translateText(attrs['aria-label'], translator, resolvedLabelParams),
-          'aria-description': attrs['aria-description']
-            ? translateText(attrs['aria-description'], translator)
-            : undefined,
+          'aria-label': translateText(attrs['aria-label'], translator, labelParams),
           ...(toggle ? { type: 'button' as const, onClick: handleClick, onKeyDown: handleKeyDown } : undefined),
         },
         elementProps,
