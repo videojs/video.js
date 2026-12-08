@@ -8,15 +8,15 @@ import { hideText, showText } from '../../i18n/text/controls';
 import type { ButtonState } from '../types';
 import { resolveLabel } from '../utils/resolve-label';
 
-export interface ControlsButtonProps {
+export interface ShowControlsButtonProps {
   /** Custom label for the button. */
-  label?: Text | string | ((state: ControlsButtonState) => Text | string) | undefined;
+  label?: Text | string | ((state: ShowControlsButtonState) => Text | string) | undefined;
   /** Whether the button is disabled. */
   disabled?: boolean | undefined;
 }
 
-/** The player state the controls button reads: the viewer's choice of controls, and whether playback has started. */
-export type ControlsButtonMediaState = Pick<
+/** The player state the show controls button reads: the viewer's choice of controls, and whether playback has started. */
+export type ShowControlsButtonMediaState = Pick<
   MediaControlsState,
   'controls' | 'controlsHiddenBeforeStart' | 'setControls'
 > & {
@@ -24,7 +24,7 @@ export type ControlsButtonMediaState = Pick<
   started: boolean;
 };
 
-export interface ControlsButtonState extends ButtonState {
+export interface ShowControlsButtonState extends ButtonState {
   /**
    * Whether the controls are on. `mixed` while they're on but the skin hides them until playback starts, as it does
    * when the viewer hasn't chosen and `--media-controls-before-start` is `hidden`.
@@ -37,38 +37,38 @@ export interface ControlsButtonState extends ButtonState {
 }
 
 /** @internal */
-export class ControlsButtonCore {
-  static readonly defaultProps: NonNullableObject<ControlsButtonProps> = {
+export class ShowControlsButtonCore {
+  static readonly defaultProps: NonNullableObject<ShowControlsButtonProps> = {
     label: '',
     disabled: false,
   };
 
-  readonly state = createState<ControlsButtonState>({
+  readonly state = createState<ShowControlsButtonState>({
     controls: true,
     disabled: true,
     hidden: true,
     label: '',
   });
 
-  #props = { ...ControlsButtonCore.defaultProps };
-  #media: ControlsButtonMediaState | null = null;
+  #props = { ...ShowControlsButtonCore.defaultProps };
+  #media: ShowControlsButtonMediaState | null = null;
 
-  constructor(props?: ControlsButtonProps) {
+  constructor(props?: ShowControlsButtonProps) {
     if (props) this.setProps(props);
   }
 
-  setProps(props: ControlsButtonProps): void {
-    this.#props = defaults(props, ControlsButtonCore.defaultProps);
+  setProps(props: ShowControlsButtonProps): void {
+    this.#props = defaults(props, ShowControlsButtonCore.defaultProps);
   }
 
-  getLabel(state: ControlsButtonState): Text | string {
+  getLabel(state: ShowControlsButtonState): Text | string {
     const label = resolveLabel(this.#props.label, state);
     if (label) return label;
 
     return state.controls === true ? hideText : showText;
   }
 
-  getAttrs(state: ControlsButtonState) {
+  getAttrs(state: ShowControlsButtonState) {
     return {
       'aria-label': this.getLabel(state),
       'aria-disabled': state.disabled ? 'true' : undefined,
@@ -76,11 +76,11 @@ export class ControlsButtonCore {
     };
   }
 
-  setMedia(media: ControlsButtonMediaState): void {
+  setMedia(media: ShowControlsButtonMediaState): void {
     this.#media = media;
   }
 
-  getState(): ControlsButtonState {
+  getState(): ShowControlsButtonState {
     const media = this.#media!;
     const supported = Boolean(media.setControls);
     const mixed = media.controls === undefined && Boolean(media.controlsHiddenBeforeStart) && !media.started;
@@ -96,7 +96,7 @@ export class ControlsButtonCore {
   }
 
   /** Hide controls that are on; show controls that are off, or that the skin hides until playback starts. */
-  toggle(media: ControlsButtonMediaState): void {
+  toggle(media: ShowControlsButtonMediaState): void {
     this.setMedia(media);
 
     const state = this.getState();
@@ -107,8 +107,8 @@ export class ControlsButtonCore {
 }
 
 /** @internal */
-export namespace ControlsButtonCore {
-  export type Props = ControlsButtonProps;
-  export type State = ControlsButtonState;
-  export type MediaState = ControlsButtonMediaState;
+export namespace ShowControlsButtonCore {
+  export type Props = ShowControlsButtonProps;
+  export type State = ShowControlsButtonState;
+  export type MediaState = ShowControlsButtonMediaState;
 }

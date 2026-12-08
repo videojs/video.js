@@ -1,7 +1,7 @@
 import { createSelector } from '@videojs/store';
 
-import type { ControlsButtonMediaState } from '../../core/ui/controls-button/core';
 import { hasPlaybackStarted } from '../../core/ui/playback';
+import type { ShowControlsButtonMediaState } from '../../core/ui/show-controls-button/core';
 import { controlsFeature } from './features/controls';
 import { fullscreenFeature } from './features/fullscreen';
 import { pipFeature } from './features/pip';
@@ -67,13 +67,13 @@ export const selectTime = createSelector(timeFeature);
 export const selectVolume = createSelector(volumeFeature);
 
 /**
- * Select what the controls button reads: the viewer's choice of controls, and whether playback has started, which
+ * Select what the show controls button reads: the viewer's choice of controls, and whether playback has started, which
  * decides whether a skin still hides the controls.
  *
  * @internal
  */
-export const selectControlsButton = Object.assign(
-  (state: object): ControlsButtonMediaState | undefined => {
+export const selectShowControlsButton = Object.assign(
+  (state: object): ShowControlsButtonMediaState | undefined => {
     const controls = selectControls(state);
     if (!controls) return undefined;
 

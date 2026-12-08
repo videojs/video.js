@@ -1,7 +1,7 @@
 ---
-title: ControlsButton
+title: ShowControlsButton
 frameworkTitle:
-  html: media-controls-button
+  html: media-show-controls-button
 description: Accessible button that turns the player controls on and off, like a native player's Show controls item
 ---
 
@@ -13,31 +13,31 @@ import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
 
 {/* React demos */}
-import BasicUsageDemoReact from "@/components/docs/demos/controls-button/react/css/BasicUsage";
-import basicUsageReactTsx from "@/components/docs/demos/controls-button/react/css/BasicUsage.tsx?raw";
-import basicUsageReactCss from "@/components/docs/demos/controls-button/react/css/BasicUsage.css?raw";
+import BasicUsageDemoReact from "@/components/docs/demos/show-controls-button/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/show-controls-button/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/show-controls-button/react/css/BasicUsage.css?raw";
 
 {/* HTML demos */}
-import BasicUsageDemoHtml from "@/components/docs/demos/controls-button/html/css/BasicUsage.astro";
-import basicUsageHtml from "@/components/docs/demos/controls-button/html/css/BasicUsage.html?raw";
-import basicUsageHtmlCss from "@/components/docs/demos/controls-button/html/css/BasicUsage.css?raw";
-import basicUsageHtmlTs from "@/components/docs/demos/controls-button/html/css/BasicUsage.ts?raw";
+import BasicUsageDemoHtml from "@/components/docs/demos/show-controls-button/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/show-controls-button/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/show-controls-button/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/show-controls-button/html/css/BasicUsage.ts?raw";
 
 ## Import
 
-<ComponentImports component="ControlsButton" html="controls-button" />
+<ComponentImports component="ShowControlsButton" html="show-controls-button" />
 
 ## Anatomy
 
 <FrameworkCase frameworks={["react"]}>
 ```tsx
-<ControlsButton />
+<ShowControlsButton />
 ```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```html
-<media-controls-button></media-controls-button>
+<media-show-controls-button></media-show-controls-button>
 ```
 </FrameworkCase>
 
@@ -56,12 +56,12 @@ The button stays hidden in a player that can't turn its controls on and off.
 <FrameworkCase frameworks={["html"]}>
 ```css
 /* On */
-media-controls-button[data-controls=""] {
+media-show-controls-button[data-controls=""] {
   background: red;
 }
 
 /* Partly on before playback starts */
-media-controls-button[data-controls="mixed"] {
+media-show-controls-button[data-controls="mixed"] {
   opacity: 0.7;
 }
 ```
@@ -72,12 +72,12 @@ React renders a `<button>` element. Add a `className` to style it:
 
 ```css
 /* On */
-.controls-button[data-controls=""] {
+.show-controls-button[data-controls=""] {
   background: red;
 }
 
 /* Partly on before playback starts */
-.controls-button[data-controls="mixed"] {
+.show-controls-button[data-controls="mixed"] {
   opacity: 0.7;
 }
 ```
@@ -116,4 +116,4 @@ The default English `aria-label` is "Hide controls" while the controls are on, a
   </StyleCase>
 </FrameworkCase>
 
-<ComponentReference component="ControlsButton" />
+<ComponentReference component="ShowControlsButton" />

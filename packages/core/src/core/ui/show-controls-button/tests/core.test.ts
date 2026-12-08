@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { ControlsButtonCore, type ControlsButtonMediaState } from '../core';
+import { ShowControlsButtonCore, type ShowControlsButtonMediaState } from '../core';
 
-function createMedia(overrides: Partial<ControlsButtonMediaState> = {}): ControlsButtonMediaState {
+function createMedia(overrides: Partial<ShowControlsButtonMediaState> = {}): ShowControlsButtonMediaState {
   return {
     controls: undefined,
     controlsHiddenBeforeStart: false,
@@ -12,9 +12,9 @@ function createMedia(overrides: Partial<ControlsButtonMediaState> = {}): Control
   };
 }
 
-describe('ControlsButtonCore', () => {
+describe('ShowControlsButtonCore', () => {
   it('reports the controls on until the viewer turns them off', () => {
-    const core = new ControlsButtonCore();
+    const core = new ShowControlsButtonCore();
 
     core.setMedia(createMedia());
     expect(core.getState()).toMatchObject({ controls: true, label: 'Hide controls', hidden: false });
@@ -24,7 +24,7 @@ describe('ControlsButtonCore', () => {
   });
 
   it('reports mixed while the skin hides the controls until playback starts', () => {
-    const core = new ControlsButtonCore();
+    const core = new ShowControlsButtonCore();
 
     core.setMedia(createMedia({ controlsHiddenBeforeStart: true, started: false }));
     expect(core.getState()).toMatchObject({ controls: 'mixed', label: 'Show controls' });
@@ -37,7 +37,7 @@ describe('ControlsButtonCore', () => {
   });
 
   it('hides controls that are on and shows the rest', () => {
-    const core = new ControlsButtonCore();
+    const core = new ShowControlsButtonCore();
     const on = createMedia();
     const mixed = createMedia({ controlsHiddenBeforeStart: true, started: false });
     const off = createMedia({ controls: false });
@@ -52,7 +52,7 @@ describe('ControlsButtonCore', () => {
   });
 
   it('is hidden where the player cannot turn its controls on and off', () => {
-    const core = new ControlsButtonCore();
+    const core = new ShowControlsButtonCore();
 
     const { setControls: _, ...media } = createMedia();
 

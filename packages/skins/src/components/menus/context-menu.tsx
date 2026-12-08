@@ -77,7 +77,7 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
             </$.ContextMenu.ItemIndicator>
           </$.FullscreenButton>
           {/* Mixed while the skin hides the controls until playback starts; selecting it shows them now. */}
-          <$.ControlsButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
+          <$.ShowControlsButton role="menuitemcheckbox" className={[menuStyles.checkboxItem, styles.item]}>
             <ControlsIcon className={styles.icon} />
             <Text token={showControlsText.key}>{showControlsText.text}</Text>
             <$.ContextMenu.ItemIndicator
@@ -87,7 +87,7 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
               <CheckIcon className={[menuStyles.checkboxItemIcon, styles.checkedIcon]} />
               <MinusIcon className={[menuStyles.checkboxItemIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
-          </$.ControlsButton>
+          </$.ShowControlsButton>
           {children}
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link

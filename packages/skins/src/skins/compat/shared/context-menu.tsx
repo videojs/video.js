@@ -68,14 +68,14 @@ export function ContextMenu() {
             </$.ContextMenu.ItemIndicator>
           </$.FullscreenButton>
           {/* Mixed while the skin hides the controls until playback starts; selecting it shows them now. */}
-          <$.ControlsButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
+          <$.ShowControlsButton role="menuitemcheckbox" className={[menuStyles.radioItem, styles.item]}>
             <ControlsIcon className={styles.icon} />
             <Text token={showControlsText.key}>{showControlsText.text}</Text>
             <$.ContextMenu.ItemIndicator forceMount className={[menuStyles.indicator, styles.mixedIndicator]}>
               <CheckIcon className={[styles.checkIcon, styles.checkedIcon]} />
               <MinusIcon className={[styles.checkIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
-          </$.ControlsButton>
+          </$.ShowControlsButton>
           <$.ContextMenu.Separator className={menuStyles.separator} />
           <Link
             href={ABOUT_URL}

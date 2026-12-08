@@ -1,13 +1,12 @@
-.html-controls-button-basic media-container {
+.react-show-controls-button-basic {
   position: relative;
-  display: block;
 }
 
-.html-controls-button-basic video {
+.react-show-controls-button-basic video {
   width: 100%;
 }
 
-.html-controls-button-basic__button {
+.react-show-controls-button-basic__button {
   position: absolute;
   right: 10px;
   bottom: 10px;
@@ -22,11 +21,6 @@
 }
 
 /* On, rather than off or `mixed` before playback starts */
-.html-controls-button-basic__button[data-controls=""] {
+.react-show-controls-button-basic__button[data-controls=""] {
   background: white;
-}
-
-.html-controls-button-basic__button:not([data-controls=""]) .html-controls-button-basic__on,
-.html-controls-button-basic__button[data-controls=""] .html-controls-button-basic__off {
-  display: none;
 }
