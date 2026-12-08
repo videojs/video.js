@@ -108,5 +108,6 @@ export default {
     auto: 'Αυτόματα',
     autoWithLabel: 'Αυτόματα ({label})',
     subtitles: 'Υπότιτλοι',
+    loop: 'Επανάληψη',
   },
 } as const satisfies Translations;

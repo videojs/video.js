@@ -106,5 +106,6 @@ export default {
     auto: 'ऑटो',
     autoWithLabel: 'ऑटो ({label})',
     subtitles: 'सबटाइटल',
+    loop: 'लूप',
   },
 } as const satisfies Translations;

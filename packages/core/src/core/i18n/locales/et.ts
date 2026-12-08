@@ -107,5 +107,6 @@ export default {
     auto: 'Automaatne',
     autoWithLabel: 'Automaatne ({label})',
     subtitles: 'Subtiitrid',
+    loop: 'Kordus',
   },
 } as const satisfies Translations;

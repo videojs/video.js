@@ -108,5 +108,6 @@ export default {
     auto: 'Automàtic',
     autoWithLabel: 'Automàtic ({label})',
     subtitles: 'Subtítols',
+    loop: 'Bucle',
   },
 } as const satisfies Translations;

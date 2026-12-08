@@ -106,5 +106,6 @@ export default {
     auto: 'Otomatis',
     autoWithLabel: 'Otomatis ({label})',
     subtitles: 'Subtitel',
+    loop: 'Ulangi',
   },
 } as const satisfies Translations;

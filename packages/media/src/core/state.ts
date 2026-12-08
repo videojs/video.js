@@ -43,6 +43,12 @@ export interface MediaPlaybackState {
    */
   autoplaying: boolean;
   /**
+   * Whether playback restarts from the beginning when it reaches the end.
+   *
+   * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/loop
+   */
+  loop: boolean;
+  /**
    * Start playback. Updates `paused` immediately when the media starts.
    *
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play
@@ -54,6 +60,8 @@ export interface MediaPlaybackState {
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/pause
    */
   pause(): void;
+  /** Turn looping on or off. Updates `loop` immediately, since the media fires no event for it. */
+  setLoop(loop: boolean): void;
 }
 
 export interface MediaVolumeState {

@@ -107,5 +107,6 @@ export default {
     auto: '자동',
     autoWithLabel: '자동 ({label})',
     subtitles: '자막',
+    loop: '반복 재생',
   },
 } as const satisfies Translations;
