@@ -26,7 +26,7 @@
 .react-dialog-basic__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 50;
   background: rgb(3 7 18 / 80%);
   transition: opacity 200ms ease;
 }
@@ -34,7 +34,7 @@
 .react-dialog-basic__dialog {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 51;
   display: flex;
   align-items: center;
   justify-content: center;
