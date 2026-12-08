@@ -12,15 +12,14 @@ import {
 } from '@videojs/mux-video/spf';
 import { HlsAudioMpegTsAdapter } from '@videojs/spf/adapters/hls-audio-mpeg-ts';
 
+import { createEngine } from './engine';
+
 /** The Mux audio flavor's props: the same `src` and structured `source` as the video flavor's. */
 export type MuxAudioAdapterProps = MuxVideoAdapterProps;
 
 /** The SPF Media `MuxAudioAdapter` plays through, with the Mux error copy pointing at the hls.js-backed flavor. */
 class SpfAudioDelegate extends HlsAudioMpegTsAdapter {
-  // Mux media timestamps run on across the discontinuity a live encoder
-  // reconnect adds; only the PDT jumps, by the outage.
-  static override readonly createEngine: typeof HlsAudioMpegTsAdapter.createEngine = (config) =>
-    HlsAudioMpegTsAdapter.createEngine({ continuousMediaAcrossDiscontinuities: true, ...config });
+  static override readonly createEngine = createEngine;
 
   static override get alternativeMediaSuggestion(): string | undefined {
     return MUX_ALTERNATIVE_MEDIA_SUGGESTION;
