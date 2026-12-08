@@ -406,7 +406,7 @@ Move media options to attributes or props. For controls and interactions, use a 
 | `autoplay`, `muted`, `loop`, `playsinline`, `preload` | Set these on the media. For video-backed React media, use `autoPlay` and `playsInline`; the other names stay the same. YouTube and Vimeo use `autoplay`. |
 | `poster` / `data-poster` | Set `poster` on the player. See [Basic migration](#basic-migration). |
 | `ratio` | Set `aspect-ratio` in CSS on the skin component. |
-| `hideControls` | Preset skins hide controls after inactivity. For `hideControls: false`, set `visibility="always"` on the controls component in a custom layout or installed skin source. The hide delay is not configurable yet. |
+| `hideControls` | Preset skins hide controls after inactivity. For `hideControls: false`, set `visibility="always"` on the controls component in a custom layout or installed skin source. To change the hide delay, set `idleDelay` on the player. See the <DocsLink slug="reference/api/feature-controls">controls feature</DocsLink>. |
 | `clickToPlay` | Preset video skins include click and tap gestures. Edit local skin source to remove or change them. |
 | `keyboard` | Preset video skins include common hotkeys. Edit local skin source to remove or change them. For `keyboard.global: true`, set `target="document"` on the hotkey components. |
 | `tooltips` | Preset skins include tooltips for common controls. Edit local skin source to customize them. |
@@ -584,7 +584,6 @@ For changes to controls, layout, or icons, add the skin source to your project. 
 - Plyr's full-window fullscreen fallback has no matching Video.js feature. Test fullscreen on your supported browsers; see <DocsLink slug="guides/browser-support">Browser support</DocsLink>.
 - Plain MP4 source arrays with `size` metadata do not automatically create a quality menu. Use Mux, HLS, or DASH for adaptive quality when possible.
 - Preset skins segment the time slider and show chapter titles when the media includes a default `<track kind="chapters">`. To add chapters from code, or cue points and time-slider markers, see <DocsLink slug="guides/timed-metadata">Timed metadata</DocsLink>.
-- The controls auto-hide delay is not configurable yet ([#1728](https://github.com/videojs/v10/issues/1728)). To disable auto-hide, set `visibility="always"` on the controls component in a custom layout or installed skin source. Packaged skins do not expose this setting.
 - Native controls are not automatically removed when custom controls load; see [#1160](https://github.com/videojs/v10/issues/1160).
 
 ## Related guides

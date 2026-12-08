@@ -1,13 +1,19 @@
 import type { MediaControlsState } from '@videojs/media';
 import { isMediaPauseCapable, isMediaRemotePlaybackCapable, getRegisteredMedia } from '@videojs/media';
 import { isPointInElement, listen } from '@videojs/utils/dom';
-import { isNull } from '@videojs/utils/predicate';
+import { clamp } from '@videojs/utils/number';
+import { isNil, isNull, isString } from '@videojs/utils/predicate';
 
 import { definePlayerFeature } from '../../feature';
 import { findGestureCoordinator } from '../../gesture/coordinator';
+import type { PlayerFeatureConfig } from '../../player';
 import { isRemotePlaybackConnected, isRemotePlaybackConnecting } from '../../presentation/remote-playback';
 
-const IDLE_DELAY = 2000;
+const DEFAULT_IDLE_DELAY = 2000;
+const MIN_IDLE_DELAY = 500;
+/** `setTimeout` fires at once for a delay above a signed 32-bit integer. */
+const MAX_IDLE_DELAY = 2 ** 31 - 1;
+const DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
 const TAP_THRESHOLD = 250;
 const TOUCH_SETTLE_DELAY = 500;
 /** How long after a control releases pointer capture a `mouseleave` inside the container is treated as spurious. */
@@ -19,15 +25,56 @@ type ToggleControls = MediaControlsState['toggleControls'];
 interface ControlsActions {
   requestControlsLock: RequestControlsLock;
   toggleControls: ToggleControls;
-  setDelegates(requestControlsLock: RequestControlsLock, toggleControls: ToggleControls): void;
+  restartIdle(): void;
+  setDelegates(requestControlsLock: RequestControlsLock, toggleControls: ToggleControls, restartIdle: () => void): void;
   reset(): void;
 }
 
 const controlsActionsByRequest = new WeakMap<RequestControlsLock, ControlsActions>();
 
+const IDLE_DELAY = Symbol('@videojs/idle-delay');
+const SET_IDLE_DELAY = Symbol('@videojs/set-idle-delay');
+
+interface ControlsSourceState extends MediaControlsState {
+  [IDLE_DELAY]: number;
+  [SET_IDLE_DELAY](value: number | string | null | undefined): void;
+}
+
+function resolveIdleDelay(value: number | string | null | undefined): number {
+  const input = isString(value) ? value.trim() : value;
+  if (isNil(input) || input === '') return DEFAULT_IDLE_DELAY;
+
+  const delay = isString(input) ? (DECIMAL_PATTERN.test(input) ? Number(input) : Number.NaN) : input;
+
+  if (!Number.isFinite(delay) || delay <= 0) {
+    if (__DEV__) console.warn(`[vjs] Invalid idle delay "${value}"; using the default of ${DEFAULT_IDLE_DELAY} ms.`);
+
+    return DEFAULT_IDLE_DELAY;
+  }
+
+  if (__DEV__ && delay < MIN_IDLE_DELAY) {
+    console.warn(
+      `[vjs] Idle delay ${delay} is below the minimum; using ${MIN_IDLE_DELAY} ms. The unit is milliseconds.`
+    );
+  }
+
+  return clamp(delay, MIN_IDLE_DELAY, MAX_IDLE_DELAY);
+}
+
 export const controlsFeature = definePlayerFeature({
   name: 'controls',
-  state: ({ get, set }): MediaControlsState => {
+  config: {
+    /**
+     * Milliseconds of user inactivity before the controls hide during playback. HTML takes a number, such as
+     * `idle-delay="5000"`. Missing, empty, or invalid input restores the default of `2000`, and a delay under `500`
+     * becomes `500`. A change restarts a running idle timer.
+     */
+    idleDelay: {
+      action: SET_IDLE_DELAY,
+      state: IDLE_DELAY,
+    },
+  } satisfies PlayerFeatureConfig<ControlsSourceState>,
+  state: ({ get, set }): ControlsSourceState => {
     const fallbackRequestControlsLock = () => {
       // Fallback before attach — show controls, but there is no idle timer to suspend.
       set({ controlsVisible: true });
@@ -45,6 +92,11 @@ export const controlsFeature = definePlayerFeature({
     controlsActionsByRequest.set(actions.requestControlsLock, actions);
 
     return {
+      [IDLE_DELAY]: DEFAULT_IDLE_DELAY,
+      [SET_IDLE_DELAY]: (value) => {
+        set({ [IDLE_DELAY]: resolveIdleDelay(value) });
+        actions.restartIdle();
+      },
       userActive: true,
       controlsVisible: true,
       requestControlsLock: actions.requestControlsLock,
@@ -87,7 +139,7 @@ export const controlsFeature = definePlayerFeature({
 
       if (controlsLockCount > 0) return;
 
-      idleTimer = setTimeout(setInactive, IDLE_DELAY);
+      idleTimer = setTimeout(setInactive, get()[IDLE_DELAY]);
     }
 
     function setActive() {
@@ -136,9 +188,13 @@ export const controlsFeature = definePlayerFeature({
       return get().controlsVisible;
     }
 
+    function restartIdle() {
+      if (idleTimer !== undefined) scheduleIdle();
+    }
+
     const actions = controlsActionsByRequest.get(get().requestControlsLock)!;
 
-    actions.setDelegates(requestControlsLock, toggleControls);
+    actions.setDelegates(requestControlsLock, toggleControls, restartIdle);
 
     // Touch tap-to-toggle.
     //
@@ -306,6 +362,7 @@ function createControlsActions(
 ): ControlsActions {
   let requestControlsLockDelegate = fallbackRequestControlsLock;
   let toggleControlsDelegate = fallbackToggleControls;
+  let restartIdleDelegate = () => {};
   const locks = new Set<{ release: () => void }>();
 
   const requestControlsLock = () => {
@@ -328,7 +385,8 @@ function createControlsActions(
   const actions: ControlsActions = {
     requestControlsLock,
     toggleControls,
-    setDelegates(nextRequestControlsLock, nextToggleControls) {
+    restartIdle: () => restartIdleDelegate(),
+    setDelegates(nextRequestControlsLock, nextToggleControls, nextRestartIdle) {
       if (nextRequestControlsLock !== requestControlsLockDelegate) {
         requestControlsLockDelegate = nextRequestControlsLock;
 
@@ -339,9 +397,10 @@ function createControlsActions(
       }
 
       toggleControlsDelegate = nextToggleControls;
+      restartIdleDelegate = nextRestartIdle;
     },
     reset() {
-      actions.setDelegates(fallbackRequestControlsLock, fallbackToggleControls);
+      actions.setDelegates(fallbackRequestControlsLock, fallbackToggleControls, () => {});
     },
   };
 
