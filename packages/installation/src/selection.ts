@@ -39,8 +39,13 @@ import {
   type InstallationFramework,
   type InstallationTemplate,
 } from './projects';
-import { RENDERERS, type Renderer } from './renderers';
-import { resolveRenderer, resolveRendererCandidates } from './resolve-renderer';
+import { rendererAllowsSkin, RENDERERS, type Renderer } from './renderers';
+import {
+  DAILYMOTION_PLAYER_URL_FORMAT,
+  isDailymotionUrlWithoutPlayer,
+  resolveRenderer,
+  resolveRendererCandidates,
+} from './resolve-renderer';
 import { defaultRegistryStyling, registryStylings, type RegistryFramework, type RegistryStyling } from './shadcn';
 
 export const INSTALLATION_METHODS = ['packaged', 'shadcn', 'cdn'] as const;
@@ -202,13 +207,14 @@ export function skinToFlag(skin: Skin): SkinFlag {
   return skin.startsWith('compat-') ? 'compat' : 'default';
 }
 
-/** Keep a skin tier and media choice valid when the selected preset changes. */
-export function fitSelectionToPreset(useCase: UseCase, skin: Skin, media: Renderer) {
+/** Keep a skin tier and media choice valid when the selected preset changes. Media that forbids a skin gets `none`. */
+export function fitSelectionToPreset(useCase: UseCase, skin: Skin, media: Renderer): { skin: Skin; media: Renderer } {
   const renderers = getInstallationPreset(useCase).renderers;
+  const fittedMedia = renderers.includes(media) ? media : renderers[0]!;
 
   return {
-    skin: skinFromFlag(skinToFlag(skin), useCase),
-    media: renderers.includes(media) ? media : renderers[0]!,
+    skin: rendererAllowsSkin(fittedMedia) ? skinFromFlag(skinToFlag(skin), useCase) : 'none',
+    media: fittedMedia,
   };
 }
 
@@ -335,7 +341,7 @@ export function resolveInstallationSelection(
 
   const skinValue = useCase === 'background-video' ? 'default' : defaultValue('skin', 'default');
   const skinValid = includes(INSTALLATION_SKIN_FLAGS, skinValue);
-  const skinFlag = resolveChoice('skin', skinValue, INSTALLATION_SKIN_FLAGS, 'default', errors);
+  const requestedSkinFlag = resolveChoice('skin', skinValue, INSTALLATION_SKIN_FLAGS, 'default', errors);
 
   if (useCase === 'background-video' && input.skin !== undefined) {
     errors.push({
@@ -344,8 +350,6 @@ export function resolveInstallationSelection(
       message: 'does not apply to the background-video preset, which has one purpose-built skin.',
     });
   }
-
-  const skin = skinFromFlag(skinFlag, useCase);
 
   const requestedSourceUrl = input.sourceUrl?.trim() ?? '';
   // An explicit `demo` resolves like an omitted URL, but it is a choice rather than a default.
@@ -383,6 +387,15 @@ export function resolveInstallationSelection(
     });
   }
 
+  if (presetValid && validSourceUrl && isDailymotionUrlWithoutPlayer(sourceUrl)) {
+    errors.push({
+      field: 'sourceUrl',
+      value: sourceUrl,
+      message: 'Dailymotion only embeds through a player, and this URL has no Player ID.',
+      hint: `Use a player embed URL such as ${DAILYMOTION_PLAYER_URL_FORMAT}.`,
+    });
+  }
+
   if (presetValid && validSourceUrl && sourceCandidates.length > 0 && (mediaAvailable || !mediaValid)) {
     if (!sourceMedia) {
       const candidate = sourceCandidates[0]!;
@@ -401,6 +414,23 @@ export function resolveInstallationSelection(
         message: `Does not match the supplied source URL. Expected one of: ${compatibleSourceCandidates.join(', ')}`,
       });
     }
+  }
+
+  // Media whose terms forbid covering its player, such as Dailymotion, renders without a skin. Only an explicit skin
+  // choice is an error; the default quietly becomes `none`.
+  const skinAllowed = !mediaAvailable || rendererAllowsSkin(media);
+  const skinFlag = skinAllowed ? requestedSkinFlag : 'none';
+  const skin = skinFromFlag(skinFlag, useCase);
+
+  if (!skinAllowed && input.skin === undefined) defaultSources.skin = `${media}, which renders without a skin`;
+
+  if (!skinAllowed && skinValid && input.skin !== undefined && requestedSkinFlag !== 'none') {
+    errors.push({
+      field: 'skin',
+      value: requestedSkinFlag,
+      message: `${media} renders without a skin because its terms forbid covering the player.`,
+      hint: `Use ${syntax.options(['skin', 'none'])}, or omit the skin option, for ${media}.`,
+    });
   }
 
   const availableExtensions = installationExtensionsFor(useCase, skin, media);
@@ -514,7 +544,14 @@ export function resolveInstallationSelection(
       });
     }
 
-    if (skinValid && skinFlag === 'none') {
+    if (!skinAllowed) {
+      errors.push({
+        field: 'media',
+        value: media,
+        message: `${media} renders without a skin, so it is not available from the Shadcn registry.`,
+        hint: `Use ${syntax.options(['method', 'packaged'])} for ${media}.`,
+      });
+    } else if (skinValid && skinFlag === 'none') {
       errors.push({
         field: 'skin',
         value: skinFlag,

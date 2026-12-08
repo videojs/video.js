@@ -9,6 +9,7 @@ import type {
   ArrowFunctionExpression,
   MethodDefinition,
   ObjectExpression,
+  TSSignature,
   TSType,
 } from 'oxc-parser';
 
@@ -109,6 +110,7 @@ interface MediaElementSource {
   className: string;
   tagName: string;
   mediaFilePath: string;
+  mediaClassName: string;
   hostFilePath: string;
   hostClassName: string;
   mediaType: 'video' | 'audio';
@@ -178,6 +180,10 @@ export function generateMediaElementReferences(monorepoRoot: string): MediaEleme
     }
 
     Object.assign(propertyDefinitions, host.properties);
+
+    for (const [name, definition] of Object.entries(extractElementProperties(source, project, nativeNames))) {
+      if (!(name in publicProperties)) propertyDefinitions[name] = definition;
+    }
 
     const standardAttributes: string[] = [];
     const customAttributes: Record<string, HostPropertyDef> = {};
@@ -299,6 +305,7 @@ function discoverMediaElements(monorepoRoot: string, project: OxcProject): Media
           className: stripElementSuffix(name),
           tagName,
           mediaFilePath: mediaDeclaration.file.filePath,
+          mediaClassName: mediaDeclaration.declaration.id?.name ?? base.name,
           hostFilePath: host.file.filePath,
           hostClassName,
           mediaType: composition.mediaType,
@@ -572,6 +579,25 @@ function applyClassMembers(
 
     properties[name] = definition;
   }
+}
+
+/**
+ * Properties the element class declares itself, beyond its media's. Only documented ones count: the element's own
+ * accessors are mostly plumbing, and a description is what marks one as part of its API.
+ */
+function extractElementProperties(
+  source: MediaElementSource,
+  project: OxcProject,
+  nativeNames: Set<string>
+): Record<string, HostPropertyDef> {
+  const resolved = project.resolveName(source.mediaFilePath, source.mediaClassName);
+  if (!resolved || resolved.declaration.type !== 'ClassDeclaration') return {};
+
+  const properties: Record<string, HostPropertyDef> = {};
+
+  applyClassMembers(resolved.file, resolved.declaration, project, properties, nativeNames);
+
+  return Object.fromEntries(Object.entries(properties).filter(([, definition]) => definition.description));
 }
 
 function inferGetterType(declaration: Class, getter: MethodDefinition): TSType | undefined {
@@ -1080,9 +1106,12 @@ function extractReactReference(
   let acceptsNativeProps = false;
   let mediaRefType: string | undefined;
   let defaultsExpression: Expression | undefined;
+  let ownMembers: readonly TSSignature[] = [];
 
   walkAst(file.program, (node) => {
     if (node.type === 'TSInterfaceDeclaration' && node.id.name === `${source.className}Props`) {
+      ownMembers = node.body.body;
+
       acceptsNativeProps = node.extends.some((heritage) =>
         /(?:Video|Audio)HTMLAttributes/.test(sourceText(file, heritage))
       );
@@ -1141,6 +1170,25 @@ function extractReactReference(
 
       props[name] = property;
     }
+  }
+
+  // Props the component declares itself, beyond the media's. As on the element, only documented ones count, so
+  // pass-through props such as `children` and `className` stay out of the table.
+  for (const member of ownMembers) {
+    if (member.type !== 'TSPropertySignature' || member.computed) continue;
+
+    const name = staticName(member.key);
+    const typeAnnotation = member.typeAnnotation?.typeAnnotation;
+    const jsDoc = getJSDoc(file, member);
+    if (!name || name in props || !typeAnnotation || !jsDoc?.description || jsDoc.tags.has('internal')) continue;
+
+    const type = formatDetailedType(project, { file, type: typeAnnotation }, true);
+    const abbreviated = abbreviateType(name, type);
+    const property: HostPropertyDef = { type: abbreviated ?? type, description: jsDoc.description, readonly: false };
+
+    if (abbreviated && abbreviated !== type) property.detailedType = type;
+
+    props[name] = property;
   }
 
   const mediaRef = mediaRefType ? { type: mediaRefType, ...importedFrom(file, mediaRefType) } : undefined;

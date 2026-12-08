@@ -3,6 +3,7 @@ title: Migrate from Video.js 8
 description: Move a Video.js 8 integration to v10, mapping the options object, techs, plugins, and player API onto composed components
 ---
 
+import Aside from '@/components/Aside.astro';
 import DocsLink from '@/components/docs/DocsLink.astro';
 import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 import MigrationAgentStart from '@/components/docs/MigrationAgentStart.astro';
@@ -308,6 +309,10 @@ Choose a media component for each format or provider your v8 techs handled. Chec
 | YouTube, Vimeo | a tech plugin | the YouTube and Vimeo components |
 | Mux | a tech plugin | <DocsLink slug="reference/components/mux-video">Mux Video</DocsLink> |
 
+<Aside type="note">
+DASH video and Shaka video are unstable, so their APIs may change in a minor release.
+</Aside>
+
 `html5.vhs.overrideNative: false` lets v8 use native HLS where available while retaining VHS elsewhere. It does not mean native-only playback. Choose an HLS engine that supports your required browsers; native HLS has no fallback on browsers that cannot play the stream themselves. See <DocsLink slug="guides/browser-support">Browser support</DocsLink>.
 
 For an existing VHS integration, start with hls.js video and test your streams on supported browsers. This is also the component selected by the installation CLI's `--media hls` option.
@@ -468,6 +473,10 @@ v10 has no `videojs.registerPlugin`, `player.myPlugin()`, or plugin lifecycle. A
 ### DRM
 
 For protected DASH, use Shaka video. The dash.js component has no `source.drm` input. For protected HLS, choose an engine that supports your key systems and browsers; see <DocsLink slug="guides/media-sources" anchor="drm-protected-sources">DRM protected sources</DocsLink>.
+
+<Aside type="note">
+<DocsLink slug="reference/components/shaka-video">Shaka video</DocsLink> is unstable, so its API may change in a minor release.
+</Aside>
 
 Move license URLs from v8's `keySystems` configuration to `source.drm`, keyed by EME key system ID. FairPlay also needs `serverCertificateUrl` unless its CDM is pre-provisioned. Custom `getLicense` callbacks and license authentication do not transfer automatically. Reimplement them with your chosen engine's APIs, then verify playback before you switch.
 
@@ -745,7 +754,7 @@ You get `targetLiveWindow` and `liveEdgeStart` in state, plus a live button that
 
 The live skins have no time slider. To preserve DVR scrubbing, add one to custom UI or installed skin source; follow <DocsLink slug="guides/live-streams" anchor="dvr-let-users-scrub-back">the DVR setup</DocsLink>.
 
-The live composition leaves out playback-rate state, so live skins have no speed menu. Live skins don't show quality or audio-track menus either, though custom UI can read that state. If you need playback rate on a live player, build your own player from a feature list rather than taking the preset's.
+The live composition leaves out playback-rate state, so live skins have no speed menu. Their settings menu holds quality, audio track, and captions. If you need playback rate on a live player, build your own player from a feature list rather than taking the preset's.
 
 <FrameworkCase frameworks={["html"]}>
 That's what <DocsLink slug="reference/api/html-create-player">`createPlayer`</DocsLink> is for. Hand it a feature list and you get back a `PlayerElement` class to register as your own player element, plus a `PlayerController` bound to that player's features.

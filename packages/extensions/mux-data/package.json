@@ -1,6 +1,6 @@
 {
   "name": "@videojs/mux-data",
-  "version": "10.7.1",
+  "version": "10.8.0",
   "description": "Mux Data telemetry integration for Video.js",
   "keywords": [
     "analytics",

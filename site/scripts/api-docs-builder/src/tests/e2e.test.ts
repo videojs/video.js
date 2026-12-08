@@ -2445,7 +2445,36 @@ describe('Media component pipeline (end-to-end)', () => {
       const react = findElement('EmbedVideo')!.reference.platforms.react;
 
       expect(react).toMatchObject({ target: 'iframe', acceptsNativeProps: false });
-      expect(Object.keys(react!.props).sort()).toEqual(['autoplay', 'source', 'src']);
+      expect(Object.keys(react!.props).sort()).toEqual(['autoPlay', 'autoplay', 'source', 'src']);
+    });
+
+    it('adds only documented props the React component declares itself', () => {
+      const props = findElement('EmbedVideo')!.reference.platforms.react!.props;
+
+      expect(props.autoPlay).toEqual({
+        type: 'boolean',
+        description: '`<video>` spelling of `autoplay`.',
+        readonly: false,
+      });
+      // Undocumented and `@internal` props stay out.
+      expect(props.children).toBeUndefined();
+      expect(props.debugLabel).toBeUndefined();
+      // A redeclared media prop keeps the media's definition.
+      expect(props.src?.description).toBeUndefined();
+    });
+
+    it('adds only documented properties the element class declares itself', () => {
+      const html = findElement('EmbedVideo')!.reference.platforms.html;
+
+      expect(html.properties.definitions.label).toEqual({
+        type: 'string',
+        description: 'Text announced for the embed.',
+        readonly: false,
+      });
+      expect(html.properties.definitions.frame).toBeUndefined();
+      expect(html.properties.definitions.debugState).toBeUndefined();
+      // Element properties have no attribute.
+      expect(html.attributes.custom.label).toBeUndefined();
     });
 
     it('records a container target for a React embed that renders a div', () => {

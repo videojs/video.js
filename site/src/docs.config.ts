@@ -285,6 +285,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/hls-background-video', frameworks: WEB },
           { slug: 'reference/components/hls-video', frameworks: WEB },
           { slug: 'reference/components/hlsjs-video', frameworks: WEB },
+          { slug: 'reference/components/hyperframes-video', frameworks: WEB },
           { slug: 'reference/components/lazy-audio', frameworks: WEB },
           { slug: 'reference/components/lazy-video', frameworks: WEB },
           { slug: 'reference/components/mixcloud-audio', frameworks: WEB },

@@ -4,6 +4,7 @@ import { INSTALLATION_DEMO_SOURCES } from '../defaults';
 import { PACKAGE_MANAGERS, type InstallationInput } from '../parameters';
 import { INSTALLATION_PRESETS, INSTALLATION_SKIN_FLAGS } from '../presets';
 import { INSTALLATION_FRAMEWORKS } from '../projects';
+import { rendererAllowsSkin } from '../renderers';
 import { fitSelectionToPreset, playerOwnerFor, resolveInstallationSelection } from '../selection';
 
 describe('resolveInstallationSelection', () => {
@@ -152,6 +153,66 @@ describe('resolveInstallationSelection', () => {
     ).toMatchObject({ ok: false, errors: [{ field: 'sourceUrl' }] });
   });
 
+  it('accepts a HyperFrames composition URL, which names no adapter type', () => {
+    expect(
+      resolveInstallationSelection({ media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' })
+    ).toMatchObject({
+      ok: true,
+      selection: { media: 'hyperframes', sourceUrl: 'https://example.com/compositions/intro.html' },
+    });
+  });
+
+  it('rejects a Dailymotion URL without a Player ID, whether the media is detected or chosen', () => {
+    const sourceUrl = 'https://www.dailymotion.com/video/x84sh87';
+    const error = {
+      field: 'sourceUrl',
+      value: sourceUrl,
+      hint: 'Use a player embed URL such as https://geo.dailymotion.com/player/<playerId>.html?video=<videoId>.',
+    };
+
+    expect(resolveInstallationSelection({ sourceUrl })).toMatchObject({ ok: false, errors: [error] });
+    expect(resolveInstallationSelection({ media: 'dailymotion', sourceUrl })).toMatchObject({
+      ok: false,
+      errors: [error],
+    });
+    expect(
+      resolveInstallationSelection({ sourceUrl: 'https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87' })
+    ).toMatchObject({ ok: true, selection: { media: 'dailymotion' } });
+  });
+
+  it('renders Dailymotion without a skin and rejects an explicit one', () => {
+    expect(resolveInstallationSelection({ media: 'dailymotion' })).toMatchObject({
+      ok: true,
+      selection: {
+        skin: 'none',
+        skinFlag: 'none',
+        defaultSources: { skin: 'dailymotion, which renders without a skin' },
+      },
+    });
+    expect(
+      resolveInstallationSelection({ sourceUrl: 'https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87' })
+    ).toMatchObject({ ok: true, selection: { media: 'dailymotion', skin: 'none' } });
+    expect(resolveInstallationSelection({ media: 'dailymotion', skin: 'none' })).toMatchObject({
+      ok: true,
+      selection: { skin: 'none' },
+    });
+    expect(resolveInstallationSelection({ media: 'dailymotion', skin: 'neutral' })).toEqual({
+      ok: false,
+      errors: [
+        {
+          field: 'skin',
+          value: 'neutral',
+          message: 'dailymotion renders without a skin because its terms forbid covering the player.',
+          hint: 'Use --skin none, or omit the skin option, for dailymotion.',
+        },
+      ],
+    });
+    expect(resolveInstallationSelection({ method: 'shadcn', media: 'dailymotion' })).toMatchObject({
+      ok: false,
+      errors: [{ field: 'media', value: 'dailymotion', hint: 'Use --method packaged for dailymotion.' }],
+    });
+  });
+
   it('plays the Mux static-rendition demo sources with native media', () => {
     expect(resolveInstallationSelection({ preset: 'audio', sourceUrl: INSTALLATION_DEMO_SOURCES.audio })).toMatchObject(
       {
@@ -240,7 +301,8 @@ describe('resolveInstallationSelection', () => {
     for (const framework of INSTALLATION_FRAMEWORKS) {
       for (const preset of Object.values(INSTALLATION_PRESETS)) {
         for (const media of preset.renderers) {
-          const skins = preset.flag === 'background-video' ? [undefined] : INSTALLATION_SKIN_FLAGS;
+          const skins =
+            preset.flag === 'background-video' || !rendererAllowsSkin(media) ? [undefined] : INSTALLATION_SKIN_FLAGS;
 
           for (const skin of skins) {
             for (const packageManager of PACKAGE_MANAGERS) {
@@ -269,7 +331,7 @@ describe('resolveInstallationSelection', () => {
   it('accepts every compatible Shadcn combination for React and plain HTML', () => {
     for (const framework of ['react', 'html'] as const) {
       for (const preset of Object.values(INSTALLATION_PRESETS).filter(({ flag }) => flag !== 'background-video')) {
-        for (const media of preset.renderers) {
+        for (const media of preset.renderers.filter(rendererAllowsSkin)) {
           for (const skin of ['default', 'neutral'] as const) {
             const result = resolveInstallationSelection({
               method: 'shadcn',
@@ -292,7 +354,8 @@ describe('resolveInstallationSelection', () => {
   it('accepts every compatible CDN preset, skin, and media combination for plain HTML', () => {
     for (const preset of Object.values(INSTALLATION_PRESETS)) {
       for (const media of preset.renderers) {
-        const skins = preset.flag === 'background-video' ? [undefined] : INSTALLATION_SKIN_FLAGS;
+        const skins =
+          preset.flag === 'background-video' || !rendererAllowsSkin(media) ? [undefined] : INSTALLATION_SKIN_FLAGS;
 
         for (const skin of skins) {
           const input: InstallationInput = {
@@ -322,6 +385,17 @@ describe('fitSelectionToPreset', () => {
     expect(fitSelectionToPreset('live-video', 'none', 'mux-video')).toEqual({
       skin: 'none',
       media: 'mux-video',
+    });
+  });
+
+  it('drops the skin for media that renders without one', () => {
+    expect(fitSelectionToPreset('default-video', 'neutral-video', 'dailymotion')).toEqual({
+      skin: 'none',
+      media: 'dailymotion',
+    });
+    expect(fitSelectionToPreset('default-audio', 'video', 'dailymotion')).toEqual({
+      skin: 'audio',
+      media: 'html5-audio',
     });
   });
 });
