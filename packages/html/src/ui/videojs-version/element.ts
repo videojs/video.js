@@ -7,7 +7,7 @@ import { UIElement } from '../ui-element';
  * @internal
  */
 export class VideoJsVersionElement extends UIElement {
-  static readonly tagName = 'media-videojs-version';
+  static readonly tagName = 'videojs-version';
 
   override connectedCallback(): void {
     super.connectedCallback();
