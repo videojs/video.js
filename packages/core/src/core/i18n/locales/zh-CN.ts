@@ -24,6 +24,10 @@ export default {
     enter: '画中画',
     exit: '退出画中画',
   },
+  loop: {
+    enable: '开启循环播放',
+    disable: '关闭循环播放',
+  },
   live: {
     playing: '正在直播',
     seekToEdge: '跳转到直播',

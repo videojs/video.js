@@ -24,6 +24,10 @@ export default {
     enter: 'Siirry kuva kuvassa -tilaan',
     exit: 'Poistu kuva kuvassa -tilasta',
   },
+  loop: {
+    enable: 'Ota silmukka käyttöön',
+    disable: 'Poista silmukka käytöstä',
+  },
   live: {
     playing: 'Toistetaan livenä',
     seekToEdge: 'Siirry liveen',

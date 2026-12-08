@@ -24,6 +24,10 @@ export default {
     enter: 'Image dans l’image',
     exit: 'Quitter le mode image dans l’image',
   },
+  loop: {
+    enable: 'Activer la lecture en boucle',
+    disable: 'Désactiver la lecture en boucle',
+  },
   live: {
     playing: 'Lecture en direct',
     seekToEdge: 'Aller au direct',
