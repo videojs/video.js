@@ -146,7 +146,7 @@ Each `<media-time>` has:
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
-Each `<Time.Value>` has:
+Each plain `<Time.Value>` has:
 - a native `<time datetime>` element for machine-readable time semantics
 - `aria-label` for the static role label ("Current time", "Duration", "Remaining")
 </FrameworkCase>
@@ -154,6 +154,10 @@ Each `<Time.Value>` has:
 No `aria-live` region is used — time updates too frequently and might overwhelm screen readers. The separator and negative sign are `aria-hidden="true"` because the accessible label already describes the value.
 
 Toggleable time displays receive `role="button"`, `tabindex="0"`, and keyboard support for Enter and Space. Their `aria-label` starts with the action and includes the current value. Their `aria-description` explains which values the control toggles between.
+
+<FrameworkCase frameworks={["react"]}>
+A toggleable `<Time.Value>` renders a native `<button type="button">` instead of `<time>`, which has the button role without the attribute. To keep the `<time>` element, pass `render={<time />}`.
+</FrameworkCase>
 
 While no time value is available, a toggleable display is disabled: it sets `aria-disabled="true"` and `tabindex="-1"`, drops the `aria-description`, changes its `aria-label` to "Media not loaded, unknown time.", and ignores clicks and key presses. A plain display in the same state omits `datetime` and uses that same label.
 

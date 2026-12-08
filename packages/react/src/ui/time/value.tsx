@@ -17,7 +17,8 @@ import { renderElement } from '../../utils/use-render';
 export interface ValueProps extends Omit<UIComponentProps<'time', TimeState>, 'children'>, TimeProps {}
 
 /**
- * Displays a formatted time value (current, duration, or remaining).
+ * Displays a formatted time value (current, duration, or remaining). Renders a `<time>` element, or a `<button
+ * type="button">` with `toggle`, which switches between the two time types on click, Enter, or Space.
  *
  * @example
  *   ```tsx
@@ -28,7 +29,7 @@ export interface ValueProps extends Omit<UIComponentProps<'time', TimeState>, 'c
  */
 export const Value = forwardRef(function Value(
   componentProps: ValueProps,
-  forwardedRef: ForwardedRef<HTMLTimeElement>
+  forwardedRef: ForwardedRef<HTMLTimeElement | HTMLButtonElement>
 ) {
   const { render, className, style, type, negativeSign, label, toggle = false, ...elementProps } = componentProps;
 
@@ -64,7 +65,10 @@ export const Value = forwardRef(function Value(
   core.setMedia({ ...time, seekable: buffer?.seekable ?? [] });
   core.setFormatLocale(locale);
   const state = core.getState();
-  const attrs = core.getAttrs(state, defaultType);
+  const { role, ...attrs } = core.getAttrs(state, defaultType);
+  // A toggle's default `<button>` already has the role, but a custom `render` element may not be a button. Keep
+  // `tabIndex` either way: Safari leaves buttons without one out of the Tab order.
+  const roleAttrs = toggle && !render ? undefined : { role };
   const labelParams = core.getLabelParams(state);
   const suffixText = {
     current: elapsedSuffixText,
@@ -98,13 +102,13 @@ export const Value = forwardRef(function Value(
     });
   };
 
-  const handleClick = (event: MouseEvent<HTMLTimeElement>) => {
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     if (event.defaultPrevented || state.disabled) return;
 
     toggleType();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTimeElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.defaultPrevented || state.disabled || !isInteractiveActivation(event.nativeEvent)) return;
 
     // Prevent space from scrolling page.
@@ -116,7 +120,7 @@ export const Value = forwardRef(function Value(
   };
 
   return renderElement(
-    'time',
+    toggle ? 'button' : 'time',
     { render, className, style },
     {
       state,
@@ -127,11 +131,12 @@ export const Value = forwardRef(function Value(
           dateTime: toggle || state.unavailable ? undefined : state.datetime,
           children: content,
           ...attrs,
+          ...roleAttrs,
           'aria-label': translateText(attrs['aria-label'], translator, resolvedLabelParams),
           'aria-description': attrs['aria-description']
             ? translateText(attrs['aria-description'], translator)
             : undefined,
-          ...(toggle ? { onClick: handleClick, onKeyDown: handleKeyDown } : undefined),
+          ...(toggle ? { type: 'button' as const, onClick: handleClick, onKeyDown: handleKeyDown } : undefined),
         },
         elementProps,
       ],
