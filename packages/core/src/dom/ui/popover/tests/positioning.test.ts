@@ -7,7 +7,7 @@ import {
   getFixedContainingBlockOrigin,
   getPopupPositionRect,
   hasTransformedAncestor,
-  isAnchorPositionMisplaced,
+  isAnchorPositionMismatched,
   type PositioningOffsets,
   resolveOffsets,
 } from '../positioning';
@@ -647,7 +647,7 @@ describe('hasTransformedAncestor', () => {
   });
 });
 
-describe('isAnchorPositionMisplaced', () => {
+describe('isAnchorPositionMismatched', () => {
   const offsets: PositioningOffsets = { sideOffset: 8, alignOffset: 4 };
   const triggerRect = makeDOMRect(100, 200, 40, 20);
 
@@ -669,7 +669,7 @@ describe('isAnchorPositionMisplaced', () => {
     Object.defineProperty(document.documentElement, 'clientHeight', { configurable: true, value: 600 });
 
     expect(
-      isAnchorPositionMisplaced(
+      isAnchorPositionMismatched(
         createPopup({ bottom: '408px' }),
         triggerRect,
         { side: 'top', align: 'center' },
@@ -677,7 +677,7 @@ describe('isAnchorPositionMisplaced', () => {
       )
     ).toBe(false);
     expect(
-      isAnchorPositionMisplaced(
+      isAnchorPositionMismatched(
         createPopup({ bottom: '408.5px' }),
         triggerRect,
         { side: 'top', align: 'center' },
@@ -685,7 +685,7 @@ describe('isAnchorPositionMisplaced', () => {
       )
     ).toBe(false);
     expect(
-      isAnchorPositionMisplaced(
+      isAnchorPositionMismatched(
         createPopup({ bottom: '231px' }),
         triggerRect,
         { side: 'top', align: 'center' },
@@ -697,32 +697,37 @@ describe('isAnchorPositionMisplaced', () => {
   it('compares the top inset with the trigger bottom for side bottom', () => {
     const opts = { side: 'bottom', align: 'center' } as const;
 
-    expect(isAnchorPositionMisplaced(createPopup({ top: '228px' }), triggerRect, opts, offsets)).toBe(false);
-    expect(isAnchorPositionMisplaced(createPopup({ top: '405px' }), triggerRect, opts, offsets)).toBe(true);
+    expect(isAnchorPositionMismatched(createPopup({ top: '228px' }), triggerRect, opts, offsets)).toBe(false);
+    expect(isAnchorPositionMismatched(createPopup({ top: '405px' }), triggerRect, opts, offsets)).toBe(true);
   });
 
   it('compares the top inset with the aligned trigger edge for side left and right', () => {
     expect(
-      isAnchorPositionMisplaced(createPopup({ top: '204px' }), triggerRect, { side: 'left', align: 'start' }, offsets)
+      isAnchorPositionMismatched(createPopup({ top: '204px' }), triggerRect, { side: 'left', align: 'start' }, offsets)
     ).toBe(false);
     expect(
-      isAnchorPositionMisplaced(createPopup({ top: '214px' }), triggerRect, { side: 'right', align: 'center' }, offsets)
+      isAnchorPositionMismatched(
+        createPopup({ top: '214px' }),
+        triggerRect,
+        { side: 'right', align: 'center' },
+        offsets
+      )
     ).toBe(false);
     expect(
-      isAnchorPositionMisplaced(createPopup({ top: '224px' }), triggerRect, { side: 'right', align: 'end' }, offsets)
+      isAnchorPositionMismatched(createPopup({ top: '224px' }), triggerRect, { side: 'right', align: 'end' }, offsets)
     ).toBe(false);
     expect(
-      isAnchorPositionMisplaced(createPopup({ top: '381px' }), triggerRect, { side: 'right', align: 'start' }, offsets)
+      isAnchorPositionMismatched(createPopup({ top: '381px' }), triggerRect, { side: 'right', align: 'start' }, offsets)
     ).toBe(true);
   });
 
   it('skips popups that are not rendered or not resolved to pixels', () => {
     const opts = { side: 'bottom', align: 'center' } as const;
 
-    expect(isAnchorPositionMisplaced(createPopup({ top: '405px', display: 'none' }), triggerRect, opts, offsets)).toBe(
+    expect(isAnchorPositionMismatched(createPopup({ top: '405px', display: 'none' }), triggerRect, opts, offsets)).toBe(
       false
     );
-    expect(isAnchorPositionMisplaced(createPopup({ top: 'auto' }), triggerRect, opts, offsets)).toBe(false);
+    expect(isAnchorPositionMismatched(createPopup({ top: 'auto' }), triggerRect, opts, offsets)).toBe(false);
   });
 });
 

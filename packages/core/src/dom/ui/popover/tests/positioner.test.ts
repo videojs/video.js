@@ -285,7 +285,7 @@ describe('PopupPositioner', () => {
     positioner.cleanup();
     wrapper.remove();
   });
-  it('falls back to manual coordinates once the browser misplaces the anchored popup', () => {
+  it('falls back to manual coordinates once the anchored position stops matching the trigger', () => {
     vi.stubGlobal('CSS', { supports: (condition: string) => condition === 'anchor-name: --a' });
     vi.stubGlobal('ResizeObserver', undefined);
 

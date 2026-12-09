@@ -70,7 +70,7 @@ const ANCHOR_ONLY_RESETS: PopoverPositionStyle = {
 };
 
 // Resolved insets and rects can disagree by sub-pixel rounding.
-const ANCHOR_MISPLACED_TOLERANCE = 1;
+const ANCHOR_MISMATCH_TOLERANCE = 1;
 
 const TRANSFORM_PROPS = ['transform', 'translate', 'scale', 'rotate', 'perspective'] as const;
 
@@ -441,7 +441,7 @@ export function hasTransformedAncestor(element: Element): boolean {
  * Inset values are unaffected by the popup's own transforms, so open transitions cannot cause a mismatch. Returns
  * `false` when the popup is not rendered or the engine does not resolve the inset to pixels.
  */
-export function isAnchorPositionMisplaced(
+export function isAnchorPositionMismatched(
   popup: HTMLElement,
   triggerRect: DOMRect,
   opts: PositioningOptions,
@@ -472,7 +472,7 @@ export function isAnchorPositionMisplaced(
     expected = base + offsets.alignOffset;
   }
 
-  return Math.abs(Number.parseFloat(value) - expected) > ANCHOR_MISPLACED_TOLERANCE;
+  return Math.abs(Number.parseFloat(value) - expected) > ANCHOR_MISMATCH_TOLERANCE;
 }
 
 /**
