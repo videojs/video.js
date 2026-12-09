@@ -20,8 +20,7 @@ export interface VideoProps
 }
 
 /**
- * A video surface backed by a `ReactNativeMedia` adapter, which can come from either a `<VideoPlayer>` or can be owned
- * by this component, depending on the context
+ * A video surface backed by a native view.
  *
  * Composes the same hooks as the web media components: own the adapter, bind the surface, split props into adapter
  * writes versus view passthrough.
