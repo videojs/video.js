@@ -102,7 +102,10 @@ function CustomUrlEntry({ loadButton }: { loadButton: boolean }): ReactNode {
           autoCorrect={false}
           keyboardType="url"
           returnKeyType="go"
-          clearButtonMode="while-editing"
+          onClear={() => {
+            setDraft('');
+            setError(false);
+          }}
           accessibilityLabel="Custom source URL"
           // Straight to typing when the custom source is chosen before any URL is entered.
           autoFocus={!customUrl}
