@@ -124,6 +124,34 @@ describe('playbackFeature', () => {
       expect(store.state.started).toBe(true);
     });
 
+    it('keeps started after a paused seek back to the start', () => {
+      const video = createMockVideo({ paused: true, currentTime: 5 });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      video.currentTime = 0;
+      video.dispatchEvent(new Event('seeking'));
+      video.dispatchEvent(new Event('seeked'));
+      video.dispatchEvent(new Event('timeupdate'));
+
+      expect(store.state.started).toBe(true);
+    });
+
+    it.each(['emptied', 'loadstart'])('resets started on %s', (type) => {
+      const video = createMockVideo({ paused: true, currentTime: 5 });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      video.currentTime = 0;
+      video.dispatchEvent(new Event(type));
+
+      expect(store.state.started).toBe(false);
+    });
+
     it('updates on play event', () => {
       const video = createMockVideo({ paused: true });
 

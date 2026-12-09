@@ -103,6 +103,12 @@ export const playbackFeature = definePlayerFeature({
 
     signal.addEventListener('abort', cancelAutoplayCheck);
 
+    const playingOrSeeked = () => !media.paused || media.currentTime > 0;
+
+    // Once playback has started it stays started, so a paused seek back to the start doesn't bring back the
+    // pre-playback state. Only a new source starts over.
+    const resetStarted = () => set({ started: playingOrSeeked() });
+
     // `currentTime` when playback last ran short of data, or `null` when it did
     // not. Safari reports `HAVE_CURRENT_DATA` for the whole of some MSE streams
     // while decoding and presenting normally, so `readyState` never climbs back
@@ -116,7 +122,7 @@ export const playbackFeature = definePlayerFeature({
       if (!starved) starvedAt = null;
       else starvedAt ??= media.currentTime;
 
-      const started = !media.paused || media.currentTime > 0;
+      const started = get().started || playingOrSeeked();
 
       set({
         paused: media.paused,
@@ -141,6 +147,8 @@ export const playbackFeature = definePlayerFeature({
     startAutoplay();
     sync();
 
+    listen(media, 'emptied', resetStarted, { signal });
+    listen(media, 'loadstart', resetStarted, { signal });
     listen(media, 'emptied', startAutoplay, { signal });
     listen(media, 'loadstart', startAutoplay, { signal });
     listen(media, 'canplaythrough', checkAutoplay, { signal });
