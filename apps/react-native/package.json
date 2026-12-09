@@ -14,6 +14,7 @@
     "postinstall": "node scripts/hoist-gradle-plugin.mjs"
   },
   "dependencies": {
+    "@lodev09/react-native-true-sheet": "^4.2.1",
     "@react-navigation/native": "^7.5.3",
     "@react-navigation/native-stack": "^7.21.2",
     "@videojs/react-native": "workspace:*",
