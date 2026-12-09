@@ -69,6 +69,9 @@ const ANCHOR_ONLY_RESETS: PopoverPositionStyle = {
   translate: 'none',
 };
 
+// Resolved insets and rects can disagree by sub-pixel rounding.
+const ANCHOR_MISPLACED_TOLERANCE = 1;
+
 const TRANSFORM_PROPS = ['transform', 'translate', 'scale', 'rotate', 'perspective'] as const;
 
 const OPPOSITE_SIDE: Record<PopoverSide, PopoverSide> = {
@@ -427,6 +430,49 @@ export function hasTransformedAncestor(element: Element): boolean {
       { composed: true }
     ) ?? false
   );
+}
+
+/**
+ * Whether the browser resolved the popup's `anchor()` placement away from where the trigger actually is.
+ *
+ * Safari keeps a stale position for an anchor that was inside a fullscreen element, so after leaving fullscreen on a
+ * scrolled page `anchor()` resolves as if the page were unscrolled (https://bugs.webkit.org/show_bug.cgi?id=335008).
+ * The offset is vertical, so this compares the vertical inset set by `getAnchorPositionStyle()` with the trigger rect.
+ * Inset values are unaffected by the popup's own transforms, so open transitions cannot cause a mismatch. Returns
+ * `false` when the popup is not rendered or the engine does not resolve the inset to pixels.
+ */
+export function isAnchorPositionMisplaced(
+  popup: HTMLElement,
+  triggerRect: DOMRect,
+  opts: PositioningOptions,
+  offsets: PositioningOffsets
+): boolean {
+  const computed = getComputedStyle(popup);
+  if (computed.display === 'none') return false;
+
+  const { side, align } = opts;
+  const prop = side === 'top' ? 'bottom' : 'top';
+  const value = computed.getPropertyValue(prop);
+  if (!value.endsWith('px')) return false;
+
+  let expected: number;
+
+  if (side === 'top') {
+    expected = popup.ownerDocument.documentElement.clientHeight - triggerRect.top + offsets.sideOffset;
+  } else if (side === 'bottom') {
+    expected = triggerRect.bottom + offsets.sideOffset;
+  } else {
+    const base =
+      align === 'start'
+        ? triggerRect.top
+        : align === 'end'
+          ? triggerRect.bottom
+          : triggerRect.top + triggerRect.height / 2;
+
+    expected = base + offsets.alignOffset;
+  }
+
+  return Math.abs(Number.parseFloat(value) - expected) > ANCHOR_MISPLACED_TOLERANCE;
 }
 
 /**
