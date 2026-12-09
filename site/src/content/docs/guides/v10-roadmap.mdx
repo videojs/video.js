@@ -30,9 +30,39 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 <FrameworkCase frameworks={["react-native"]}>
 - Stable for React and HTML
 - In alpha for React Native: `@videojs/react-native` is in early alpha. It has a native version of the Default skin, with a settings sheet for quality, audio track, and speed, but volume, captions, fullscreen, and most other features are still missing. Start with the <DocsLink slug="guides/installation-react-native">installation guide</DocsLink>
+
+There is currently no specific UI for live or audio-only streams, though the player will play them.
+
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
+
+The React Native package is in early alpha, but under active development. Our road to 1.0 for React Native is to reach feature parity with the web packages, and then add a few features that are unique to React Native. The roadmap is:
+
+#### React-Native beta features
+
+- Native versions of the minimal and chromeless skins
+- Volume control, captions, fullscreen, picture-in-picture, and casting
+- Support for native chrome, if desired
+- tvOS and Android TV support
+- Timed metadata and WebVTT subtitle rendering 
+- Audio and Live UI presets
+
+#### React-Native 1.0 features
+
+- Adapters to use with expo-video and react-native-video
+- WebVTT chapter support 
+- Amazon Vega RNV support
+- Windows and macOS support
+- Ejectable skins, so you can customize the skin's layout and design without forking the package
+- Support for nativewind styles
+
+#### Post-1.0 features
+
+- Ads support
+- HLS interstitials and overlays
+- Widevine and FairPlay DRM support
+
 
 </FrameworkCase>
 
