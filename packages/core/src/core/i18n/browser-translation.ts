@@ -113,7 +113,8 @@ export function shouldAttemptBrowserTranslation(
   return !findLocaleKeys(locale).some((tag) => !isDefaultLocale(tag) && hasRegisteredLocale(tag));
 }
 
-function hasMissingEnglishTranslations(translations: Partial<FlatTranslations>): boolean {
+/** @internal */
+export function hasMissingEnglishTranslations(translations: Partial<FlatTranslations>): boolean {
   const english = flattenTranslations(en);
 
   return (Object.keys(english) as (keyof FlatTranslations)[]).some((key) => translations[key] === undefined);
