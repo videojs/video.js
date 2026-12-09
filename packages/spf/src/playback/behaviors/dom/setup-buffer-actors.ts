@@ -56,6 +56,8 @@ import { hasCodecs } from '../../../media/utils/tracks';
 import type { BandwidthState } from '../../../network/bandwidth-estimator';
 import { credentialsFetch, type RequestCredentialsConfig } from '../../../network/credentials-fetch';
 import { createTrackedFetch, type FetchBytes, fetchStream } from '../../../network/fetch';
+import { type RetryConfig, retryFetch } from '../../../network/retry';
+import { type RequestTimeoutConfig, timeoutFetch } from '../../../network/timeout-fetch';
 import {
   createSegmentLoaderActor,
   type SegmentLoaderActor,
@@ -258,7 +260,9 @@ export const setupVideoBufferActors = defineBehavior({
     };
     context: BufferActorsContextMap<'videoBufferActor', 'videoSegmentLoaderActor'>;
     config?: SegmentLoaderActorConfig &
-      RequestCredentialsConfig & {
+      RequestCredentialsConfig &
+      RetryConfig &
+      RequestTimeoutConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -286,8 +290,10 @@ export const setupVideoBufferActors = defineBehavior({
       (next) => state.bandwidthState.set(next)
     );
     // Engine `config` layers over the per-type defaults; `failoverFetch` reads
-    // its `selectedKey` + `getCdnId` from the merged result. Credentials wrap
-    // innermost so a failed credentialed request still trips the CDN.
+    // its `selectedKey` + `getCdnId` from the merged result. Credentials and
+    // the request timeout wrap innermost so every retry carries them;
+    // retries sit below the failover check, so a CDN is only marked as failed
+    // once they are spent.
     const typeConfig = { ...VIDEO_TYPE_CONFIG, ...config };
 
     return setupBufferActors({
@@ -296,7 +302,14 @@ export const setupVideoBufferActors = defineBehavior({
       config: {
         ...typeConfig,
         messagePipelines: config[VIDEO_TYPE_CONFIG.messagePipelinesKey],
-        fetch: failoverFetch(credentialsFetch(trackedFetch, config.requestCredentials), state, typeConfig),
+        fetch: failoverFetch(
+          retryFetch(
+            timeoutFetch(credentialsFetch(trackedFetch, config.requestCredentials), config.requestTimeoutMs),
+            config.retry
+          ),
+          state,
+          typeConfig
+        ),
       },
     });
   },
@@ -325,7 +338,9 @@ export const setupAudioBufferActors = defineBehavior({
     state: BufferActorsStateMap<'selectedAudioTrackId'>;
     context: BufferActorsContextMap<'audioBufferActor', 'audioSegmentLoaderActor'>;
     config?: SegmentLoaderActorConfig &
-      RequestCredentialsConfig & {
+      RequestCredentialsConfig &
+      RetryConfig &
+      RequestTimeoutConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -346,7 +361,14 @@ export const setupAudioBufferActors = defineBehavior({
       config: {
         ...typeConfig,
         messagePipelines: config[AUDIO_TYPE_CONFIG.messagePipelinesKey],
-        fetch: failoverFetch(credentialsFetch(fetchStream, config.requestCredentials), state, typeConfig),
+        fetch: failoverFetch(
+          retryFetch(
+            timeoutFetch(credentialsFetch(fetchStream, config.requestCredentials), config.requestTimeoutMs),
+            config.retry
+          ),
+          state,
+          typeConfig
+        ),
       },
     });
   },

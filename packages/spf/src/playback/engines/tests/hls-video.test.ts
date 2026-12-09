@@ -435,15 +435,17 @@ describe('createEngine', () => {
   });
 
   it('auto-fails-over when a CDN fetch fails (monitor trips, failedCdns set)', async () => {
-    const engine = createEngine({ failover: { cooldownMs: 60_000 } });
+    const engine = createEngine({ failover: { cooldownMs: 60_000 }, retry: { maxRetries: 2, baseDelayMs: 0 } });
 
     // cdn-a is down (media-playlist fetch rejects); cdn-b serves a valid playlist.
-    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : String((input as Request).url ?? input);
       if (url.includes('cdn-a')) throw new TypeError('cdn-a unreachable');
 
       return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\nseg-1.m4s\n#EXT-X-ENDLIST');
-    }) as typeof fetch;
+    });
+
+    globalThis.fetch = fetchMock as typeof fetch;
 
     const videoTrack = (id: string, host: string): PartiallyResolvedVideoTrack => ({
       type: 'video',
@@ -480,6 +482,11 @@ describe('createEngine', () => {
       expect(engine.state.failedCdns.get()).toEqual(['https://cdn-a.example.com']);
       expect(engine.state.selectedVideoTrackId.get()).toBe('vid-b');
     });
+    // The playlist was retried before its CDN was marked as failed.
+    expect(
+      fetchMock.mock.calls.filter(([input]) => String((input as Request).url ?? input).includes('cdn-a'))
+    ).toHaveLength(3);
+    expect(engine.state.errors.get()).toBeUndefined();
 
     engine.destroy();
   });
@@ -489,7 +496,7 @@ describe('createEngine', () => {
     // host, so origin-based identity would see ONE CDN (no redundancy); the
     // custom resolver must be respected at every site for failover to work.
     const getCdnId = (url: string) => new URL(url).searchParams.get('cdn') ?? url;
-    const engine = createEngine({ getCdnId, failover: { cooldownMs: 60_000 } });
+    const engine = createEngine({ getCdnId, failover: { cooldownMs: 60_000 }, retry: { baseDelayMs: 0 } });
 
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : String((input as Request).url ?? input);

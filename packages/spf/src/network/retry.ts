@@ -1,15 +1,16 @@
 import { anyAbortSignal } from '@videojs/utils/events';
 
+import { type FetchOptions, HttpStatusError, type Resource } from './fetch';
+
 /**
  * Naive retry-with-backoff and a first-byte timeout — the first slice of the network-resilience feature's Tier 1
  * (`internal/design/spf/features/network-resilience.md`). Retries transient failures (network errors, first-byte
  * timeouts, and 5xx) with capped exponential backoff, and treats a 4xx as fatal.
  *
  * Deliberately minimal: the per-fetch-site policy, the full error-class matrix (`Retry-After`, 408 / 429 handling), a
- * session retry budget, a circuit breaker, and the config surface all belong to that feature. This is the least that
- * keeps a flaky server — license servers are the flakiest link in a DRM chain, and providers rate-limit — from parking
- * playback on a single transient blip. `fetchDrm` is the first consumer; segment and manifest fetches adopt the same
- * primitive when the feature lands.
+ * session retry budget, and a circuit breaker all belong to that feature. This is the least that keeps a flaky server
+ * from parking playback on a single transient blip. `fetchDrm` retries through {@link fetchWithRetry}; media-playlist
+ * and segment fetches through the {@link retryFetch} decorator, under the engine's `retry` config.
  */
 
 /** Retry policy. Defaults mirror hls.js's key/segment loader: ≈1s / 2s / 4s backoff, an 8s first-byte ceiling. */
@@ -34,7 +35,7 @@ function abortError(): DOMException {
 }
 
 /** A delay that rejects when the signal aborts, so a backoff wait never outlives a torn-down request. */
-function backoffDelay(ms: number, signal: AbortSignal): Promise<void> {
+export function backoffDelay(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) return reject(abortError());
 
@@ -88,4 +89,73 @@ export async function fetchWithRetry(
     attempt++;
     await backoffDelay(policy.baseDelayMs * 2 ** (attempt - 1), signal);
   }
+}
+
+/** The part of {@link RetryPolicy} {@link retryFetch} reads; the decorated fetch owns its own timeout. */
+export type RetryFetchPolicy = Pick<RetryPolicy, 'maxRetries' | 'baseDelayMs'>;
+
+/** The config key every behavior that retries requests reads, declared once so it carries one meaning. */
+export interface RetryConfig {
+  /**
+   * Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff
+   * between attempts. Absent fields take {@link DEFAULT_RETRY_POLICY}.
+   */
+  retry?: Partial<RetryFetchPolicy>;
+}
+
+/** Any `Resource`-addressable fetch — `FetchText` and `FetchBytes` both qualify. */
+type RetryableFetch = (addressable: Resource, options?: FetchOptions) => Promise<unknown>;
+
+/**
+ * Whether a failed attempt is worth repeating: a network error, a first-byte timeout, or a 5xx. A 4xx and anything that
+ * isn't a transport failure (a missing body, say) would fail the same way again.
+ */
+export function isTransientFailure(error: unknown): boolean {
+  if (error instanceof HttpStatusError) return isTransientStatus(error.status);
+
+  return error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+}
+
+/** How {@link retryFetch} decides on and waits for a retry. Each field defaults to this module's own. */
+export interface RetryStrategy {
+  /** Whether a failed attempt is worth repeating. Defaults to {@link isTransientFailure}. */
+  shouldRetry?: (error: unknown) => boolean;
+  /** Wait `ms` before the next attempt, rejecting when `signal` aborts. Defaults to {@link backoffDelay}. */
+  wait?: (ms: number, signal: AbortSignal) => Promise<void>;
+}
+
+/**
+ * Decorate a fetch so a failure `strategy` deems worth repeating is retried under `policy` before the caller sees it.
+ * The decorated fetch's type is preserved, so this wraps the playlist and segment fetches alike.
+ *
+ * Retries cover reaching the response: a failure while reading the body is left to the caller. A request timeout is the
+ * decorated fetch's to apply (see `timeoutFetch`); the `TimeoutError` it raises is retried like a network error. The
+ * caller's own abort is never retried and ends a backoff wait at once.
+ *
+ * Sits below `failoverFetch`, so a CDN is only marked as failed once its retries are spent.
+ */
+export function retryFetch<Fetch extends RetryableFetch>(
+  baseFetch: Fetch,
+  policy?: Partial<RetryFetchPolicy>,
+  { shouldRetry = isTransientFailure, wait = backoffDelay }: RetryStrategy = {}
+): Fetch {
+  const { maxRetries, baseDelayMs } = { ...DEFAULT_RETRY_POLICY, ...policy };
+
+  // SAFETY: the wrapper preserves the decorated fetch's arguments and result.
+  return (async (addressable: Resource, options?: FetchOptions) => {
+    // A caller without a signal gets one that never aborts, so the rest of the loop can rely on having one.
+    const signal = options?.signal ?? new AbortController().signal;
+
+    for (let attempt = 0; ; attempt++) {
+      if (signal.aborted) throw abortError();
+
+      try {
+        return await baseFetch(addressable, options);
+      } catch (error) {
+        if (signal.aborted || attempt >= maxRetries || !shouldRetry(error)) throw error;
+      }
+
+      await wait(baseDelayMs * 2 ** attempt, signal);
+    }
+  }) as Fetch;
 }

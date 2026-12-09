@@ -26,8 +26,10 @@ The setup declares `config?`: callers may omit it.
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 
@@ -53,8 +55,10 @@ The setup declares `config?`: callers may omit it.
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 
@@ -80,8 +84,10 @@ The setup declares `config?`: callers may omit it.
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 

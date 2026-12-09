@@ -21,6 +21,8 @@ import {
   type RequestCredentialsPolicy,
 } from '../../network/credentials-fetch';
 import { fetchResolvableText as defaultFetchResolvableText, type FetchText } from '../../network/fetch';
+import { type RetryConfig, retryFetch } from '../../network/retry';
+import { type RequestTimeoutConfig, timeoutFetch } from '../../network/timeout-fetch';
 import { failoverFetch } from '../primitives/failover-fetch';
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
@@ -58,13 +60,22 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
 
 /**
  * The playlist fetch each `resolve*` behavior installs: the default text fetch carrying the engine's request
- * credentials, failover-decorated over that so a failed credentialed request still trips the selected track's CDN.
+ * credentials and request timeout, retried on a transient failure, and failover-decorated over that so only a request
+ * whose retries are spent trips the selected track's CDN.
  */
 function playlistFetch<K extends SelectedTrackKey>(
   state: ResolveTrackStateMap<K>,
-  config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy }
+  config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
+    RequestTimeoutConfig
 ): FetchText {
-  return failoverFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), state, config);
+  return failoverFetch(
+    retryFetch(
+      timeoutFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), config.requestTimeoutMs),
+      config.retry
+    ),
+    state,
+    config
+  );
 }
 
 /**
@@ -122,7 +133,7 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
 }
 
 /** Engine-config slice each `resolve*` behavior reads to build its failover- decorated playlist fetch. */
-export interface ResolveTrackConfig extends RequestCredentialsConfig {
+export interface ResolveTrackConfig extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig {
   /**
    * CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See
    * `TrackSwitchingSharedConfig['getCdnId']`.
