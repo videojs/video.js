@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => {
       this.target = null;
     });
     destroy = vi.fn();
+    bindAudioTracks = vi.fn();
     updateAvailability = vi.fn();
 
     constructor(
@@ -69,7 +70,7 @@ function setup() {
 
 /** A media component or adapter: fronts a native element as `target` and forwards its events. */
 function createHost(element: HTMLVideoElement) {
-  return Object.assign(new EventTarget(), { target: element, src: '', currentSrc: '' });
+  return Object.assign(new EventTarget(), { target: element, src: '', currentSrc: '', audioTracks: new EventTarget() });
 }
 
 function connect(provider: InstanceType<typeof mocks.FakeProvider>) {
@@ -146,9 +147,13 @@ describe('GoogleCastExtension', () => {
     const googleCast = new GoogleCastExtension();
     const video = document.createElement('video');
 
-    googleCast.attach({ media: createHost(video) as unknown as Media, container: null });
+    const host = createHost(video);
+
+    googleCast.attach({ media: host as unknown as Media, container: null });
 
     expect(mocks.FakeProvider.instances.at(-1)!.attach).toHaveBeenCalledWith(video);
+    // The host keeps the audio tracks the player lists.
+    expect(mocks.FakeProvider.instances.at(-1)!.bindAudioTracks).toHaveBeenCalledWith(host.audioTracks);
   });
 
   it('follows the native element when the media swaps it', () => {
@@ -167,10 +172,12 @@ describe('GoogleCastExtension', () => {
     expect(provider.detach).toHaveBeenCalledTimes(1);
     expect(provider.attach).toHaveBeenLastCalledWith(second);
 
-    // The same element on the next load is left bound.
+    // The same element on the next load is left bound, but the host's audio tracks are looked up again.
     host.dispatchEvent(new Event('loadstart'));
 
     expect(provider.attach).toHaveBeenCalledTimes(2);
+    expect(provider.bindAudioTracks).toHaveBeenCalledTimes(3);
+    expect(provider.bindAudioTracks).toHaveBeenLastCalledWith(host.audioTracks);
   });
 
   it('attaches the provider to the media and follows media changes', () => {

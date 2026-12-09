@@ -1,4 +1,5 @@
 import { PlayerExtensionCoordinator } from '@videojs/core/dom';
+import type { AudioTrackListLike } from '@videojs/media';
 import type { HTMLMediaTargetLike } from '@videojs/media/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -232,12 +233,14 @@ function installCastSdk() {
 async function createCastingProvider(
   config: GoogleCastExtensionProps,
   target = createTarget().target,
-  canCast?: () => boolean
+  canCast?: () => boolean,
+  audioTracks: AudioTrackListLike | null = null
 ) {
   const sdk = installCastSdk();
   const provider = new GoogleCastProvider(config, canCast);
 
   provider.attach(target);
+  provider.bindAudioTracks(audioTracks);
   await provider.requestCastSession();
 
   return { provider, target, session: sdk.session, sdk, controller: sdk.player.controller! };
@@ -299,6 +302,53 @@ function createTrackTarget() {
   }
 
   return { target, addTrack, removeTrack };
+}
+
+interface FakeAudioTrack {
+  label: string;
+  language: string;
+  enabled: boolean;
+}
+
+/**
+ * A native target behind a media that lists audio tracks, as an hls.js media keeps a manifest's audio renditions on
+ * itself rather than on its `<video>`.
+ */
+function createAudioTarget(init: Omit<FakeAudioTrack, 'enabled'>[]) {
+  const tracks: FakeAudioTrack[] = [];
+  const audioTracks = Object.assign(new EventTarget(), {
+    [Symbol.iterator]: () => tracks[Symbol.iterator](),
+  });
+  // SAFETY: covers every list member the provider reads and listens to.
+  const media = { audioTracks: audioTracks as unknown as AudioTrackListLike };
+  // SAFETY: covers every target member the provider reads while loading, casting, and syncing audio tracks.
+  const target = Object.assign(new EventTarget(), {
+    textTracks: Object.assign(new EventTarget(), { [Symbol.iterator]: () => [][Symbol.iterator]() }),
+    disableRemotePlayback: false,
+    paused: true,
+    muted: false,
+    currentTime: 0,
+    pause: vi.fn(),
+    querySelectorAll: () => [],
+  }) as unknown as HTMLMediaTargetLike;
+
+  function addTrack(track: Omit<FakeAudioTrack, 'enabled'>) {
+    const added = { ...track, enabled: !tracks.length };
+
+    tracks.push(added);
+    audioTracks.dispatchEvent(new Event('addtrack'));
+
+    return added;
+  }
+
+  /** Enable `track` alone, as the audio menu does. */
+  function select(track: FakeAudioTrack) {
+    for (const t of tracks) t.enabled = t === track;
+
+    audioTracks.dispatchEvent(new Event('change'));
+  }
+
+  return { target, media, tracks: init.map(addTrack), addTrack, select };
 }
 
 /** Runs `action`, then collects any rejection it left unhandled. */
@@ -832,6 +882,147 @@ describe('GoogleCastProvider', () => {
       expect(sdk.session.loadMedia).not.toHaveBeenCalled();
     });
   });
+
+  describe('audio tracks', () => {
+    const SRC = 'https://example.com/video.m3u8';
+    const LOCAL = [
+      { label: 'Default', language: 'und' },
+      { label: 'French', language: 'fr' },
+      { label: 'Spanish', language: 'es' },
+    ];
+    const RECEIVER: FakeCastTrack[] = [
+      { trackId: 1, type: 'AUDIO', language: 'und', name: 'Default' },
+      { trackId: 2, type: 'AUDIO', language: 'fr', name: 'French' },
+      { trackId: 3, type: 'TEXT', language: 'en', name: 'English' },
+      { trackId: 4, type: 'AUDIO', language: 'es', name: 'Spanish' },
+    ];
+
+    /** Cast `SRC` and have the receiver list `tracks` with `activeTrackIds` once its media loaded. */
+    async function castAudio(receiver: { tracks: FakeCastTrack[]; activeTrackIds: number[] }) {
+      const audio = createAudioTarget(LOCAL);
+      const { sdk } = await createCastingProvider({ src: SRC }, audio.target, undefined, audio.media.audioTracks);
+
+      sdk.media.media.tracks = receiver.tracks;
+      sdk.media.activeTrackIds = receiver.activeTrackIds;
+      sdk.player.isMediaLoaded = true;
+      sdk.player.controller!.listeners.get('isMediaLoadedChanged')!();
+      await vi.waitFor(() => expect(sdk.media.addUpdateListener).toHaveBeenCalled());
+
+      const update = sdk.media.addUpdateListener.mock.calls[0]![0] as () => void;
+
+      return { ...audio, sdk, update };
+    }
+
+    it("switches the receiver's audio track when a local one is selected, keeping its text track", async () => {
+      const { sdk, tracks, select } = await castAudio({ tracks: RECEIVER, activeTrackIds: [1, 3] });
+
+      expect(sdk.media.editTracksInfo).not.toHaveBeenCalled();
+
+      select(tracks[1]!);
+
+      await vi.waitFor(() => expect(sdk.media.activeTrackIds).toEqual([3, 2]));
+    });
+
+    it('sends the local audio track once the receiver lists its audio tracks', async () => {
+      const audio = createAudioTarget(LOCAL);
+
+      audio.select(audio.tracks[1]!);
+
+      const { sdk } = await createCastingProvider({ src: SRC }, audio.target, undefined, audio.media.audioTracks);
+
+      sdk.player.isMediaLoaded = true;
+      sdk.player.controller!.listeners.get('isMediaLoadedChanged')!();
+      await vi.waitFor(() => expect(sdk.media.addUpdateListener).toHaveBeenCalled());
+
+      sdk.media.media.tracks = RECEIVER;
+      sdk.media.activeTrackIds = [1];
+      sdk.media.addUpdateListener.mock.calls[0]![0]();
+
+      await vi.waitFor(() => expect(sdk.media.activeTrackIds).toEqual([2]));
+    });
+
+    it('follows the audio tracks a media lists once it starts loading', async () => {
+      const audio = createAudioTarget(LOCAL);
+      // Before it loads, the media has no audio track list yet.
+      const { sdk, provider } = await createCastingProvider({ src: SRC }, audio.target);
+
+      sdk.media.media.tracks = RECEIVER;
+      sdk.media.activeTrackIds = [1];
+      sdk.player.isMediaLoaded = true;
+      sdk.player.controller!.listeners.get('isMediaLoadedChanged')!();
+      await vi.waitFor(() => expect(sdk.media.addUpdateListener).toHaveBeenCalled());
+
+      provider.bindAudioTracks(audio.media.audioTracks);
+      audio.select(audio.tracks[2]!);
+
+      await vi.waitFor(() => expect(sdk.media.activeTrackIds).toEqual([4]));
+    });
+
+    it('enables the local audio track the receiver switched to', async () => {
+      const { sdk, tracks, update } = await castAudio({ tracks: RECEIVER, activeTrackIds: [1] });
+
+      sdk.media.activeTrackIds = [2];
+      update();
+
+      expect(tracks.map((track) => track.enabled)).toEqual([false, true, false]);
+      expect(sdk.media.editTracksInfo).not.toHaveBeenCalled();
+    });
+
+    it('keeps a pending switch when an older receiver status arrives', async () => {
+      const { sdk, tracks, select, update } = await castAudio({ tracks: RECEIVER, activeTrackIds: [1] });
+      const edit = deferred<void>();
+
+      sdk.media.editTracksInfo.mockImplementationOnce((request, resolve) => {
+        edit.promise.then(() => {
+          sdk.media.activeTrackIds = request.activeTrackIds;
+          resolve();
+        });
+      });
+
+      select(tracks[1]!);
+      await vi.waitFor(() => expect(sdk.media.editTracksInfo).toHaveBeenCalled());
+
+      // A status from another sender's switch lands before ours resolves.
+      sdk.media.activeTrackIds = [4];
+      update();
+
+      expect(tracks.map((track) => track.enabled)).toEqual([false, true, false]);
+
+      edit.resolve();
+      await vi.waitFor(() => expect(sdk.media.activeTrackIds).toEqual([2]));
+    });
+
+    it('enables the local track the receiver rejected a switch from', async () => {
+      const { sdk, tracks, select } = await castAudio({ tracks: RECEIVER, activeTrackIds: [1] });
+
+      sdk.media.editTracksInfo.mockImplementationOnce((_request, _resolve, reject) => reject(new Error('INVALID')));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      select(tracks[1]!);
+
+      await vi.waitFor(() => expect(tracks.map((track) => track.enabled)).toEqual([true, false, false]));
+    });
+
+    it("enables the receiver's audio track after a resumed session, once the local tracks are listed", async () => {
+      const sdk = installCastSdk();
+
+      sdk.context.sessionState = 'SESSION_RESUMED';
+      sdk.media.media = { contentId: SRC, tracks: RECEIVER };
+      sdk.media.activeTrackIds = [2];
+
+      const audio = createAudioTarget([]);
+      const provider = new GoogleCastProvider({ src: SRC });
+
+      provider.attach(audio.target);
+      provider.bindAudioTracks(audio.media.audioTracks);
+      await sdk.context.emit('sessionstatechanged');
+
+      const tracks = LOCAL.map((track) => audio.addTrack(track));
+
+      expect(tracks.map((track) => track.enabled)).toEqual([false, true, false]);
+      expect(sdk.media.editTracksInfo).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe('GoogleCastExtension', () => {
@@ -840,6 +1031,7 @@ describe('GoogleCastExtension', () => {
     const video = document.createElement('video');
 
     Object.defineProperty(video, 'textTracks', { value: new EventTarget() });
+    Object.defineProperty(video, 'audioTracks', { value: new EventTarget() });
 
     return video;
   }
