@@ -32,13 +32,15 @@ Tier 2 phases.
 - **Composition:** the naive first slice exists — `fetchWithRetry`
   (`network/retry.ts`): retry-with-capped-backoff + a first-byte timeout
   (5xx / network errors / timeouts retry, 4xx fatal), matching `hls.js`'s
-  default shape. Applied so far only to `fetchDrm` (the DRM license /
-  certificate fetch, whose server is the flakiest link). The rest of the
-  fetch sites — `createTrackedFetch` (segments), manifest / playlist
-  reload, text-track segments — are still bare and adopt the same
-  primitive as this feature builds out; the full error-class matrix
-  (`Retry-After`, 408 / 429), per-site policy, retry budget, circuit
-  breaker, and config surface are the Tier-1/Tier-2 work below.
+  default shape. `fetchDrm` uses it directly; media-playlist and segment
+  fetches use the `retryFetch` decorator, below the multi-CDN failover trip,
+  under the engine's `retry` config. Their timeout is a separate decorator,
+  `timeoutFetch`, under the engine's `requestTimeoutMs`: it bounds a segment
+  request until its response headers and a playlist request until its body is
+  read. The multivariant manifest and text-track segment fetches are still
+  bare. The full error-class matrix
+  (`Retry-After`, 408 / 429), per-site policy, retry budget, and circuit
+  breaker are the Tier-1/Tier-2 work below.
 - **Definition depth:** coarse — scope identified from the cluster
   taxonomy + the conversation reframe + Notion epics; SPF touchpoints
   sketched at the cluster level. Implementation details (retry-policy
