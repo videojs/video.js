@@ -70,7 +70,7 @@ const ANCHOR_ONLY_RESETS: PopoverPositionStyle = {
 };
 
 // Resolved insets and rects can disagree by sub-pixel rounding.
-const ANCHOR_MISMATCH_TOLERANCE = 1;
+const ANCHOR_STALE_TOLERANCE = 1;
 
 const TRANSFORM_PROPS = ['transform', 'translate', 'scale', 'rotate', 'perspective'] as const;
 
@@ -433,7 +433,7 @@ export function hasTransformedAncestor(element: Element): boolean {
 }
 
 /**
- * Whether the browser resolved the popup's `anchor()` placement away from where the trigger actually is.
+ * Whether the popup's `anchor()` position is stale: the browser resolved it away from where the trigger actually is.
  *
  * Safari keeps a stale position for an anchor that was inside a fullscreen element, so after leaving fullscreen on a
  * scrolled page `anchor()` resolves as if the page were unscrolled (https://bugs.webkit.org/show_bug.cgi?id=335008).
@@ -441,7 +441,7 @@ export function hasTransformedAncestor(element: Element): boolean {
  * Inset values are unaffected by the popup's own transforms, so open transitions cannot cause a mismatch. Returns
  * `false` when the popup is not rendered or the engine does not resolve the inset to pixels.
  */
-export function isAnchorPositionMismatched(
+export function isAnchorPositionStale(
   popup: HTMLElement,
   triggerRect: DOMRect,
   opts: PositioningOptions,
@@ -472,7 +472,7 @@ export function isAnchorPositionMismatched(
     expected = base + offsets.alignOffset;
   }
 
-  return Math.abs(Number.parseFloat(value) - expected) > ANCHOR_MISMATCH_TOLERANCE;
+  return Math.abs(Number.parseFloat(value) - expected) > ANCHOR_STALE_TOLERANCE;
 }
 
 /**

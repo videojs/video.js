@@ -20,7 +20,7 @@ import {
   getFixedContainingBlockOrigin,
   getPopupPositionRect,
   hasTransformedAncestor,
-  isAnchorPositionMismatched,
+  isAnchorPositionStale,
   offsetRect,
   type PositioningCSSVars,
   type PositioningOptions,
@@ -80,7 +80,7 @@ export class PopupPositioner {
   #popupAnchor: InlineStyleValue | null = null;
   #popupStyles: InlineStyleSnapshot | null = null;
   // Set once the browser places this popup away from its trigger; stays on the manual path from then on.
-  #anchorMismatched = false;
+  #anchorStale = false;
   readonly #reposition = rafThrottle(() => this.#position());
 
   sync(options: PopupPositionerOptions): void {
@@ -172,7 +172,7 @@ export class PopupPositioner {
     const trigger = options.trigger;
     // `anchor()` ignores ancestor transforms in some engines while the rects below include them, so mixing the two
     // misplaces the popup. The manual path uses rects for everything.
-    const anchorSupported = supportsAnchorPositioning() && !this.#anchorMismatched && !hasTransformedAncestor(trigger);
+    const anchorSupported = supportsAnchorPositioning() && !this.#anchorStale && !hasTransformedAncestor(trigger);
     // Fallback coordinates are relative to the popup's containing block, which is the viewport only in the top layer.
     const origin = anchorSupported ? { x: 0, y: 0 } : getFixedContainingBlockOrigin(options.popup);
     const triggerRect = offsetRect(trigger.getBoundingClientRect(), origin);
@@ -203,10 +203,8 @@ export class PopupPositioner {
     options.onSideChange?.(position.side);
 
     if (anchorSupported) {
-      if (
-        isAnchorPositionMismatched(options.popup, triggerRect, { ...preferredPosition, side: position.side }, offsets)
-      ) {
-        this.#anchorMismatched = true;
+      if (isAnchorPositionStale(options.popup, triggerRect, { ...preferredPosition, side: position.side }, offsets)) {
+        this.#anchorStale = true;
         this.#position();
       }
 
