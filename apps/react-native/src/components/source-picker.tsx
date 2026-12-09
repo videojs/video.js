@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, View } from 'react-native';
 
 import { useAppTheme } from '../app-theme';
 import { usePlayerOptions, useSetPlayerOptions } from '../player-options/context';
@@ -82,6 +82,8 @@ function CustomUrlEntry({ loadButton }: { loadButton: boolean }): ReactNode {
     }
 
     selectCustomUrl(draft);
+    // Pressing Load leaves the field focused, unlike the Return key.
+    Keyboard.dismiss();
     setError(false);
   };
 
