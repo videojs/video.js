@@ -24,6 +24,14 @@ export default {
     enter: 'Картинка в картинке',
     exit: 'Закрыть картинку в картинке',
   },
+  loop: {
+    enable: 'Включить повтор',
+    disable: 'Отключить повтор',
+  },
+  controls: {
+    show: 'Показать элементы управления',
+    hide: 'Скрыть элементы управления',
+  },
   live: {
     playing: 'Прямой эфир',
     seekToEdge: 'Перейти к прямому эфиру',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} прошедшего времени',
     durationSuffix: 'Продолжительность {duration}',
     remainingSuffix: 'Осталось {duration}',
-    showElapsed: 'Показать прошедшее время, {duration}.',
-    showDuration: 'Показать продолжительность, {duration}.',
-    showRemaining: 'Показать оставшееся время, {duration}.',
-    toggleElapsed: 'Переключение между прошедшим и оставшимся временем.',
-    toggleDuration: 'Переключение между продолжительностью и оставшимся временем.',
+    showElapsed: '{time}, {duration}. Показать прошедшее время.',
+    showDuration: '{time}, {duration}. Показать продолжительность.',
+    showRemaining: '{time}, {duration}. Показать оставшееся время.',
     position: '{current} / {duration}',
     unknown: 'Медиафайл не загружен, время неизвестно.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: 'Авто',
     autoWithLabel: 'Авто ({label})',
     subtitles: 'Субтитры',
+    loop: 'Повтор',
   },
 } as const satisfies Translations;

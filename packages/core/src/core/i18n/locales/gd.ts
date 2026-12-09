@@ -24,6 +24,14 @@ export default {
     enter: 'Dealbh am broinn deilbh',
     exit: 'Fàg dealbh am broinn deilbh',
   },
+  loop: {
+    enable: 'Cuir lùb air',
+    disable: 'Thoir lùb dheth',
+  },
+  controls: {
+    show: 'Seall na h-uidheaman-smachd',
+    hide: 'Falaich na h-uidheaman-smachd',
+  },
   live: {
     playing: 'A’ cluich beò',
     seekToEdge: 'Sir an sruth beò',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} den ùine a chaidh seachad',
     durationSuffix: '{duration} de dh’fhaid',
     remainingSuffix: '{duration} air fhàgail',
-    showElapsed: 'Seall an ùine a chaidh seachad, {duration}.',
-    showDuration: 'Seall an ùine iomlan, {duration}.',
-    showRemaining: 'Seall an ùine air fhàgail, {duration}.',
-    toggleElapsed: 'Toglaich eadar an ùine a chaidh seachad agus an ùine air fhàgail.',
-    toggleDuration: 'Toglaich eadar an fhaid agus an ùine air fhàgail.',
+    showElapsed: '{time}, {duration}. Seall an ùine a chaidh seachad.',
+    showDuration: '{time}, {duration}. Seall an ùine iomlan.',
+    showRemaining: '{time}, {duration}. Seall an ùine air fhàgail.',
     position: '{current} à {duration}',
     unknown: 'Cha deach am meadhan a luchdadh, àm neo-aithnichte.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Fèin-obrachail',
     autoWithLabel: 'Fèin-obrachail ({label})',
     subtitles: 'Fo-thiotalan',
+    loop: 'Lùb',
   },
 } as const satisfies Translations;

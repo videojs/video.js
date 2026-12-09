@@ -331,6 +331,8 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/pip-button', frameworks: WEB },
           { slug: 'reference/components/captions-button', frameworks: WEB },
           { slug: 'reference/components/playback-rate-button', frameworks: WEB },
+          { slug: 'reference/components/loop-button', frameworks: WEB },
+          { slug: 'reference/components/show-controls-button', frameworks: WEB },
           { slug: 'reference/components/live-button', frameworks: WEB },
           { slug: 'reference/components/airplay-button', frameworks: WEB },
           { slug: 'reference/components/cast-button', frameworks: WEB },
@@ -355,9 +357,10 @@ export const sidebar: Sidebar = [
         sidebarLabel: 'Menus',
         frameworks: WEB,
         llmsDescription:
-          'API reference for menus, popovers, and the radio groups that pick tracks, quality, and speed.',
+          'API reference for menus, the context menu, popovers, and the radio groups that pick tracks, quality, and speed.',
         contents: [
           { slug: 'reference/components/menu', frameworks: WEB },
+          { slug: 'reference/components/context-menu', frameworks: WEB },
           { slug: 'reference/components/popover', frameworks: WEB },
           { slug: 'reference/components/volume-popover', frameworks: WEB },
           { slug: 'reference/components/audio-track-radio-group', frameworks: WEB },
@@ -386,6 +389,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/seek-indicator', frameworks: WEB },
           { slug: 'reference/components/status-indicator', frameworks: WEB },
           { slug: 'reference/components/volume-indicator', frameworks: WEB },
+          { slug: 'reference/components/videojs-version', frameworks: WEB },
         ],
       },
       {

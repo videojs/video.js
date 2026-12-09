@@ -31,7 +31,10 @@ describe('generated HTML package skins', () => {
     const template = readFileSync(resolve(root, 'template.ts'), 'utf8');
     const registration = readFileSync(resolve(root, 'register.ts'), 'utf8');
     const stylesheet = readFileSync(resolve(root, 'skin.css'), 'utf8');
-    const tags = uniqueMatches(template, /<media-([a-z0-9-]+)\b/g).filter((tag) => tag !== 'icon');
+    // `videojs-version` is tied to the package rather than media, so its tag has no `media-` prefix.
+    const tags = uniqueMatches(template, /<(?:media-([a-z0-9-]+)|(videojs-version))\b/g).filter(
+      (tag) => tag !== 'icon'
+    );
     const registeredTags = uniqueMatches(registration, /^import '\.\.\/\.\.\/\.\.\/define\/ui\/([a-z0-9-]+)';$/gm);
     const iconNames = uniqueMatches(template, /<media-icon\b[^>]*\bname="([^"]+)"/g).sort();
     const registeredIcons = uniqueMatches(
@@ -54,6 +57,8 @@ describe('generated HTML package skins', () => {
       expect(template).toMatch(/<media-title class="media-title">\s*<\/media-title>/);
       expect(tags).toContain('title');
       expect(stylesheet).toContain('.media-title:not([data-visible])');
+      // The video skins' context menu credits the player version.
+      expect(template).toContain('<videojs-version');
     } else {
       expect(tags).not.toContain('title');
     }

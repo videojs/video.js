@@ -20,6 +20,11 @@ export type {
   CastButtonState,
   ChapterCueValue,
   ChapterImage,
+  ContextMenuProps,
+  ContextMenuState,
+  ShowControlsButtonProps,
+  ShowControlsButtonMediaState,
+  ShowControlsButtonState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -48,10 +53,13 @@ export type {
   InputIndicatorLabels,
   LiveButtonProps,
   LiveButtonState,
+  LoopButtonProps,
+  LoopButtonState,
   MediaButtonComponent,
   MediaSnapshot,
   MediaUIComponent,
   MenuInput,
+  MenuItemProps,
   MenuOptionState,
   MenuProps,
   MenuState,
@@ -349,6 +357,8 @@ export { CaptionsButtonElement } from './ui/captions-button/element';
 export { CaptionsRadioGroupElement } from './ui/captions-radio-group/element';
 export { CastButtonElement } from './ui/cast-button/element';
 export { ContainerElement } from './ui/container/element';
+export { ContextMenuElement } from './ui/context-menu/element';
+export { ShowControlsButtonElement } from './ui/show-controls-button/element';
 export { ContextPartElement, type PartContextValue } from './ui/context-part-element';
 export { ControlsBackdropElement } from './ui/controls/backdrop';
 export { ControlsContentElement } from './ui/controls/content';
@@ -367,6 +377,7 @@ export { GestureElement } from './ui/gesture/element';
 export { AriaKeyShortcutsController } from './ui/hotkey/aria-key-shortcuts-controller';
 export { HotkeyElement } from './ui/hotkey/element';
 export { LiveButtonElement } from './ui/live-button/element';
+export { LoopButtonElement } from './ui/loop-button/element';
 export { MediaButtonElement } from './ui/media-button-element';
 export { MediaUIElement } from './ui/media-ui-element';
 export {
@@ -427,6 +438,7 @@ export { TooltipLabelElement } from './ui/tooltip/label';
 export { TooltipShortcutElement } from './ui/tooltip/shortcut';
 // Primitives
 export * from './ui/ui-element';
+export { VideoJsVersionElement } from './ui/videojs-version/element';
 export { VolumeIndicatorElement } from './ui/volume-indicator/element';
 export { VolumeIndicatorFillElement } from './ui/volume-indicator/fill';
 export { VolumeIndicatorValueElement } from './ui/volume-indicator/value';

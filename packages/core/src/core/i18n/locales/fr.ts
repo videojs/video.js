@@ -24,6 +24,14 @@ export default {
     enter: 'Image dans l’image',
     exit: 'Quitter le mode image dans l’image',
   },
+  loop: {
+    enable: 'Activer la lecture en boucle',
+    disable: 'Désactiver la lecture en boucle',
+  },
+  controls: {
+    show: 'Afficher les contrôles',
+    hide: 'Masquer les contrôles',
+  },
   live: {
     playing: 'Lecture en direct',
     seekToEdge: 'Aller au direct',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} de temps écoulé',
     durationSuffix: '{duration} de durée',
     remainingSuffix: 'Il reste {duration}',
-    showElapsed: 'Afficher le temps écoulé, {duration}.',
-    showDuration: 'Afficher la durée, {duration}.',
-    showRemaining: 'Afficher le temps restant, {duration}.',
-    toggleElapsed: 'Basculer entre le temps écoulé et le temps restant.',
-    toggleDuration: 'Basculer entre la durée et le temps restant.',
+    showElapsed: '{time}, {duration}. Afficher le temps écoulé.',
+    showDuration: '{time}, {duration}. Afficher la durée.',
+    showRemaining: '{time}, {duration}. Afficher le temps restant.',
     position: '{current} sur {duration}',
     unknown: 'Média non chargé, durée inconnue.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Sous-titres',
+    loop: 'Lire en boucle',
   },
 } as const satisfies Translations;

@@ -24,6 +24,14 @@ export default {
     enter: 'ピクチャー イン ピクチャー',
     exit: 'ピクチャー イン ピクチャーを終了',
   },
+  loop: {
+    enable: 'ループ再生をオン',
+    disable: 'ループ再生をオフ',
+  },
+  controls: {
+    show: 'コントロールを表示',
+    hide: 'コントロールを非表示',
+  },
   live: {
     playing: 'ライブ再生中',
     seekToEdge: 'ライブ位置へ移動',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '経過時間 {duration}',
     durationSuffix: '再生時間 {duration}',
     remainingSuffix: '残り {duration}',
-    showElapsed: '経過時間を表示、{duration}。',
-    showDuration: '再生時間を表示、{duration}。',
-    showRemaining: '残り時間を表示、{duration}。',
-    toggleElapsed: '経過時間と残り時間を切り替えます。',
-    toggleDuration: '再生時間と残り時間を切り替えます。',
+    showElapsed: '{time}、{duration}。経過時間を表示。',
+    showDuration: '{time}、{duration}。再生時間を表示。',
+    showRemaining: '{time}、{duration}。残り時間を表示。',
     position: '{current} / {duration}',
     unknown: 'メディアが読み込まれていないため、時間は不明です。',
   },
@@ -108,5 +114,6 @@ export default {
     auto: '自動',
     autoWithLabel: '自動 ({label})',
     subtitles: '字幕',
+    loop: 'ループ再生',
   },
 } as const satisfies Translations;

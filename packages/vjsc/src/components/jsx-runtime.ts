@@ -47,6 +47,8 @@ export type CompilerDirectives = { [Name in `$${string}`]?: unknown };
 type ComponentAttributes<Props extends object> = Omit<PropsWithChildren<Props>, 'className'> &
   CompilerDirectives & {
     className?: ClassNameValue;
+    /** ARIA role the rendered element takes in place of its own, such as `menuitem` for a button in a menu. */
+    role?: string | undefined;
   };
 
 export interface SlotProps {
@@ -73,6 +75,17 @@ export interface TextProps extends BaseProps {
 }
 
 export type BoxProps = BaseProps;
+
+export interface LinkProps extends BaseProps {
+  /** URL the link opens. */
+  href: string;
+  /** Browsing context to open the URL in, as for an anchor's `target`. */
+  target?: string | undefined;
+  /** Relationship of the linked page, as for an anchor's `rel`. */
+  rel?: string | undefined;
+  /** ARIA role the link takes, such as `menuitem` for a link in a menu. */
+  role?: string | undefined;
+}
 
 export interface Component<Props extends object> {
   (props: ComponentAttributes<Props>): VjscElement;
@@ -113,6 +126,7 @@ function createRuntimeComponentPart<Props extends object>(name: string, part: st
 
 export const Slot = createRuntimeComponentPart<SlotProps>('Slot', null);
 export const Box = createRuntimeComponentPart<BoxProps>('Box', null);
+export const Link = createRuntimeComponentPart<LinkProps>('Link', null);
 export const Template = Object.assign(createRuntimeComponentPart<TemplateProps>('Template', null), {
   Part: createRuntimeComponentPart<TemplatePartProps>('Template', 'Part'),
 });

@@ -3,13 +3,24 @@ import type { MediaOverrideSource } from './media';
 
 /**
  * The player as an extension sees it, handed over when the extension connects: facts about the player itself, which
- * hold across media changes. Extends as extensions need more of the player.
+ * outlive any one media. Read them when needed rather than copying them; `subscribe` signals when one that can change
+ * does. Extends as extensions need more of the player.
  *
  * @internal
  */
 export interface ExtensionPlayer {
   /** Epoch milliseconds at which the player was created, before any extension or media existed. */
   readonly initTime: number;
+  /**
+   * The player's resolved content title: the author-set title, else the one the media carries. Empty when there is
+   * neither, or when the player has no metadata feature.
+   */
+  readonly title: string;
+  /**
+   * Call `callback` after a changeable fact (such as `title`) changes. Returns a callback that unsubscribes; an
+   * extension that subscribes on `connect` unsubscribes by `disconnect`.
+   */
+  subscribe(callback: () => void): () => void;
 }
 
 /**

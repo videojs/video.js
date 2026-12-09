@@ -1,0 +1,38 @@
+<video-player class="html-context-menu-basic">
+  <media-container>
+    <video src="{{VJS10_DEMO_VIDEO_MP4}}" autoplay muted playsinline loop></video>
+    <p class="html-context-menu-basic__hint">Right-click the video</p>
+    <media-context-menu class="html-context-menu-basic__popup">
+      <media-menu-content class="html-context-menu-basic__content">
+        <media-play-button role="menuitem" class="html-context-menu-basic__item">
+          <span class="show-when-paused">Play</span>
+          <span class="show-when-playing">Pause</span>
+        </media-play-button>
+        <media-menu-separator class="html-context-menu-basic__separator"></media-menu-separator>
+        <media-mute-button role="menuitemcheckbox" class="html-context-menu-basic__item">
+          Mute
+          <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
+        </media-mute-button>
+        <media-loop-button role="menuitemcheckbox" class="html-context-menu-basic__item">
+          Loop
+          <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
+        </media-loop-button>
+        <media-fullscreen-button role="menuitemcheckbox" class="html-context-menu-basic__item">
+          Fullscreen
+          <span aria-hidden="true" class="html-context-menu-basic__check">✓</span>
+        </media-fullscreen-button>
+        <media-menu-separator class="html-context-menu-basic__separator"></media-menu-separator>
+        <a
+          href="https://videojs.org"
+          target="_blank"
+          rel="noopener"
+          role="menuitem"
+          class="html-context-menu-basic__item"
+        >
+          Video.js
+          <videojs-version class="html-context-menu-basic__version"></videojs-version>
+        </a>
+      </media-menu-content>
+    </media-context-menu>
+  </media-container>
+</video-player>
