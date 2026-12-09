@@ -8,10 +8,19 @@ import { PLACEHOLDER_COLOR } from './colors';
 import { OptionRow } from './option-row';
 import { Section } from './section';
 
-/** A custom URL entry above the preset sources. */
+/**
+ * A custom URL entry above the preset sources. The presets are folded away, showing only the selected one, so the long
+ * list doesn't push the skin and theme options out of reach.
+ */
 export function SourcePicker(): ReactNode {
+  const { colors } = useTheme();
   const { source, customUrl } = usePlayerOptions();
   const { selectPreset, selectCustom } = useSetPlayerOptions();
+  const [expanded, setExpanded] = useState(false);
+
+  const isSelected = (id: string) => source.kind === 'preset' && source.id === id;
+  const presets = expanded ? PLATFORM_SOURCES : PLATFORM_SOURCES.filter(({ id }) => isSelected(id));
+  const foldLabel = expanded ? 'Hide preset sources' : `Show all ${PLATFORM_SOURCES.length} preset sources`;
 
   return (
     <Section title="Source">
@@ -19,15 +28,32 @@ export function SourcePicker(): ReactNode {
       {customUrl ? (
         <OptionRow title="Custom URL" subtitle={customUrl} selected={source.kind === 'custom'} onPress={selectCustom} />
       ) : null}
-      {PLATFORM_SOURCES.map((preset) => (
+      {presets.map((preset) => (
         <OptionRow
           key={preset.id}
           title={preset.label}
           badge={preset.live ? 'Live' : undefined}
-          selected={source.kind === 'preset' && source.id === preset.id}
-          onPress={() => selectPreset(preset.id)}
+          selected={isSelected(preset.id)}
+          onPress={() => {
+            selectPreset(preset.id);
+            setExpanded(false);
+          }}
         />
       ))}
+      <Pressable
+        onPress={() => setExpanded((value) => !value)}
+        accessibilityRole="button"
+        accessibilityLabel={foldLabel}
+        accessibilityState={{ expanded }}
+        style={({ pressed }) => [
+          styles.foldToggle,
+          { borderTopColor: colors.border },
+          pressed && { backgroundColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.foldToggleText, { color: colors.primary }]}>{foldLabel}</Text>
+        <Text style={[styles.foldToggleText, { color: colors.primary }]}>{expanded ? '▴' : '▾'}</Text>
+      </Pressable>
     </Section>
   );
 }
@@ -89,6 +115,18 @@ function CustomUrlEntry(): ReactNode {
 }
 
 const styles = StyleSheet.create({
+  foldToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    minHeight: 48,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  foldToggleText: {
+    fontSize: 15,
+  },
   entry: {
     padding: 12,
     gap: 6,

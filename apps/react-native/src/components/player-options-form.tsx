@@ -5,16 +5,13 @@ import { SkinPicker } from './skin-picker';
 import { SourcePicker } from './source-picker';
 import { ThemeOptions } from './theme-options';
 
-/**
- * Every player option, read from and written to the `PlayerOptionsProvider`. Skin and theme come first so they stay in
- * reach above the long source list.
- */
+/** Every player option, read from and written to the `PlayerOptionsProvider`. */
 export function PlayerOptionsForm(): ReactNode {
   return (
     <View style={styles.form}>
+      <SourcePicker />
       <SkinPicker />
       <ThemeOptions />
-      <SourcePicker />
     </View>
   );
 }
