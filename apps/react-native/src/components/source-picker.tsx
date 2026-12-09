@@ -10,26 +10,39 @@ import { OptionRow } from './option-row';
 import { Section } from './section';
 import { Touchable } from './touchable';
 
+export interface SourcePickerProps {
+  /** Shows a button that loads the typed custom URL. Omit it where another control, like Play, loads it instead. */
+  loadButton?: boolean;
+}
+
 /**
- * A custom URL entry above the preset sources. The presets are folded away, showing only the selected one, so the long
- * list doesn't push the skin and theme options out of reach.
+ * The custom URL choice, always first, followed by the preset sources. Selecting the custom choice shows the URL field
+ * above it. The presets are folded away, showing only the selected one, so the long list doesn't push the skin and
+ * theme options out of reach.
  */
-export function SourcePicker(): ReactNode {
+export function SourcePicker({ loadButton = true }: SourcePickerProps): ReactNode {
   const { colors, type } = useAppTheme();
   const { source, customUrl } = usePlayerOptions();
   const { selectPreset, selectCustom } = useSetPlayerOptions();
   const [expanded, setExpanded] = useState(false);
 
+  const isCustom = source.kind === 'custom';
   const isSelected = (id: string) => source.kind === 'preset' && source.id === id;
   const presets = expanded ? PLATFORM_SOURCES : PLATFORM_SOURCES.filter(({ id }) => isSelected(id));
   const foldLabel = expanded ? 'Hide preset sources' : `Show all ${PLATFORM_SOURCES.length} preset sources`;
 
   return (
     <Section title="Source">
-      <CustomUrlEntry />
-      {customUrl ? (
-        <OptionRow title="Custom URL" subtitle={customUrl} selected={source.kind === 'custom'} onPress={selectCustom} />
-      ) : null}
+      {isCustom ? <CustomUrlEntry loadButton={loadButton} /> : null}
+      <OptionRow
+        title="Custom URL"
+        // The field above shows the URL while this row is selected.
+        subtitle={isCustom ? undefined : (customUrl ?? 'Enter any video URL')}
+        selected={isCustom}
+        onPress={selectCustom}
+        // First row, or grouped with the field above it.
+        divider={false}
+      />
       {presets.map((preset) => (
         <OptionRow
           key={preset.id}
@@ -56,10 +69,10 @@ export function SourcePicker(): ReactNode {
   );
 }
 
-function CustomUrlEntry(): ReactNode {
+function CustomUrlEntry({ loadButton }: { loadButton: boolean }): ReactNode {
   const { colors, type } = useAppTheme();
-  const { selectCustomUrl } = useSetPlayerOptions();
-  const [draft, setDraft] = useState('');
+  const { customUrl, customUrlDraft: draft } = usePlayerOptions();
+  const { selectCustomUrl, setCustomUrlDraft: setDraft } = useSetPlayerOptions();
   const [error, setError] = useState(false);
 
   const submit = () => {
@@ -69,7 +82,6 @@ function CustomUrlEntry(): ReactNode {
     }
 
     selectCustomUrl(draft);
-    setDraft('');
     setError(false);
   };
 
@@ -90,9 +102,13 @@ function CustomUrlEntry(): ReactNode {
           returnKeyType="go"
           clearButtonMode="while-editing"
           accessibilityLabel="Custom source URL"
+          // Straight to typing when the custom source is chosen before any URL is entered.
+          autoFocus={!customUrl}
           error={error}
         />
-        <AppButton label="Use" onPress={submit} disabled={!draft.trim()} />
+        {loadButton ? (
+          <AppButton label="Load" onPress={submit} disabled={!draft.trim() || draft.trim() === customUrl} />
+        ) : null}
       </View>
       {error ? (
         <Text style={[type.rowSubtitle, { color: colors.error }]}>Enter an http:// or https:// URL.</Text>
@@ -115,7 +131,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   entry: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 4,
     gap: 6,
   },
   inputRow: {

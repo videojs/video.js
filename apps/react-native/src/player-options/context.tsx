@@ -10,8 +10,13 @@ export type SourceSelection = { kind: 'preset'; id: string } | { kind: 'custom' 
 /** What the user picked. Everything else in `PlayerOptions` derives from it. */
 interface PlayerOptionsState {
   source: SourceSelection;
-  /** The last custom URL entered, kept while a preset is selected so the user can switch back to it. */
+  /**
+   * The last custom URL entered, kept while a preset is selected so the user can switch back to it. `undefined` until
+   * one is entered, even with the custom source selected.
+   */
   customUrl: string | undefined;
+  /** The URL being typed into the custom source field, which becomes `customUrl` once loaded. */
+  customUrlDraft: string;
   skinId: string;
   accentColor: string | undefined;
   accentTextColor: string | undefined;
@@ -31,8 +36,9 @@ export interface PlayerOptionsActions {
   selectPreset: (id: string) => void;
   /** Selects a custom URL, replacing the previous one. */
   selectCustomUrl: (url: string) => void;
-  /** Re-selects the last custom URL. Does nothing when none was entered. */
+  /** Selects the custom source, playing the last custom URL entered, or nothing until one is. */
   selectCustom: () => void;
+  setCustomUrlDraft: (url: string) => void;
   setSkin: (id: string) => void;
   setAccentColor: (color: string | undefined) => void;
   setAccentTextColor: (color: string | undefined) => void;
@@ -49,6 +55,7 @@ const DEFAULT_THEME = {
 const INITIAL_STATE: PlayerOptionsState = {
   source: { kind: 'preset', id: DEFAULT_SOURCE_ID },
   customUrl: undefined,
+  customUrlDraft: '',
   skinId: DEFAULT_SKIN_ID,
   ...DEFAULT_THEME,
 };
@@ -64,8 +71,10 @@ export function PlayerOptionsProvider({ children }: { children: ReactNode }): Re
   const actions = useMemo<PlayerOptionsActions>(
     () => ({
       selectPreset: (id) => setState((s) => ({ ...s, source: { kind: 'preset', id } })),
-      selectCustomUrl: (url) => setState((s) => ({ ...s, source: { kind: 'custom' }, customUrl: url.trim() })),
-      selectCustom: () => setState((s) => (s.customUrl ? { ...s, source: { kind: 'custom' } } : s)),
+      selectCustomUrl: (url) =>
+        setState((s) => ({ ...s, source: { kind: 'custom' }, customUrl: url.trim(), customUrlDraft: url.trim() })),
+      selectCustom: () => setState((s) => ({ ...s, source: { kind: 'custom' } })),
+      setCustomUrlDraft: (customUrlDraft) => setState((s) => ({ ...s, customUrlDraft })),
       setSkin: (skinId) => setState((s) => ({ ...s, skinId })),
       setAccentColor: (accentColor) => setState((s) => ({ ...s, accentColor })),
       setAccentTextColor: (accentTextColor) => setState((s) => ({ ...s, accentTextColor })),
@@ -103,13 +112,13 @@ export function useSetPlayerOptions(): PlayerOptionsActions {
 function resolveOptions(state: PlayerOptionsState): PlayerOptions {
   const { source } = state;
   const preset = source.kind === 'preset' ? PRESET_SOURCES.find(({ id }) => id === source.id) : undefined;
-  const isCustom = source.kind === 'custom' && !!state.customUrl;
+  const isCustom = source.kind === 'custom';
   const skin = SKINS.find((option) => option.id === state.skinId) ?? SKINS[0]!;
   const font = FONTS.find((option) => option.id === state.fontId);
 
   return {
     ...state,
-    sourceUrl: isCustom ? state.customUrl! : (preset?.url ?? ''),
+    sourceUrl: isCustom ? (state.customUrl ?? '') : (preset?.url ?? ''),
     sourceLabel: isCustom ? 'Custom URL' : (preset?.label ?? 'No source'),
     isLive: !isCustom && !!preset?.live,
     skin,

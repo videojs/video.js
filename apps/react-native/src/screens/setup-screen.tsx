@@ -6,13 +6,24 @@ import { useAppTheme } from '../app-theme';
 import { AppButton } from '../components/app-button';
 import { PlayerOptionsForm } from '../components/player-options-form';
 import type { RootStackScreenProps } from '../navigation';
-import { usePlayerOptions } from '../player-options/context';
+import { usePlayerOptions, useSetPlayerOptions } from '../player-options/context';
+import { isPlayableUrl } from '../player-options/sources';
 
 /** The first screen: pick a source, skin, and theme, then play. */
 export function SetupScreen({ navigation }: RootStackScreenProps<'Setup'>): ReactNode {
   const { colors, type } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { sourceLabel, skin } = usePlayerOptions();
+  const { source, sourceLabel, sourceUrl, customUrlDraft, skin } = usePlayerOptions();
+  const { selectCustomUrl } = useSetPlayerOptions();
+
+  // Play loads the typed custom URL, standing in for the sheet's Load button.
+  const isCustom = source.kind === 'custom';
+  const canPlay = isCustom ? isPlayableUrl(customUrlDraft) : !!sourceUrl;
+  const play = () => {
+    if (isCustom) selectCustomUrl(customUrlDraft);
+
+    navigation.navigate('Player');
+  };
 
   return (
     <View style={styles.screen}>
@@ -21,7 +32,7 @@ export function SetupScreen({ navigation }: RootStackScreenProps<'Setup'>): Reac
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        <PlayerOptionsForm />
+        <PlayerOptionsForm loadButton={false} />
       </ScrollView>
 
       <View
@@ -37,7 +48,7 @@ export function SetupScreen({ navigation }: RootStackScreenProps<'Setup'>): Reac
         <Text style={[type.rowSubtitle, styles.summary, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
           {sourceLabel} · {skin.label}
         </Text>
-        <AppButton label="Play" onPress={() => navigation.navigate('Player')} style={styles.play} />
+        <AppButton label="Play" onPress={play} disabled={!canPlay} style={styles.play} />
       </View>
     </View>
   );
