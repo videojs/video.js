@@ -196,7 +196,7 @@ describe('TimeCore', () => {
       expect(core.getLabel(state)).toBe('Time: 1:30');
     });
 
-    it('returns toggle label for current', () => {
+    it('names a toggle by the time it shows, then its action', () => {
       const core = new TimeCore({ type: 'current', toggle: true });
 
       core.setMedia(createMediaState());
@@ -204,19 +204,20 @@ describe('TimeCore', () => {
 
       expect(core.getLabel(state)).toMatchObject({
         key: 'time.showRemaining',
-        text: 'Show remaining time, {duration}.',
+        text: '{time}, {duration}. Show remaining time.',
       });
-      expect(core.getLabelParams(state)).toEqual({ duration: '1 minute, 30 seconds elapsed' });
+      expect(core.getLabelParams(state)).toEqual({ time: '1:30', duration: '1 minute, 30 seconds elapsed' });
       expect(translateText(core.getLabel(state), t, core.getLabelParams(state))).toBe(
-        'Show remaining time, 1 minute, 30 seconds elapsed.'
+        '1:30, 1 minute, 30 seconds elapsed. Show remaining time.'
       );
     });
 
     it.each([
-      ['current', { currentTime: 0 }, 'Show remaining time, 0 seconds elapsed.'],
-      ['duration', { duration: 0 }, 'Show remaining time, 5 minutes duration.'],
-      ['remaining', { currentTime: 300 }, 'Show duration, 0 seconds remaining.'],
-    ] as const)('includes the resolved time in the %s toggle label', (type, media, expected) => {
+      ['current', { currentTime: 0 }, '0:00, 0 seconds elapsed. Show remaining time.'],
+      ['duration', { duration: 0 }, '5:00, 5 minutes duration. Show remaining time.'],
+      ['remaining', { currentTime: 90 }, '3:30, 3 minutes, 30 seconds remaining. Show duration.'],
+      ['remaining', { currentTime: 300 }, '0:00, 0 seconds remaining. Show duration.'],
+    ] as const)('includes the shown %s time in the toggle label', (type, media, expected) => {
       const core = new TimeCore({ type, toggle: true });
 
       core.setMedia(createMediaState({ ...media, seekable: [[0, 300]] }));
@@ -225,32 +226,67 @@ describe('TimeCore', () => {
       expect(translateText(core.getLabel(state), t, core.getLabelParams(state))).toBe(expected);
     });
 
-    it('returns toggle label for remaining', () => {
+    it('names the elapsed action when remaining toggles from current', () => {
       const core = new TimeCore({ type: 'remaining', toggle: true });
 
       core.setMedia(createMediaState());
       const state = core.getState();
 
-      expect(core.getLabel(state)).toMatchObject({ key: 'time.showDuration', text: 'Show duration, {duration}.' });
-      expect(core.getLabelParams(state)).toEqual({ duration: '3 minutes, 30 seconds remaining' });
-      expect(translateText(core.getLabel(state), t, core.getLabelParams(state))).toBe(
-        'Show duration, 3 minutes, 30 seconds remaining.'
+      expect(translateText(core.getLabel(state, 'current'), t, core.getLabelParams(state))).toBe(
+        '3:30, 3 minutes, 30 seconds remaining. Show elapsed time.'
       );
     });
 
-    it('returns elapsed action when remaining toggles from current', () => {
+    it('keeps the shown time and action while the toggle is disabled', () => {
+      const core = new TimeCore({ type: 'current', toggle: true });
+
+      core.setMedia(createMediaState({ currentTime: 0, duration: 0 }));
+      const state = core.getState();
+
+      expect(state.disabled).toBe(true);
+      expect(translateText(core.getLabel(state), t, core.getLabelParams(state))).toBe(
+        '0:00, 0 seconds elapsed. Show remaining time.'
+      );
+    });
+
+    it('translates the toggle label phrase and action', () => {
       const core = new TimeCore({ type: 'remaining', toggle: true });
+      const zh = createTranslator(
+        flattenTranslations({
+          time: { showDuration: '{time}，{duration}。显示时长。', remainingSuffix: '剩余 {duration}' },
+        }),
+        'zh-CN'
+      );
 
       core.setMedia(createMediaState());
       const state = core.getState();
 
-      expect(core.getLabel(state, 'current')).toMatchObject({
-        key: 'time.showElapsed',
-        text: 'Show elapsed time, {duration}.',
-      });
-      expect(translateText(core.getLabel(state, 'current'), t, core.getLabelParams(state))).toBe(
-        'Show elapsed time, 3 minutes, 30 seconds remaining.'
+      expect(translateText(core.getLabel(state), zh, core.getLabelParams(state, zh))).toBe(
+        '3:30，剩余 3 minutes, 30 seconds。显示时长。'
       );
+    });
+
+    it('uses locale digits in both the time and the phrase', () => {
+      const core = new TimeCore({ type: 'current', toggle: true });
+
+      core.setFormatLocale('fa');
+      core.setMedia(createMediaState());
+      const state = core.getState();
+
+      expect(core.getLabelParams(state)).toEqual({
+        time: '۱:۳۰',
+        duration: `${formatTimeAsPhrase(90, { locale: 'fa' })} elapsed`,
+      });
+    });
+
+    it('omits label params for a custom toggle label', () => {
+      const core = new TimeCore({ type: 'current', toggle: true, label: 'Position' });
+
+      core.setMedia(createMediaState());
+      const state = core.getState();
+
+      expect(core.getLabel(state)).toBe('Position');
+      expect(core.getLabelParams(state)).toBeUndefined();
     });
   });
 
@@ -262,17 +298,10 @@ describe('TimeCore', () => {
       const state = core.getState();
       const attrs = core.getAttrs(state);
 
-      expect(attrs['aria-label']).toMatchObject({
-        key: 'time.showRemaining',
-        text: 'Show remaining time, {duration}.',
-      });
-      expect(attrs['aria-description']).toMatchObject({
-        key: 'time.toggleElapsed',
-        text: 'Toggle between elapsed and remaining time.',
-      });
+      expect(attrs['aria-label']).toMatchObject({ key: 'time.showRemaining' });
       expect(attrs.role).toBe('button');
       expect(attrs.tabIndex).toBe(0);
-      expect(core.getLabelParams(state)).toEqual({ duration: '1 minute, 30 seconds elapsed' });
+      expect(core.getLabelParams(state)).toEqual({ time: '1:30', duration: '1 minute, 30 seconds elapsed' });
     });
 
     it('returns toggle attributes for remaining time', () => {
@@ -282,17 +311,10 @@ describe('TimeCore', () => {
       const state = core.getState();
       const attrs = core.getAttrs(state, 'current');
 
-      expect(attrs['aria-label']).toMatchObject({
-        key: 'time.showElapsed',
-        text: 'Show elapsed time, {duration}.',
-      });
-      expect(attrs['aria-description']).toMatchObject({
-        key: 'time.toggleElapsed',
-        text: 'Toggle between elapsed and remaining time.',
-      });
+      expect(attrs['aria-label']).toMatchObject({ key: 'time.showElapsed' });
       expect(attrs.role).toBe('button');
       expect(attrs.tabIndex).toBe(0);
-      expect(core.getLabelParams(state)).toEqual({ duration: '3 minutes, 30 seconds remaining' });
+      expect(core.getLabelParams(state)).toEqual({ time: '3:30', duration: '3 minutes, 30 seconds remaining' });
     });
 
     it('returns toggle attributes for duration', () => {
@@ -302,17 +324,10 @@ describe('TimeCore', () => {
       const state = core.getState();
       const attrs = core.getAttrs(state);
 
-      expect(attrs['aria-label']).toMatchObject({
-        key: 'time.showRemaining',
-        text: 'Show remaining time, {duration}.',
-      });
-      expect(attrs['aria-description']).toMatchObject({
-        key: 'time.toggleDuration',
-        text: 'Toggle between duration and remaining time.',
-      });
+      expect(attrs['aria-label']).toMatchObject({ key: 'time.showRemaining' });
       expect(attrs.role).toBe('button');
       expect(attrs.tabIndex).toBe(0);
-      expect(core.getLabelParams(state)).toEqual({ duration: '5 minutes duration' });
+      expect(core.getLabelParams(state)).toEqual({ time: '5:00', duration: '5 minutes duration' });
     });
 
     it.each([
@@ -326,7 +341,6 @@ describe('TimeCore', () => {
       const attrs = core.getAttrs(core.getState());
 
       expect(attrs['aria-label']).toMatchObject({ key, text });
-      expect(attrs['aria-description']).toBeUndefined();
       expect(attrs.role).toBeUndefined();
       expect(attrs.tabIndex).toBeUndefined();
     });
