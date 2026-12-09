@@ -9,6 +9,7 @@ import { createMachineReactor } from '../../core/reactors/create-machine-reactor
 import { computed, peek, type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import { when } from '../../core/signals/when';
 import { RecurringRunner, type Reschedule, runOnce, Task } from '../../core/tasks/task';
+import { SVTA_SECONDARY_MANIFEST_LOAD_ERROR } from '../../media/errors';
 import { NON_FMP4_CONTAINER_MIMES, parseMediaPlaylist } from '../../media/hls/parse-media-playlist';
 import type { ResolveKeyUri } from '../../media/hls/resolve-url';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
@@ -23,11 +24,11 @@ import {
 import { fetchResolvableText as defaultFetchResolvableText, type FetchText } from '../../network/fetch';
 import { type RetryConfig, retryFetch } from '../../network/retry';
 import { type RequestTimeoutConfig, timeoutFetch } from '../../network/timeout-fetch';
-import { failoverFetch } from '../primitives/failover-fetch';
+import { type ExhaustedFetch, failoverFetch } from '../primitives/failover-fetch';
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../primitives/track-types';
-import { type ErrorEmitterState, emitError } from './collect-errors';
+import { type ErrorEmitterState, emitError, reportExhaustedFetch } from './collect-errors';
 
 // ============================================================================
 // Specialization helper
@@ -61,12 +62,14 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
 /**
  * The playlist fetch each `resolve*` behavior installs: the default text fetch carrying the engine's request
  * credentials and request timeout, retried on a transient failure, and failover-decorated over that so only a request
- * whose retries are spent trips the selected track's CDN.
+ * whose retries are spent trips the selected track's CDN. `onExhausted` reports a failure that had no CDN left to move
+ * to; text passes none, since a subtitle playlist failing never stops playback.
  */
 function playlistFetch<K extends SelectedTrackKey>(
-  state: ResolveTrackStateMap<K>,
+  state: ResolveTrackStateMap<K> & ErrorEmitterState,
   config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
-    RequestTimeoutConfig
+    RequestTimeoutConfig,
+  onExhausted?: (failure: ExhaustedFetch) => void
 ): FetchText {
   return failoverFetch(
     retryFetch(
@@ -74,7 +77,7 @@ function playlistFetch<K extends SelectedTrackKey>(
       config.retry
     ),
     state,
-    config
+    { ...config, onExhausted }
   );
 }
 
@@ -396,10 +399,11 @@ export const resolveVideoTrack = defineBehavior({
     // is then placed AFTER the spread so the failover-decorated fetch wins —
     // unlike segments, playlists expose no overridable per-type fetch.
     const trackConfig = { ...VIDEO_TRACK_RESOLUTION_CONFIG, ...config };
+    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
     });
   },
 });
@@ -417,10 +421,11 @@ export const resolveAudioTrack = defineBehavior({
   }) => {
     // Key order is load-bearing — see resolveVideoTrack.
     const trackConfig = { ...AUDIO_TRACK_RESOLUTION_CONFIG, ...config };
+    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
     });
   },
 });

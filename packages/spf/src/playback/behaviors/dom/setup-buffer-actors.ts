@@ -48,6 +48,7 @@ import type { Reactor } from '../../../core/reactors/create-machine-reactor';
 import { createMachineReactor } from '../../../core/reactors/create-machine-reactor';
 import { computed, type ReadonlySignal, type Signal } from '../../../core/signals/primitives';
 import { createSourceBuffer } from '../../../media/dom/mse/mediasource-setup';
+import { SVTA_SEGMENT_LOAD_ERROR } from '../../../media/errors';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack } from '../../../media/types';
 import type { GetCdnId } from '../../../media/utils/cdn';
 import { getSelectedTrack, type TrackSelectionState } from '../../../media/utils/track-selection';
@@ -67,6 +68,7 @@ import { createSourceBufferActor, type SourceBufferActor } from '../../actors/do
 import { failoverFetch } from '../../primitives/failover-fetch';
 import type { MessagePipelines } from '../../primitives/segment-load-pipeline';
 import { AUDIO_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../../primitives/track-types';
+import { reportExhaustedFetch } from '../collect-errors';
 
 /** Media track type for MSE buffer setup. Text tracks are excluded as they don't use MSE SourceBuffers. */
 export type MediaTrackType = 'video' | 'audio';
@@ -308,7 +310,7 @@ export const setupVideoBufferActors = defineBehavior({
             config.retry
           ),
           state,
-          typeConfig
+          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });
@@ -367,7 +369,7 @@ export const setupAudioBufferActors = defineBehavior({
             config.retry
           ),
           state,
-          typeConfig
+          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });

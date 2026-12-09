@@ -16,6 +16,8 @@ import {
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
   SVTA_NO_SUPPORTED_VIDEO_TRACK,
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_UNSUPPORTED_PLAYBACK_FEATURE,
   type SvtaError,
 } from '../../../media/errors';
@@ -135,10 +137,13 @@ export interface HlsVideoAdapterAPI extends HlsVideoAdapterProps {
  * An allow-list, deliberately: only _verdicts_ are here. The per-rendition causes `resolve-track` reports (unsupported
  * format, unsupported DRM) stay in the sequence as context — one unplayable rendition doesn't fail the source, and
  * promoting a cause would put a dialog over a mixed source that goes on to play. A manifest that fails to load is a
- * verdict too: the source never resolves, so nothing else is ever reported.
+ * verdict too: the source never resolves, so nothing else is ever reported. So is a media playlist or segment that
+ * failed after its retries with no other CDN to fail over to: nothing more will load.
  */
 const FATAL_SVTA_CODES: ReadonlySet<number> = new Set<number>([
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_NO_SUPPORTED_VIDEO_TRACK,
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
 ]);

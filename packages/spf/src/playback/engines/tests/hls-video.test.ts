@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { snapshot } from '../../../core/signals/primitives';
 import { appendSegment } from '../../../media/dom/mse/append-segment';
-import { SVTA_NO_SUPPORTED_VIDEO_TRACK } from '../../../media/errors';
+import { SVTA_NO_SUPPORTED_VIDEO_TRACK, SVTA_SECONDARY_MANIFEST_LOAD_ERROR } from '../../../media/errors';
 import type {
   CanPlayTrack,
   PartiallyResolvedAudioTrack,
@@ -487,6 +487,55 @@ describe('createEngine', () => {
       fetchMock.mock.calls.filter(([input]) => String((input as Request).url ?? input).includes('cdn-a'))
     ).toHaveLength(3);
     expect(engine.state.errors.get()).toBeUndefined();
+
+    engine.destroy();
+  });
+
+  it('reports a network error instead of failing over when the only CDN fails', async () => {
+    const engine = createEngine({ failover: { cooldownMs: 60_000 }, retry: { maxRetries: 1, baseDelayMs: 0 } });
+
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('cdn-a unreachable');
+    }) as typeof fetch;
+
+    engine.state.presentation.set({
+      id: 'pres-single-cdn',
+      url: 'https://cdn-a.example.com/master.m3u8',
+      startTime: 0,
+      selectionSets: [
+        {
+          id: 'v',
+          type: 'video',
+          switchingSets: [
+            {
+              id: 'vs',
+              type: 'video',
+              tracks: [
+                {
+                  type: 'video',
+                  id: 'vid-a',
+                  codecs: [],
+                  url: 'https://cdn-a.example.com/vid-a.m3u8',
+                  bandwidth: 2_400_000,
+                  mimeType: 'video/mp4',
+                } satisfies PartiallyResolvedVideoTrack,
+              ],
+            },
+          ],
+        },
+      ],
+    } as Presentation);
+
+    await vi.waitFor(() => {
+      expect(engine.state.errors.get()?.map((error) => error.code)).toEqual([SVTA_SECONDARY_MANIFEST_LOAD_ERROR]);
+    });
+    expect(engine.state.errors.get()?.[0]?.data).toMatchObject({
+      url: 'https://cdn-a.example.com/vid-a.m3u8',
+      trackType: 'video',
+    });
+    // The CDN stays usable and the selection stands: no "no supported track" verdict.
+    expect(engine.state.failedCdns.get()).toBeUndefined();
+    expect(engine.state.selectedVideoTrackId.get()).toBe('vid-a');
 
     engine.destroy();
   });

@@ -3,6 +3,7 @@ import { createMachineReactor } from '../../core/reactors/create-machine-reactor
 import { computed, peek, type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import type { SvtaError } from '../../media/errors';
 import { isResolvedPresentation, type MaybeResolvedPresentation } from '../../media/types';
+import type { ExhaustedFetch } from '../primitives/failover-fetch';
 import type { SelectionRule } from '../primitives/selection-rules';
 
 export interface CollectErrorsState {
@@ -44,6 +45,24 @@ export function emitError(state: ErrorEmitterState, error: SvtaError): void {
   if (!state.errors) return;
 
   update(state.errors, (errors) => [...(errors ?? []), error]);
+}
+
+/**
+ * A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN
+ * left to move to. `data` carries what a consumer needs to tell which request it was and why it failed.
+ */
+export function reportExhaustedFetch<S extends object>(
+  // Generic so a behavior's own typed slice passes as is: the `errors` signal is present at runtime only when
+  // `collectErrors` is composed, and `emitError` no-ops without it.
+  state: S & ErrorEmitterState,
+  code: number
+): (failure: ExhaustedFetch) => void {
+  return ({ track, url, error }) =>
+    emitError(state, {
+      code,
+      message: error instanceof Error ? error.message : String(error),
+      data: { url, trackType: track.type, cause: error },
+    });
 }
 
 /**
