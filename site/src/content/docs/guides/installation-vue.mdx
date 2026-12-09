@@ -10,6 +10,7 @@ import InstallationOptionsForAgents from '@/components/installation/Installation
 import InstallationOverview from '@/components/installation/InstallationOverview.astro';
 import InstallationPreview from '@/components/installation/InstallationPreview';
 import MediaSourcePicker from '@/components/installation/MediaSourcePicker';
+import MediaSourceNotes from '@/components/installation/MediaSourceNotes.astro';
 import ExtensionPicker from '@/components/installation/ExtensionPicker';
 import SkinPickerSection from '@/components/installation/SkinPickerSection.astro';
 import UseCasePicker from '@/components/installation/UseCasePicker';
@@ -75,6 +76,8 @@ Paste a media URL to detect its source type, pick one directly, or upload a vide
 <ContentWidth margins="lg">
   <MediaSourcePicker client:idle />
 </ContentWidth>
+
+<MediaSourceNotes />
 
 ## Choose your extensions
 

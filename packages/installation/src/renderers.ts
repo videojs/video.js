@@ -1,5 +1,31 @@
 import { INSTALLATION_DEMO_SOURCES } from './defaults';
 
+/** A code block that illustrates a note. It is an example to adapt, not an edit to apply. */
+export interface InstallationNoteExample {
+  readonly language: string;
+  readonly code: string;
+}
+
+/**
+ * Guidance the generated code cannot carry. `text` is Markdown with inline formatting only, so every surface renders
+ * it.
+ */
+export interface InstallationNote {
+  readonly text: string;
+  readonly examples?: readonly InstallationNoteExample[];
+}
+
+/**
+ * Notes that follow a renderer's generated player code, such as other ways to supply its media. HTML notes also serve
+ * Vue and Svelte, which render the same custom elements.
+ */
+export interface InstallationRendererNotes {
+  readonly html: readonly InstallationNote[];
+  readonly react: readonly InstallationNote[];
+  /** The docs slug of the page that covers the media in full, linked after the notes. */
+  readonly reference: string;
+}
+
 export interface InstallationRendererDefinition {
   readonly label: string;
   readonly article: 'a' | 'an';
@@ -15,7 +41,15 @@ export interface InstallationRendererDefinition {
   readonly controls: boolean;
   readonly preset: boolean;
   readonly muxData: boolean;
+  readonly notes?: InstallationRendererNotes;
 }
+
+const HYPERFRAMES_TIMELINE =
+  "gsap.timeline().from(root.querySelector('.title'), { y: 80, opacity: 0, duration: 1 }, 0)";
+const HYPERFRAMES_STYLE = '.title { position: absolute; top: 320px; left: 160px; font-size: 140px; color: #fff; }';
+const HYPERFRAMES_CORS_NOTE: InstallationNote = {
+  text: '`src` is fetched, so a composition file on another origin must be served with CORS headers, such as `Access-Control-Allow-Origin`. Same-origin files and inline compositions need none.',
+};
 
 /**
  * Everything the installation flow needs to know about one selectable media renderer.
@@ -135,6 +169,55 @@ export const INSTALLATION_RENDERERS = {
     controls: false,
     preset: false,
     muxData: false,
+    notes: {
+      html: [
+        {
+          text: "Most compositions are written inline rather than loaded from a file. Remove `src`, which outranks inline markup, write the composition as a `<template>` child, and set the element's `timeline` property to a function that receives the composition root and returns a [GSAP](https://gsap.com/docs/v3/GSAP/Timelines/) timeline. Scope selectors to `root`. The markup renders inside the composition frame, where page styles don't reach, so carry its styles with it. The script assumes `gsap` is imported from the `gsap` package.",
+          examples: [
+            {
+              language: 'html',
+              code: `<hyperframes-video>
+  <template>
+    <style>
+      ${HYPERFRAMES_STYLE}
+    </style>
+    <h1 class="clip title" data-start="0" data-duration="5" data-track-index="1">Hello</h1>
+  </template>
+</hyperframes-video>`,
+            },
+            {
+              language: 'ts',
+              code: `const media = document.querySelector('hyperframes-video');
+media.timeline = (root) =>
+  ${HYPERFRAMES_TIMELINE};`,
+            },
+          ],
+        },
+        HYPERFRAMES_CORS_NOTE,
+      ],
+      react: [
+        {
+          text: "Most compositions are written inline rather than loaded from a file. Replace `src` with the composition as children, and pass a `timeline` function that receives the composition root and returns a [GSAP](https://gsap.com/docs/v3/GSAP/Timelines/) timeline. Scope selectors to `root`. The children render inside the composition frame, where page styles don't reach, so carry their styles with them. The example assumes `gsap` is imported from the `gsap` package.",
+          examples: [
+            {
+              language: 'tsx',
+              code: `<HyperFramesVideo
+  timeline={(root) =>
+    ${HYPERFRAMES_TIMELINE}
+  }
+>
+  <style>{\`${HYPERFRAMES_STYLE}\`}</style>
+  <h1 className="clip title" data-start="0" data-duration="5" data-track-index="1">
+    Hello
+  </h1>
+</HyperFramesVideo>`,
+            },
+          ],
+        },
+        HYPERFRAMES_CORS_NOTE,
+      ],
+      reference: 'reference/components/hyperframes-video',
+    },
   },
   'html5-audio': {
     label: 'HTML5 Audio',
@@ -359,4 +442,8 @@ export function rendererAllowsSkin(renderer: Renderer): boolean {
 
 export function rendererRequiresControls(renderer: Renderer): boolean {
   return INSTALLATION_RENDERERS[renderer].controls;
+}
+
+export function getRendererNotes(renderer: Renderer): InstallationRendererNotes | null {
+  return getInstallationRenderer(renderer).notes ?? null;
 }
