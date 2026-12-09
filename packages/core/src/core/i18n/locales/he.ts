@@ -24,6 +24,14 @@ export default {
     enter: 'תמונה בתוך תמונה',
     exit: 'יציאה מתמונה בתוך תמונה',
   },
+  loop: {
+    enable: 'הפעלת לולאה',
+    disable: 'השבתת לולאה',
+  },
+  controls: {
+    show: 'הצגת פקדים',
+    hide: 'הסתרת פקדים',
+  },
   live: {
     playing: 'משדר חי',
     seekToEdge: 'עבור לשידור חי',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} זמן שחלף',
     durationSuffix: '{duration} משך זמן',
     remainingSuffix: 'נותרו {duration}',
-    showElapsed: 'הצגת הזמן שחלף, {duration}.',
-    showDuration: 'הצגת משך הזמן, {duration}.',
-    showRemaining: 'הצגת הזמן שנותר, {duration}.',
-    toggleElapsed: 'החלפה בין הזמן שחלף לזמן שנותר.',
-    toggleDuration: 'החלפה בין משך הזמן לזמן שנותר.',
+    showElapsed: '{time}, {duration}. הצגת הזמן שחלף.',
+    showDuration: '{time}, {duration}. הצגת משך הזמן.',
+    showRemaining: '{time}, {duration}. הצגת הזמן שנותר.',
     position: '{current} מתוך {duration}',
     unknown: 'המדיה לא נטענה, זמן לא ידוע.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'אוטומטי',
     autoWithLabel: 'אוטומטי ({label})',
     subtitles: 'כתוביות',
+    loop: 'לולאה',
   },
 } as const satisfies Translations;

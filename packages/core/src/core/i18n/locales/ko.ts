@@ -24,6 +24,14 @@ export default {
     enter: '화면 속 화면',
     exit: '화면 속 화면 종료',
   },
+  loop: {
+    enable: '반복 재생 켜기',
+    disable: '반복 재생 끄기',
+  },
+  controls: {
+    show: '컨트롤 표시',
+    hide: '컨트롤 숨기기',
+  },
   live: {
     playing: '라이브 재생 중',
     seekToEdge: '라이브 지점으로 이동',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} 경과',
     durationSuffix: '{duration} 재생 시간',
     remainingSuffix: '{duration} 남음',
-    showElapsed: '경과 시간 표시, {duration}.',
-    showDuration: '재생 시간 표시, {duration}.',
-    showRemaining: '남은 시간 표시, {duration}.',
-    toggleElapsed: '경과 시간과 남은 시간 사이를 전환합니다.',
-    toggleDuration: '재생 시간과 남은 시간 사이를 전환합니다.',
+    showElapsed: '{time}, {duration}. 경과 시간 표시.',
+    showDuration: '{time}, {duration}. 재생 시간 표시.',
+    showRemaining: '{time}, {duration}. 남은 시간 표시.',
     position: '{duration} 중 {current}',
     unknown: '미디어를 불러오지 못했습니다. 재생 시간을 확인할 수 없습니다.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: '자동',
     autoWithLabel: '자동 ({label})',
     subtitles: '자막',
+    loop: '반복 재생',
   },
 } as const satisfies Translations;

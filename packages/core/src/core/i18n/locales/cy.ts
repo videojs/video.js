@@ -24,6 +24,14 @@ export default {
     enter: 'Llun mewn llun',
     exit: 'Gadael llun mewn llun',
   },
+  loop: {
+    enable: 'Galluogi dolen',
+    disable: 'Analluogi dolen',
+  },
+  controls: {
+    show: 'Dangos rheolydd',
+    hide: 'Cuddio rheolydd',
+  },
   live: {
     playing: 'Yn chwarae’n fyw',
     seekToEdge: 'Mynd i’r darllediad byw',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} wedi mynd heibio',
     durationSuffix: '{duration} o hyd',
     remainingSuffix: '{duration} yn weddill',
-    showElapsed: 'Dangos yr amser a aeth heibio, {duration}.',
-    showDuration: 'Dangos hyd, {duration}.',
-    showRemaining: "Dangos yr amser sy'n weddill, {duration}.",
-    toggleElapsed: "Toglo rhwng yr amser a aeth heibio a'r amser sy'n weddill.",
-    toggleDuration: "Toglo rhwng yr hyd a'r amser sy'n weddill.",
+    showElapsed: '{time}, {duration}. Dangos yr amser a aeth heibio.',
+    showDuration: '{time}, {duration}. Dangos hyd.',
+    showRemaining: "{time}, {duration}. Dangos yr amser sy'n weddill.",
     position: '{current} o {duration}',
     unknown: "Nid yw'r cyfrwng wedi llwytho, amser anhysbys.",
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Awtomatig',
     autoWithLabel: 'Awtomatig ({label})',
     subtitles: 'Isdeitlau',
+    loop: 'Dolen',
   },
 } as const satisfies Translations;

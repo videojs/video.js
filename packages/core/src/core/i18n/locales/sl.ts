@@ -24,6 +24,14 @@ export default {
     enter: 'Slika v sliki',
     exit: 'Izhod iz slike v sliki',
   },
+  loop: {
+    enable: 'Vklopi ponavljanje',
+    disable: 'Izklopi ponavljanje',
+  },
+  controls: {
+    show: 'Prikaži gradnike',
+    hide: 'Skrij gradnike',
+  },
   live: {
     playing: 'Predvajanje v živo',
     seekToEdge: 'Skoči na predvajanje v živo',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} preteklega časa',
     durationSuffix: '{duration} trajanja',
     remainingSuffix: 'Preostane {duration}',
-    showElapsed: 'Prikaži pretekli čas, {duration}.',
-    showDuration: 'Prikaži trajanje, {duration}.',
-    showRemaining: 'Prikaži preostali čas, {duration}.',
-    toggleElapsed: 'Preklopi med preteklim in preostalim časom.',
-    toggleDuration: 'Preklopi med trajanjem in preostalim časom.',
+    showElapsed: '{time}, {duration}. Prikaži pretekli čas.',
+    showDuration: '{time}, {duration}. Prikaži trajanje.',
+    showRemaining: '{time}, {duration}. Prikaži preostali čas.',
     position: '{current} / {duration}',
     unknown: 'Predstavnostna vsebina se ni naložila, čas ni znan.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Samodejno',
     autoWithLabel: 'Samodejno ({label})',
     subtitles: 'Podnapisi',
+    loop: 'Ponavljanje',
   },
 } as const satisfies Translations;

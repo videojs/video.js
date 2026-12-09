@@ -24,6 +24,14 @@ export default {
     enter: 'Картина в картина',
     exit: 'Изход от картина в картина',
   },
+  loop: {
+    enable: 'Включване на повторението',
+    disable: 'Изключване на повторението',
+  },
+  controls: {
+    show: 'Показване на копчетата',
+    hide: 'Скриване на копчетата',
+  },
   live: {
     playing: 'На живо',
     seekToEdge: 'Към потока на живо',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} изминало време',
     durationSuffix: 'Продължителност {duration}',
     remainingSuffix: 'Остават {duration}',
-    showElapsed: 'Показване на изминалото време, {duration}.',
-    showDuration: 'Показване на продължителността, {duration}.',
-    showRemaining: 'Показване на оставащото време, {duration}.',
-    toggleElapsed: 'Превключване между изминалото и оставащото време.',
-    toggleDuration: 'Превключване между продължителността и оставащото време.',
+    showElapsed: '{time}, {duration}. Показване на изминалото време.',
+    showDuration: '{time}, {duration}. Показване на продължителността.',
+    showRemaining: '{time}, {duration}. Показване на оставащото време.',
     position: '{current} от {duration}',
     unknown: 'Медията не е заредена, времето е неизвестно.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Авто',
     autoWithLabel: 'Авто ({label})',
     subtitles: 'Субтитри',
+    loop: 'Повторение',
   },
 } as const satisfies Translations;

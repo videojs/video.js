@@ -62,7 +62,8 @@ export class ControlsCore {
     if (!media) return this.#props.visibility === 'always' ? { visible: true, userActive: true, started } : null;
 
     return {
-      visible: this.#props.visibility === 'always' || media.controlsVisible,
+      // A viewer who hid the controls hides them even where the skin keeps them visible.
+      visible: media.controls !== false && (this.#props.visibility === 'always' || media.controlsVisible),
       userActive: media.userActive,
       started,
     };

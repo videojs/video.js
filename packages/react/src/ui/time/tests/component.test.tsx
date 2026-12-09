@@ -56,8 +56,9 @@ describe('Time.Value', () => {
 
     expect(time.hasAttribute('data-disabled')).toBe(true);
     expect(time.hasAttribute('data-unavailable')).toBe(false);
-    expect(time.getAttribute('role')).toBe('button');
+    expect(time.hasAttribute('role')).toBe(false);
     expect(time.getAttribute('aria-disabled')).toBe('true');
+    expect(time.getAttribute('aria-label')).toBe('1:30, 1 minute, 30 seconds elapsed. Show remaining time.');
     expect(time.getAttribute('tabindex')).toBe('-1');
 
     fireEvent.click(time);
@@ -81,28 +82,29 @@ describe('Time.Value', () => {
 
     const time = screen.getByTestId('time');
 
-    expect(time.tagName).toBe('TIME');
-    expect(time.getAttribute('role')).toBe('button');
+    expect(time.tagName).toBe('BUTTON');
+    expect(time.getAttribute('type')).toBe('button');
+    expect(time.hasAttribute('role')).toBe(false);
     expect(time.getAttribute('tabindex')).toBe('0');
     expect(time.getAttribute('datetime')).toBeNull();
-    expect(time.getAttribute('aria-description')).toBe('Toggle between elapsed and remaining time.');
+    expect(time.hasAttribute('aria-description')).toBe(false);
     fireEvent.click(time);
 
     expect(time.textContent).toBe('-3:30');
     expect(time.getAttribute('data-type')).toBe('remaining');
-    expect(time.getAttribute('aria-label')).toBe('Show elapsed time, 3 minutes, 30 seconds remaining.');
+    expect(time.getAttribute('aria-label')).toBe('3:30, 3 minutes, 30 seconds remaining. Show elapsed time.');
 
     fireEvent.click(time);
 
     expect(time.textContent).toBe('1:30');
     expect(time.getAttribute('data-type')).toBe('current');
-    expect(time.getAttribute('aria-label')).toBe('Show remaining time, 1 minute, 30 seconds elapsed.');
+    expect(time.getAttribute('aria-label')).toBe('1:30, 1 minute, 30 seconds elapsed. Show remaining time.');
   });
 
   it('includes zero in the toggle label', () => {
     setup({ toggle: true }, { ...timeState, currentTime: 0 });
 
-    expect(screen.getByTestId('time').getAttribute('aria-label')).toBe('Show remaining time, 0 seconds elapsed.');
+    expect(screen.getByTestId('time').getAttribute('aria-label')).toBe('0:00, 0 seconds elapsed. Show remaining time.');
   });
 
   it('formats toggle labels with the active locale', () => {
@@ -114,7 +116,7 @@ describe('Time.Value', () => {
           locale="fr"
           translations={{
             time: {
-              showRemaining: 'Afficher restant, {duration}.',
+              showRemaining: '{time} — {duration} — Afficher restant',
               elapsedSuffix: '{duration} écoulé',
               durationSuffix: '{duration} durée',
             },
@@ -128,7 +130,7 @@ describe('Time.Value', () => {
     const time = screen.getByTestId('time');
 
     expect(time.getAttribute('aria-label')).toBe(
-      `Afficher restant, ${formatTimeAsPhrase(90, { locale: 'fr' })} écoulé.`
+      `1:30 — ${formatTimeAsPhrase(90, { locale: 'fr' })} écoulé — Afficher restant`
     );
 
     rerender(
@@ -137,7 +139,7 @@ describe('Time.Value', () => {
           locale="fr"
           translations={{
             time: {
-              showRemaining: 'Afficher restant, {duration}.',
+              showRemaining: '{time} — {duration} — Afficher restant',
               elapsedSuffix: '{duration} écoulé',
               durationSuffix: '{duration} durée',
             },
@@ -149,7 +151,7 @@ describe('Time.Value', () => {
     );
 
     expect(time.getAttribute('aria-label')).toBe(
-      `Afficher restant, ${formatTimeAsPhrase(300, { locale: 'fr' })} durée.`
+      `5:00 — ${formatTimeAsPhrase(300, { locale: 'fr' })} durée — Afficher restant`
     );
   });
 
@@ -214,8 +216,7 @@ describe('Time.Value', () => {
 
     expect(time.textContent).toBe('-3:30');
     expect(time.getAttribute('data-type')).toBe('remaining');
-    expect(time.getAttribute('aria-label')).toBe('Show duration, 3 minutes, 30 seconds remaining.');
-    expect(time.getAttribute('aria-description')).toBe('Toggle between duration and remaining time.');
+    expect(time.getAttribute('aria-label')).toBe('3:30, 3 minutes, 30 seconds remaining. Show duration.');
   });
 
   it('toggles remaining time to duration on click', () => {
@@ -227,8 +228,6 @@ describe('Time.Value', () => {
 
     expect(time.textContent).toBe('5:00');
     expect(time.getAttribute('data-type')).toBe('duration');
-    expect(time.tagName).toBe('TIME');
-    expect(time.getAttribute('role')).toBe('button');
 
     fireEvent.click(time);
 
@@ -267,8 +266,7 @@ describe('Time.Value', () => {
       </Wrapper>
     );
 
-    expect(screen.getByTestId('time').tagName).toBe('TIME');
-    expect(screen.getByTestId('time').getAttribute('role')).toBe('button');
+    expect(screen.getByTestId('time').tagName).toBe('BUTTON');
     expect(screen.getByTestId('time').textContent).toBe('1:30');
     expect(screen.getByTestId('time').getAttribute('data-type')).toBe('current');
   });
@@ -287,6 +285,22 @@ describe('Time.Value', () => {
 
     expect(time.textContent).toBe('5:00');
     expect(time.getAttribute('data-type')).toBe('duration');
+  });
+
+  it('keeps toggling when rendered as a custom element', () => {
+    setup({ toggle: true, render: <time /> });
+
+    const time = screen.getByTestId('time');
+
+    expect(time.tagName).toBe('TIME');
+    expect(time.getAttribute('role')).toBe('button');
+    expect(time.getAttribute('tabindex')).toBe('0');
+
+    fireEvent.click(time);
+    expect(time.getAttribute('data-type')).toBe('remaining');
+
+    fireEvent.keyDown(time, { key: ' ' });
+    expect(time.getAttribute('data-type')).toBe('current');
   });
 
   it('chains user event handlers with toggling', () => {

@@ -6,15 +6,18 @@ import type { NonNullableObject } from '@videojs/utils/types';
 import type { Text } from '../../i18n';
 import {
   currentText,
+  durationSuffixText,
   durationText,
+  elapsedSuffixText,
+  remainingSuffixText,
   remainingText,
   showDurationText,
   showElapsedText,
   showRemainingText,
-  toggleDurationText,
-  toggleElapsedText,
   unknownText,
 } from '../../i18n/text/time';
+import { translateText } from '../../i18n/translate-text';
+import type { Translator } from '../../i18n/translator';
 import { resolveLabel } from '../utils/resolve-label';
 
 /** Time display type. */
@@ -50,10 +53,10 @@ export interface TimeState {
   datetime: string;
 }
 
-const TOGGLE_LABELS: Record<TimeType, Text> = {
-  current: showElapsedText,
-  duration: showDurationText,
-  remaining: showRemainingText,
+const PHRASE_LABELS: Record<TimeType, Text> = {
+  current: elapsedSuffixText,
+  duration: durationSuffixText,
+  remaining: remainingSuffixText,
 };
 
 const DEFAULT_LABELS: Record<TimeType, Text> = {
@@ -62,10 +65,10 @@ const DEFAULT_LABELS: Record<TimeType, Text> = {
   remaining: remainingText,
 };
 
-const TOGGLE_DESCRIPTIONS: Record<TimeType, Text> = {
-  current: toggleElapsedText,
-  duration: toggleDurationText,
-  remaining: toggleDurationText,
+const TOGGLE_LABELS: Record<TimeType, Text> = {
+  current: showElapsedText,
+  duration: showDurationText,
+  remaining: showRemainingText,
 };
 
 /** @internal */
@@ -154,42 +157,32 @@ export class TimeCore {
     const custom = resolveLabel(this.#props.label, state);
     if (custom !== undefined) return custom;
 
-    if (state.disabled || state.unavailable) return unknownText;
+    // A toggle is a button, so its name starts with the time it shows (WCAG 2.5.3 Label in Name), then names the
+    // action it performs.
+    if (this.#props.toggle) return TOGGLE_LABELS[this.#getToggleType(type, state.type)];
 
-    if (!this.#props.toggle) {
-      return DEFAULT_LABELS[this.#props.type];
-    }
+    if (state.unavailable) return unknownText;
 
-    const toggleType = this.#getToggleType(type, state.type);
-
-    return TOGGLE_LABELS[toggleType];
+    return DEFAULT_LABELS[this.#props.type];
   }
 
-  getLabelParams(state: TimeState): { duration: string } | undefined {
+  /**
+   * Values for the toggle label's `{time}` and `{duration}` placeholders. `{time}` is the unsigned digital time shown
+   * on screen; `{duration}` is the spoken form, translated with `translator` or the English default without one.
+   */
+  getLabelParams(state: TimeState, translator?: Translator): { time: string; duration: string } | undefined {
     const custom = resolveLabel(this.#props.label, state);
-    if (custom !== undefined || state.disabled || !this.#props.toggle) return undefined;
+    if (custom !== undefined || !this.#props.toggle) return undefined;
 
     const options = this.#formatLocale === undefined ? undefined : { locale: this.#formatLocale };
     const duration = formatTimeAsPhrase(Math.abs(state.seconds), options);
 
-    switch (state.type) {
-      case 'current':
-        return { duration: `${duration} elapsed` };
-      case 'duration':
-        return { duration: `${duration} duration` };
-      case 'remaining':
-        return { duration: `${duration} remaining` };
-    }
-  }
-
-  getDescription(state: TimeState, type = this.#props.type): Text | undefined {
-    return this.#props.toggle && !state.disabled ? TOGGLE_DESCRIPTIONS[type] : undefined;
+    return { time: state.text, duration: translateText(PHRASE_LABELS[state.type], translator, { duration }) };
   }
 
   getAttrs(state: TimeState, type = this.#props.type) {
     return {
       'aria-label': this.getLabel(state, type),
-      'aria-description': this.getDescription(state, type),
       'aria-disabled': this.#props.toggle && state.disabled ? 'true' : undefined,
       role: this.#props.toggle ? 'button' : undefined,
       tabIndex: this.#props.toggle ? (state.disabled ? -1 : 0) : undefined,

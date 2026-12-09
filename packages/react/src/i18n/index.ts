@@ -23,6 +23,8 @@ export {
 } from '@videojs/core/i18n';
 
 export { I18nContext, useLocale, useTranslator } from './context';
-export type { CreateI18nOptions, CreateI18nResult, I18nContextValue, I18nProviderProps } from './create-i18n';
-export { createI18n, I18nProvider } from './create-i18n';
+export type { I18nContextValue } from './context';
+export type { CreateI18nOptions, CreateI18nResult, I18nProviderProps } from './create-i18n';
+export { createI18n } from './create-i18n';
+export { I18nProvider } from './provider';
 export { Text, type TextProps } from './text';

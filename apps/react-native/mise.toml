@@ -5,9 +5,10 @@
 [tools]
 # React Native 0.86 targets JDK 17
 java = "temurin-17.0.20+8"
+android-sdk = "latest"
 
-# Keep in sync with the Gemfile. `react-native run-ios` runs pod through
-# `bundle exec` when a Gemfile is present, so Bundler wins in that path and
-# this pin mainly covers direct `pod` invocations.
+# bundler to run cocoapods from pnpm
+bundler = "latest"
+# Keep in sync with the Gemfile. Use to run cocoapods directly
 ruby = "4"
 "gem:cocoapods" = "1.17.0"

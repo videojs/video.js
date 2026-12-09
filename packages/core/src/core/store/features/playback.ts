@@ -20,6 +20,7 @@ export const playbackFeature = definePlayerFeature({
     waiting: false,
     autoplay: false,
     autoplaying: false,
+    loop: false,
     play() {
       const { media } = target();
       const playing = media.play();
@@ -39,6 +40,13 @@ export const playbackFeature = definePlayerFeature({
         // The `pause` event is queued, so sync now, or an immediate second toggle would read the old state.
         set({ paused: media.paused, autoplaying: false });
       }
+    },
+    setLoop(loop) {
+      const { media } = target();
+      if (!isMediaSeekCapable(media)) return;
+
+      media.loop = loop;
+      set({ loop: media.loop });
     },
   }),
 
@@ -116,6 +124,8 @@ export const playbackFeature = definePlayerFeature({
         started,
         waiting: starved && starvedAt === media.currentTime,
         autoplay: autoplayEnabled(),
+        // Media fires no event when `loop` changes, so each sync picks up a change made outside `setLoop()`.
+        loop: media.loop,
         // Only a new source starts an attempt; events can only end one.
         autoplaying: get().autoplaying && !started && !media.ended,
       });

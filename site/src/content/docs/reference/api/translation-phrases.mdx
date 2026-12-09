@@ -8,9 +8,11 @@ apis:
   - '@videojs/react/i18n/text/cast'
   - '@videojs/react/i18n/text/common'
   - '@videojs/react/i18n/text/container'
+  - '@videojs/react/i18n/text/controls'
   - '@videojs/react/i18n/text/errors'
   - '@videojs/react/i18n/text/fullscreen'
   - '@videojs/react/i18n/text/live'
+  - '@videojs/react/i18n/text/loop'
   - '@videojs/react/i18n/text/menu'
   - '@videojs/react/i18n/text/pip'
   - '@videojs/react/i18n/text/playback'
@@ -25,9 +27,11 @@ apis:
   - '@videojs/html/i18n/text/cast'
   - '@videojs/html/i18n/text/common'
   - '@videojs/html/i18n/text/container'
+  - '@videojs/html/i18n/text/controls'
   - '@videojs/html/i18n/text/errors'
   - '@videojs/html/i18n/text/fullscreen'
   - '@videojs/html/i18n/text/live'
+  - '@videojs/html/i18n/text/loop'
   - '@videojs/html/i18n/text/menu'
   - '@videojs/html/i18n/text/pip'
   - '@videojs/html/i18n/text/playback'
@@ -96,6 +100,10 @@ t(playText); // 'Lecture' once French is registered, else 'Play'
 | `captions.disable` | Disable captions | Captions button and captions selection control |
 | `pip.enter` | Enter picture-in-picture | Picture-in-picture button |
 | `pip.exit` | Exit picture-in-picture | Picture-in-picture button |
+| `loop.enable` | Enable loop | Loop button |
+| `loop.disable` | Disable loop | Loop button |
+| `controls.show` | Show controls | Show controls button, context menu |
+| `controls.hide` | Hide controls | Show controls button |
 | `live.playing` | Playing live | Live button |
 | `live.seekToEdge` | Seek to live edge | Live button |
 | `live.badge` | Live | Live button badge |
@@ -114,14 +122,12 @@ t(playText); // 'Lecture' once French is registered, else 'Play'
 | `time.current` | Current time | Current-time display aria label |
 | `time.duration` | Duration | Duration display aria label |
 | `time.remaining` | Remaining | Remaining-time display aria label |
-| `time.elapsedSuffix` | `{duration} elapsed` | Elapsed time in a toggleable display aria label |
-| `time.durationSuffix` | `{duration} duration` | Duration in a toggleable display aria label |
-| `time.remainingSuffix` | `{duration} remaining` | Remaining time display |
-| `time.showElapsed` | `Show elapsed time, {duration}.` | Toggleable time display aria label |
-| `time.showDuration` | `Show duration, {duration}.` | Toggleable time display aria label |
-| `time.showRemaining` | `Show remaining time, {duration}.` | Toggleable time display aria label |
-| `time.toggleElapsed` | `Toggle between elapsed and remaining time.` | Elapsed-time toggle aria description |
-| `time.toggleDuration` | `Toggle between duration and remaining time.` | Duration toggle aria description |
+| `time.elapsedSuffix` | `{duration} elapsed` | Spoken elapsed time, the `{duration}` of a toggleable display aria label |
+| `time.durationSuffix` | `{duration} duration` | Spoken duration, the `{duration}` of a toggleable display aria label |
+| `time.remainingSuffix` | `{duration} remaining` | Spoken remaining time, the `{duration}` of a toggleable display aria label |
+| `time.showElapsed` | `{time}, {duration}. Show elapsed time.` | Toggleable time display aria label; `{time}` is the time shown on screen |
+| `time.showDuration` | `{time}, {duration}. Show duration.` | Toggleable time display aria label; `{time}` is the time shown on screen |
+| `time.showRemaining` | `{time}, {duration}. Show remaining time.` | Toggleable time display aria label; `{time}` is the time shown on screen |
 | `time.position` | `{current} of {duration}` | Time slider value text |
 | `time.unknown` | Media not loaded, unknown time. | Time display aria label and time slider value text before a duration is known |
 | `playback.rate` | Playback rate `{rate}` | Playback-rate button and radio group |

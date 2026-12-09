@@ -213,6 +213,7 @@
     "jsdom": "^26.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "rolldown": "~1.2.14",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {

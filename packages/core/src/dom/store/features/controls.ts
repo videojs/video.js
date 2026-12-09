@@ -12,14 +12,21 @@ const TAP_THRESHOLD = 250;
 const TOUCH_SETTLE_DELAY = 500;
 /** How long after a control releases pointer capture a `mouseleave` inside the container is treated as spurious. */
 const CAPTURE_RELEASE_DELAY = 100;
+/** The skin's switch for showing the controls before playback starts; `hidden` unless set to `visible`. */
+const BEFORE_START_PROPERTY = '--media-controls-before-start';
 
 type RequestControlsLock = MediaControlsState['requestControlsLock'];
 type ToggleControls = MediaControlsState['toggleControls'];
+type SetControls = NonNullable<MediaControlsState['setControls']>;
 
-interface ControlsActions {
+interface ControlsDelegates {
   requestControlsLock: RequestControlsLock;
   toggleControls: ToggleControls;
-  setDelegates(requestControlsLock: RequestControlsLock, toggleControls: ToggleControls): void;
+  setControls: SetControls;
+}
+
+interface ControlsActions extends ControlsDelegates {
+  setDelegates(delegates: ControlsDelegates): void;
   reset(): void;
 }
 
@@ -28,27 +35,38 @@ const controlsActionsByRequest = new WeakMap<RequestControlsLock, ControlsAction
 export const controlsFeature = definePlayerFeature({
   name: 'controls',
   state: ({ get, set }): MediaControlsState => {
-    const fallbackRequestControlsLock = () => {
-      // Fallback before attach — show controls, but there is no idle timer to suspend.
-      set({ controlsVisible: true });
-      return () => {};
-    };
-    const fallbackToggleControls = (forceShow?: boolean) => {
-      // Fallback before attach — no idle timer, just flip state.
-      const next = forceShow ?? !get().userActive;
+    const isHidden = () => get().controls === false;
 
-      set({ userActive: next, controlsVisible: next });
-      return next as boolean;
+    // Fallbacks before attach: no idle timer, just state.
+    const fallbacks: ControlsDelegates = {
+      requestControlsLock() {
+        set({ controlsVisible: !isHidden() });
+        return () => {};
+      },
+      toggleControls(forceShow) {
+        const next = forceShow ?? !get().userActive;
+        const visible = next && !isHidden();
+
+        set({ userActive: next, controlsVisible: visible });
+        return visible;
+      },
+      setControls(controls) {
+        set({ controls, controlsVisible: controls !== false });
+      },
     };
-    const actions = createControlsActions(fallbackRequestControlsLock, fallbackToggleControls);
+    const actions = createControlsActions(fallbacks);
 
     controlsActionsByRequest.set(actions.requestControlsLock, actions);
 
     return {
       userActive: true,
       controlsVisible: true,
+      controls: undefined,
+      // Matches the skins' default until the player attaches and reads the container.
+      controlsHiddenBeforeStart: true,
       requestControlsLock: actions.requestControlsLock,
       toggleControls: actions.toggleControls,
+      setControls: actions.setControls,
     };
   },
 
@@ -67,7 +85,11 @@ export const controlsFeature = definePlayerFeature({
     let idleTimer: ReturnType<typeof setTimeout> | undefined;
     let controlsLockCount = 0;
 
+    const isHidden = () => get().controls === false;
+
     const computeVisible = (userActive: boolean): boolean => {
+      if (isHidden()) return false;
+
       return (
         controlsLockCount > 0 ||
         userActive ||
@@ -76,6 +98,29 @@ export const controlsFeature = definePlayerFeature({
         isRemotePlaybackConnecting(media)
       );
     };
+
+    // `controls: true` overrides the skin's `--media-controls-before-start` inline, restoring any inline value it replaced.
+    const host = container;
+    const containerStyle = host.style;
+    const inlineBeforeStart = containerStyle.getPropertyValue(BEFORE_START_PROPERTY);
+
+    function applyBeforeStart(controls: boolean | undefined) {
+      if (controls === true) {
+        containerStyle.setProperty(BEFORE_START_PROPERTY, 'visible');
+      } else if (inlineBeforeStart) {
+        containerStyle.setProperty(BEFORE_START_PROPERTY, inlineBeforeStart);
+      } else {
+        containerStyle.removeProperty(BEFORE_START_PROPERTY);
+      }
+    }
+
+    // Custom properties inherit, so the container's computed value is what the controls inside it see.
+    function readHiddenBeforeStart() {
+      const value = getComputedStyle(host).getPropertyValue(BEFORE_START_PROPERTY).trim();
+      const hidden = value !== 'visible';
+
+      if (get().controlsHiddenBeforeStart !== hidden) set({ controlsHiddenBeforeStart: hidden });
+    }
 
     function clearIdle() {
       clearTimeout(idleTimer);
@@ -92,7 +137,7 @@ export const controlsFeature = definePlayerFeature({
 
     function setActive() {
       if (!get().userActive) {
-        set({ userActive: true, controlsVisible: true });
+        set({ userActive: true, controlsVisible: !isHidden() });
       }
 
       scheduleIdle();
@@ -107,7 +152,7 @@ export const controlsFeature = definePlayerFeature({
       controlsLockCount++;
       clearIdle();
 
-      if (!get().controlsVisible) {
+      if (!get().controlsVisible && !isHidden()) {
         set({ controlsVisible: true });
       }
 
@@ -136,9 +181,29 @@ export const controlsFeature = definePlayerFeature({
       return get().controlsVisible;
     }
 
+    function setControls(controls: boolean | undefined): void {
+      set({ controls });
+      applyBeforeStart(controls);
+
+      if (controls === false) {
+        clearIdle();
+        set({ controlsVisible: false });
+        return;
+      }
+
+      // Choosing to show the controls shows them now, for a full activity window.
+      set({ userActive: true, controlsVisible: true });
+      scheduleIdle();
+    }
+
     const actions = controlsActionsByRequest.get(get().requestControlsLock)!;
 
-    actions.setDelegates(requestControlsLock, toggleControls);
+    actions.setDelegates({ requestControlsLock, toggleControls, setControls });
+
+    applyBeforeStart(get().controls);
+    readHiddenBeforeStart();
+
+    if (isHidden()) set({ controlsVisible: false });
 
     // Touch tap-to-toggle.
     //
@@ -221,6 +286,8 @@ export const controlsFeature = definePlayerFeature({
     }
 
     // Container event listeners
+    // Capture runs before the context menu opens, so its Show controls item reads the skin's current setting.
+    listen(container, 'contextmenu', readHiddenBeforeStart, { signal, capture: true });
     listen(container, 'pointermove', onPointerMove, { signal });
     listen(container, 'pointerdown', onPointerDown, { signal });
     listen(container, 'pointerup', onPointerUp, { signal });
@@ -290,6 +357,7 @@ export const controlsFeature = definePlayerFeature({
         actions.reset();
         controlsLockCount = 0;
         clearIdle();
+        applyBeforeStart(undefined);
       },
       { once: true }
     );
@@ -300,16 +368,12 @@ export const controlsFeature = definePlayerFeature({
   },
 });
 
-function createControlsActions(
-  fallbackRequestControlsLock: RequestControlsLock,
-  fallbackToggleControls: ToggleControls
-): ControlsActions {
-  let requestControlsLockDelegate = fallbackRequestControlsLock;
-  let toggleControlsDelegate = fallbackToggleControls;
+function createControlsActions(fallbacks: ControlsDelegates): ControlsActions {
+  let delegates = fallbacks;
   const locks = new Set<{ release: () => void }>();
 
   const requestControlsLock = () => {
-    const lock = { release: requestControlsLockDelegate() };
+    const lock = { release: delegates.requestControlsLock() };
     let released = false;
 
     locks.add(lock);
@@ -323,25 +387,24 @@ function createControlsActions(
     };
   };
 
-  const toggleControls = (forceShow?: boolean) => toggleControlsDelegate(forceShow);
-
   const actions: ControlsActions = {
     requestControlsLock,
-    toggleControls,
-    setDelegates(nextRequestControlsLock, nextToggleControls) {
-      if (nextRequestControlsLock !== requestControlsLockDelegate) {
-        requestControlsLockDelegate = nextRequestControlsLock;
+    toggleControls: (forceShow) => delegates.toggleControls(forceShow),
+    setControls: (controls) => delegates.setControls(controls),
+    setDelegates(next) {
+      const previous = delegates;
 
+      delegates = next;
+
+      if (next.requestControlsLock !== previous.requestControlsLock) {
         for (const lock of locks) {
           lock.release();
-          lock.release = nextRequestControlsLock();
+          lock.release = next.requestControlsLock();
         }
       }
-
-      toggleControlsDelegate = nextToggleControls;
     },
     reset() {
-      actions.setDelegates(fallbackRequestControlsLock, fallbackToggleControls);
+      actions.setDelegates(fallbacks);
     },
   };
 

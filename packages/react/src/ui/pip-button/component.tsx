@@ -20,6 +20,7 @@ export const PiPButton = createMediaButton<PiPButtonCore, PiPButtonProps>({
   stateAttrMap: PiPButtonDataAttrs,
   selector: selectPiP,
   action: (core, state) => core.toggle(state),
+  checkedState: 'pip',
   hotkeyAction: 'togglePictureInPicture',
   isSupported: (state) => !state.hidden,
 });
