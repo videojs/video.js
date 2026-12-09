@@ -1,4 +1,11 @@
-import { type EngineAdapter, type MediaContentData, MediaError, type TimeRangeLike } from '@videojs/media';
+import {
+  type AudioTrackListLike,
+  type EngineAdapter,
+  type MediaContentData,
+  MediaError,
+  type TimeRangeLike,
+  type VideoRenditionListLike,
+} from '@videojs/media';
 import { isNull, isUndefined } from '@videojs/utils/predicate';
 
 import { NativeAudioTrackList } from './audio-track-list';
@@ -320,7 +327,7 @@ export class ReactNativeMedia
    * playback to it; native plays one track at a time, so setting it to `false` does nothing. The list fires `change`
    * when the tracks or the enabled one change. Empty until the source reports its tracks.
    */
-  get audioTracks(): NativeAudioTrackList {
+  get audioTracks(): AudioTrackListLike {
     return this.#audioTracks;
   }
 
@@ -330,7 +337,7 @@ export class ReactNativeMedia
    * `selectedIndex` to `-1` returns to adaptive selection. The list fires `change` when the renditions or the selection
    * change, and `activechange` when the playing rendition changes. Empty until the source reports its renditions.
    */
-  get videoRenditions(): NativeVideoRenditionList {
+  get videoRenditions(): VideoRenditionListLike {
     return this.#videoRenditions;
   }
 

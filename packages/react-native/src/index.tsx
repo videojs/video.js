@@ -38,6 +38,8 @@ export {
   selectPlayback,
   selectPlaybackRate,
   selectTime,
+  selectQuality,
+  selectAudioTrack,
 } from './store/selectors';
 export { BufferingIndicator, type BufferingIndicatorProps } from './ui/buffering-indicator';
 export { Controls, type ControlsProps } from './ui/controls';
