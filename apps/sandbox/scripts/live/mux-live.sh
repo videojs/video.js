@@ -3,7 +3,7 @@
 # no-slate Mux live stream behind the page's "Standard live (MPEG-TS)" and
 # "DVR" entries.
 #
-#   MUX_STREAM_KEY=<key> apps/sandbox/scripts/spf-demo-live.sh
+#   MUX_STREAM_KEY=<key> apps/sandbox/scripts/live/mux-live.sh
 #
 # Keys while it runs:
 #   Enter   drop the encoder connection; Enter again reconnects. Reconnecting
@@ -30,7 +30,7 @@ if [ -z "$key" ]; then
   exit 1
 fi
 
-log="${TMPDIR:-/tmp}/spf-demo-live-ffmpeg.log"
+log="${TMPDIR:-/tmp}/mux-live-ffmpeg.log"
 ffmpeg_pid=''
 
 start_encoder() {

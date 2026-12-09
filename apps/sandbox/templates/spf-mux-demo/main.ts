@@ -7,6 +7,9 @@ import '@videojs/html/media/mux-video/spf';
 import { renderChapters } from '@app/shared/html/chapters';
 import { loadVideoStylesheets } from '@app/shared/html/stylesheets';
 import { getChapters, getPosterSrc, SOURCES, type SandboxSource, type SourceId } from '@app/shared/sources';
+import { isPlainObject, isString } from '@videojs/utils/predicate';
+
+import type { SpfMuxSizes } from '../../scripts/spf-mux-sizes';
 
 // Lunch-and-learn demo: one SPF-backed `<mux-video>`, a curated list of the content
 // types it plays, and a panel showing what the engine is doing with each.
@@ -14,13 +17,15 @@ import { getChapters, getPosterSrc, SOURCES, type SandboxSource, type SourceId }
 //   http://localhost:5173/spf-mux-demo/
 //
 // Live TS, DVR, and the live discontinuity need the demo encoder running:
-// `apps/sandbox/scripts/spf-demo-live.sh` (see the README beside it).
+// `apps/sandbox/scripts/live/mux-live.sh`.
 
 const html = String.raw;
 
 /** The standard-latency, no-slate reconnect-probe stream: MPEG-TS live that emits `EXT-X-DISCONTINUITY` on reconnect. */
 const LIVE_TS_PLAYBACK_ID = 'QCe01PbRRQg3xgkJ4UGFVOAlFbqO9cO702A5AqodsGMYo';
 const DVR_STORAGE_KEY = 'spf-mux-demo:dvr-playback-id';
+const AUTOPLAY_STORAGE_KEY = 'spf-mux-demo:autoplay';
+const MUTED_STORAGE_KEY = 'spf-mux-demo:muted';
 
 interface DemoItem {
   id: string;
@@ -30,8 +35,12 @@ interface DemoItem {
   sandbox?: SourceId;
   playbackId?: string;
   live?: boolean;
-  /** Needs the demo encoder pushing to the live stream. */
+  /** Plays only while `scripts/live/mux-live.sh` runs locally, pushing to the live stream. */
   needsEncoder?: boolean;
+  /** Only in browsers with a CDM: Chrome (Widevine) or Safari (FairPlay). */
+  needsDrm?: boolean;
+  /** The error this entry exists to show. */
+  expectedError?: string;
 }
 
 interface DemoGroup {
@@ -116,18 +125,21 @@ const GROUPS: DemoGroup[] = [
         id: 'drm',
         title: 'DRM (Mux token)',
         sandbox: 'mux-drm',
+        needsDrm: true,
         note: 'Widevine on Chrome, FairPlay on Safari. License servers derived from `drm.token`.',
       },
       {
         id: 'drm-refused',
         title: 'DRM without a license',
         sandbox: 'hls-drm-unlicensed',
+        expectedError: '99001',
         note: 'Failing well: with no license config the protected renditions are refused with an error (and console copy pointing at the hls.js flavor), not a hang.',
       },
       {
         id: 'missing',
         title: 'Unknown playback ID',
         playbackId: 'DoesNotExist00demo00spf00muxvideo00playback',
+        expectedError: '2014',
         note: 'stream.mux.com answers 404 and the engine reports it (Error stat, console) instead of hanging.',
       },
     ],
@@ -148,7 +160,7 @@ const GROUPS: DemoGroup[] = [
         playbackId: LIVE_TS_PLAYBACK_ID,
         live: true,
         needsEncoder: true,
-        note: 'Needs the demo encoder. Press Enter in its terminal to drop the connection: Mux inserts EXT-X-DISCONTINUITY on reconnect and playback keeps going.',
+        note: 'Press Enter in the encoder’s terminal to drop the connection: Mux inserts EXT-X-DISCONTINUITY on reconnect and playback keeps going.',
       },
       {
         id: 'dvr',
@@ -165,38 +177,133 @@ const GROUPS: DemoGroup[] = [
       {
         id: 'disc-ts-23',
         title: 'TS, 23s encoder outage',
-        playbackId: 'qAV01Zn27UnA02Zmbfrw01UCdxIYc6zaOfUCCXfPSXiacI',
+        sandbox: 'hls-reconnect-ts',
         note: 'One EXT-X-DISCONTINUITY where the encoder reconnected. Seek across it.',
       },
       {
         id: 'disc-ts-32',
         title: 'TS, 32s encoder outage',
-        playbackId: 'hvT02HJ00MyK4J00QH7VxSJPxZjWZH6sQ0200e5Pc2u9vlqs',
+        sandbox: 'hls-reconnect-ts-long',
         note: 'Same setup, a longer gap in wall-clock time; the media timeline stays continuous.',
       },
       {
         id: 'disc-cmaf',
         title: 'CMAF premium, demuxed audio, 27s outage',
-        playbackId: 'JxJ2p00kftX01W02toU01w77V9RrZ4ThbvZUhMmHcdaezmA',
+        sandbox: 'hls-reconnect-cmaf',
         note: 'The tag lands in both the audio and video playlists at the same segment.',
       },
       {
         id: 'disc-slate',
         title: 'TS with slate (no tag)',
-        playbackId: 'oT72a2GXqr3PaS6zOt4COZ5AMj5ElE02vwxRx00Wr95OY',
+        sandbox: 'hls-reconnect-slate',
         note: 'With a reconnect slate Mux fills the gap instead of tagging it.',
       },
     ],
   },
 ];
 
-const ITEMS = GROUPS.flatMap((group) => group.items);
+/** Filled from the "Your own source" form; not one of the curated groups. */
+const BYO_ITEM: DemoItem = {
+  id: 'byo',
+  title: 'Custom source',
+  note: '',
+};
+
+/** The curated entries, in sidebar order; PageUp / PageDown step through these. */
+const CURATED = GROUPS.flatMap((group) => group.items);
+const ITEMS = [BYO_ITEM, ...CURATED];
+
+// ---------------------------------------------------------------------------
+// Bring your own source
+//
+// The same fields as the Mux Player demo page, mapped onto `MuxSource`, and kept in the query string so a link
+// reproduces the source: `?playbackId=…&playbackToken=…#byo`.
+
+const BYO_FIELDS = [
+  ['playbackId', 'Playback ID', 'or a src URL below'],
+  ['src', 'src URL', 'https://stream.mux.com/….m3u8'],
+  ['customDomain', 'Custom domain', 'mux.com'],
+  ['playbackToken', 'Playback token', 'signed playback'],
+  ['drmToken', 'DRM token', 'DRM license'],
+  ['thumbnailToken', 'Thumbnail token', 'signed poster'],
+  ['storyboardToken', 'Storyboard token', 'signed storyboard'],
+] as const;
+
+type ByoField = (typeof BYO_FIELDS)[number][0];
+
+function byoValue(name: ByoField): string | undefined {
+  return new URLSearchParams(location.search).get(name)?.trim() || undefined;
+}
+
+/** What the `?source=` JSON parsed to: a source to play, or why it can't be one. */
+interface ByoJson {
+  source?: SandboxSource['source'];
+  error?: string;
+}
+
+/** The `?source=` JSON, which replaces the form fields when present. */
+function byoJson(): ByoJson {
+  const raw = new URLSearchParams(location.search).get('source')?.trim();
+  if (!raw) return {};
+
+  let value: unknown;
+
+  try {
+    value = JSON.parse(raw);
+  } catch (error) {
+    return { error: `source JSON: ${error instanceof Error ? error.message : String(error)}` };
+  }
+
+  // The engine validates the source's contents; the page only needs an object to assign.
+  return isPlainObject(value) ? { source: value } : { error: 'source JSON must be an object' };
+}
+
+function byoSource(): SandboxSource['source'] | undefined {
+  const json = byoJson();
+  if (json.source || json.error) return json.source;
+
+  const src = byoValue('src');
+  const playbackId = byoValue('playbackId');
+  if (!src && !playbackId) return undefined;
+
+  const token = (name: ByoField) => {
+    const value = byoValue(name);
+
+    return value ? { token: value } : undefined;
+  };
+
+  const source = {
+    src,
+    playbackId,
+    customDomain: byoValue('customDomain'),
+    playback: token('playbackToken'),
+    drm: token('drmToken'),
+    poster: token('thumbnailToken'),
+    storyboard: token('storyboardToken'),
+  };
+
+  return Object.fromEntries(Object.entries(source).filter(([, value]) => value !== undefined));
+}
+
+function byoIsLive(): boolean {
+  return new URLSearchParams(location.search).has('live');
+}
+
+function describeByo(): string {
+  const { error } = byoJson();
+  if (error) return error;
+
+  return byoSource()
+    ? 'Loaded from the form in the sidebar.'
+    : 'Fill in a playback ID, a src URL, or source JSON in the sidebar, then Load.';
+}
 
 // ---------------------------------------------------------------------------
 // Layout
 
 document.getElementById('root')!.innerHTML = html`
   <style>
+    #byo[data-current],
     .demo-item[aria-current='true'] {
       background: rgb(255 255 255 / 0.1);
       border-color: rgb(250 204 21 / 0.8);
@@ -218,6 +325,10 @@ document.getElementById('root')!.innerHTML = html`
       <p class="mb-4 text-xs text-neutral-400">
         <code>@videojs/html/media/mux-video/spf</code> · PageUp / PageDown or [ ] to step
       </p>
+      <div class="mb-3 flex gap-4 text-sm">
+        <label class="flex items-center gap-2"><input id="autoplay-input" type="checkbox" /> Autoplay</label>
+        <label class="flex items-center gap-2"><input id="muted-input" type="checkbox" /> Muted</label>
+      </div>
       <button
         id="hood-toggle"
         type="button"
@@ -225,13 +336,48 @@ document.getElementById('root')!.innerHTML = html`
       >
         Under the hood <span class="text-xs text-neutral-400">(u)</span>
       </button>
+      <details id="byo" class="mt-3 rounded border border-white/20 px-2 py-1.5 text-sm">
+        <summary class="cursor-pointer">Your own source</summary>
+        <form id="byo-form" class="mt-2 flex flex-col gap-2 text-xs text-neutral-400">
+          ${BYO_FIELDS.map(
+            ([name, label, placeholder]) => html`
+              <label class="block">
+                ${label}
+                <input
+                  name="${name}"
+                  class="mt-1 w-full rounded border border-white/20 bg-black/40 px-2 py-1 font-mono text-xs text-neutral-100"
+                  placeholder="${placeholder}"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
+            `
+          ).join('')}
+          <label class="block">
+            source JSON (kept in sync with the fields)
+            <textarea
+              name="source"
+              rows="4"
+              class="mt-1 w-full rounded border border-white/20 bg-black/40 px-2 py-1 font-mono text-xs text-neutral-100"
+              placeholder='{ "src": "…", "drm": { "com.widevine.alpha": { "licenseUrl": "…" } } }'
+              spellcheck="false"
+            ></textarea>
+          </label>
+          <label class="flex items-center gap-2"
+            ><input type="checkbox" name="live" /> Live (use the live player)</label
+          >
+          <button type="submit" class="rounded bg-white/10 px-2 py-1 text-sm text-neutral-100 hover:bg-white/20">
+            Load
+          </button>
+        </form>
+      </details>
       <div id="groups"></div>
       <label class="mt-4 block text-xs text-neutral-400">
         DVR playback ID (the live stream’s recording asset)
         <input
           id="dvr-input"
           class="mt-1 w-full rounded border border-white/20 bg-black/40 px-2 py-1 font-mono text-xs text-neutral-100"
-          placeholder="printed by spf-demo-live.sh"
+          placeholder="printed by scripts/live/mux-live.sh"
         />
       </label>
     </nav>
@@ -241,7 +387,7 @@ document.getElementById('root')!.innerHTML = html`
         <h2 id="title" class="text-2xl font-semibold"></h2>
         <p id="note" class="mt-1 max-w-4xl text-neutral-300"></p>
       </header>
-      <div id="stage" class="w-full max-w-5xl"></div>
+      <div id="stage" class="aspect-video w-full max-w-5xl overflow-hidden rounded-lg bg-black"></div>
       <dl id="stats" class="grid max-w-5xl grid-cols-4 gap-x-6 gap-y-3 rounded-lg bg-white/5 p-4"></dl>
       <section class="max-w-5xl">
         <h3 class="mb-1 text-xs tracking-wider text-neutral-400 uppercase">Requests</h3>
@@ -258,6 +404,37 @@ const noteEl = document.getElementById('note')!;
 const statsEl = document.getElementById('stats')!;
 const logEl = document.getElementById('log')!;
 const dvrInput = document.querySelector<HTMLInputElement>('#dvr-input')!;
+const autoplayInput = document.querySelector<HTMLInputElement>('#autoplay-input')!;
+const mutedInput = document.querySelector<HTMLInputElement>('#muted-input')!;
+
+// Remembered between visits. Autoplay applies to the next entry loaded; Muted applies to the current one too.
+autoplayInput.checked = localStorage.getItem(AUTOPLAY_STORAGE_KEY) !== 'false';
+mutedInput.checked = localStorage.getItem(MUTED_STORAGE_KEY) === 'true';
+
+autoplayInput.addEventListener('change', () => {
+  localStorage.setItem(AUTOPLAY_STORAGE_KEY, String(autoplayInput.checked));
+});
+
+mutedInput.addEventListener('change', () => {
+  localStorage.setItem(MUTED_STORAGE_KEY, String(mutedInput.checked));
+
+  if (media) media.muted = mutedInput.checked;
+});
+
+/** Availability and expected-outcome markers beside a sidebar entry. */
+function badges(item: DemoItem): string {
+  const marks: string[] = [];
+
+  if (item.needsEncoder) {
+    marks.push(html`<span class="encoder-status text-xs text-amber-400" data-id="${item.id}">● local encoder</span>`);
+  }
+
+  if (item.needsDrm) marks.push(html`<span class="text-xs text-sky-400">● Chrome / Safari</span>`);
+
+  if (item.expectedError) marks.push(html`<span class="text-xs text-rose-400">✕ errors by design</span>`);
+
+  return marks.join(' ');
+}
 
 groupsEl.innerHTML = GROUPS.map(
   (group) => html`
@@ -272,7 +449,7 @@ groupsEl.innerHTML = GROUPS.map(
                 class="demo-item w-full rounded border border-transparent px-2 py-1.5 text-left text-sm hover:bg-white/5"
                 data-id="${item.id}"
               >
-                ${item.title}${item.needsEncoder ? ' <span class="text-xs text-amber-400">● encoder</span>' : ''}
+                ${item.title} ${badges(item)}
               </button>
             </li>
           `
@@ -298,6 +475,182 @@ dvrInput.addEventListener('change', () => {
   if (current?.id === 'dvr') select('dvr');
 });
 
+const byoDetails = document.querySelector<HTMLDetailsElement>('#byo')!;
+const byoForm = document.querySelector<HTMLFormElement>('#byo-form')!;
+
+const liveInput = byoForm.querySelector<HTMLInputElement>('input[name="live"]')!;
+const jsonInput = byoForm.querySelector<HTMLTextAreaElement>('textarea[name="source"]')!;
+
+/** A source as the JSON box holds it: `MuxSource` keys, plus any the engine accepts that the form doesn't show. */
+// Free-form on purpose: the box accepts any key the engine does, so values stay `unknown` until the engine reads them.
+interface SourceJson {
+  [key: string]: unknown;
+}
+
+/** Where each form field lives on `MuxSource`: a top-level key, or the `token` of a nested one. */
+const FIELD_PATHS = {
+  playbackId: ['playbackId'],
+  src: ['src'],
+  customDomain: ['customDomain'],
+  playbackToken: ['playback', true],
+  drmToken: ['drm', true],
+  thumbnailToken: ['poster', true],
+  storyboardToken: ['storyboard', true],
+} satisfies Record<ByoField, [key: string, token?: true]>;
+
+function fieldInput(name: ByoField): HTMLInputElement | null {
+  return byoForm.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+}
+
+function readField(source: SourceJson, name: ByoField): string {
+  const [key, token]: [string, true?] = FIELD_PATHS[name];
+  const value = source[key];
+
+  if (!token) return isString(value) ? value : '';
+
+  return isPlainObject(value) && isString(value.token) ? value.token : '';
+}
+
+/** Show `source` in both the fields and the JSON box. */
+function fillByo(source: SandboxSource['source'] | undefined, live: boolean): void {
+  const value = source ?? {};
+
+  for (const [name] of BYO_FIELDS) {
+    const input = fieldInput(name);
+
+    if (input) input.value = readField(value, name);
+  }
+
+  jsonInput.value = source ? JSON.stringify(source, null, 2) : '';
+  liveInput.checked = live;
+}
+
+/**
+ * Write the fields into the JSON box. Keys the form can't express (a DRM license server, say) are kept; a nested object
+ * keeps its other keys when only its token changes.
+ */
+function syncJsonFromFields(): void {
+  let base: SourceJson = {};
+
+  try {
+    const parsed: unknown = JSON.parse(jsonInput.value || '{}');
+
+    if (isPlainObject(parsed)) base = parsed;
+  } catch {
+    // Mid-edit JSON: the fields win.
+  }
+
+  for (const [name] of BYO_FIELDS) {
+    const [key, token]: [string, true?] = FIELD_PATHS[name];
+    const value = fieldInput(name)?.value.trim() ?? '';
+    const nested = isPlainObject(base[key]) ? base[key] : {};
+
+    if (!token) {
+      if (value) base[key] = value;
+      else delete base[key];
+    } else if (value) {
+      base[key] = { ...nested, token: value };
+    } else if (isPlainObject(base[key])) {
+      const rest = { ...nested };
+
+      delete rest.token;
+
+      if (Object.keys(rest).length) base[key] = rest;
+      else delete base[key];
+    }
+  }
+
+  jsonInput.value = Object.keys(base).length ? JSON.stringify(base, null, 2) : '';
+}
+
+/** Write the JSON box into the fields, while it parses. */
+function syncFieldsFromJson(): void {
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(jsonInput.value || '{}');
+  } catch {
+    return;
+  }
+
+  if (!isPlainObject(parsed)) return;
+
+  for (const [name] of BYO_FIELDS) {
+    const input = fieldInput(name);
+
+    if (input) input.value = readField(parsed, name);
+  }
+}
+
+byoForm.addEventListener('input', (event) => {
+  if (event.target === jsonInput) syncFieldsFromJson();
+  else if (event.target !== liveInput) syncJsonFromFields();
+});
+
+/** The JSON box holds keys the fields can't express. */
+function needsJson(source: SourceJson): boolean {
+  const fromFields: SourceJson = {};
+
+  for (const [name] of BYO_FIELDS) {
+    const [key, token]: [string, true?] = FIELD_PATHS[name];
+    const value = readField(source, name);
+
+    if (value) fromFields[key] = token ? { token: value } : value;
+  }
+
+  return (
+    Object.keys(source).length !== Object.keys(fromFields).length ||
+    Object.entries(source).some(([key, value]) => JSON.stringify(value) !== JSON.stringify(fromFields[key]))
+  );
+}
+
+const initialJson = byoJson();
+
+if (initialJson.source || initialJson.error) {
+  jsonInput.value = new URLSearchParams(location.search).get('source') ?? '';
+  syncFieldsFromJson();
+  liveInput.checked = byoIsLive();
+} else {
+  fillByo(byoSource(), byoIsLive());
+}
+
+if (byoSource()) byoDetails.open = true;
+
+// The JSON box is the whole source (the fields write into it), so Load reads it. The link keeps the readable
+// fields when they say everything, and the JSON only when it holds more.
+byoForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const query = new URLSearchParams(location.search);
+  const json = jsonInput.value.trim();
+  let parsed: unknown;
+
+  try {
+    parsed = json ? JSON.parse(json) : undefined;
+  } catch {
+    parsed = undefined;
+  }
+
+  const fieldsSuffice = isPlainObject(parsed) && !needsJson(parsed);
+
+  for (const [name] of BYO_FIELDS) {
+    const value = fieldsSuffice ? (fieldInput(name)?.value.trim() ?? '') : '';
+
+    if (value) query.set(name, value);
+    else query.delete(name);
+  }
+
+  // Compact in the link; malformed JSON goes as typed, so the page can say what's wrong with it.
+  if (json && !fieldsSuffice) query.set('source', parsed === undefined ? json : JSON.stringify(parsed));
+  else query.delete('source');
+
+  if (liveInput.checked) query.set('live', '');
+  else query.delete('live');
+
+  history.replaceState(null, '', `${location.pathname}?${query}#byo`);
+  select('byo');
+});
+
 function playbackIdFor(item: DemoItem): string | undefined {
   if (item.id === 'dvr') return dvrInput.value.trim() || undefined;
 
@@ -306,6 +659,8 @@ function playbackIdFor(item: DemoItem): string | undefined {
 
 /** What to assign to `<mux-video>.source`, or `undefined` when the item has nothing to play yet. */
 function sourceFor(item: DemoItem): SandboxSource['source'] | undefined {
+  if (item.id === 'byo') return byoSource();
+
   if (item.sandbox) {
     const entry = SOURCES[item.sandbox];
 
@@ -317,8 +672,22 @@ function sourceFor(item: DemoItem): SandboxSource['source'] | undefined {
   return playbackId ? { playbackId } : undefined;
 }
 
+function isLive(item: DemoItem): boolean {
+  return item.id === 'byo' ? byoIsLive() : Boolean(item.live);
+}
+
 function posterFor(item: DemoItem): string | undefined {
-  if (item.live) return undefined;
+  if (isLive(item)) return undefined;
+
+  if (item.id === 'byo') {
+    const playbackId = byoValue('playbackId');
+    const token = byoValue('thumbnailToken');
+    const domain = byoValue('customDomain') ?? 'mux.com';
+
+    return playbackId
+      ? `https://image.${domain}/${playbackId}/thumbnail.webp${token ? `?token=${token}` : ''}`
+      : undefined;
+  }
 
   if (item.sandbox) return getPosterSrc(item.sandbox);
 
@@ -349,6 +718,7 @@ type MuxVideoElement = HTMLElement & {
   readonly seekable: TimeRanges;
   readonly videoWidth: number;
   readonly videoHeight: number;
+  muted: boolean;
   play(): Promise<void>;
   pause(): void;
 };
@@ -357,8 +727,33 @@ let current: DemoItem | undefined;
 let media: MuxVideoElement | null = null;
 let errorText = '';
 
+/** Stable JSON for comparing sources: object keys sorted, so key order doesn't matter. */
+function canonical(value: SandboxSource['source']): string {
+  return JSON.stringify(value, (_key, nested) =>
+    isPlainObject(nested) ? Object.fromEntries(Object.entries(nested).sort(([a], [b]) => a.localeCompare(b))) : nested
+  );
+}
+
+/** The curated entry a custom source is identical to (same source, same player), if any. */
+function curatedMatch(): DemoItem | undefined {
+  const source = byoSource();
+  if (!source) return undefined;
+
+  const key = canonical(source);
+
+  return CURATED.find((item) => isLive(item) === byoIsLive() && canonical(sourceFor(item)) === key);
+}
+
 async function select(id: string): Promise<void> {
-  const item = ITEMS.find((candidate) => candidate.id === id) ?? ITEMS[0]!;
+  const match = id === 'byo' ? curatedMatch() : undefined;
+
+  // A custom source that's identical to a curated entry is that entry: its title, note, and link.
+  if (match) {
+    history.replaceState(null, '', `${location.pathname}#${match.id}`);
+    return select(match.id);
+  }
+
+  const item = ITEMS.find((candidate) => candidate.id === id) ?? CURATED[0]!;
 
   current = item;
   errorText = '';
@@ -368,14 +763,22 @@ async function select(id: string): Promise<void> {
     button.setAttribute('aria-current', String(button.dataset.id === item.id));
   }
 
+  byoDetails.toggleAttribute('data-current', item.id === 'byo');
+
+  // A curated entry's source lands in the form, ready to tweak and Load as your own.
+  if (item.id !== 'byo') fillByo(sourceFor(item), isLive(item));
+
   groupsEl.querySelector(`[data-id="${item.id}"]`)?.scrollIntoView({ block: 'nearest' });
 
   titleEl.textContent = item.title;
-  noteEl.textContent = item.note;
+  noteEl.textContent = item.id === 'byo' ? describeByo() : item.note;
+
+  if (item.expectedError) noteEl.append(` Expected: error ${item.expectedError}.`);
+
   logEl.replaceChildren();
   resetRequestStats();
 
-  const live = Boolean(item.live);
+  const live = isLive(item);
 
   await loadVideoStylesheets('default', live);
 
@@ -388,7 +791,7 @@ async function select(id: string): Promise<void> {
 
   stageEl.innerHTML = html`
     <${playerTag}${poster ? ` poster="${poster}"` : ''}>
-      <${skinTag} class="block w-full">
+      <${skinTag} class="block size-full">
         <mux-video playsinline crossorigin>${chapters}</mux-video>
       </${skinTag}>
     </${playerTag}>
@@ -399,8 +802,32 @@ async function select(id: string): Promise<void> {
 
   if (!media) return;
 
+  if (item.needsEncoder && source && !(await isStreaming(source))) {
+    if (current !== item) return;
+
+    errorText = 'idle';
+    media = null;
+    stageEl.innerHTML = html`
+      <div class="grid size-full place-content-center gap-2 p-8 text-center">
+        <p class="text-lg">Nobody is streaming to this live stream right now.</p>
+        <p class="text-sm text-neutral-400">
+          Live entries marked “local encoder” play while <code>scripts/live/mux-live.sh</code> runs on your machine.
+          Start it, then pick this entry again.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  if (current !== item) return;
+
   if (!source) {
-    errorText = item.id === 'dvr' ? 'Paste the DVR playback ID in the sidebar.' : 'No source.';
+    errorText =
+      item.id === 'dvr'
+        ? 'Paste the DVR playback ID in the sidebar.'
+        : item.id === 'byo'
+          ? (byoJson().error ?? 'Fill in a playback ID, src URL, or source JSON.')
+          : 'No source.';
     return;
   }
 
@@ -410,9 +837,39 @@ async function select(id: string): Promise<void> {
     errorText = error ? `${error.code}${error.message ? `: ${error.message}` : ''}` : 'error';
   });
 
+  media.muted = mutedInput.checked;
   media.source = source;
+
   // Clicking the item is the user gesture, so this usually plays with sound.
-  media.play().catch(() => {});
+  if (autoplayInput.checked) media.play().catch(() => {});
+}
+
+/**
+ * Whether anyone is pushing to the live stream. An idle Mux live stream answers its playlist with 412
+ * (`live_stream_inactive`), so the page can say so instead of surfacing a player error.
+ */
+async function isStreaming(source: NonNullable<SandboxSource['source']>): Promise<boolean> {
+  const url = source.src ?? `https://stream.mux.com/${source.playbackId}.m3u8`;
+
+  try {
+    return (await fetch(url, { method: 'HEAD' })).status !== 412;
+  } catch {
+    return true;
+  }
+}
+
+/** Red for a surprise, green for the error an entry exists to show. */
+function errorTone(): string {
+  if (!errorText) return 'text-neutral-500';
+
+  if (errorText === 'idle') return 'text-amber-400';
+
+  return current?.expectedError && errorText.startsWith(current.expectedError) ? 'text-emerald-400' : 'text-red-400';
+}
+
+/** Keys typed into the sidebar's fields aren't shortcuts. */
+function isTyping(event: KeyboardEvent): boolean {
+  return event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
 }
 
 groupsEl.addEventListener('click', (event) => {
@@ -424,15 +881,15 @@ groupsEl.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLInputElement) return;
+  if (isTyping(event)) return;
 
   const step = event.key === 'PageDown' || event.key === ']' ? 1 : event.key === 'PageUp' || event.key === '[' ? -1 : 0;
   if (!step) return;
 
   event.preventDefault();
-  const index = current ? ITEMS.indexOf(current) : -1;
+  const index = current ? CURATED.indexOf(current) : -1;
 
-  select(ITEMS[(index + step + ITEMS.length) % ITEMS.length]!.id);
+  select(CURATED[(index + step + CURATED.length) % CURATED.length]!.id);
 });
 
 // ---------------------------------------------------------------------------
@@ -579,106 +1036,102 @@ function renderStats(): void {
     stat('Time', `${formatTime(el.currentTime)} / ${formatTime(el.duration)}`),
     stat('Seekable', seekable),
     stat('Buffer ahead', `${bufferAhead(el).toFixed(1)}s`),
-    stat('Error', errorText || 'none', errorText ? 'text-red-400' : 'text-neutral-500'),
+    stat('Error', errorText || 'none', errorTone()),
   ].join('');
 }
 
 // ---------------------------------------------------------------------------
 // Under the hood
 //
-// Sizes: every dependency bundled, minified, gzipped, `__DEV__` off. Re-measure with
-// `node apps/sandbox/scripts/spf-demo-size.mjs` (from packages/html).
+// Sizes come from `virtual:spf-mux-sizes`, measured from the built packages the first time this view opens (see
+// `apps/sandbox/scripts/spf-mux-sizes.ts`), so they move with the code.
 
-const SIZES_MEASURED = 'main @ 238a39b94, 2026-12-09';
-
-const ELEMENT_SIZES = [
-  { label: '<mux-video> (SPF)', kb: 53.6, tone: 'bg-emerald-400' },
-  { label: '<mux-video> (hls.js)', kb: 200.4, tone: 'bg-neutral-500' },
-  { label: 'hls.js on its own', kb: 180.5, tone: 'bg-neutral-700' },
-];
-
-/** Bytes saved by leaving one feature out of the Mux engine. Features share code, so these don't sum to the total. */
-const FEATURE_COSTS: [name: string, bytes: number][] = [
-  ['mpegTsTransmuxFeature', 4811],
-  ['textTracksFeature', 1845],
-  ['drmFeature', 1731],
-  ['airPlayFairPlayFeature', 1549],
-  ['mediaSourceFeature', 1264],
-  ['chaptersFeature', 897],
-  ['liveFeature', 872],
-  ['airPlayFeature', 761],
-  ['monitorPlayerSizeFeature', 575],
-  ['shiftTextTimestampsFeature', 499],
-  ['initialLoadFeature', 336],
-  ['multiCdnFeature', 334],
-  ['endStallRecoveryFeature', 276],
-];
+const MPEG_TS_FEATURE = 'mpegTsTransmuxFeature';
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
-const maxElement = Math.max(...ELEMENT_SIZES.map((size) => size.kb));
 
-document.getElementById('hood')!.innerHTML = html`
-  <div class="flex max-w-5xl flex-col gap-8">
+function renderSizes(sizes: SpfMuxSizes): string {
+  const { elements, engine, features } = sizes;
+  const bars = [
+    { label: '&lt;mux-video&gt; (SPF)', bytes: elements.spf, tone: 'bg-emerald-400' },
+    { label: '&lt;mux-video&gt; (hls.js)', bytes: elements.hlsJs, tone: 'bg-neutral-500' },
+    { label: 'hls.js on its own', bytes: elements.hlsJsAlone, tone: 'bg-neutral-700' },
+  ];
+  const largest = Math.max(...bars.map(({ bytes }) => bytes));
+  const costliest = Math.max(...features.map(({ bytes }) => bytes), 1);
+  const smaller = Math.round((1 - elements.spf / elements.hlsJs) * 100);
+
+  return html`
     <section>
       <h2 class="text-2xl font-semibold">Size: what a page pays for the media element</h2>
-      <p class="mt-1 text-sm text-neutral-400">Gzipped, all dependencies included · ${SIZES_MEASURED}</p>
+      <p class="mt-1 text-sm text-neutral-400">
+        Gzipped, all dependencies included, measured from this checkout’s built packages
+      </p>
       <div class="mt-4 flex flex-col gap-2">
-        ${ELEMENT_SIZES.map(
-          (size) => html`
-            <div class="grid grid-cols-[200px_1fr_80px] items-center gap-3">
-              <span class="font-mono text-sm">${size.label.replace(/</g, '&lt;')}</span>
-              <span class="${size.tone} h-6 rounded" style="width: ${(size.kb / maxElement) * 100}%"></span>
-              <span class="text-right font-mono text-sm">${size.kb} KB</span>
-            </div>
-          `
-        ).join('')}
+        ${bars
+          .map(
+            ({ label, bytes, tone }) => html`
+              <div class="grid grid-cols-[200px_1fr_80px] items-center gap-3">
+                <span class="font-mono text-sm">${label}</span>
+                <span class="${tone} h-6 rounded" style="width: ${(bytes / largest) * 100}%"></span>
+                <span class="text-right font-mono text-sm">${kb(bytes)}</span>
+              </div>
+            `
+          )
+          .join('')}
       </div>
       <p class="mt-3 text-neutral-300">
-        About <strong>73% smaller</strong>. The whole SPF engine Mux composes is 37.7 KB; the rest is the custom
-        element, Mux URL derivation, and shared media plumbing.
+        About <strong>${smaller}% smaller</strong>. The SPF engine Mux composes is ${kb(engine.withMpegTs)}; the rest is
+        the custom element, Mux URL derivation, and shared media plumbing.
       </p>
     </section>
 
-    <section class="grid grid-cols-2 gap-8">
+    <section class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8">
       <div>
         <h2 class="text-xl font-semibold">The engine is a list of features</h2>
-        <p class="mt-1 text-sm text-neutral-300">
-          Mux's engine is the generic HLS engine plus one line. Removing MPEG-TS when Mux stops serving it is a one-line
-          change, and the code goes with it.
+        <p class="mt-1 text-xs text-neutral-400">
+          packages/spf/src/playback/engines/hls-video-mpeg-ts.ts · each bar is what leaving that feature out saves
+          (features share code, so they don’t sum)
         </p>
-        <pre class="mt-3 overflow-x-auto rounded-lg bg-black/50 p-3 text-xs leading-5"><code>export const features = [
-  initialLoadFeature,
-  hlsLoadingFeature,
-  multiCdnFeature,
-  …
-  liveFeature,
-  endStallRecoveryFeature,
-  chaptersFeature,
-<span class="text-amber-300">  mpegTsTransmuxFeature, // +4.9 KB</span>
-] as const;</code></pre>
-        <p class="mt-2 text-xs text-neutral-400">
-          packages/spf/src/playback/engines/hls-video-mpeg-ts.ts · engine with TS 37.7 KB, without 32.8 KB
-        </p>
+        <pre class="mt-3 rounded-lg bg-black/50 p-3 text-xs leading-5"><code>export const features = [
+${features
+          .map(({ name, bytes }) => {
+            const tone = name === MPEG_TS_FEATURE ? 'text-amber-300' : '';
+            const bar = name === MPEG_TS_FEATURE ? 'bg-amber-300' : 'bg-sky-500';
+
+            return `<span class="${tone} grid grid-cols-[230px_1fr_60px] items-center gap-2">  ${name},<span class="${bar} h-2 rounded" style="width: ${(bytes / costliest) * 100}%"></span><span class="text-right text-neutral-400">${kb(bytes)}</span></span>`;
+          })
+          .join('')}] as const;</code></pre>
       </div>
       <div>
-        <h2 class="text-xl font-semibold">What each feature costs</h2>
-        <p class="mt-1 text-sm text-neutral-400">Bytes saved by leaving it out (features share code)</p>
-        <ol class="mt-3 flex flex-col gap-1">
-          ${FEATURE_COSTS.map(
-            ([name, bytes]) => html`
-              <li class="grid grid-cols-[200px_1fr_64px] items-center gap-2 text-xs">
-                <span class="${name === 'mpegTsTransmuxFeature' ? 'text-amber-300' : ''} font-mono">${name}</span>
-                <span
-                  class="${name === 'mpegTsTransmuxFeature' ? 'bg-amber-300' : 'bg-sky-500'} h-3 rounded"
-                  style="width: ${(bytes / FEATURE_COSTS[0]![1]) * 100}%"
-                ></span>
-                <span class="text-right font-mono">${kb(bytes)}</span>
-              </li>
-            `
-          ).join('')}
-        </ol>
+        <h2 class="text-xl font-semibold">Dropping a feature is one line</h2>
+        <p class="mt-1 text-neutral-300">
+          Mux’s engine is the generic HLS engine plus <code class="text-amber-300">${MPEG_TS_FEATURE}</code>. When Mux
+          stops serving MPEG-TS, deleting that line takes the transmuxer with it:
+        </p>
+        <div class="mt-4 grid grid-cols-2 gap-3 font-mono">
+          <div class="rounded-lg bg-white/5 p-3">
+            <div class="text-xs text-neutral-400">engine with MPEG-TS</div>
+            <div class="text-2xl">${kb(engine.withMpegTs)}</div>
+          </div>
+          <div class="rounded-lg bg-white/5 p-3">
+            <div class="text-xs text-neutral-400">without</div>
+            <div class="text-2xl">${kb(engine.withoutMpegTs)}</div>
+          </div>
+        </div>
+        <p class="mt-3 text-sm text-neutral-400">
+          The same holds for any feature in the list: a composition that doesn’t name it doesn’t ship it.
+        </p>
       </div>
     </section>
+  `;
+}
+
+document.getElementById('hood')!.innerHTML = html`
+  <div class="flex max-w-6xl flex-col gap-8">
+    <div id="sizes" class="flex flex-col gap-8">
+      <p class="text-neutral-400">Measuring the built packages…</p>
+    </div>
 
     <section>
       <h2 class="text-xl font-semibold">What Mux Video lets us assume</h2>
@@ -722,6 +1175,21 @@ document.getElementById('hood')!.innerHTML = html`
   </div>
 `;
 
+let sizesRequested = false;
+
+async function loadSizes(): Promise<void> {
+  if (sizesRequested) return;
+
+  sizesRequested = true;
+
+  const sizesEl = document.getElementById('sizes')!;
+  const { default: result } = await import('virtual:spf-mux-sizes');
+
+  sizesEl.innerHTML = result.ok
+    ? renderSizes(result)
+    : html`<p class="text-red-400">Couldn’t measure the packages (build them first): ${result.error}</p>`;
+}
+
 const hoodEl = document.getElementById('hood')!;
 const playbackEl = document.getElementById('playback')!;
 
@@ -731,14 +1199,17 @@ function toggleHood(): void {
   hoodEl.hidden = !showHood;
   playbackEl.hidden = showHood;
 
-  if (showHood) media?.pause();
+  if (showHood) {
+    media?.pause();
+    loadSizes();
+  }
 }
 
 document.getElementById('hood-toggle')!.addEventListener('click', toggleHood);
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'u' && !(event.target instanceof HTMLInputElement)) toggleHood();
+  if (event.key === 'u' && !isTyping(event)) toggleHood();
 });
 
 setInterval(renderStats, 250);
 
-select(location.hash.slice(1) || ITEMS[0]!.id);
+select(location.hash.slice(1) || CURATED[0]!.id);
