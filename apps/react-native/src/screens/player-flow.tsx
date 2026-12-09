@@ -1,7 +1,7 @@
 import { createTrueSheetNavigator } from '@lodev09/react-native-true-sheet/navigation';
-import { useTheme } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 
+import { useAppTheme } from '../app-theme';
 import type { PlayerFlowParamList } from '../navigation';
 import { OptionsScreen } from './options-screen';
 import { PlayerScreen } from './player-screen';
@@ -13,7 +13,7 @@ const Sheet = createTrueSheetNavigator<PlayerFlowParamList>();
  * route as a native bottom sheet.
  */
 export function PlayerFlow(): ReactNode {
-  const { colors } = useTheme();
+  const { colors } = useAppTheme();
 
   return (
     <Sheet.Navigator>
@@ -27,7 +27,7 @@ export function PlayerFlow(): ReactNode {
           grabber: true,
           // Dim only when expanded to full height, where the sheet covers the player anyway.
           dimmedDetentIndex: 1,
-          backgroundColor: colors.background,
+          backgroundColor: colors.surfaceRaised,
         }}
       />
     </Sheet.Navigator>

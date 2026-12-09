@@ -1,8 +1,8 @@
-import { useTheme } from '@react-navigation/native';
 import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { PLACEHOLDER_COLOR } from './colors';
+import { useAppTheme } from '../app-theme';
+import { AppTextField } from './app-text-field';
 
 const SWATCHES = ['#ffffff', '#fa50b5', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ef4444', '#000000'];
 
@@ -19,7 +19,7 @@ export interface ColorPickerProps {
 
 /** Preset swatches plus a hex field for any other color. */
 export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerProps): ReactNode {
-  const { colors } = useTheme();
+  const { colors, radii, type } = useAppTheme();
   const [draft, setDraft] = useState(value ?? '');
   const [error, setError] = useState(false);
   const [shownValue, setShownValue] = useState(value);
@@ -47,7 +47,7 @@ export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerP
 
   return (
     <View style={styles.picker}>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <Text style={[type.body, { color: colors.onSurface }]}>{label}</Text>
 
       <View style={styles.swatches} accessibilityRole="radiogroup" accessibilityLabel={label}>
         <Pressable
@@ -58,10 +58,10 @@ export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerP
           style={[
             styles.swatch,
             styles.unsetSwatch,
-            { borderColor: value === undefined ? colors.primary : colors.border },
+            { borderColor: value === undefined ? colors.primary : colors.outline },
           ]}
         >
-          <Text style={[styles.unsetText, { color: colors.text }]}>{unsetLabel}</Text>
+          <Text style={[type.rowSubtitle, styles.unsetLabel, { color: colors.onSurface }]}>{unsetLabel}</Text>
         </Pressable>
         {SWATCHES.map((swatch) => {
           const selected = value?.toLowerCase() === swatch;
@@ -75,7 +75,7 @@ export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerP
               accessibilityState={{ checked: selected }}
               style={[styles.swatchRing, { borderColor: selected ? colors.primary : 'transparent' }]}
             >
-              <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.border }]} />
+              <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.outline }]} />
             </Pressable>
           );
         })}
@@ -83,11 +83,14 @@ export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerP
 
       <View style={styles.hexRow}>
         <View
-          style={[styles.preview, { borderColor: colors.border, backgroundColor: preview ?? 'transparent' }]}
+          style={[
+            styles.preview,
+            { borderColor: colors.outline, borderRadius: radii.field, backgroundColor: preview ?? 'transparent' },
+          ]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         />
-        <TextInput
+        <AppTextField
           value={draft}
           onChangeText={(text) => {
             setDraft(text);
@@ -96,16 +99,16 @@ export function ColorPicker({ label, value, onChange, unsetLabel }: ColorPickerP
           onSubmitEditing={commit}
           onEndEditing={commit}
           placeholder={`${unsetLabel} — or type a hex color`}
-          placeholderTextColor={PLACEHOLDER_COLOR}
           autoCapitalize="none"
           autoCorrect={false}
           maxLength={9}
           returnKeyType="done"
           accessibilityLabel={`${label} hex value`}
-          style={[styles.input, { color: colors.text, borderColor: error ? colors.notification : colors.border }]}
+          error={error}
+          style={styles.hexInput}
         />
       </View>
-      {error ? <Text style={[styles.error, { color: colors.notification }]}>Use a hex color like #fa50b5.</Text> : null}
+      {error ? <Text style={[type.rowSubtitle, { color: colors.error }]}>Use a hex color like #fa50b5.</Text> : null}
     </View>
   );
 }
@@ -115,10 +118,6 @@ const SWATCH_SIZE = 28;
 const styles = StyleSheet.create({
   picker: {
     gap: 10,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: '500',
   },
   swatches: {
     flexDirection: 'row',
@@ -144,8 +143,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     justifyContent: 'center',
   },
-  unsetText: {
-    fontSize: 13,
+  unsetLabel: {
     fontWeight: '500',
   },
   hexRow: {
@@ -156,19 +154,9 @@ const styles = StyleSheet.create({
   preview: {
     width: 36,
     height: 36,
-    borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 15,
+  hexInput: {
     fontVariant: ['tabular-nums'],
-  },
-  error: {
-    fontSize: 13,
   },
 });

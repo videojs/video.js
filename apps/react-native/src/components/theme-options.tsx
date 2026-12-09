@@ -1,25 +1,21 @@
-import { useTheme } from '@react-navigation/native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '../app-theme';
 import { usePlayerOptions, useSetPlayerOptions } from '../player-options/context';
 import { FONTS } from '../player-options/fonts';
+import { AppButton } from './app-button';
 import { ColorPicker } from './color-picker';
 import { Section } from './section';
+import { Touchable } from './touchable';
 
 export function ThemeOptions(): ReactNode {
-  const { colors } = useTheme();
+  const { colors, radii, type, segmentedCheckmark } = useAppTheme();
   const { accentColor, accentTextColor, fontId } = usePlayerOptions();
   const { setAccentColor, setAccentTextColor, setFont, resetTheme } = useSetPlayerOptions();
 
-  const reset = (
-    <Pressable onPress={resetTheme} accessibilityRole="button" hitSlop={8}>
-      <Text style={[styles.reset, { color: colors.primary }]}>Reset</Text>
-    </Pressable>
-  );
-
   return (
-    <Section title="Theme" action={reset}>
+    <Section title="Theme" action={<AppButton label="Reset" variant="text" onPress={resetTheme} />}>
       <View style={styles.body}>
         <ColorPicker label="Accent color" value={accentColor} onChange={setAccentColor} unsetLabel="Default" />
         <ColorPicker
@@ -30,9 +26,9 @@ export function ThemeOptions(): ReactNode {
         />
 
         <View style={styles.fontGroup}>
-          <Text style={[styles.label, { color: colors.text }]}>Font</Text>
+          <Text style={[type.body, { color: colors.onSurface }]}>Font</Text>
           <View
-            style={[styles.segments, { borderColor: colors.border }]}
+            style={[styles.segments, { borderColor: colors.outline, borderRadius: radii.segmented }]}
             accessibilityRole="radiogroup"
             accessibilityLabel="Font"
           >
@@ -40,27 +36,29 @@ export function ThemeOptions(): ReactNode {
               const selected = font.id === fontId;
 
               return (
-                <Pressable
+                <Touchable
                   key={font.id}
                   onPress={() => setFont(font.id)}
                   accessibilityRole="radio"
+                  accessibilityLabel={font.label}
                   accessibilityState={{ checked: selected }}
                   style={[
                     styles.segment,
-                    index > 0 && { borderLeftColor: colors.border, borderLeftWidth: StyleSheet.hairlineWidth },
-                    selected && { backgroundColor: colors.primary },
+                    index > 0 && { borderLeftColor: colors.outline, borderLeftWidth: 1 },
+                    selected && { backgroundColor: colors.selectedContainer },
                   ]}
                 >
                   <Text
                     style={[
-                      styles.segmentText,
-                      { color: selected ? 'white' : colors.text },
+                      type.button,
+                      { color: selected ? colors.onSelectedContainer : colors.onSurface },
                       font.fontFamily ? { fontFamily: font.fontFamily } : null,
                     ]}
                   >
-                    {font.label}
+                    {/* Material 3 segmented buttons mark the selected segment with a leading check. */}
+                    {selected && segmentedCheckmark ? `✓ ${font.label}` : font.label}
                   </Text>
-                </Pressable>
+                </Touchable>
               );
             })}
           </View>
@@ -75,28 +73,18 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 20,
   },
-  reset: {
-    fontSize: 15,
-  },
   fontGroup: {
     gap: 10,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: '500',
   },
   segments: {
     flexDirection: 'row',
     borderWidth: 1,
-    borderRadius: 8,
     overflow: 'hidden',
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
-  },
-  segmentText: {
-    fontSize: 15,
+    justifyContent: 'center',
+    minHeight: 40,
   },
 });

@@ -1,19 +1,21 @@
-import { useTheme } from '@react-navigation/native';
 import { type ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '../app-theme';
 import { usePlayerOptions, useSetPlayerOptions } from '../player-options/context';
 import { isPlayableUrl, PLATFORM_SOURCES } from '../player-options/sources';
-import { PLACEHOLDER_COLOR } from './colors';
+import { AppButton } from './app-button';
+import { AppTextField } from './app-text-field';
 import { OptionRow } from './option-row';
 import { Section } from './section';
+import { Touchable } from './touchable';
 
 /**
  * A custom URL entry above the preset sources. The presets are folded away, showing only the selected one, so the long
  * list doesn't push the skin and theme options out of reach.
  */
 export function SourcePicker(): ReactNode {
-  const { colors } = useTheme();
+  const { colors, type } = useAppTheme();
   const { source, customUrl } = usePlayerOptions();
   const { selectPreset, selectCustom } = useSetPlayerOptions();
   const [expanded, setExpanded] = useState(false);
@@ -40,26 +42,22 @@ export function SourcePicker(): ReactNode {
           }}
         />
       ))}
-      <Pressable
+      <Touchable
         onPress={() => setExpanded((value) => !value)}
         accessibilityRole="button"
         accessibilityLabel={foldLabel}
         accessibilityState={{ expanded }}
-        style={({ pressed }) => [
-          styles.foldToggle,
-          { borderTopColor: colors.border },
-          pressed && { backgroundColor: colors.border },
-        ]}
+        style={[styles.foldToggle, { borderTopColor: colors.divider }]}
       >
-        <Text style={[styles.foldToggleText, { color: colors.primary }]}>{foldLabel}</Text>
-        <Text style={[styles.foldToggleText, { color: colors.primary }]}>{expanded ? '▴' : '▾'}</Text>
-      </Pressable>
+        <Text style={[type.body, { color: colors.primary }]}>{foldLabel}</Text>
+        <Text style={[styles.foldArrow, { color: colors.primary }]}>{expanded ? '▴' : '▾'}</Text>
+      </Touchable>
     </Section>
   );
 }
 
 function CustomUrlEntry(): ReactNode {
-  const { colors } = useTheme();
+  const { colors, type } = useAppTheme();
   const { selectCustomUrl } = useSetPlayerOptions();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState(false);
@@ -78,37 +76,26 @@ function CustomUrlEntry(): ReactNode {
   return (
     <View style={styles.entry}>
       <View style={styles.inputRow}>
-        <TextInput
+        <AppTextField
           value={draft}
           onChangeText={(text) => {
             setDraft(text);
             setError(false);
           }}
           onSubmitEditing={submit}
-          placeholder="https://example.com/video.m3u8"
-          placeholderTextColor={PLACEHOLDER_COLOR}
+          placeholder="Video URL (https://…)"
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
           returnKeyType="go"
           clearButtonMode="while-editing"
           accessibilityLabel="Custom source URL"
-          style={[styles.input, { color: colors.text, borderColor: error ? colors.notification : colors.border }]}
+          error={error}
         />
-        <Pressable
-          onPress={submit}
-          disabled={!draft.trim()}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.useButton,
-            { backgroundColor: colors.primary, opacity: !draft.trim() ? 0.4 : pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Text style={styles.useButtonText}>Use</Text>
-        </Pressable>
+        <AppButton label="Use" onPress={submit} disabled={!draft.trim()} />
       </View>
       {error ? (
-        <Text style={[styles.error, { color: colors.notification }]}>Enter an http:// or https:// URL.</Text>
+        <Text style={[type.rowSubtitle, { color: colors.error }]}>Enter an http:// or https:// URL.</Text>
       ) : null}
     </View>
   );
@@ -124,36 +111,16 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  foldToggleText: {
-    fontSize: 15,
+  foldArrow: {
+    fontSize: 18,
   },
   entry: {
-    padding: 12,
+    padding: 16,
     gap: 6,
   },
   inputRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 15,
-  },
-  useButton: {
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 8,
-  },
-  useButtonText: {
-    color: 'white',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  error: {
-    fontSize: 13,
   },
 });

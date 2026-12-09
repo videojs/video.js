@@ -1,12 +1,12 @@
-import { useTheme } from '@react-navigation/native';
 import { Video, VideoPlayer } from '@videojs/react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '../app-theme';
 import { usePlayerOptions } from '../player-options/context';
 
 export function PlayerScreen(): ReactNode {
-  const { colors } = useTheme();
+  const { colors, type } = useAppTheme();
   const { sourceUrl, sourceLabel, isLive, skin, theme } = usePlayerOptions();
   const Skin = skin.Component;
 
@@ -19,14 +19,14 @@ export function PlayerScreen(): ReactNode {
       </VideoPlayer>
 
       <View style={styles.details}>
-        <Text style={[styles.label, { color: colors.text }]}>
+        <Text style={[type.rowTitle, styles.label, { color: colors.onSurface }]}>
           {sourceLabel}
           {isLive ? ' · Live' : ''}
         </Text>
-        <Text style={[styles.meta, { color: colors.text }]} numberOfLines={3} selectable>
+        <Text style={[type.rowSubtitle, { color: colors.onSurfaceVariant }]} numberOfLines={3} selectable>
           {sourceUrl}
         </Text>
-        <Text style={[styles.meta, { color: colors.text }]}>Skin: {skin.label}</Text>
+        <Text style={[type.rowSubtitle, { color: colors.onSurfaceVariant }]}>Skin: {skin.label}</Text>
       </View>
     </ScrollView>
   );
@@ -54,11 +54,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   label: {
-    fontSize: 17,
     fontWeight: '600',
-  },
-  meta: {
-    fontSize: 13,
-    opacity: 0.6,
   },
 });
