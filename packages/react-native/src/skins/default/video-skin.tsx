@@ -5,7 +5,7 @@ import { type PressableStateCallbackType, StyleSheet, View } from 'react-native'
 import { ContainerRoot, type ContainerProps, useContainerSize } from '../../player/container';
 import { usePlayer } from '../../player/context';
 import { selectPlayback } from '../../store/selectors';
-import { BufferingIndicator } from '../../ui/buffering-indicator';
+import { BufferingIndicator, useBufferingVisible } from '../../ui/buffering-indicator';
 import { Controls } from '../../ui/controls';
 import { InlineError } from '../../ui/inline-error';
 import { PlayButton } from '../../ui/play-button';
@@ -69,14 +69,17 @@ function SkinControls(): ReactNode {
     backgroundColor: pressed ? theme.primaryPressed : theme.primary,
   });
   const playback = usePlayer(selectPlayback);
+  const buffering = useBufferingVisible();
   const container = useContainerSize();
   // Wait for the first layout rather than flash the narrowest layout.
   if (!container) return null;
 
   const layout = defaultLayout(container.size);
   const { narrow, merged, smallPlay, inset } = layout;
-  // A touch affordance once playback is under way: before it starts, the play button stands alone in the center.
-  const showSeek = layout.showSeek && (playback?.started ?? false);
+  // Before playback starts, the title and the center play button stand alone.
+  const started = playback?.started ?? false;
+  // A touch affordance once playback is under way.
+  const showSeek = layout.showSeek && started;
 
   const seek = (state: PressableStateCallbackType) => [styles.centerButton, styles.seekButton, fill(state)];
   const play = (state: PressableStateCallbackType) => [
@@ -87,29 +90,32 @@ function SkinControls(): ReactNode {
 
   return (
     <Controls>
-      <ControlsBackdrop />
+      {started && <ControlsBackdrop />}
       {layout.showTitle && (
         <Title
           style={[
             styles.title,
             layout.roomyTitle ? styles.titleMd : null,
             layout.smallTitle ? styles.titleSmall : null,
-            layout.showTopControls ? styles.titleBesideTopControls : null,
+            started && layout.showTopControls ? styles.titleBesideTopControls : null,
           ]}
         />
       )}
-      <View style={styles.buttonContainer}>
-        <View style={styles.buttons}>
-          <ThemeScope color={theme.primaryForeground} iconSize={SEEK_ICON_SIZE}>
-            {showSeek && <SeekButton seconds={-10} style={seek} />}
-            <ThemeScope iconSize={smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
-              <PlayButton style={play} />
+      {/* Cleared while the buffering spinner shows in its place. */}
+      {!buffering && (
+        <View style={styles.buttonContainer}>
+          <View style={styles.buttons}>
+            <ThemeScope color={theme.primaryForeground} iconSize={SEEK_ICON_SIZE}>
+              {showSeek && <SeekButton seconds={-10} style={seek} />}
+              <ThemeScope iconSize={smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
+                <PlayButton style={play} />
+              </ThemeScope>
+              {showSeek && <SeekButton seconds={10} style={seek} />}
             </ThemeScope>
-            {showSeek && <SeekButton seconds={10} style={seek} />}
-          </ThemeScope>
+          </View>
         </View>
-      </View>
-      {!narrow && (
+      )}
+      {started && !narrow && (
         <View pointerEvents="box-none" style={[styles.bottom, surface, { bottom: inset, left: inset, right: inset }]}>
           <ThemeScope iconSize={BAR_ICON_SIZE}>
             <PlayButton style={styles.barButton} />
@@ -133,7 +139,7 @@ function SkinControls(): ReactNode {
       )}
 
       {/* Below lg the web Default floats these in a second frosted pill at the top right. */}
-      {layout.showTopControls && (
+      {started && layout.showTopControls && (
         <View pointerEvents="box-none" style={[styles.topControls, surface]}>
           <ThemeScope iconSize={BAR_ICON_SIZE}>
             <PlaceholderButton Icon={FullscreenEnterIcon} style={styles.barButton} />
