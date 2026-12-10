@@ -3,6 +3,7 @@ import { forwardRef, useImperativeHandle } from 'react';
 import type { ViewProps } from 'react-native';
 
 import NativePlayerView from '../PlayerViewNativeComponent';
+import { type ObjectFit, type ResizeMode, resolveObjectFit } from '../utils/object-fit';
 import { useAttachMedia } from '../utils/use-attach-media';
 import { useMediaInstance } from '../utils/use-media-instance';
 import { useSyncProps } from '../utils/use-sync-props';
@@ -19,11 +20,13 @@ export interface VideoProps
   children?: never;
   /**
    * How the video fits the view, with the values of CSS `object-fit`. `none` and `scale-down` treat one video pixel as
-   * one physical screen pixel, not one point or dp.
+   * one physical screen pixel, not one point or dp. Takes precedence over `resizeMode`.
    *
    * @default 'contain'
    */
-  objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down' | undefined;
+  objectFit?: ObjectFit | undefined;
+  /** React Native's spelling of `objectFit`: `stretch` is `fill` and `center` is `scale-down`. `repeat` isn't supported. */
+  resizeMode?: ResizeMode | undefined;
 }
 
 /**
@@ -39,7 +42,7 @@ export interface VideoProps
 // Rest-spread rather than a bare `props`: useSyncProps needs an index
 // signature, which an anonymous object type has and a declared interface
 // doesn't.
-export const Video = forwardRef<ReactNativeMedia, VideoProps>(function Video({ ...props }, ref) {
+export const Video = forwardRef<ReactNativeMedia, VideoProps>(function Video({ objectFit, resizeMode, ...props }, ref) {
   const media = useMediaInstance(ReactNativeMedia);
   const attachRef = useAttachMedia(media);
   const viewProps = useSyncProps(media, props, reactNativeMediaDefaultProps);
@@ -51,7 +54,14 @@ export const Video = forwardRef<ReactNativeMedia, VideoProps>(function Video({ .
   // handle exists.
   if (isNull(media.handle)) return null;
 
-  return <NativePlayerView ref={attachRef} playerHandle={media.handle} {...viewProps} />;
+  return (
+    <NativePlayerView
+      ref={attachRef}
+      playerHandle={media.handle}
+      objectFit={resolveObjectFit(objectFit, resizeMode)}
+      {...viewProps}
+    />
+  );
 });
 
 export namespace Video {

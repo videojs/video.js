@@ -49,3 +49,4 @@ export { Time } from './ui/time';
 export type { PlayerTheme } from './ui/theme/resolve-theme';
 export { TimeSlider, type TimeSliderProps } from './ui/time-slider';
 export { Title, type TitleProps } from './ui/title';
+export type { ObjectFit, ResizeMode } from './utils/object-fit';
