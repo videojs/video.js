@@ -9,7 +9,7 @@ describe('resolveVidyardRenderOptions', () => {
   it('hides Vidyard controls, calls to action, and share button without controls', () => {
     expect(resolveVidyardRenderOptions(SRC)).toEqual({
       uuid: UUID,
-      params: { disable_ctas: '1', viral_sharing: '0', hidden_controls: '1' },
+      params: { disable_ctas: '1', viral_sharing: '0', embed_button: '0', hidden_controls: '1' },
     });
   });
 
@@ -30,6 +30,7 @@ describe('resolveVidyardRenderOptions', () => {
     expect(options?.params).toEqual({
       disable_ctas: '1',
       viral_sharing: '0',
+      embed_button: '0',
       second: '30',
       quality: '480p',
       jwt: 'token',
@@ -43,7 +44,10 @@ describe('resolveVidyardRenderOptions', () => {
       source: { engine: { vidyard: { aspect: 'portrait', width: 640, height: 360, v: '3', uuid: 'other' } } },
     });
 
-    expect(options).toEqual({ uuid: UUID, params: { disable_ctas: '1', viral_sharing: '0', hidden_controls: '1' } });
+    expect(options).toEqual({
+      uuid: UUID,
+      params: { disable_ctas: '1', viral_sharing: '0', embed_button: '0', hidden_controls: '1' },
+    });
   });
 
   it('returns null for a source that is not Vidyard', () => {

@@ -26,8 +26,13 @@ export interface VidyardEngineConfig extends Record<string, VidyardPlayerParamVa
    * where the skin covers the player and they could not take input.
    */
   disable_ctas?: boolean | null;
-  /** Show Vidyard's share button. Defaults to `false` without `controls`, for the same reason. */
+  /**
+   * Offer social networks in Vidyard's share button. Defaults to `false` without `controls`, for the same reason.
+   * Vidyard shows the share button while `viral_sharing` or `embed_button` is on.
+   */
   viral_sharing?: boolean | null;
+  /** Offer the embed code in Vidyard's share button. Defaults to `false` without `controls`, like `viral_sharing`. */
+  embed_button?: boolean | null;
   /** Quality to start at: `'360p'`, `'480p'`, `'720p'`, or `'1080p'`. */
   quality?: string | null;
   /** JSON Web Token for a video restricted to secure sites. Sign it on your server; never ship the API token. */
@@ -96,7 +101,11 @@ export function resolveVidyardRenderOptions(
   return { uuid: parsed.uuid, params };
 }
 
-const CHROMELESS_PARAMS = { disable_ctas: true, viral_sharing: false } satisfies VidyardEngineConfig;
+const CHROMELESS_PARAMS = {
+  disable_ctas: true,
+  viral_sharing: false,
+  embed_button: false,
+} satisfies VidyardEngineConfig;
 
 // Vidyard's `autoplay=2`: start only if sound is allowed, else stay paused. `1` would start muted instead, without
 // reporting the mute.

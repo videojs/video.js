@@ -196,6 +196,7 @@ describe('VidyardAdapter', () => {
         hidden_controls: '1',
         disable_ctas: '1',
         viral_sharing: '0',
+        embed_button: '0',
       });
       expect(options.container.getRootNode()).toBe(mount.shadowRoot);
       expect(mount.shadowRoot!.querySelector('style')!.textContent).toContain('!important');
