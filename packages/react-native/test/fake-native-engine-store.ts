@@ -6,6 +6,25 @@
  * the snapshot getters the media element surface uses.
  */
 
+interface PlayerAudioTrack {
+  id: string;
+  kind?: string;
+  label: string;
+  language: string;
+  enabled: boolean;
+}
+
+interface PlayerVideoRendition {
+  id: string;
+  width?: number;
+  height?: number;
+  bitrate?: number;
+  frameRate?: number;
+  codec?: string;
+  selected: boolean;
+  active: boolean;
+}
+
 interface PlayerSnapshot {
   paused: boolean;
   ended: boolean;
@@ -20,6 +39,8 @@ interface PlayerSnapshot {
   readyState: number;
   contentData: { title?: string; poster?: string };
   loop: boolean;
+  audioTracks: PlayerAudioTrack[];
+  videoRenditions: PlayerVideoRendition[];
 }
 
 interface PlayerEvent {
@@ -44,6 +65,8 @@ function createSnapshot(source: string | null): PlayerSnapshot {
     readyState: 0,
     contentData: {},
     loop: false,
+    audioTracks: [],
+    videoRenditions: [],
   };
 }
 
@@ -113,6 +136,31 @@ const NativeEngineStore = {
     player.loop = loop;
     return true;
   },
+  selectAudioTrack(handle: number, index: number) {
+    const player = snapshot(handle);
+    if (!player || index < 0 || index >= player.audioTracks.length) return false;
+
+    for (const [i, track] of player.audioTracks.entries()) {
+      track.enabled = i === index;
+    }
+    return true;
+  },
+  selectVideoRendition(handle: number, index: number) {
+    const player = snapshot(handle);
+    if (!player) return false;
+    if (index === -1) {
+      for (const rendition of player.videoRenditions) {
+        rendition.selected = false;
+      }
+      return true;
+    }
+    if (index < 0 || index >= player.videoRenditions.length) return false;
+
+    for (const [i, rendition] of player.videoRenditions.entries()) {
+      rendition.selected = i === index;
+    }
+    return true;
+  },
   getCurrentTime(handle: number) {
     return snapshot(handle)?.currentTime ?? 0;
   },
@@ -148,6 +196,12 @@ const NativeEngineStore = {
   },
   getPlaybackRate(handle: number) {
     return snapshot(handle)?.playbackRate ?? 1;
+  },
+  getAudioTracks(handle: number) {
+    return snapshot(handle)?.audioTracks ?? [];
+  },
+  getVideoRenditions(handle: number) {
+    return snapshot(handle)?.videoRenditions ?? [];
   },
   onPlayerEvent(listener: PlayerListener) {
     listeners.add(listener);
