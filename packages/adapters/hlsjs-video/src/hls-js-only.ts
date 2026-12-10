@@ -12,6 +12,7 @@ import type { MixinReturn } from '@videojs/utils/types';
 import Hls, { type HlsConfig } from 'hls.js';
 
 import { HlsJsAirPlayMixin } from './airplay-bridge';
+import { countBytesLoaded } from './bytes-loaded';
 import { createCapLevelController, DEFAULT_MIN_AUTO_RESOLUTION, type RenditionCapPolicy } from './cap-level';
 import { HlsJsChaptersMixin } from './chapters';
 import { setupDrm } from './drm';
@@ -73,6 +74,7 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
   static readonly engineName: string = 'hlsjs';
 
   #engine: Hls | null = null;
+  #bytesLoaded: { readonly bytes: number };
   #capPolicy: RenditionCapPolicy = {
     maxAutoResolution: undefined,
     capToPlayerSize: true,
@@ -94,10 +96,53 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
     });
 
     setupDrm(this.#engine);
+    this.#bytesLoaded = countBytesLoaded(this.#engine);
   }
 
   get engine() {
     return this.#engine;
+  }
+
+  /**
+   * Hls.js's estimate of download bandwidth, in bits per second, or `undefined` before it has measured one.
+   *
+   * @internal
+   */
+  get bandwidthEstimate(): number | undefined {
+    const estimate = this.#engine?.bandwidthEstimate;
+
+    return estimate && Number.isFinite(estimate) ? estimate : undefined;
+  }
+
+  /**
+   * Bytes of media hls.js downloaded for the current source.
+   *
+   * @internal
+   */
+  get bytesLoaded(): number | undefined {
+    return this.#engine ? this.#bytesLoaded.bytes : undefined;
+  }
+
+  /**
+   * Seconds behind the live edge, while a live stream plays.
+   *
+   * @internal
+   */
+  get liveLatency(): number | undefined {
+    const engine = this.#engine;
+
+    return engine?.latestLevelDetails?.live ? engine.latency : undefined;
+  }
+
+  /**
+   * Seconds behind the live edge hls.js aims for, while a live stream plays.
+   *
+   * @internal
+   */
+  get targetLiveLatency(): number | undefined {
+    const engine = this.#engine;
+
+    return engine?.latestLevelDetails?.live ? (engine.targetLatency ?? undefined) : undefined;
   }
 
   /** Ceiling on automatic rendition selection. See `HlsSource.maxAutoResolution`. */

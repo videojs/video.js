@@ -94,6 +94,27 @@ class DashAdapterCore
     return this.#engine;
   }
 
+  /**
+   * Dash.js's average video throughput, in bits per second, once a source loads.
+   *
+   * @internal
+   */
+  get bandwidthEstimate(): number | undefined {
+    // dash.js measures throughput in kilobits per second.
+    return this.#engine.isReady() ? known(this.#engine.getAverageThroughput('video') * 1000) : undefined;
+  }
+
+  /**
+   * Seconds behind the live edge, while a live stream plays.
+   *
+   * @internal
+   */
+  get liveLatency(): number | undefined {
+    const engine = this.#engine;
+
+    return engine.isReady() && engine.isDynamic() ? known(engine.getCurrentLiveLatency()) : undefined;
+  }
+
   get src() {
     return this.#src;
   }
@@ -159,3 +180,8 @@ class DashAdapterCore
  * @experimental
  */
 export class DashAdapter extends DashMediaTracksMixin(DashAdapterCore) {}
+
+/** Dash.js reports a figure it hasn't measured as `NaN` or `0`. */
+function known(value: number): number | undefined {
+  return Number.isFinite(value) && value > 0 ? value : undefined;
+}
