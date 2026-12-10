@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { type PressableStateCallbackType, StyleSheet, View } from 'react-native';
 
 import { ContainerRoot, type ContainerProps, useContainerSize } from '../../player/container';
+import { usePlayer } from '../../player/context';
+import { selectPlayback } from '../../store/selectors';
 import { BufferingIndicator } from '../../ui/buffering-indicator';
 import { Controls } from '../../ui/controls';
 import { InlineError } from '../../ui/inline-error';
@@ -66,12 +68,15 @@ function SkinControls(): ReactNode {
   const fill = ({ pressed }: PressableStateCallbackType) => ({
     backgroundColor: pressed ? theme.primaryPressed : theme.primary,
   });
+  const playback = usePlayer(selectPlayback);
   const container = useContainerSize();
   // Wait for the first layout rather than flash the narrowest layout.
   if (!container) return null;
 
   const layout = defaultLayout(container.size);
   const { narrow, merged, smallPlay, inset } = layout;
+  // A touch affordance once playback is under way: before it starts, the play button stands alone in the center.
+  const showSeek = layout.showSeek && (playback?.started ?? false);
 
   const seek = (state: PressableStateCallbackType) => [styles.centerButton, styles.seekButton, fill(state)];
   const play = (state: PressableStateCallbackType) => [
@@ -96,11 +101,11 @@ function SkinControls(): ReactNode {
       <View style={styles.buttonContainer}>
         <View style={styles.buttons}>
           <ThemeScope color={theme.primaryForeground} iconSize={SEEK_ICON_SIZE}>
-            {layout.showSeek && <SeekButton seconds={-10} style={seek} />}
+            {showSeek && <SeekButton seconds={-10} style={seek} />}
             <ThemeScope iconSize={smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
               <PlayButton style={play} />
             </ThemeScope>
-            {layout.showSeek && <SeekButton seconds={10} style={seek} />}
+            {showSeek && <SeekButton seconds={10} style={seek} />}
           </ThemeScope>
         </View>
       </View>

@@ -9,6 +9,8 @@ export interface PlaceholderButtonProps {
   Icon: ComponentType<{ color: string; width: number; height: number }>;
   /** The button's style, or a function of its press state. Applied over the pressed highlight. */
   style?: PressableProps['style'] | undefined;
+  /** Extends the touch area past the button's bounds, for buttons smaller than the 44-point minimum. */
+  hitSlop?: PressableProps['hitSlop'] | undefined;
 }
 
 /**
@@ -17,7 +19,7 @@ export interface PlaceholderButtonProps {
  *
  * @internal
  */
-export function PlaceholderButton({ Icon, style }: PlaceholderButtonProps): ReactNode {
+export function PlaceholderButton({ Icon, style, hitSlop }: PlaceholderButtonProps): ReactNode {
   const theme = useTheme();
 
   return (
@@ -25,6 +27,7 @@ export function PlaceholderButton({ Icon, style }: PlaceholderButtonProps): Reac
       accessible={false}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
+      hitSlop={hitSlop}
       style={(state) => [
         buttonStyles.button,
         state.pressed && { backgroundColor: theme.accent },
