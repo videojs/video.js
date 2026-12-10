@@ -1,0 +1,31 @@
+<video-player class="html-stats-panel-basic">
+  <media-container>
+    <video src="{{VJS10_DEMO_VIDEO_MP4}}" autoplay muted playsinline loop></video>
+    <media-stats-panel class="html-stats-panel-basic__panel">
+      <media-stats-button action="close" class="html-stats-panel-basic__close">Close</media-stats-button>
+      <media-stats-item stat="url" class="html-stats-panel-basic__item">
+        <media-stats-label></media-stats-label>
+        <media-stats-value class="html-stats-panel-basic__value"></media-stats-value>
+        <media-stats-copy class="html-stats-panel-basic__copy"></media-stats-copy>
+      </media-stats-item>
+      <media-stats-item stat="viewport" class="html-stats-panel-basic__item">
+        <media-stats-label></media-stats-label>
+        <media-stats-value class="html-stats-panel-basic__value"></media-stats-value>
+      </media-stats-item>
+      <media-stats-item stat="resolution" class="html-stats-panel-basic__item">
+        <media-stats-label></media-stats-label>
+        <media-stats-value class="html-stats-panel-basic__value"></media-stats-value>
+      </media-stats-item>
+      <media-stats-item stat="frames" class="html-stats-panel-basic__item">
+        <media-stats-label></media-stats-label>
+        <media-stats-value class="html-stats-panel-basic__value"></media-stats-value>
+      </media-stats-item>
+      <media-stats-item stat="buffer" class="html-stats-panel-basic__item">
+        <media-stats-label></media-stats-label>
+        <media-stats-value class="html-stats-panel-basic__value"></media-stats-value>
+        <media-stats-graph class="html-stats-panel-basic__graph"></media-stats-graph>
+      </media-stats-item>
+    </media-stats-panel>
+    <media-stats-button action="open" class="html-stats-panel-basic__button">Show stats</media-stats-button>
+  </media-container>
+</video-player>

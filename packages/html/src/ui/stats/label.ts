@@ -7,7 +7,7 @@ import { statsItemContext } from './context';
 /**
  * Writes its stats item's label, such as "Buffer health", into its own text content.
  *
- * @internal
+ * @experimental
  */
 export class StatsLabelElement extends UIElement {
   static readonly tagName: string = 'media-stats-label';

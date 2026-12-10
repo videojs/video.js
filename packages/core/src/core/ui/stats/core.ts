@@ -61,7 +61,7 @@ export interface StatsReading {
 /**
  * One figure, such as the buffer health.
  *
- * @internal
+ * @experimental
  */
 export interface StatsRow {
   /** Stable identifier for the figure, such as `frames`, which a stats item names in its `stat`. */
@@ -77,7 +77,7 @@ export interface StatsRow {
 /**
  * A figure's recent history as an SVG polyline, newest at the right and scaled to the largest value shown.
  *
- * @internal
+ * @experimental
  */
 export interface StatsGraph {
   /** Polyline points in `viewBox` coordinates. */
@@ -85,7 +85,7 @@ export interface StatsGraph {
   viewBox: string;
 }
 
-/** @internal */
+/** @experimental */
 export interface StatsItemProps {
   /**
    * The figure the item shows, such as `buffer`. Without one, the item shows the label and value its parts are given,
@@ -94,7 +94,7 @@ export interface StatsItemProps {
   stat?: string | undefined;
 }
 
-/** @internal */
+/** @experimental */
 export interface StatsCopyState {
   /** Whether the figure was just copied. */
   copied: boolean;

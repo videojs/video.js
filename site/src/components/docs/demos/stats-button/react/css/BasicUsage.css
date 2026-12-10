@@ -1,0 +1,61 @@
+.react-stats-button-basic media-container,
+.react-stats-button-basic {
+  position: relative;
+}
+
+.react-stats-button-basic video {
+  width: 100%;
+}
+
+.react-stats-button-basic__button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding-block: 8px;
+  padding-inline: 20px;
+  color: black;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+/* In the player where anchor positioning isn't supported */
+.react-stats-button-basic__panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  color: white;
+  background: rgba(0, 0, 0, 0.75);
+  border: 0;
+  border-radius: 8px;
+}
+
+/* A popover anchored to the player's corner where it is */
+@supports (top: anchor(top)) {
+  .react-stats-button-basic__panel[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(anchor(top) + 10px);
+    left: calc(anchor(left) + 10px);
+  }
+}
+
+.react-stats-button-basic__panel[hidden] {
+  display: none;
+}
+
+.react-stats-button-basic__item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}

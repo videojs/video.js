@@ -445,6 +445,13 @@ export function discoverParts(source: ComponentSource, program: OxcProject, mono
           dataAttrsComponentName: originComponentName,
         };
 
+        // The origin's part-scoped data attributes follow the part it re-exports.
+        const originExtras = discoverExtraDataAttrs(path.join(coreUiPath, originKebab))
+          .filter((extra) => extra.parts.includes(kebab))
+          .map((extra) => ({ ...extra, parts: [kebab] }));
+
+        if (originExtras.length > 0) part.extraDataAttrs = originExtras;
+
         parts.push(part);
       }
     }
@@ -636,7 +643,9 @@ function buildMultiPartReference(
     }
   }
 
-  for (const extra of source.extraDataAttrs ?? []) {
+  const extras = [...(source.extraDataAttrs ?? []), ...parts.flatMap((part) => part.extraDataAttrs ?? [])];
+
+  for (const extra of extras) {
     const componentName = extra.exportName.replace(/DataAttrs$/, '');
     const extraData = extractDataAttrs(extra.path, program, componentName);
 

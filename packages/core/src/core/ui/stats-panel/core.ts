@@ -9,7 +9,7 @@ import type { StatsMediaState } from '../stats/core';
  */
 export type StatsPanelMediaState = Pick<MediaStatsState, 'statsOpen' | 'setStatsOpen'> & StatsMediaState;
 
-/** @internal */
+/** @experimental */
 export interface StatsPanelState {
   /** Whether the panel is open. */
   open: boolean;
