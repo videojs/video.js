@@ -2,6 +2,7 @@ import type { ContextMenuProps as CoreProps } from '@videojs/core';
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
 import { showText as showControlsText } from '@videojs/core/i18n/text/controls';
 import { loopText } from '@videojs/core/i18n/text/menu';
+import { titleText as statsText } from '@videojs/core/i18n/text/stats';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
@@ -13,6 +14,7 @@ import {
   PauseIcon,
   PipEnterIcon,
   PlayIcon,
+  StatsIcon,
   VolumeOffIcon,
 } from '@videojs/icons/vjsc';
 import { type ClassNameValue, type PropsWithChildren, Link, Text } from 'vjsc/components';
@@ -88,6 +90,10 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
               <MinusIcon className={[menuStyles.checkboxItemIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
+          <$.StatsButton action="open" role="menuitem" className={[menuStyles.item, styles.item]}>
+            <StatsIcon className={styles.icon} />
+            <Text token={statsText.key}>{statsText.text}</Text>
+          </$.StatsButton>
           {children}
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link
