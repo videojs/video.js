@@ -11,12 +11,19 @@ export interface ContainerProps extends ViewProps {
   children?: ReactNode | undefined;
   /** Colors and type for the controls inside, such as `accentColor`. */
   theme?: PlayerTheme | undefined;
+  /**
+   * The minimum width of each size category, in points. Skins show, hide, and resize controls by category, like the
+   * web's `media-<breakpoint>:` container queries. Defaults to `defaultBreakpoints`.
+   */
+  breakpoints?: BreakpointSheet | undefined;
 }
 
 /**
- * The web skins' container breakpoints: their rem values at a 16px root font size.
+ * The web skins' container breakpoints: their rem values at a 16px root font size. Spread it to change some of them:
  *
- * @internal
+ * ```tsx
+ * <VideoSkin breakpoints={{ ...defaultBreakpoints, sm: { minWidth: 400 } }}>
+ * ```
  */
 export const defaultBreakpoints: BreakpointSheet = StyleSheet.create({
   '5xs': { minWidth: 160 },
@@ -54,12 +61,6 @@ export function useContainerSize(): ContainerSize | undefined {
   return useContext(ContainerSizeContext);
 }
 
-/** @internal */
-export interface ContainerRootProps extends ContainerProps {
-  /** Width categories for `useContainerSize`. Skins may set their own; defaults to the web skins' breakpoints. */
-  breakpoints?: BreakpointSheet | undefined;
-}
-
 /**
  * The player's layout and stacking root. Holds the media surface and the chrome as siblings.
  *
@@ -72,23 +73,14 @@ export interface ContainerRootProps extends ContainerProps {
  * reachable yet — `PlayerTarget.container` is `HTMLElement`-typed, so nothing can be registered. See
  * `NativePlayerTarget` for what de-DOMing it would unlock. Controls activity is reported by `Controls` instead.
  */
-export function Container(props: ContainerProps): ReactNode {
-  return <ContainerRoot {...props} />;
-}
-
-/**
- * `Container` with the skin-only options, such as its own breakpoints.
- *
- * @internal
- */
-export function ContainerRoot({
+export function Container({
   children,
   style,
   theme,
   breakpoints = defaultBreakpoints,
   onLayout,
   ...props
-}: ContainerRootProps): ReactNode {
+}: ContainerProps): ReactNode {
   const [width, setWidth] = useState<number>();
   const size = isUndefined(width) ? undefined : matchBreakpoint(width, breakpoints);
   const value = useMemo<ContainerSize | undefined>(

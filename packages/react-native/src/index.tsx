@@ -5,7 +5,8 @@ export type { NativeEvents, NativeMedia } from './media/native-capability';
 export { type PlayerSurface, PlayerSurfaceHost } from './media/player-surface-host';
 export { ReactNativeMedia, type ReactNativeMediaProps, reactNativeMediaDefaultProps } from './media/react-native-media';
 export { Video, type VideoProps } from './media/video';
-export { Container, type ContainerProps } from './player/container';
+export type { Breakpoint, BreakpointSheet } from './player/breakpoints';
+export { Container, type ContainerProps, defaultBreakpoints } from './player/container';
 export type { NativePlayerContextValue } from './player/context';
 export {
   type AnyNativeFeature,
