@@ -8,13 +8,13 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useStatsItem } from './context';
 
-/** @internal */
+/** @experimental */
 export interface StatsValueProps extends UIComponentProps<'span', Partial<StatsRow>> {}
 
 /**
  * Shows its stats item's value, such as "3.00 s".
  *
- * @internal
+ * @experimental
  */
 export const StatsValue = forwardRef(function StatsValue(
   componentProps: StatsValueProps,
@@ -34,7 +34,7 @@ export const StatsValue = forwardRef(function StatsValue(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsValue {
   export type Props = StatsValueProps;
 }

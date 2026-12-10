@@ -1,0 +1,162 @@
+---
+title: StatsPanel
+frameworkTitle:
+  html: media-stats-panel
+description: A panel of playback diagnostics, like a "Stats for nerds" overlay, showing the figures you pick
+stability: unstable
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/stats-panel/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/stats-panel/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/stats-panel/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/stats-panel/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/stats-panel/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/stats-panel/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/stats-panel/html/css/BasicUsage.ts?raw";
+
+## Import
+
+<ComponentImports component="StatsPanel" html={["stats-panel", "stats-item", "stats-label", "stats-value", "stats-graph", "stats-copy"]} />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<StatsPanel.Root>
+  <StatsPanel.Item stat="buffer">
+    <StatsPanel.Label />
+    <StatsPanel.Value />
+    <StatsPanel.Graph />
+  </StatsPanel.Item>
+  <StatsPanel.Item stat="url">
+    <StatsPanel.Label />
+    <StatsPanel.Value />
+    <StatsPanel.Copy />
+  </StatsPanel.Item>
+</StatsPanel.Root>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-stats-panel>
+  <media-stats-item stat="buffer">
+    <media-stats-label></media-stats-label>
+    <media-stats-value></media-stats-value>
+    <media-stats-graph></media-stats-graph>
+  </media-stats-item>
+  <media-stats-item stat="url">
+    <media-stats-label></media-stats-label>
+    <media-stats-value></media-stats-value>
+    <media-stats-copy></media-stats-copy>
+  </media-stats-item>
+</media-stats-panel>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+`StatsPanel.Item`, `StatsPanel.Label`, `StatsPanel.Value`, `StatsPanel.Graph`, and `StatsPanel.Copy` are the <DocsLink slug="reference/components/stats">Stats</DocsLink> parts, which also lists the figures an item's `stat` can name.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+The item, label, value, graph, and copy elements are the <DocsLink slug="reference/components/stats">Stats</DocsLink> elements, which also lists the figures an item's `stat` can name.
+</FrameworkCase>
+
+## Behavior
+
+The panel shows while the player's stats are open, which a <DocsLink slug="reference/components/stats-button">StatsButton</DocsLink> toggles, and is hidden otherwise. While open, it reads the stats every second and shows one figure in each item, in the order you write them. An item whose figure the player doesn't have is hidden, such as live latency for on-demand media. Closing the panel stops the reads and clears the graphs' history.
+
+Where the browser supports both the Popover API and CSS anchor positioning, the open panel becomes a manual popover anchored to the <DocsLink slug="reference/components/player-container">player container</DocsLink>, so it sits above the rest of the page. It shows itself again after the player enters or leaves fullscreen. Elsewhere it stays inside the player.
+
+<kbd>Escape</kbd> closes the panel while focus is inside it.
+
+## Styling
+
+The panel sets the `popover` attribute and a `position-anchor` that names the player container while it's anchored. Place it with `anchor()` under an `@supports` check, and position it inside the player for browsers without anchor positioning. The browser's default popover margin and border apply too, so reset them:
+
+<FrameworkCase frameworks={["html"]}>
+```css
+media-stats-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  border: 0;
+}
+
+@supports (top: anchor(top)) {
+  media-stats-panel[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(anchor(top) + 12px);
+    left: calc(anchor(left) + 12px);
+  }
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+React renders a `<div>` element. Add a `className` to style it:
+
+```css
+.stats-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  border: 0;
+}
+
+@supports (top: anchor(top)) {
+  .stats-panel[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(anchor(top) + 12px);
+    left: calc(anchor(left) + 12px);
+  }
+}
+```
+</FrameworkCase>
+
+## Accessibility
+
+The panel has `role="group"` and an `aria-label` of "Stats for nerds" in English. Each label has `role="term"` and each value `role="definition"`, so assistive technology reads them as pairs. Graphs are hidden from assistive technology, since the value beside them states the current figure.
+
+## Examples
+
+### Basic Usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<ComponentReference component="StatsPanel" />

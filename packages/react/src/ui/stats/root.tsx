@@ -10,14 +10,14 @@ import { renderElement } from '../../utils/use-render';
 import { StatsContext } from './context';
 import { useStatsReading } from './use-stats-reading';
 
-/** @internal */
+/** @experimental */
 export interface StatsRootProps extends UIComponentProps<'div', object> {}
 
 /**
  * Reads the playback stats every second while mounted, and provides them to the `Stats.Item` parts inside it, which
  * show one figure each. Use it to show stats outside the stats panel, such as a buffer health graph in the controls.
  *
- * @internal
+ * @experimental
  */
 export const StatsRoot = forwardRef(function StatsRoot(
   componentProps: StatsRootProps,
@@ -41,7 +41,7 @@ export const StatsRoot = forwardRef(function StatsRoot(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsRoot {
   export type Props = StatsRootProps;
 }
