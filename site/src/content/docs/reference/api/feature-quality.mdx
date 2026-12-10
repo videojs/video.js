@@ -37,19 +37,20 @@ Pass `selectQuality` to <DocsLink slug="reference/api/player-controller">`Player
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` does not export a `selectQuality` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
+Pass `selectQuality` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to quality state. Returns `undefined` if the quality feature is not configured.
 
 ```tsx title="QualityInfo.tsx"
 import { Text } from 'react-native';
-import { usePlayer } from '@videojs/react-native';
+import { selectQuality, usePlayer } from '@videojs/react-native';
 
 function QualityInfo() {
-  const renditions = usePlayer((state) => state.videoRenditionList);
-  const active = usePlayer((state) => state.activeVideoRendition);
+  const quality = usePlayer(selectQuality);
+  if (!quality) return null;
+  const active = quality.activeVideoRendition;
 
   return (
     <Text>
-      {renditions.length} renditions{active?.height ? `, playing ${active.height}p` : ''}
+      {quality.videoRenditionList.length} renditions{active?.height ? `, playing ${active.height}p` : ''}
     </Text>
   );
 }

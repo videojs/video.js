@@ -51,7 +51,7 @@ Its README, linked under [Contributing](#contributing), lists them.
   and `InlineError` are the components the skin is built from.
 - `usePlayer` and `useMedia` read player state and reach the media adapter, `ReactNativeMedia`, from your own
   components. `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`,
-  and `selectControls` are selectors for `usePlayer`.
+  `selectQuality`, `selectAudioTrack`, and `selectControls` are selectors for `usePlayer`.
 
 The [React Native installation guide](https://videojs.org/docs/guides/installation/react-native) covers what works
 today and what is still missing.

@@ -35,19 +35,20 @@ Pass `selectAudioTrack` to <DocsLink slug="reference/api/player-controller">`Pla
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-`@videojs/react-native` does not export a `selectAudioTrack` selector. Pass <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> a function that reads the state you need instead:
+Pass `selectAudioTrack` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to audio track state. Returns `undefined` if the audio track feature is not configured.
 
 ```tsx title="AudioTrackInfo.tsx"
 import { Text } from 'react-native';
-import { usePlayer } from '@videojs/react-native';
+import { selectAudioTrack, usePlayer } from '@videojs/react-native';
 
 function AudioTrackInfo() {
-  const tracks = usePlayer((state) => state.audioTrackList);
-  const enabled = tracks.find((track) => track.enabled);
+  const audioTrack = usePlayer(selectAudioTrack);
+  if (!audioTrack) return null;
+  const enabled = audioTrack.audioTrackList.find((track) => track.enabled);
 
   return (
     <Text>
-      {tracks.length} audio tracks{enabled ? `, playing ${enabled.label || enabled.language}` : ''}
+      {audioTrack.audioTrackList.length} audio tracks{enabled ? `, playing ${enabled.label || enabled.language}` : ''}
     </Text>
   );
 }
