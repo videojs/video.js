@@ -90,4 +90,80 @@ describe('MediaTracksMixin', () => {
     expect(second.selected).toBe(true);
     expect(media.videoTracks.selectedIndex).toBe(1);
   });
+
+  it('dispatches one videoRenditions change when the selected video track switches', async () => {
+    const media = new TestMediaWithTracks();
+    const onChange = vi.fn();
+
+    const first = media.addVideoTrack('main');
+
+    first.selected = true;
+    first.addRendition('first.m3u8', 1920, 1080);
+
+    const second = media.addVideoTrack('alternative');
+
+    second.addRendition('second.m3u8', 854, 480);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('change', onChange);
+    second.selected = true;
+    await Promise.resolve();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect([...media.videoRenditions].map((rendition) => rendition.height)).toEqual([480]);
+  });
+
+  it('dispatches a videoRenditions change when the selected video track is deselected', async () => {
+    const media = new TestMediaWithTracks();
+    const onChange = vi.fn();
+
+    const track = media.addVideoTrack('main');
+
+    track.selected = true;
+    track.addRendition('main.m3u8', 1920, 1080);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('change', onChange);
+    track.selected = false;
+    await Promise.resolve();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(media.videoRenditions.length).toBe(0);
+  });
+
+  it('dispatches a videoRenditions change when the selected video track is removed', async () => {
+    const media = new TestMediaWithTracks();
+    const onChange = vi.fn();
+
+    const track = media.addVideoTrack('main');
+
+    track.selected = true;
+    track.addRendition('main.m3u8', 1920, 1080);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('change', onChange);
+    media.removeVideoTrack(track);
+    await Promise.resolve();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(media.videoRenditions.length).toBe(0);
+  });
+
+  it('does not dispatch a videoRenditions change for a rendition of an unselected track', async () => {
+    const media = new TestMediaWithTracks();
+    const onChange = vi.fn();
+
+    media.addVideoTrack('main').selected = true;
+
+    const hidden = media.addVideoTrack('alternative');
+    const rendition = hidden.addRendition('alt.m3u8', 1280, 720);
+
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('change', onChange);
+    rendition.selected = true;
+    await Promise.resolve();
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

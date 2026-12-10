@@ -47,17 +47,28 @@ export function removeRendition(rendition: VideoRendition) {
 
 export function selectedChanged(rendition: VideoRendition) {
   const renditionList = getPrivate(rendition).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
+  const track = getPrivate(rendition).track as VideoTrack;
+  if (!renditionList || !track.selected) return;
+
+  queueChange(renditionList);
+}
+
+/** The list exposes the selected track's renditions, so selecting, deselecting, or removing that track replaces them. */
+export function selectedTrackChanged(track: VideoTrack) {
+  const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
+  if (!renditionList) return;
+
+  queueChange(renditionList);
+}
+
+function queueChange(renditionList: VideoRenditionList) {
   // Prevent firing a rendition list `change` event multiple times per tick.
-  if (!renditionList || getPrivate(renditionList).changeRequested) return;
+  if (getPrivate(renditionList).changeRequested) return;
 
   getPrivate(renditionList).changeRequested = true;
 
   queueMicrotask(() => {
     delete getPrivate(renditionList).changeRequested;
-
-    const track = getPrivate(rendition).track as VideoTrack;
-    if (!track.selected) return;
-
     renditionList.dispatchEvent(new Event('change'));
   });
 }

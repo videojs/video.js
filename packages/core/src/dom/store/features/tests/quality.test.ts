@@ -1,4 +1,5 @@
 import type { VideoRenditionLike } from '@videojs/media';
+import { MediaTracksMixin } from '@videojs/media/media-tracks';
 import { createStore } from '@videojs/store';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -224,5 +225,35 @@ describe('qualityFeature', () => {
       bitrate: 1_500_000,
       selected: false,
     });
+  });
+
+  it('resyncs when the selected video track changes', async () => {
+    // A plain base: `TestMedia`'s own list fields would shadow the mixin's.
+    const media = new (MediaTracksMixin(EventTarget))();
+
+    const first = media.addVideoTrack('main');
+
+    first.selected = true;
+    first.addRendition('first-1080.m3u8', 1920, 1080);
+    first.addRendition('first-720.m3u8', 1280, 720);
+
+    const second = media.addVideoTrack('alternative');
+
+    second.addRendition('second-480.m3u8', 854, 480);
+    second.addRendition('second-360.m3u8', 640, 360);
+    await Promise.resolve();
+
+    const store = createStore<PlayerTarget>()(qualityFeature);
+
+    store.attach({ media: media as unknown as PlayerTarget['media'], container: null });
+
+    const heights = () => store.state.videoRenditionList.map((rendition) => rendition.height);
+
+    expect(heights()).toEqual([1080, 720]);
+
+    second.selected = true;
+    await Promise.resolve();
+
+    expect(heights()).toEqual([480, 360]);
   });
 });

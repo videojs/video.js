@@ -2,6 +2,7 @@ import { isFunction } from '@videojs/utils/predicate';
 
 import { TrackEvent } from './change-event';
 import { getPrivate } from './utils';
+import { selectedTrackChanged } from './video-rendition-list';
 import type { VideoTrack } from './video-track';
 
 export function addVideoTrack(media: HTMLMediaElement, track: VideoTrack) {
@@ -39,6 +40,8 @@ export function removeVideoTrack(track: VideoTrack) {
 
   const trackSet = getPrivate(trackList).trackSet as Set<VideoTrack>;
   if (!trackSet.delete(track)) return;
+
+  if (track.selected) selectedTrackChanged(track);
 
   queueMicrotask(() => {
     trackList.dispatchEvent(new TrackEvent('removetrack', { track }));
