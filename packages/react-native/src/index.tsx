@@ -29,6 +29,7 @@ export {
   type VideoPlayerProps,
 } from './player/video-player';
 export { VideoSkin, type VideoSkinProps } from './skins/default';
+export { NeutralVideoSkin, type NeutralVideoSkinProps } from './skins/neutral';
 export { ScaffoldVideoSkin, type ScaffoldVideoSkinProps } from './skins/scaffold';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
