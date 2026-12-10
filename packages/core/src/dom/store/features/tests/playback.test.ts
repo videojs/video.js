@@ -5,6 +5,16 @@ import type { PlayerTarget } from '../../../player';
 import { createMockVideo } from '../../../tests/test-helpers';
 import { playbackFeature } from '../shared';
 
+const SRC = 'https://example.com/video.mp4';
+
+function timeRanges(...ranges: [number, number][]): TimeRanges {
+  return {
+    length: ranges.length,
+    start: (index: number) => ranges[index]![0],
+    end: (index: number) => ranges[index]![1],
+  };
+}
+
 describe('playbackFeature', () => {
   describe('attach', () => {
     it('syncs playback state on attach', () => {
@@ -13,6 +23,7 @@ describe('playbackFeature', () => {
         ended: false,
         currentTime: 30,
         readyState: HTMLMediaElement.HAVE_ENOUGH_DATA,
+        currentSrc: SRC,
       });
 
       const store = createStore<PlayerTarget>()(playbackFeature);
@@ -98,11 +109,18 @@ describe('playbackFeature', () => {
       expect(store.state.waiting).toBe(false);
     });
 
-    it('detects started from currentTime', () => {
-      const video = createMockVideo({
-        paused: true,
-        currentTime: 5,
-      });
+    it('is not started without a source', () => {
+      const video = createMockVideo({ paused: false });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      expect(store.state.started).toBe(false);
+    });
+
+    it('is started when attached to playing media', () => {
+      const video = createMockVideo({ paused: false, currentSrc: SRC });
 
       const store = createStore<PlayerTarget>()(playbackFeature);
 
@@ -111,17 +129,102 @@ describe('playbackFeature', () => {
       expect(store.state.started).toBe(true);
     });
 
-    it('detects started from playing state', () => {
-      const video = createMockVideo({
-        paused: false,
-        currentTime: 0,
-      });
+    it('is started when attached to paused media that has played', () => {
+      const video = createMockVideo({ paused: true, currentTime: 5, currentSrc: SRC, played: timeRanges([0, 5]) });
 
       const store = createStore<PlayerTarget>()(playbackFeature);
 
       store.attach({ media: video, container: null });
 
       expect(store.state.started).toBe(true);
+    });
+
+    it('is not started by a start time past zero', () => {
+      const video = createMockVideo({ paused: true, currentTime: 30, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      expect(store.state.started).toBe(false);
+    });
+
+    it('is not started by a seek before playing', () => {
+      const video = createMockVideo({ paused: true, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      video.currentTime = 12;
+      video.dispatchEvent(new Event('seeked'));
+
+      expect(store.state.started).toBe(false);
+    });
+
+    it('starts once the media unpauses and stays started after a paused seek to the start', () => {
+      const video = createMockVideo({ paused: true, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+      video.dispatchEvent(new Event('play'));
+
+      expect(store.state.started).toBe(true);
+
+      Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      video.dispatchEvent(new Event('pause'));
+      video.currentTime = 0;
+      video.dispatchEvent(new Event('seeked'));
+
+      expect(store.state.started).toBe(true);
+    });
+
+    it('stays started when only the current source changes', () => {
+      const video = createMockVideo({ paused: false });
+
+      video.src = SRC;
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/airplay.m3u8', configurable: true });
+      video.dispatchEvent(new Event('emptied'));
+      video.dispatchEvent(new Event('loadstart'));
+
+      expect(store.state.started).toBe(true);
+    });
+
+    it('resets started when the source changes while paused', () => {
+      const video = createMockVideo({ paused: false, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
+      video.dispatchEvent(new Event('loadstart'));
+
+      expect(store.state.started).toBe(false);
+    });
+
+    it('resets started when the source is removed', () => {
+      const video = createMockVideo({ paused: false, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      Object.defineProperty(video, 'currentSrc', { value: '', configurable: true });
+      video.dispatchEvent(new Event('emptied'));
+
+      expect(store.state.started).toBe(false);
     });
 
     it('updates on play event', () => {

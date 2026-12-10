@@ -2,6 +2,7 @@ import type { MediaPlaybackState } from '@videojs/media';
 import {
   isMediaAutoplayCapable,
   isMediaPauseCapable,
+  isMediaPlayedCapable,
   isMediaSeekCapable,
   isMediaSourceCapable,
   MediaReadyState,
@@ -110,13 +111,36 @@ export const playbackFeature = definePlayerFeature({
     // then is proof the browser had future data after all.
     let starvedAt: number | null = null;
 
+    // `undefined` until the first sync, so attaching counts as a source change.
+    let lastSource: string | undefined;
+
+    // Playback has started once the media unpauses, and stays started until the source changes. Seeks don't start it,
+    // since a start offset seeks too. Media attached after it played, such as on a remount, has played ranges.
+    const resolveStarted = (): boolean => {
+      // The source the app set, which adapters keep across their own swaps (AirPlay, for example) while `currentSrc`
+      // follows the underlying element. A `<video>` with `<source>` children has only a `currentSrc`.
+      const source = media.src || media.currentSrc;
+      const attaching = lastSource === undefined;
+      const changed = source !== lastSource;
+
+      lastSource = source;
+
+      if (!source) return false;
+
+      if (attaching) return !media.paused || (isMediaPlayedCapable(media) && media.played.length > 0);
+
+      if (changed) return !media.paused;
+
+      return get().started || !media.paused;
+    };
+
     const sync = () => {
       const starved = media.readyState < MediaReadyState.HAVE_FUTURE_DATA && !media.paused;
 
       if (!starved) starvedAt = null;
       else starvedAt ??= media.currentTime;
 
-      const started = !media.paused || media.currentTime > 0;
+      const started = resolveStarted();
 
       set({
         paused: media.paused,
@@ -143,6 +167,7 @@ export const playbackFeature = definePlayerFeature({
 
     listen(media, 'emptied', startAutoplay, { signal });
     listen(media, 'loadstart', startAutoplay, { signal });
+    listen(media, 'loadstart', sync, { signal });
     listen(media, 'canplaythrough', checkAutoplay, { signal });
     listen(media, 'pause', refuseAutoplay, { signal });
     listen(media, 'error', refuseAutoplay, { signal });
