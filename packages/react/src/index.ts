@@ -81,6 +81,13 @@ export type {
   StandardSchemaV1,
   StandardSchemaV1Props,
   StandardSchemaV1Result,
+  StatsButtonAction,
+  StatsButtonMediaState,
+  StatsButtonState,
+  StatsCopyState,
+  StatsGraph,
+  StatsPanelState,
+  StatsRow,
   StatusAnnouncerLabels,
   StatusAnnouncerState,
   StatusDetails,
@@ -403,6 +410,9 @@ export type { SliderThumbProps } from './ui/slider/thumb';
 export type { SliderThumbnailRootProps } from './ui/slider/thumbnail/root';
 export type { SliderTrackProps } from './ui/slider/track';
 export type { SliderValueProps } from './ui/slider/value';
+export { StatsButton, type StatsButtonProps } from './ui/stats-button/component';
+export { Stats } from './ui/stats';
+export { StatsPanel } from './ui/stats-panel';
 export { StatusAnnouncer, type StatusAnnouncerProps } from './ui/status-announcer/component';
 export { StatusIndicator } from './ui/status-indicator';
 export type { StatusIndicatorRootProps } from './ui/status-indicator/root';

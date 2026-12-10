@@ -31,6 +31,14 @@ import { PlayButtonElement } from '../../ui/play-button/element';
 import { PopoverElement } from '../../ui/popover/element';
 import { PosterElement } from '../../ui/poster/element';
 import { ShowControlsButtonElement } from '../../ui/show-controls-button/element';
+import { StatsButtonElement } from '../../ui/stats-button/element';
+import { StatsPanelElement } from '../../ui/stats-panel/element';
+import { StatsCopyElement } from '../../ui/stats/copy';
+import { StatsDiagnosticsElement } from '../../ui/stats/diagnostics';
+import { StatsGraphElement } from '../../ui/stats/graph';
+import { StatsItemElement } from '../../ui/stats/item';
+import { StatsLabelElement } from '../../ui/stats/label';
+import { StatsValueElement } from '../../ui/stats/value';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -63,5 +71,13 @@ safeDefine(PlayButtonElement);
 safeDefine(PopoverElement);
 safeDefine(PosterElement);
 safeDefine(ShowControlsButtonElement);
+safeDefine(StatsButtonElement);
+safeDefine(StatsPanelElement);
+safeDefine(StatsItemElement);
+safeDefine(StatsLabelElement);
+safeDefine(StatsValueElement);
+safeDefine(StatsGraphElement);
+safeDefine(StatsCopyElement);
+safeDefine(StatsDiagnosticsElement);
 safeDefine(LoopButtonElement);
 safeDefine(VideoJsVersionElement);

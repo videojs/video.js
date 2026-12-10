@@ -31,7 +31,7 @@ describe('React registry output', () => {
     for (const items of Object.values(registries)) {
       const docs = [...itemClosure(items, 'video')].map((name) => items.get(name)?.docs ?? '').join('\n');
 
-      expect(docs.length).toBeLessThanOrEqual(3_900);
+      expect(docs.length).toBeLessThanOrEqual(4_000);
       expect(docs.split('\n').length).toBeLessThanOrEqual(60);
     }
   });
