@@ -2,7 +2,7 @@ import { FullscreenEnterIcon } from '@videojs/icons/react-native';
 import type { ReactNode } from 'react';
 import { type PressableStateCallbackType, StyleSheet, View } from 'react-native';
 
-import { ContainerRoot, type ContainerProps, useContainerSize } from '../../player/container';
+import { Container, type ContainerProps, useContainerSize } from '../../player/container';
 import { usePlayer } from '../../player/context';
 import { selectPlayback } from '../../store/selectors';
 import { BufferingIndicator, useBufferingVisible } from '../../ui/buffering-indicator';
@@ -47,14 +47,14 @@ export interface VideoSkinProps extends ContainerProps {
  */
 export function VideoSkin({ children, ...props }: VideoSkinProps): ReactNode {
   return (
-    <ContainerRoot {...props}>
+    <Container {...props}>
       {children}
       <Poster />
       <BufferingIndicator />
       <SkinControls />
       {/* Above the controls so its message is not dimmed or crossed by them; it ignores touches. */}
       <InlineError />
-    </ContainerRoot>
+    </Container>
   );
 }
 

@@ -1,8 +1,6 @@
 /**
  * Player width categories, smallest to largest. Mirrors the web skin's `--container-media-*` sizes, measured against
  * the `Container` like the web's `media-root` container queries.
- *
- * @internal
  */
 export type Breakpoint = '5xs' | '4xs' | '3xs' | '2xs' | 'xs' | '360' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
@@ -21,11 +19,7 @@ export const BREAKPOINT_ORDER: readonly Breakpoint[] = [
   '2xl',
 ];
 
-/**
- * Each category's minimum width, in points, as a style sheet entry so a skin can declare its own beside its styles.
- *
- * @internal
- */
+/** Each category's minimum width, in points, as a style sheet entry so it can sit beside other styles. */
 export type BreakpointSheet = Readonly<Record<Breakpoint, { readonly minWidth: number }>>;
 
 /**
