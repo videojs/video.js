@@ -1,4 +1,5 @@
 import { anyAbortSignal } from '@videojs/utils/events';
+import { sleep } from '@videojs/utils/time';
 
 import { type FetchOptions, HttpStatusError, type Resource } from './fetch';
 
@@ -32,24 +33,6 @@ function isTransientStatus(status: number): boolean {
 
 function abortError(): DOMException {
   return new DOMException('Aborted', 'AbortError');
-}
-
-/** A delay that rejects when the signal aborts, so a backoff wait never outlives a torn-down request. */
-export function backoffDelay(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) return reject(abortError());
-
-    const timer = setTimeout(resolve, ms);
-
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(abortError());
-      },
-      { once: true }
-    );
-  });
 }
 
 /**
@@ -87,7 +70,7 @@ export async function fetchWithRetry(
     }
 
     attempt++;
-    await backoffDelay(policy.baseDelayMs * 2 ** (attempt - 1), signal);
+    await sleep(policy.baseDelayMs * 2 ** (attempt - 1), signal);
   }
 }
 
@@ -120,7 +103,7 @@ export function isTransientFailure(error: unknown): boolean {
 export interface RetryStrategy {
   /** Whether a failed attempt is worth repeating. Defaults to {@link isTransientFailure}. */
   shouldRetry?: (error: unknown) => boolean;
-  /** Wait `ms` before the next attempt, rejecting when `signal` aborts. Defaults to {@link backoffDelay}. */
+  /** Wait `ms` before the next attempt, rejecting when `signal` aborts. Defaults to `sleep`. */
   wait?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
@@ -137,7 +120,7 @@ export interface RetryStrategy {
 export function retryFetch<Fetch extends RetryableFetch>(
   baseFetch: Fetch,
   policy?: Partial<RetryFetchPolicy>,
-  { shouldRetry = isTransientFailure, wait = backoffDelay }: RetryStrategy = {}
+  { shouldRetry = isTransientFailure, wait = sleep }: RetryStrategy = {}
 ): Fetch {
   const { maxRetries, baseDelayMs } = { ...DEFAULT_RETRY_POLICY, ...policy };
 
