@@ -1,10 +1,11 @@
 import { isUndefined } from '@videojs/utils/predicate';
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import type { Breakpoint, PlayerTheme } from '../ui/theme/resolve-theme';
-import { ThemeProvider, useTheme } from '../ui/theme/theme';
+import type { PlayerTheme } from '../ui/theme/resolve-theme';
+import { ThemeProvider } from '../ui/theme/theme';
+import { type Breakpoint, type BreakpointSheet, isAtLeast, isNarrow, matchBreakpoint } from './breakpoints';
 
 export interface ContainerProps extends ViewProps {
   children?: ReactNode | undefined;
@@ -12,34 +13,51 @@ export interface ContainerProps extends ViewProps {
   theme?: PlayerTheme | undefined;
 }
 
-const ContainerWidthContext = createContext<number | undefined>(undefined);
-
 /**
- * The laid-out width of the nearest `Container`, in points, or `undefined` before its first layout. The react-native
- * stand-in for the web skin's `media-root` container queries.
+ * The web skins' container breakpoints: their rem values at a 16px root font size.
  *
  * @internal
  */
-export function useContainerWidth(): number | undefined {
-  return useContext(ContainerWidthContext);
+export const defaultBreakpoints: BreakpointSheet = StyleSheet.create({
+  '5xs': { minWidth: 160 },
+  '4xs': { minWidth: 200 },
+  '3xs': { minWidth: 240 },
+  '2xs': { minWidth: 280 },
+  xs: { minWidth: 320 },
+  '360': { minWidth: 360 },
+  sm: { minWidth: 384 },
+  md: { minWidth: 448 },
+  lg: { minWidth: 512 },
+  xl: { minWidth: 576 },
+  '2xl': { minWidth: 672 },
+});
+
+/** @internal */
+export interface ContainerSize {
+  /** The largest category the player's width reaches, or `null` when it is narrower than every category. */
+  size: Breakpoint | null;
+  /** Whether the player is at least as wide as `breakpoint`, like the web's `media-<breakpoint>:` variants. */
+  atLeast: (breakpoint: Breakpoint) => boolean;
+  /** Too narrow for a bottom control bar, which every skin hides here. */
+  narrow: boolean;
 }
 
-/** Whether the player is at least as wide as a breakpoint, like the web's `media-<breakpoint>:` variants. */
-export type ContainerQuery = (breakpoint: Breakpoint) => boolean;
+const ContainerSizeContext = createContext<ContainerSize | undefined>(undefined);
 
 /**
- * Tests the nearest `Container`'s width against the theme's breakpoints, or `undefined` before its first layout, so
- * callers can wait rather than flash the narrowest layout. `!atLeast('sm')` is the web's `media-max-sm:`.
+ * The nearest `Container`'s size category, or `undefined` before its first layout, so callers can wait rather than
+ * flash the narrowest layout. Consumers re-render only when the category changes, not on every width change.
  *
  * @internal
  */
-export function useContainerQuery(): ContainerQuery | undefined {
-  const width = useContainerWidth();
-  const { breakpoints } = useTheme();
+export function useContainerSize(): ContainerSize | undefined {
+  return useContext(ContainerSizeContext);
+}
 
-  if (isUndefined(width)) return undefined;
-
-  return (breakpoint) => width >= breakpoints[breakpoint];
+/** @internal */
+export interface ContainerRootProps extends ContainerProps {
+  /** Width categories for `useContainerSize`. Skins may set their own; defaults to the web skins' breakpoints. */
+  breakpoints?: BreakpointSheet | undefined;
 }
 
 /**
@@ -54,12 +72,36 @@ export function useContainerQuery(): ContainerQuery | undefined {
  * reachable yet — `PlayerTarget.container` is `HTMLElement`-typed, so nothing can be registered. See
  * `NativePlayerTarget` for what de-DOMing it would unlock. Controls activity is reported by `Controls` instead.
  */
-export function Container({ children, style, theme, onLayout, ...props }: ContainerProps): ReactNode {
+export function Container(props: ContainerProps): ReactNode {
+  return <ContainerRoot {...props} />;
+}
+
+/**
+ * `Container` with the skin-only options, such as its own breakpoints.
+ *
+ * @internal
+ */
+export function ContainerRoot({
+  children,
+  style,
+  theme,
+  breakpoints = defaultBreakpoints,
+  onLayout,
+  ...props
+}: ContainerRootProps): ReactNode {
   const [width, setWidth] = useState<number>();
+  const size = isUndefined(width) ? undefined : matchBreakpoint(width, breakpoints);
+  const value = useMemo<ContainerSize | undefined>(
+    () =>
+      isUndefined(size)
+        ? undefined
+        : { size, atLeast: (breakpoint) => isAtLeast(size, breakpoint), narrow: isNarrow(size) },
+    [size]
+  );
 
   return (
     <ThemeProvider theme={theme}>
-      <ContainerWidthContext.Provider value={width}>
+      <ContainerSizeContext.Provider value={value}>
         <View
           style={[styles.container, style]}
           onLayout={(event) => {
@@ -70,7 +112,7 @@ export function Container({ children, style, theme, onLayout, ...props }: Contai
         >
           {children}
         </View>
-      </ContainerWidthContext.Provider>
+      </ContainerSizeContext.Provider>
     </ThemeProvider>
   );
 }

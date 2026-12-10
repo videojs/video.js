@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { useTheme } from '../ui/theme/theme';
+import { useTheme } from '../../ui/theme/theme';
 
 /** Backdrop alpha at 0%, 25%, 50%, 75%, and 100% of a scrim's height, from its outer edge inward. */
 type Falloff = readonly [number, number, number, number, number];

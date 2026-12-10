@@ -1,4 +1,4 @@
-import { ProtoVideoSkin, VideoSkin, type VideoSkinProps } from '@videojs/react-native';
+import { ScaffoldVideoSkin, VideoSkin, type VideoSkinProps } from '@videojs/react-native';
 import type { ComponentType } from 'react';
 
 export interface SkinOption {
@@ -16,10 +16,10 @@ export const SKINS: readonly SkinOption[] = [
     Component: VideoSkin,
   },
   {
-    id: 'proto',
-    label: 'Prototype',
-    description: 'A starting point for custom skins, close to the web Minimal skin.',
-    Component: ProtoVideoSkin,
+    id: 'scaffold',
+    label: 'Scaffold',
+    description: 'A starting point for custom skins, styled only enough to stay legible.',
+    Component: ScaffoldVideoSkin,
   },
 ];
 
