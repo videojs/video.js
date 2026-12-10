@@ -5,7 +5,7 @@ import { type PressableStateCallbackType, StyleSheet, View } from 'react-native'
 import { ContainerRoot, type ContainerProps, useContainerSize } from '../../player/container';
 import { usePlayer } from '../../player/context';
 import { selectPlayback } from '../../store/selectors';
-import { BufferingIndicator } from '../../ui/buffering-indicator';
+import { BufferingIndicator, useBufferingVisible } from '../../ui/buffering-indicator';
 import { Controls } from '../../ui/controls';
 import { InlineError } from '../../ui/inline-error';
 import { PlayButton } from '../../ui/play-button';
@@ -70,6 +70,7 @@ export function ScaffoldVideoSkin({ children, ...props }: ScaffoldVideoSkinProps
 function SkinControls(): ReactNode {
   const theme = useTheme();
   const playback = usePlayer(selectPlayback);
+  const buffering = useBufferingVisible();
   const container = useContainerSize();
   // Wait for the first layout rather than flash the narrowest layout.
   if (!container) return null;
@@ -101,11 +102,14 @@ function SkinControls(): ReactNode {
           </View>
         )}
         {/* The web Scaffold's center seek buttons are for fine pointers only, so touch players have none. */}
-        <View pointerEvents="box-none" style={styles.center}>
-          <ThemeScope iconSize={layout.smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
-            <PlayButton style={centerPlay} />
-          </ThemeScope>
-        </View>
+        {/* Cleared while the buffering spinner shows in its place. */}
+        {!buffering && (
+          <View pointerEvents="box-none" style={styles.center}>
+            <ThemeScope iconSize={layout.smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
+              <PlayButton style={centerPlay} />
+            </ThemeScope>
+          </View>
+        )}
         {started && !layout.narrow && (
           <View pointerEvents="box-none" style={styles.bottom}>
             <TimeSlider
