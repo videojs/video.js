@@ -195,4 +195,14 @@ describe('StatsCopyElement', () => {
       expect(copy.hasAttribute('data-copied')).toBe(true);
     });
   });
+
+  it('hides where the page has no clipboard to write to', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+
+    const { item } = await setup(['url']);
+
+    await waitForAssertion(() => expect(item('url').hidden).toBe(false));
+
+    expect(item('url').querySelector<StatsCopyElement>('media-stats-copy')?.hidden).toBe(true);
+  });
 });

@@ -137,4 +137,18 @@ describe('Stats.Copy', () => {
     expect(getByTestId('copy').hasAttribute('data-copied')).toBe(true);
     expect(writeText).toHaveBeenCalledWith(url);
   });
+
+  it('renders nothing where the page has no clipboard to write to', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+
+    const { getByTestId, queryByTestId } = renderStats(
+      <Stats.Item stat="url">
+        <Stats.Value data-testid="value" />
+        <Stats.Copy data-testid="copy" />
+      </Stats.Item>
+    );
+
+    await waitFor(() => expect(getByTestId('value').textContent).toBe('example.com/a.m3u8'));
+    expect(queryByTestId('copy')).toBeNull();
+  });
 });

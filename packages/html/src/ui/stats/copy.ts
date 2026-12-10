@@ -2,6 +2,7 @@ import { STATS_COPIED_DURATION, STATS_COPY_LABELS, StatsCopyDataAttrs } from '@v
 import { applyElementProps, applyStateDataAttrs, createButton } from '@videojs/core/dom';
 import type { PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
+import { isFunction } from '@videojs/utils/predicate';
 
 import { UIElement } from '../ui-element';
 import { statsItemContext } from './context';
@@ -9,7 +10,7 @@ import { statsItemContext } from './context';
 /**
  * A button that copies its stats item's full value, as for the source URL, whose shown value leaves out the query. It
  * reads "Copy", then "Copied" with `data-copied` for a moment after copying. It's hidden while its figure has nothing
- * to copy.
+ * to copy, and where the page can't write to the clipboard, as outside a secure context.
  *
  * @internal
  */
@@ -27,7 +28,7 @@ export class StatsCopyElement extends UIElement {
 
     const buttonProps = createButton({
       onActivate: () => void this.#copy(),
-      isDisabled: () => !this.#item.value?.row?.copy,
+      isDisabled: () => !this.#text,
     });
 
     applyElementProps(this, buttonProps, { signal: this.#disconnect.signal });
@@ -45,15 +46,20 @@ export class StatsCopyElement extends UIElement {
 
     const text = STATS_COPY_LABELS[this.#copied ? 'copied' : 'copy'];
 
-    this.hidden = !this.#item.value?.row?.copy;
+    this.hidden = !this.#text;
 
     if (this.textContent !== text) this.textContent = text;
 
     applyStateDataAttrs(this, { copied: this.#copied }, StatsCopyDataAttrs);
   }
 
+  /** What to copy, or nothing where there's nothing to copy or no clipboard to copy to. */
+  get #text(): string | undefined {
+    return isFunction(navigator.clipboard?.writeText) ? this.#item.value?.row?.copy : undefined;
+  }
+
   async #copy(): Promise<void> {
-    const text = this.#item.value?.row?.copy;
+    const text = this.#text;
     if (!text) return;
 
     try {
