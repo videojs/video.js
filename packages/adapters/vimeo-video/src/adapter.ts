@@ -708,11 +708,8 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       this.#duration = duration;
       emit('durationchange');
     });
-    on('timeupdate', ({ seconds, duration }) => {
+    on('timeupdate', ({ seconds }) => {
       this.#currentTime = seconds;
-
-      if (Number.isFinite(duration) && duration !== this.#duration) this.#duration = duration;
-
       emit('timeupdate');
     });
     on('progress', ({ seconds }) => {
