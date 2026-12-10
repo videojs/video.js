@@ -312,6 +312,17 @@ document.getElementById('root')!.innerHTML = html`
       background: rgb(255 255 255 / 0.1);
       border-color: rgb(250 204 21 / 0.8);
     }
+    .view-tab {
+      border-bottom: 2px solid transparent;
+      color: rgb(163 163 163);
+    }
+    .view-tab:hover {
+      color: rgb(245 245 245);
+    }
+    .view-tab[aria-selected='true'] {
+      border-bottom-color: rgb(250 204 21);
+      color: rgb(245 245 245);
+    }
     .demo-stat dt {
       font-size: 11px;
       text-transform: uppercase;
@@ -334,14 +345,7 @@ document.getElementById('root')!.innerHTML = html`
         <label class="flex items-center gap-2"><input id="muted-input" type="checkbox" /> Muted</label>
         <label class="flex items-center gap-2"><input id="loop-input" type="checkbox" /> Loop</label>
       </div>
-      <button
-        id="hood-toggle"
-        type="button"
-        class="w-full rounded border border-white/20 px-2 py-1.5 text-left text-sm hover:bg-white/5"
-      >
-        Under the hood <span class="text-xs text-neutral-400">(u)</span>
-      </button>
-      <details id="byo" class="mt-3 rounded border border-white/20 px-2 py-1.5 text-sm">
+      <details id="byo" class="rounded border border-white/20 px-2 py-1.5 text-sm">
         <summary class="cursor-pointer">Your own source</summary>
         <form id="byo-form" class="mt-2 flex flex-col gap-2 text-xs text-neutral-400">
           ${BYO_FIELDS.map(
@@ -395,19 +399,45 @@ document.getElementById('root')!.innerHTML = html`
         />
       </label>
     </nav>
-    <main id="hood" class="min-w-0 p-6" hidden></main>
-    <main id="playback" class="flex min-w-0 flex-col gap-4 p-6">
-      <header>
-        <h2 id="title" class="text-2xl font-semibold"></h2>
-        <p id="note" class="mt-1 max-w-4xl text-neutral-300"></p>
-      </header>
-      <div id="stage" class="aspect-video w-full max-w-5xl overflow-hidden rounded-lg bg-black"></div>
-      <dl id="stats" class="grid max-w-5xl grid-cols-4 gap-x-6 gap-y-3 rounded-lg bg-white/5 p-4"></dl>
-      <section class="max-w-5xl">
-        <h3 class="mb-1 text-xs tracking-wider text-neutral-400 uppercase">Requests</h3>
-        <ol id="log" class="h-40 overflow-y-auto rounded-lg bg-black/40 p-2 font-mono text-xs text-neutral-300"></ol>
-      </section>
-    </main>
+    <div class="flex min-w-0 flex-col">
+      <div role="tablist" aria-label="View" class="flex gap-4 border-b border-white/10 px-6">
+        <button
+          id="tab-playback"
+          class="view-tab py-3 text-sm font-medium"
+          type="button"
+          role="tab"
+          aria-controls="playback"
+          aria-selected="true"
+        >
+          Playback
+        </button>
+        <button
+          id="tab-hood"
+          class="view-tab py-3 text-sm font-medium"
+          type="button"
+          role="tab"
+          aria-controls="hood"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Under the hood
+          <kbd class="ml-1 rounded border border-white/20 px-1 font-mono text-xs text-neutral-400">u</kbd>
+        </button>
+      </div>
+      <main id="hood" class="min-w-0 p-6" role="tabpanel" aria-labelledby="tab-hood" hidden></main>
+      <main id="playback" class="flex min-w-0 flex-col gap-4 p-6" role="tabpanel" aria-labelledby="tab-playback">
+        <header>
+          <h2 id="title" class="text-2xl font-semibold"></h2>
+          <p id="note" class="mt-1 max-w-4xl text-neutral-300"></p>
+        </header>
+        <div id="stage" class="aspect-video w-full max-w-5xl overflow-hidden rounded-lg bg-black"></div>
+        <dl id="stats" class="grid max-w-5xl grid-cols-4 gap-x-6 gap-y-3 rounded-lg bg-white/5 p-4"></dl>
+        <section class="max-w-5xl">
+          <h3 class="mb-1 text-xs tracking-wider text-neutral-400 uppercase">Requests</h3>
+          <ol id="log" class="h-40 overflow-y-auto rounded-lg bg-black/40 p-2 font-mono text-xs text-neutral-300"></ol>
+        </section>
+      </main>
+    </div>
   </div>
 `;
 
@@ -791,6 +821,8 @@ function curatedMatch(): DemoItem | undefined {
 
 async function select(id: string): Promise<void> {
   const match = id === 'byo' ? curatedMatch() : undefined;
+
+  showView('playback');
 
   // A custom source that's identical to a curated entry is that entry: its title, note, and link.
   if (match) {
@@ -1239,11 +1271,24 @@ async function loadSizes(): Promise<void> {
 const hoodEl = document.getElementById('hood')!;
 const playbackEl = document.getElementById('playback')!;
 
-function toggleHood(): void {
-  const showHood = hoodEl.hidden;
+const playbackTab = document.querySelector<HTMLButtonElement>('#tab-playback')!;
+const hoodTab = document.querySelector<HTMLButtonElement>('#tab-hood')!;
+
+/** Show one view; the other's tab stays reachable with the arrow keys (the ARIA tabs pattern). */
+function showView(view: 'playback' | 'hood'): void {
+  const showHood = view === 'hood';
+  if (showHood === !hoodEl.hidden) return;
 
   hoodEl.hidden = !showHood;
   playbackEl.hidden = showHood;
+
+  for (const [tab, selected] of [
+    [playbackTab, !showHood],
+    [hoodTab, showHood],
+  ] as const) {
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
 
   if (showHood) {
     media?.pause();
@@ -1251,9 +1296,20 @@ function toggleHood(): void {
   }
 }
 
-document.getElementById('hood-toggle')!.addEventListener('click', toggleHood);
+playbackTab.addEventListener('click', () => showView('playback'));
+hoodTab.addEventListener('click', () => showView('hood'));
+
+document.querySelector('[role="tablist"]')!.addEventListener('keydown', (event) => {
+  if (!(event instanceof KeyboardEvent) || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+
+  const next = hoodEl.hidden ? 'hood' : 'playback';
+
+  showView(next);
+  (next === 'hood' ? hoodTab : playbackTab).focus();
+});
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'u' && !isTyping(event)) toggleHood();
+  if (event.key === 'u' && !isTyping(event)) showView(hoodEl.hidden ? 'hood' : 'playback');
 });
 
 setInterval(renderStats, 250);

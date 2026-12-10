@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Demo encoder for /spf-mux-demo/: pushes a test feed to a standard-latency,
 # no-slate Mux live stream, the one behind the page's "Standard live (MPEG-TS)"
-# and "DVR" entries.
+# and "DVR" entries, then opens the page with both ready to play.
 #
-#   MUX_STREAM_KEY=<key> apps/sandbox/scripts/live/mux-live.sh
+#   pnpm -F @videojs/sandbox live:mux [--local] [--no-open]
+#
+# Settings come from the environment or from scripts/live/.env (gitignored; copy
+# .env.example). --local overrides DEMO_URL with the local dev server.
 #
 # Keys while it runs:
 #   Enter   drop the encoder connection; Enter again reconnects. Reconnecting
@@ -13,21 +16,40 @@
 #
 # Environment:
 #   MUX_STREAM_KEY        required; from the Mux dashboard. Never commit it.
+#   MUX_TOKEN_ID/SECRET   optional API access token: finds the DVR recording, so
+#                         the opened page has it filled in.
+#   DEMO_URL              where the demo page is served (default: local dev).
 #   MUX_STREAM_ID         your own live stream instead of the default one.
-#   MUX_LIVE_PLAYBACK_ID  that stream's public playback ID, for the printed links.
-#   MUX_TOKEN_ID/SECRET   optional API access token: looks up the live playback ID
-#                         when it isn't given, and the DVR recording's playback ID.
-#   DEMO_URL              where the demo page is served.
+#   MUX_LIVE_PLAYBACK_ID  that stream's public playback ID.
 set -euo pipefail
 
+env_file="$(cd "$(dirname "$0")" && pwd)/.env"
+if [ -f "$env_file" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  . "$env_file"
+  set +a
+fi
+
+LOCAL_URL='http://localhost:5173/spf-mux-demo/'
+open_page=1
+for arg in "$@"; do
+  case "$arg" in
+    --local) DEMO_URL="$LOCAL_URL" ;;
+    --no-open) open_page=0 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
 DEFAULT_STREAM_ID='xgx74JdnTqoE3YCORj9uNSFvMSbjLMucSKTtLLddpsE'
+DEFAULT_LIVE_PLAYBACK_ID='QCe01PbRRQg3xgkJ4UGFVOAlFbqO9cO702A5AqodsGMYo'
 STREAM_ID="${MUX_STREAM_ID:-$DEFAULT_STREAM_ID}"
 API='https://api.mux.com/video/v1'
-DEMO_URL="${DEMO_URL:-http://localhost:5173/spf-mux-demo/}"
+DEMO_URL="${DEMO_URL:-$LOCAL_URL}"
 
 key="${MUX_STREAM_KEY:-}"
 if [ -z "$key" ]; then
-  echo "Set MUX_STREAM_KEY (live stream $STREAM_ID in the Mux dashboard)." >&2
+  echo "Set MUX_STREAM_KEY in $env_file or the environment (live stream $STREAM_ID in the Mux dashboard)." >&2
   exit 1
 fi
 
@@ -72,6 +94,7 @@ mux_api() {
 # The page plays the default stream unless told otherwise, so a link to your own
 # stream carries its playback ID.
 live_param=''
+live_playback="$DEFAULT_LIVE_PLAYBACK_ID"
 if [ "$STREAM_ID" != "$DEFAULT_STREAM_ID" ]; then
   live_playback="${MUX_LIVE_PLAYBACK_ID:-}"
   if [ -z "$live_playback" ] && has_token; then
@@ -85,28 +108,50 @@ if [ "$STREAM_ID" != "$DEFAULT_STREAM_ID" ]; then
   fi
 fi
 
-print_dvr_url() {
+# Mux answers an idle stream's playlist with 412; anything else means it's serving.
+wait_until_live() {
+  [ -n "$live_playback" ] || return 0
+
+  for _ in $(seq 1 45); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://stream.mux.com/$live_playback.m3u8")" != 412 ] && return 0
+    sleep 2
+  done
+  echo "  (still not live after 90s; check $log)"
+}
+
+recording_playback_id() {
   has_token || return 0
 
-  local asset='' playback=''
-  for _ in $(seq 1 30); do
+  local asset=''
+  for _ in $(seq 1 15); do
     asset=$(mux_api "live-streams/$STREAM_ID" | jq -r '.data.active_asset_id // empty')
     [ -n "$asset" ] && break
     sleep 2
   done
-  if [ -z "$asset" ]; then
-    echo "  (stream not active yet; no recording to point DVR at)"
-    return 0
-  fi
-
-  playback=$(mux_api "assets/$asset" | jq -r '.data.playback_ids[0].id // empty')
-  echo "  DVR playback ID: $playback"
-  echo "  open: ${DEMO_URL}?${live_param}dvr=$playback#dvr"
+  [ -n "$asset" ] && mux_api "assets/$asset" | jq -r '.data.playback_ids[0].id // empty'
 }
 
-echo "Live (TS):  ${DEMO_URL}${live_param:+?${live_param%&}}#live-ts"
+# Waits for the stream to go live, then opens the page on the live entry with the
+# DVR recording already filled in, so both entries play on the first click.
+announce() {
+  wait_until_live
+
+  local dvr query url
+  dvr=$(recording_playback_id || true)
+  query="${live_param}${dvr:+dvr=$dvr&}"
+  url="${DEMO_URL}${query:+?${query%&}}#live-ts"
+
+  echo
+  echo "● live. Demo page: $url"
+  [ -n "$dvr" ] || echo "  (no MUX_TOKEN_ID/SECRET: paste the recording's playback ID into the page's DVR field)"
+  if [ "$open_page" = 1 ] && command -v open >/dev/null; then
+    open "$url"
+  fi
+}
+
 start_encoder
-print_dvr_url &
+echo "Waiting for Mux to start serving the stream…"
+announce &
 
 while true; do
   read -r -p "Enter = drop the connection " _ || exit 0

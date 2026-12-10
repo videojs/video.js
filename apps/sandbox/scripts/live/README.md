@@ -1,9 +1,10 @@
 # Live test streams
 
-Local-only tools for exercising live playback in the sandbox. Both push ffmpeg's
-test pattern, so they need `ffmpeg` on `PATH` and a running `pnpm dev`.
-Deployed sandboxes can't run them: there, the always-on LL-HLS stream (`hls-live`)
-and the recorded reconnects (`hls-reconnect-*`) cover live and discontinuities.
+Tools for exercising live playback in the sandbox. Both run ffmpeg's test
+pattern on your machine, so they need `ffmpeg` on `PATH`. `mux-live.sh` pushes to
+Mux, so any copy of the page can play it, local or deployed; `local-live.sh`
+serves from localhost. Without them, the always-on LL-HLS stream (`hls-live`) and
+the recorded reconnects (`hls-reconnect-*`) cover live and discontinuities.
 
 ## Mux live stream — `mux-live.sh`
 
@@ -12,29 +13,34 @@ pushes to an existing standard-latency, no-slate Mux live stream, so playback is
 MPEG-TS and an encoder reconnect inside the 60s reconnect window produces
 `EXT-X-DISCONTINUITY`.
 
+One-time setup: copy `.env.example` to `.env` here (gitignored) and fill in the
+stream key from the Mux dashboard (the stream ID is in the script). An API
+access token there too lets the script find the DVR recording, and `DEMO_URL`
+picks the page to open (a PR's sandbox preview, say; empty means local dev).
+
 ```sh
-MUX_STREAM_KEY=<key> apps/sandbox/scripts/live/mux-live.sh
+pnpm -F @videojs/sandbox live:mux            # opens DEMO_URL
+pnpm -F @videojs/sandbox live:mux --local    # opens the local dev server
 ```
+
+It connects the encoder, waits until Mux is serving the stream, and opens the
+page on "Standard live" with the DVR recording already filled in.
 
 - **Enter** drops the encoder connection; **Enter** again reconnects.
 - **Ctrl-C** stops it.
-- The stream key comes from the Mux dashboard (the stream ID is in the script).
-  Pass it through the environment and never commit it.
-- Each broadcast records to a new asset, which is the DVR source (an EVENT
-  playlist that grows from the start). With `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET`
-  set, the script prints a demo URL with that playback ID filled in; otherwise
-  copy it from the dashboard into the page's DVR field.
+- Each broadcast records to a new asset, the DVR source (an EVENT playlist that
+  grows from the start). Without an access token, copy its playback ID from the
+  dashboard into the page's DVR field.
 
 ### Your own stream
 
 The default stream's key is only in Mux's account. To use your own, create a
 live stream with `latency_mode: "standard"`, no reconnect slate, a public
 playback ID, and a `reconnect_window` (60s matches the default), on the plus or
-basic tier so Mux serves MPEG-TS. Then:
+basic tier so Mux serves MPEG-TS. Put its key in `.env`, then:
 
 ```sh
-MUX_STREAM_KEY=<key> MUX_STREAM_ID=<stream id> MUX_LIVE_PLAYBACK_ID=<playback id> \
-  apps/sandbox/scripts/live/mux-live.sh
+MUX_STREAM_ID=<stream id> MUX_LIVE_PLAYBACK_ID=<playback id> pnpm -F @videojs/sandbox live:mux
 ```
 
 The printed links carry `?liveTs=<playback id>`, which the page remembers. The
