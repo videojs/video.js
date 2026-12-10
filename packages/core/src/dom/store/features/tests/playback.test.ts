@@ -139,6 +139,16 @@ describe('playbackFeature', () => {
       expect(store.state.started).toBe(true);
     });
 
+    it('is not started when attached to media whose played ranges are empty', () => {
+      const video = createMockVideo({ paused: true, currentSrc: SRC, played: timeRanges([0, 0]) });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      expect(store.state.started).toBe(false);
+    });
+
     it('is not started by a start time past zero', () => {
       const video = createMockVideo({ paused: true, currentTime: 30, currentSrc: SRC });
 
@@ -211,6 +221,40 @@ describe('playbackFeature', () => {
       video.dispatchEvent(new Event('loadstart'));
 
       expect(store.state.started).toBe(false);
+    });
+
+    it('resets started when the source changes while the old source still plays', () => {
+      const video = createMockVideo({ paused: false, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
+      video.dispatchEvent(new Event('timeupdate'));
+
+      expect(store.state.started).toBe(false);
+
+      Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      video.dispatchEvent(new Event('emptied'));
+
+      expect(store.state.started).toBe(false);
+    });
+
+    it('starts again when the new source plays', () => {
+      const video = createMockVideo({ paused: true, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
+      video.dispatchEvent(new Event('loadstart'));
+
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+      video.dispatchEvent(new Event('play'));
+
+      expect(store.state.started).toBe(true);
     });
 
     it('resets started when the source is removed', () => {
