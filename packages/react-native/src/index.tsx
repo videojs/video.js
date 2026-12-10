@@ -27,8 +27,8 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './player/video-player';
-export { ProtoVideoSkin, type ProtoVideoSkinProps } from './skins/proto-video-skin';
-export { VideoSkin, type VideoSkinProps } from './skins/video-skin';
+export { VideoSkin, type VideoSkinProps } from './skins/default';
+export { ScaffoldVideoSkin, type ScaffoldVideoSkinProps } from './skins/scaffold';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
   selectBuffer,

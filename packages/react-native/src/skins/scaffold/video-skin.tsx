@@ -1,61 +1,60 @@
 import type { ReactNode } from 'react';
 import { type PressableStateCallbackType, StyleSheet, View } from 'react-native';
 
-import { Container, type ContainerProps } from '../player/container';
-import { BufferingIndicator } from '../ui/buffering-indicator';
-import { Controls } from '../ui/controls';
-import { InlineError } from '../ui/inline-error';
-import { PlayButton } from '../ui/play-button';
-import { Poster } from '../ui/poster';
-import { SeekButton } from '../ui/seek-button';
-import { useTheme } from '../ui/theme/theme';
-import { Time } from '../ui/time';
-import { TimeSlider } from '../ui/time-slider';
-import { Title } from '../ui/title';
-import { ICON_SIZE } from '../ui/utils/button';
+import { ContainerRoot, type ContainerProps, useContainerSize } from '../../player/container';
+import { BufferingIndicator } from '../../ui/buffering-indicator';
+import { Controls } from '../../ui/controls';
+import { InlineError } from '../../ui/inline-error';
+import { PlayButton } from '../../ui/play-button';
+import { Poster } from '../../ui/poster';
+import { SeekButton } from '../../ui/seek-button';
+import { useTheme } from '../../ui/theme/theme';
+import { Time } from '../../ui/time';
+import { TimeSlider } from '../../ui/time-slider';
+import { Title } from '../../ui/title';
 
 /** Inset between a center button's icon and the edge of its scrim. */
 const SCRIM_INSET = 10;
-const SCRIM_SIZE = ICON_SIZE + SCRIM_INSET * 2;
 
-export interface ProtoVideoSkinProps extends ContainerProps {
+export interface ScaffoldVideoSkinProps extends ContainerProps {
   children?: ReactNode | undefined;
 }
 
 /**
  * Chrome for a video player: a container holding the media surface and the controls as siblings.
  *
- * This skin is just a prototype, and doesn't match any of the skins from the web package. It is intended to be a
- * starting point for building a custom skin, and may be removed in the future. It kind of resembles the 'Minimal' skin
+ * The starting point for a custom skin, like the web's Scaffold skin: the controls with only the styling they need to
+ * stay legible, so a copy can restyle them freely.
  *
- * `children` renders first so the media sits beneath the chrome, matching the generated web skin. Overlays that only
- * display state (poster, buffering, error) ignore touches so the controls beneath them stay usable. The error renders
- * last so it sits above the controls.
+ * `children` renders first so the media sits beneath the chrome. Overlays that only display state (poster, buffering,
+ * error) ignore touches so the controls beneath them stay usable. The error renders last so it sits above the
+ * controls.
  *
  * The controls hide after a moment of playback without touches; a tap on the video toggles them.
  *
  * ```tsx
- * <VideoSkin>
+ * <ScaffoldVideoSkin>
  *   <Video src="…" />
- * </VideoSkin>;
+ * </ScaffoldVideoSkin>;
  * ```
  */
-export function ProtoVideoSkin({ children, ...props }: ProtoVideoSkinProps): ReactNode {
+export function ScaffoldVideoSkin({ children, ...props }: ScaffoldVideoSkinProps): ReactNode {
   return (
-    <Container {...props}>
+    <ContainerRoot {...props}>
       {children}
       <Poster />
       <BufferingIndicator />
       <SkinControls />
       {/* Above the controls so its message is not dimmed or crossed by them; it ignores touches. */}
       <InlineError />
-    </Container>
+    </ContainerRoot>
   );
 }
 
 /** Rendered inside `Container` so it reads the theme that `Container` provides. */
 function SkinControls(): ReactNode {
   const theme = useTheme();
+  const container = useContainerSize();
   const bar = { backgroundColor: theme.backdrop(0.4) };
   // The scrim yields to the pressed highlight beneath it.
   const scrim = ({ pressed }: PressableStateCallbackType) => [
@@ -74,16 +73,19 @@ function SkinControls(): ReactNode {
           <SeekButton seconds={10} style={scrim} />
         </View>
       </View>
-      <View pointerEvents="box-none" style={[styles.bottom, bar]}>
-        <Time.Value type="current" />
-        <TimeSlider style={styles.slider} />
-      </View>
+      {/* Hidden when narrow, leaving the center buttons, and until the first layout gives the width. */}
+      {container && !container.narrow && (
+        <View pointerEvents="box-none" style={[styles.bottom, bar]}>
+          <Time.Value type="current" />
+          <TimeSlider style={styles.slider} />
+        </View>
+      )}
     </Controls>
   );
 }
 
-export namespace ProtoVideoSkinProps {
-  export type Props = ProtoVideoSkinProps;
+export namespace ScaffoldVideoSkin {
+  export type Props = ScaffoldVideoSkinProps;
 }
 
 const styles = StyleSheet.create({
@@ -122,6 +124,6 @@ const styles = StyleSheet.create({
   // The center buttons float over the video, so each gets its own scrim to stay legible over bright frames.
   scrim: {
     padding: SCRIM_INSET,
-    borderRadius: SCRIM_SIZE / 2,
+    borderRadius: 9999,
   },
 });
