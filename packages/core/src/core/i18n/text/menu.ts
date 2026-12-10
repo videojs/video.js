@@ -68,3 +68,8 @@ export const subtitlesText = {
   key: `${prefix}subtitles`,
   text: 'Subtitles',
 } as const satisfies Text;
+
+export const loopText = {
+  key: `${prefix}loop`,
+  text: 'Loop',
+} as const satisfies Text;

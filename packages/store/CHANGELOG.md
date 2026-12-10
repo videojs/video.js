@@ -1,5 +1,59 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/store@10.7.1...@videojs/store@10.8.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **store:** keep equal derived values by reference ([#9894](https://github.com/videojs/video.js/issues/9894)) ([1a56f15](https://github.com/videojs/video.js/commit/1a56f15d47b5fa8c8c5a81f056155941d6a1f247))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.8.0
+  * devDependencies
+    * @videojs/element bumped to 10.8.0
+  * peerDependencies
+    * @videojs/element bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/store@10.7.0...@videojs/store@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/store:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.7.1
+  * devDependencies
+    * @videojs/element bumped to 10.7.1
+  * peerDependencies
+    * @videojs/element bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/store@10.6.0...@videojs/store@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/store:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.7.0
+  * devDependencies
+    * @videojs/element bumped to 10.7.0
+  * peerDependencies
+    * @videojs/element bumped to 10.7.0
+
 ## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/store@10.5.0...@videojs/store@10.6.0) (2026-11-20)
 
 

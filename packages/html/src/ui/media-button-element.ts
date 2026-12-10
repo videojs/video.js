@@ -4,6 +4,7 @@ import {
   applyStateDataAttrs,
   type ButtonActivationSource,
   createButton,
+  getMenuItemRoleAttrs,
   HOTKEY_SHORTCUT_CHANGE_EVENT,
   logMissingFeature,
   type UIEvent,
@@ -21,6 +22,11 @@ import { UIElement } from './ui-element';
 
 type LabelParams = Record<string, string | number>;
 
+/** The keys of a state whose values say whether something is on: `true`, `false`, or partly on as `mixed`. */
+type CheckedKey<State> = {
+  [Key in keyof State]-?: State[Key] extends boolean | 'mixed' ? Key : never;
+}[keyof State];
+
 /** The core a media button element drives: it reads `MediaState` and computes `ComponentState`. */
 type MediaButtonCore<ComponentState extends ButtonState, MediaState> = MediaButtonComponent<object, ComponentState> & {
   setMedia(media: MediaState): void;
@@ -35,6 +41,13 @@ type MediaButtonCore<ComponentState extends ButtonState, MediaState> = MediaButt
  * Abstract base for HTML custom elements that render a media-control button. `ComponentState` is the state the button
  * reflects to data attributes, and `MediaState` is the player state it reads and acts on. Pass both: a subclass that
  * omits them still compiles, but types `activate(state)` and `mediaState` as the `ButtonState` and `object` defaults.
+ *
+ * To use the button as an item in a menu, give it `role="menuitem"`, or `role="menuitemcheckbox"` for a toggle, which
+ * then reports its state as `aria-checked`. Its text content names it unless it has a `label`. The menu handles the
+ * rest, such as keyboard navigation and closing after a plain item.
+ *
+ * Each subclass supplies a core from `@videojs/core`, so this base suits the built-in buttons rather than custom
+ * controls. Build a custom control on `UIElement` with a `PlayerController` instead.
  */
 export abstract class MediaButtonElement<
   ComponentState extends ButtonState = ButtonState,
@@ -70,6 +83,12 @@ export abstract class MediaButtonElement<
   /** Override to set the hotkey action name for `aria-keyshortcuts`. */
   protected readonly hotkeyAction: string | undefined = undefined;
 
+  /**
+   * Override to name the state that is on while what the button toggles is on, such as `muted`. A button given
+   * `role="menuitemcheckbox"` reports it as `aria-checked`; a button without one can only be a plain `menuitem`.
+   */
+  protected readonly checkedState: CheckedKey<ComponentState> | undefined = undefined;
+
   /** Override to match hotkeys that use action values, such as seek steps. */
   protected get hotkeyValue(): number | undefined {
     return undefined;
@@ -83,6 +102,7 @@ export abstract class MediaButtonElement<
   #hotkeyRegistry: AriaKeyShortcutsController | null = null;
   #lastHotkeyShortcut: string | undefined;
   readonly #i18n = new I18nController(this, i18nContext);
+  #appliedAriaLabel: string | undefined;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -97,12 +117,17 @@ export abstract class MediaButtonElement<
 
     this.#disconnect = new AbortController();
 
-    const buttonProps = createButton({
+    const { role, ...buttonProps } = createButton({
       onActivate: (event, source) => this.handleActivate(event, source),
       isDisabled: () => this.getIsButtonDisabled(),
     });
 
-    applyElementProps(this, buttonProps, { signal: this.#disconnect.signal });
+    // Keep an author's role, such as `menuitem` for a button in a menu.
+    applyElementProps(
+      this,
+      { ...(!this.hasAttribute('role') && { role }), ...buttonProps },
+      { signal: this.#disconnect.signal }
+    );
 
     if (__DEV__ && !this.mediaState.value && this.mediaState.displayName) {
       logMissingFeature(this.localName, this.mediaState.displayName);
@@ -159,8 +184,24 @@ export abstract class MediaButtonElement<
       attrs['aria-label'] = translateText(attrs['aria-label'], this.#i18n.value, this.core.getLabelParams?.(state));
     }
 
+    // A menu item is named by its text, which the author writes to match the menu, unless it has a `label`. Clear only
+    // a label this button wrote, so an author's `aria-label` stays.
+    const role = this.getAttribute('role');
+    const menuItemAttrs = getMenuItemRoleAttrs(
+      role,
+      this.checkedState && (state[this.checkedState] as boolean | 'mixed')
+    );
+
+    if (menuItemAttrs && !this.label) {
+      if (this.getAttribute('aria-label') === this.#appliedAriaLabel) attrs['aria-label'] = undefined;
+      else delete attrs['aria-label'];
+    }
+
+    if ('aria-label' in attrs) this.#appliedAriaLabel = attrs['aria-label'] as string | undefined;
+
     applyElementProps(this, {
       ...attrs,
+      ...menuItemAttrs,
       'aria-keyshortcuts': this.#hotkeyRegistry?.aria,
       // A button whose core reports itself hidden takes the real attribute, not
       // just the data one: `data-hidden` is a styling hook a skin may or may not

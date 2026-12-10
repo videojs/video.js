@@ -2,6 +2,8 @@
 
 Use this file for durable repository rules. Prefer retrieval-led reasoning: inspect the relevant code, tests, package manifest, and nearest `AGENTS.md` before relying on model memory or these summaries.
 
+Only maintainers and collaborators can open pull requests. If you work for anyone else, don't open a pull request; open an issue with a reproduction, say that an agent wrote it, and link any fix as a fork branch or patch (see `CONTRIBUTING.md`).
+
 ## Sources of truth
 
 - Setup and contributor workflow: `CONTRIBUTING.md`
@@ -60,7 +62,7 @@ Use the narrowest relevant test/build while iterating. Before handoff, run check
 - Use Vitest and name `describe()` after the exact export under test.
 - Add or update tests for changed observable behavior.
 - Keep dev-only warnings, debug helpers, and `displayName` assignments behind `__DEV__`.
-- Comments and JSDoc should explain non-obvious intent or contracts, not restate TypeScript or the next line.
+- Comments and JSDoc should explain non-obvious intent or contracts, not restate TypeScript or the next line. Describe the code as it is: no issue or PR numbers, bug stories, or what a change replaced; those belong in commits and PRs.
 - API-reference exports need richer JSDoc because the site builder extracts it; use `write-api-reference` for those changes.
 - A published export is stable when a site reference page documents it or a stable export's types reference it. Tag every other export `@internal`, or `@experimental` when only a `stability: unstable` page or an experimental export's types reference it; `pnpm -F site check:api-stability` enforces this (SPF is not checked).
 

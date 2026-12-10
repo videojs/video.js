@@ -24,6 +24,14 @@ export default {
     enter: 'पिक्चर-इन-पिक्चर',
     exit: 'पिक्चर-इन-पिक्चरबाट बाहिर निस्कनुहोस्',
   },
+  loop: {
+    enable: 'लुप अन गर्नुहोस्',
+    disable: 'लुप अफ गर्नुहोस्',
+  },
+  controls: {
+    show: 'नियन्त्रकहरू देखाउ',
+    hide: 'नियन्त्रकहरू लुकाउ',
+  },
   live: {
     playing: 'लाइभ चलिरहेको छ',
     seekToEdge: 'लाइभमा जानुहोस्',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} बितेको समय',
     durationSuffix: '{duration} अवधि',
     remainingSuffix: '{duration} बाँकी',
-    showElapsed: 'बितेको समय देखाउनुहोस्, {duration}।',
-    showDuration: 'अवधि देखाउनुहोस्, {duration}।',
-    showRemaining: 'बाँकी समय देखाउनुहोस्, {duration}।',
-    toggleElapsed: 'बितेको समय र बाँकी समयबीच टगल गर्नुहोस्।',
-    toggleDuration: 'अवधि र बाँकी समयबीच टगल गर्नुहोस्।',
+    showElapsed: '{time}, {duration}। बितेको समय देखाउनुहोस्।',
+    showDuration: '{time}, {duration}। अवधि देखाउनुहोस्।',
+    showRemaining: '{time}, {duration}। बाँकी समय देखाउनुहोस्।',
     position: '{duration} मध्ये {current}',
     unknown: 'मिडिया लोड भएको छैन, समय अज्ञात छ।',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'स्वतः',
     autoWithLabel: 'स्वतः ({label})',
     subtitles: 'उपशीर्षक',
+    loop: 'लुप',
   },
 } as const satisfies Translations;

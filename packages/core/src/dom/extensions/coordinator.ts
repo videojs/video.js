@@ -1,8 +1,15 @@
 import type { Media } from '@videojs/media';
+import { isString } from '@videojs/utils/predicate';
 
 import type { PlayerTarget } from '../player';
 import type { ExtensionPlayer, PlayerExtension, PlayerExtensionConstructor } from './extension';
 import { createMediaFacade } from './media';
+
+/** The slice of a player store the coordinator follows. */
+interface FollowedStore {
+  readonly state: object;
+  subscribe(callback: () => void): () => void;
+}
 
 /** Whether `extension` can take over media members, as opposed to only observing the player. */
 function overridesMedia(extension: PlayerExtension | undefined): boolean {
@@ -15,7 +22,9 @@ function overridesMedia(extension: PlayerExtension | undefined): boolean {
  * Create one per player, when the player is created: its creation time is the player's `initTime`, and it outlives any
  * store the player replaces. Registered extensions connect to its {@link ExtensionPlayer}. The player wraps its media
  * with {@link PlayerExtensionCoordinator.getStoreMedia} before attaching the store, and re-attaches the store whenever
- * `onChange` fires so features re-read members an extension now owns (such as `remote`).
+ * `onChange` fires so features re-read members an extension now owns (such as `remote`). The player also has it
+ * {@link PlayerExtensionCoordinator.followStore | follow} the store it attaches, which keeps the player's `title`
+ * current for extensions.
  *
  * @internal
  */
@@ -23,7 +32,17 @@ export class PlayerExtensionCoordinator {
   readonly #extensions = new Map<PlayerExtensionConstructor, PlayerExtension>();
   // One facade per media, so `store.target.media` stays the same object across store re-attaches.
   readonly #facades = new WeakMap<Media, Media>();
-  readonly #player: ExtensionPlayer = { initTime: Date.now() };
+  readonly #playerListeners = new Set<() => void>();
+  // Handed to extensions as a read-only `ExtensionPlayer`; only the coordinator writes it.
+  readonly #player: { -readonly [Key in keyof ExtensionPlayer]: ExtensionPlayer[Key] } = {
+    initTime: Date.now(),
+    title: '',
+    subscribe: (callback) => {
+      this.#playerListeners.add(callback);
+
+      return () => this.#playerListeners.delete(callback);
+    },
+  };
   readonly #onChange: () => void;
   #target: PlayerTarget | null = null;
 
@@ -102,6 +121,18 @@ export class PlayerExtensionCoordinator {
   }
 
   /**
+   * Keep the player's `title` in step with `store`'s resolved title, telling the player's subscribers when it changes.
+   * Returns a callback that stops following; the last title stays until another store is followed.
+   */
+  followStore(store: FollowedStore): () => void {
+    const sync = () => this.#setTitle((store.state as { title?: unknown }).title);
+
+    sync();
+
+    return store.subscribe(sync);
+  }
+
+  /**
    * The media as the store should see it: `media` itself unless a registered extension can override media members,
    * otherwise a facade that routes each member through the extensions' overrides first.
    */
@@ -117,6 +148,17 @@ export class PlayerExtensionCoordinator {
 
     // SAFETY: facades are keyed by the media they wrap, and a facade over a `T` is a `T`.
     return facade as T;
+  }
+
+  #setTitle(value: unknown): void {
+    const title = isString(value) ? value : '';
+    if (title === this.#player.title) return;
+
+    this.#player.title = title;
+
+    for (const listener of this.#playerListeners) {
+      listener();
+    }
   }
 
   #hasMediaOverrides(): boolean {

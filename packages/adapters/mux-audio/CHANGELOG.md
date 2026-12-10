@@ -1,5 +1,54 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.7.1...@videojs/mux-audio@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **mux-audio:** fall back to native hls playback on the spf flavor ([#9823](https://github.com/videojs/video.js/issues/9823)) ([cd670f5](https://github.com/videojs/video.js/commit/cd670f52b5de0a12e5a82b234ccb1ec0126c1e00))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.8.0
+    * @videojs/mux-video bumped to 10.8.0
+    * @videojs/spf bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.7.0...@videojs/mux-audio@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/mux-audio:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/mux-video bumped to 10.7.1
+    * @videojs/spf bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.6.0...@videojs/mux-audio@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/mux-audio:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/mux-video bumped to 10.7.0
+    * @videojs/spf bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
 ## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.5.0...@videojs/mux-audio@10.6.0) (2026-11-20)
 
 

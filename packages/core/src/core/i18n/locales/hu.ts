@@ -24,6 +24,14 @@ export default {
     enter: 'Kép a képben',
     exit: 'Kilépés kép a képben módból',
   },
+  loop: {
+    enable: 'Ismétlés bekapcsolása',
+    disable: 'Ismétlés kikapcsolása',
+  },
+  controls: {
+    show: 'Vezérlők megjelenítése',
+    hide: 'Vezérlők elrejtése',
+  },
   live: {
     playing: 'Élő adás',
     seekToEdge: 'Ugrás az élő adáshoz',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} eltelt idő',
     durationSuffix: '{duration} időtartam',
     remainingSuffix: '{duration} van hátra',
-    showElapsed: 'Eltelt idő megjelenítése, {duration}.',
-    showDuration: 'Időtartam megjelenítése, {duration}.',
-    showRemaining: 'Hátralévő idő megjelenítése, {duration}.',
-    toggleElapsed: 'Váltás az eltelt és a hátralévő idő között.',
-    toggleDuration: 'Váltás az időtartam és a hátralévő idő között.',
+    showElapsed: '{time}, {duration}. Eltelt idő megjelenítése.',
+    showDuration: '{time}, {duration}. Időtartam megjelenítése.',
+    showRemaining: '{time}, {duration}. Hátralévő idő megjelenítése.',
     position: '{current} / {duration}',
     unknown: 'A média nem töltődött be, ismeretlen hossz.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'Automatikus',
     autoWithLabel: 'Automatikus ({label})',
     subtitles: 'Feliratok',
+    loop: 'Ismétlés',
   },
 } as const satisfies Translations;

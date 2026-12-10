@@ -1,6 +1,6 @@
 'use client';
 
-import type { MenuState } from '@videojs/core';
+import { MenuItemDataAttrs, type MenuState } from '@videojs/core';
 import { forwardRef, useCallback, useEffect, useRef } from 'react';
 
 import type { UIComponentProps } from '../../utils/types';
@@ -57,6 +57,8 @@ export const MenuCheckboxItem = forwardRef<HTMLDivElement, MenuCheckboxItemProps
       props: [
         {
           role: 'menuitemcheckbox' as const,
+          // Marks the part as a menu item up front, so `observeMenuItems` doesn't register it a second time.
+          [MenuItemDataAttrs.item]: '',
           'aria-checked': checked,
           'aria-disabled': disabled ? true : undefined,
           onClick: handleClick,

@@ -4,6 +4,7 @@
 
 import { safeDefine } from '../../registration/safe-define';
 import {
+  defineContextMenu,
   defineControls,
   defineErrorDialog,
   defineInputIndicators,
@@ -23,6 +24,7 @@ import { ContainerElement } from '../../ui/container/element';
 import { FullscreenButtonElement } from '../../ui/fullscreen-button/element';
 import { GestureElement } from '../../ui/gesture/element';
 import { HotkeyElement } from '../../ui/hotkey/element';
+import { LoopButtonElement } from '../../ui/loop-button/element';
 import { MuteButtonElement } from '../../ui/mute-button/element';
 import { PiPButtonElement } from '../../ui/pip-button/element';
 import { PlayButtonElement } from '../../ui/play-button/element';
@@ -32,8 +34,10 @@ import { PopoverElement } from '../../ui/popover/element';
 import { PosterElement } from '../../ui/poster/element';
 import { QualityRadioGroupElement } from '../../ui/quality-radio-group/element';
 import { SeekButtonElement } from '../../ui/seek-button/element';
+import { ShowControlsButtonElement } from '../../ui/show-controls-button/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { VideoJsVersionElement } from '../../ui/videojs-version/element';
 import '../i18n';
 
 // ── Registration (providers / parents first) ────────────────────────────
@@ -50,6 +54,7 @@ safeDefine(TimeSliderChapterTitleElement);
 defineVolumeSlider();
 defineTime();
 defineMenu();
+defineContextMenu();
 defineTooltip();
 
 // Standalone elements.
@@ -71,3 +76,6 @@ safeDefine(PopoverElement);
 safeDefine(PosterElement);
 safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
+safeDefine(ShowControlsButtonElement);
+safeDefine(LoopButtonElement);
+safeDefine(VideoJsVersionElement);

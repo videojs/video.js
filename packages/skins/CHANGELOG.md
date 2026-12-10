@@ -1,5 +1,61 @@
 # Changelog
 
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.1...@videojs/skins@10.8.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **skin:** fit the audio error dialog to the player height ([#9641](https://github.com/videojs/video.js/issues/9641)) ([2741a2a](https://github.com/videojs/video.js/commit/2741a2a73679b456c05442224b48db97e6f2bfdb))
+* **skin:** register only media-text in generated HTML skins ([#9923](https://github.com/videojs/video.js/issues/9923)) ([1035191](https://github.com/videojs/video.js/commit/1035191ec32f8b44e8696509941702542a1d147f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/element bumped to 10.8.0
+    * @videojs/icons bumped to 10.8.0
+    * @videojs/installation bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.0...@videojs/skins@10.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **skin:** stretch iframe embeds in registry skins ([#9858](https://github.com/videojs/video.js/issues/9858)) ([fe661fd](https://github.com/videojs/video.js/commit/fe661fd6a59019763524015834c40ea335b329d3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.7.1
+    * @videojs/element bumped to 10.7.1
+    * @videojs/icons bumped to 10.7.1
+    * @videojs/installation bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.6.0...@videojs/skins@10.7.0) (2026-11-24)
+
+
+### Bug Fixes
+
+* **skin:** make the player focus ring visible on light pages ([#9838](https://github.com/videojs/video.js/issues/9838)) ([9ef57b5](https://github.com/videojs/video.js/commit/9ef57b53b378cdb00ac48d724f481a73d8671676))
+* **skin:** match centre seek buttons to the play button on touch ([#9842](https://github.com/videojs/video.js/issues/9842)) ([dcebd57](https://github.com/videojs/video.js/commit/dcebd578af495f172d6bbcdfd81b6014141f002b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.7.0
+    * @videojs/element bumped to 10.7.0
+    * @videojs/icons bumped to 10.7.0
+    * @videojs/installation bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
 ## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.5.0...@videojs/skins@10.6.0) (2026-11-20)
 
 

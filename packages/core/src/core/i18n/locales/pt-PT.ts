@@ -24,6 +24,14 @@ export default {
     enter: 'Imagem em imagem',
     exit: 'Sair do modo de imagem em imagem',
   },
+  loop: {
+    enable: 'Ativar repetição',
+    disable: 'Desativar repetição',
+  },
+  controls: {
+    show: 'Mostrar controlos',
+    hide: 'Ocultar controlos',
+  },
   live: {
     playing: 'A reproduzir em direto',
     seekToEdge: 'Ir para a emissão em direto',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} de tempo decorrido',
     durationSuffix: '{duration} de duração',
     remainingSuffix: 'Restam {duration}',
-    showElapsed: 'Mostrar tempo decorrido, {duration}.',
-    showDuration: 'Mostrar duração, {duration}.',
-    showRemaining: 'Mostrar tempo restante, {duration}.',
-    toggleElapsed: 'Alternar entre o tempo decorrido e o tempo restante.',
-    toggleDuration: 'Alternar entre a duração e o tempo restante.',
+    showElapsed: '{time}, {duration}. Mostrar tempo decorrido.',
+    showDuration: '{time}, {duration}. Mostrar duração.',
+    showRemaining: '{time}, {duration}. Mostrar tempo restante.',
     position: '{current} de {duration}',
     unknown: 'Conteúdo multimédia não carregado, tempo desconhecido.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Legendas',
+    loop: 'Repetir',
   },
 } as const satisfies Translations;

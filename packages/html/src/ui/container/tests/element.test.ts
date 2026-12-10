@@ -25,12 +25,16 @@ function createControlsStore(): AnyPlayerStore {
     state: ({ get, set }) => ({
       userActive: true,
       controlsVisible: true,
+      controls: undefined,
       requestControlsLock: () => () => {},
       toggleControls() {
         const visible = !(get().controlsVisible as boolean);
 
         set({ userActive: visible, controlsVisible: visible });
         return visible;
+      },
+      setControls(controls: boolean | undefined) {
+        set({ controls, controlsVisible: controls !== false });
       },
     }),
   }) as unknown as AnyPlayerStore;
@@ -50,6 +54,11 @@ class TestPlayerProviderElement extends UIElement {
     if (state.controlsVisible === visible) return;
 
     state.toggleControls();
+    flush();
+  }
+
+  setControls(controls: boolean | undefined): void {
+    (this.store.state as MediaControlsState).setControls!(controls);
     flush();
   }
 }
@@ -81,6 +90,23 @@ describe('ContainerElement', () => {
     provider.setControlsVisible(false);
 
     await vi.waitFor(() => expect(container.hasAttribute('data-controls-visible')).toBe(false));
+  });
+
+  it('reflects controls the viewer turned off, apart from idle hiding', async () => {
+    const provider = createElement(TestPlayerProviderElement);
+    const container = createElement(ContainerElement);
+
+    provider.append(container);
+    document.body.append(provider);
+
+    provider.setControlsVisible(false);
+
+    await vi.waitFor(() => expect(container.hasAttribute('data-controls-visible')).toBe(false));
+    expect(container.hasAttribute('data-controls-disabled')).toBe(false);
+
+    provider.setControls(false);
+
+    await vi.waitFor(() => expect(container.getAttribute('data-controls-disabled')).toBe(''));
   });
 
   it('preserves explicit role and aria-label', () => {

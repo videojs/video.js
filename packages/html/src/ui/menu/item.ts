@@ -1,3 +1,4 @@
+import { MenuItemDataAttrs } from '@videojs/core';
 import { applyElementProps, completeMenuItemSelection } from '@videojs/core/dom';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
@@ -28,6 +29,8 @@ export class MenuItemElement extends UIElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // Marks the part as a menu item up front, so `observeMenuItems` doesn't register it a second time.
+    this.setAttribute(MenuItemDataAttrs.item, '');
     this.#disconnect = new AbortController();
   }
 

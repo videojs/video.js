@@ -6,6 +6,7 @@ import {
   hasTimeRange,
   isMediaBufferCapable,
   isMediaContentDataCapable,
+  isMediaPlayedCapable,
   isMediaPlaying,
   isMediaRemotePlaybackCapable,
   isMediaTextTrackCapable,
@@ -84,6 +85,17 @@ describe('isMediaBufferCapable', () => {
     const range = { length: 1, start: () => 0, end: () => 10 };
 
     expect(isMediaBufferCapable({ buffered: range, seekable: range })).toBe(true);
+  });
+});
+
+describe('isMediaPlayedCapable', () => {
+  it('rejects media without played ranges', () => {
+    expect(isMediaPlayedCapable({})).toBe(false);
+    expect(isMediaPlayedCapable({ played: undefined })).toBe(false);
+  });
+
+  it('accepts played ranges that are empty for now', () => {
+    expect(isMediaPlayedCapable({ played: NO_TIME_RANGES_YET })).toBe(true);
   });
 });
 

@@ -24,6 +24,14 @@ export default {
     enter: '画中画',
     exit: '退出画中画',
   },
+  loop: {
+    enable: '开启循环播放',
+    disable: '关闭循环播放',
+  },
+  controls: {
+    show: '显示控制界面',
+    hide: '隐藏控制界面',
+  },
   live: {
     playing: '正在直播',
     seekToEdge: '跳转到直播',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '已播放时间 {duration}',
     durationSuffix: '时长 {duration}',
     remainingSuffix: '剩余 {duration}',
-    showElapsed: '显示已播放时间，{duration}。',
-    showDuration: '显示时长，{duration}。',
-    showRemaining: '显示剩余时间，{duration}。',
-    toggleElapsed: '在已播放时间和剩余时间之间切换。',
-    toggleDuration: '在时长和剩余时间之间切换。',
+    showElapsed: '{time}，{duration}。显示已播放时间。',
+    showDuration: '{time}，{duration}。显示时长。',
+    showRemaining: '{time}，{duration}。显示剩余时间。',
     position: '{current}，总时长 {duration}',
     unknown: '媒体未加载，时间未知。',
   },
@@ -106,5 +112,6 @@ export default {
     auto: '自动',
     autoWithLabel: '自动（{label}）',
     subtitles: '字幕',
+    loop: '循环播放',
   },
 } as const satisfies Translations;

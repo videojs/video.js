@@ -163,6 +163,8 @@ export function createPlayer(config: CreatePlayerConfig<AnyPlayerFeature[]>): Cr
       extensions.attach(target);
 
       let detach = store.attach({ media: extensions.getStoreMedia(media), container });
+      // Extensions read the player's title from the attached store.
+      const unfollow = extensions.followStore(store);
 
       // Features hold members read at attach time (such as `remote`), so an extension
       // that overrides media members, added or removed later, re-attaches the store.
@@ -173,6 +175,7 @@ export function createPlayer(config: CreatePlayerConfig<AnyPlayerFeature[]>): Cr
 
       return () => {
         reattach.current = null;
+        unfollow();
         detach();
       };
     }, [media, container, store, extensions]);

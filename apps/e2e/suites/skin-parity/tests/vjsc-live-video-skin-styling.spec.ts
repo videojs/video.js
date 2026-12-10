@@ -8,11 +8,11 @@ import {
   collectPageErrors,
   controlsVisibilityContract,
   emulatePreference,
-  expectRenderingParity,
   expectPopupMovement,
   expectReducedPopupMotion,
-  failLiveManifest,
+  expectRenderingParity,
   expectSameRendering,
+  failLiveManifest,
   feedbackContract,
   freezeSliderState,
   normalizeErrorDialogCopy,
@@ -27,6 +27,7 @@ import {
   type SkinComparison,
   type SkinPanel,
   type SourceComparison,
+  startPlayback,
   surfaceContract,
   waitForStableText,
 } from './vjsc-skin-parity';
@@ -101,15 +102,9 @@ for (const variant of CASES) {
 
       for (const panel of comparison.panels) {
         await test.step(`${panel.style} ${captions}`, async () => {
-          const button = await captionsButton(panel.root);
+          const choices = await openCaptionsChoices(panel.root);
 
-          await button.click();
-          await expect(button).toHaveAttribute('aria-expanded', 'true');
-
-          const menu = panel.root.getByRole('menu');
-
-          await expect(menu).toBeVisible();
-          await expect(menu.getByRole('menuitemradio')).toHaveCount(count);
+          await expect(choices.getByRole('menuitemradio')).toHaveCount(count);
         });
       }
     }
@@ -176,6 +171,8 @@ for (const variant of CASES) {
 
     for (const panel of comparison.panels) {
       const captions = await feedbackContract(panel, 'c', '[data-status="captions-on"], [data-status="captions-off"]');
+
+      await startPlayback(panel);
       const playback = await feedbackContract(panel, 'k', '[data-status="play"], [data-status="pause"]');
 
       await presetVolume(panel);
@@ -190,13 +187,13 @@ for (const variant of CASES) {
   test(`${variant.framework} ${variant.skin} removes movement under reduced motion`, async ({ page }) => {
     const comparison = await openVariants(page, variant, 672, { captions: 'multiple' });
     const readPopup = async (panel: SkinPanel) => {
-      const button = await captionsButton(panel.root);
+      const button = panel.root.getByRole('button', { name: 'Settings', exact: true });
 
       if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
 
       await expect(button).toHaveAttribute('aria-expanded', 'true');
 
-      const menu = panel.root.getByRole('menu');
+      const menu = panel.root.getByRole('menu').first();
 
       await expect(menu).toBeVisible();
       return { content: await transitionContract(menu), popup: await popupContract(popupAncestor(menu)) };
@@ -323,6 +320,23 @@ async function captionsButton(root: Locator): Promise<Locator> {
   await expect(button).toHaveAttribute('data-availability', 'available');
 
   return button;
+}
+
+async function openCaptionsChoices(root: Locator): Promise<Locator> {
+  const button = root.getByRole('button', { name: 'Settings', exact: true });
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+  const menu = root.getByRole('menu').first();
+
+  await expect(menu).toBeVisible();
+  await menu.getByRole('menuitem').filter({ hasText: 'Captions' }).first().click();
+
+  const choices = root.getByRole('group', { name: 'Captions' });
+
+  await expect(choices).toBeVisible();
+  return choices;
 }
 
 async function layoutContract(root: Locator) {
