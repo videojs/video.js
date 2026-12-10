@@ -32,6 +32,11 @@ export default {
     show: 'Rādīt vadīklas',
     hide: 'Paslēpt vadīklas',
   },
+  stats: {
+    title: 'Detalizēta statistika',
+    show: 'Rādīt detalizētu statistiku',
+    hide: 'Paslēpt detalizētu statistiku',
+  },
   live: {
     playing: 'Notiek tiešraide',
     seekToEdge: 'Pāriet uz tiešraidi',

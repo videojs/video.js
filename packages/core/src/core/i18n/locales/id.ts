@@ -32,6 +32,11 @@ export default {
     show: 'Tampilkan kendali',
     hide: 'Sembunyikan kendali',
   },
+  stats: {
+    title: 'Statistik untuk nerd',
+    show: 'Tampilkan statistik untuk nerd',
+    hide: 'Sembunyikan statistik untuk nerd',
+  },
   live: {
     playing: 'Sedang diputar langsung',
     seekToEdge: 'Ke siaran langsung',

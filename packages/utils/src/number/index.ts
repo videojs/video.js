@@ -1,1 +1,1 @@
-export { clamp, roundToStep, toPercent } from './number';
+export { clamp, formatBitrate, formatBytes, formatDecimal, roundToStep, toPercent } from './number';

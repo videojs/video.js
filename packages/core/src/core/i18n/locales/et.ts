@@ -32,6 +32,11 @@ export default {
     show: 'Näita juhtnuppe',
     hide: 'Peida juhtnupud',
   },
+  stats: {
+    title: 'Üksikasjalik statistika',
+    show: 'Näita üksikasjalikku statistikat',
+    hide: 'Peida üksikasjalik statistika',
+  },
   live: {
     playing: 'Esitatakse reaalajas',
     seekToEdge: 'Mine otseülekande juurde',
