@@ -29,6 +29,9 @@ export default function App(): ReactNode {
               options={({ navigation }: RootStackScreenProps<'Player'>) => ({
                 title: 'Player',
                 headerBackButtonDisplayMode: 'minimal',
+                // From iOS 26 a rightward drag anywhere on the screen goes back, taking over time slider drags. Back
+                // stays an edge swipe instead.
+                fullScreenGestureEnabled: false,
                 headerRight: () => (
                   <AppButton
                     label="Options"

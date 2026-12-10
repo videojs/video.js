@@ -15,6 +15,7 @@ import { ThemeScope, useTheme } from '../../ui/theme/theme';
 import { Time } from '../../ui/time';
 import { TimeSlider } from '../../ui/time-slider';
 import { Title } from '../../ui/title';
+import { EDGE_SWIPE_CLEARANCE } from '../../ui/utils/edge-swipe';
 import { PlaceholderButton } from '../../ui/utils/placeholder-button';
 import { ControlsBackdrop } from './controls-backdrop';
 import { scaffoldLayout } from './layout';
@@ -27,6 +28,8 @@ const BAR_HIT_SLOP = (44 - BAR_BUTTON_SIZE) / 2;
 const PLAY_ICON_SIZE = 28;
 const PLAY_ICON_SIZE_SMALL = 22;
 const THUMB_SIZE = 12;
+/** The bottom bar's padding, `p-3`. */
+const BAR_PADDING = 12;
 
 /** The web Scaffold's `--media-button-highlight`, whatever the accent. */
 const BUTTON_HIGHLIGHT = 'rgba(255, 255, 255, 0.2)';
@@ -197,12 +200,14 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 12,
+    padding: BAR_PADDING,
     gap: 8,
   },
-  // The web slider is `h-4`; the 44-point touch area overhangs that by 14 above and below.
+  // The web slider is `h-4`; the 44-point touch area overhangs that by 14 above and below. Its ends stay clear of the
+  // edge back swipe, further in than the bar's padding.
   slider: {
     marginVertical: -14,
+    marginHorizontal: EDGE_SWIPE_CLEARANCE - BAR_PADDING,
   },
   // `h-1.5`, square, at white 10% for both the track and the buffered range.
   track: {

@@ -15,6 +15,7 @@ import { ThemeScope, useTheme } from '../../ui/theme/theme';
 import { Time } from '../../ui/time';
 import { TimeSlider } from '../../ui/time-slider';
 import { Title } from '../../ui/title';
+import { EDGE_SWIPE_CLEARANCE } from '../../ui/utils/edge-swipe';
 import { PlaceholderButton } from '../../ui/utils/placeholder-button';
 import { Scrim, type ScrimFalloff } from '../../ui/utils/scrim';
 import { neutralLayout } from './layout';
@@ -30,6 +31,9 @@ const THUMB_SIZE = 12;
 const SLIDER_HEIGHT = 20;
 const SLIDER_HEIGHT_ROW = 32;
 const SLIDER_TOUCH_HEIGHT = 44;
+// The bar's inset from the player's sides below 2xl, and its padding.
+const BAR_INSET = 2;
+const BAR_PADDING = 4;
 
 // The web Neutral's `--media-controls-gradient` and `--media-controls-top-gradient`: one smoothstep falloff for both.
 const FALLOFF: ScrimFalloff = [0.5, 0.422, 0.25, 0.078, 0];
@@ -85,7 +89,7 @@ function SkinControls(): ReactNode {
   const showCenterPlay = !buffering && (!started || narrow);
   // The title paints its own top scrim, so a player without a title has none.
   const titled = layout.showTitle && (metadata?.title.length ?? 0) > 0;
-  const inset = singleRow ? 8 : 2;
+  const inset = singleRow ? 8 : BAR_INSET;
 
   const centerPlay = ({ pressed }: PressableStateCallbackType) => [
     layout.smallPlay ? styles.centerPlaySmall : styles.centerPlay,
@@ -208,7 +212,7 @@ const styles = StyleSheet.create({
   // skin sets the inset and gap per breakpoint.
   bar: {
     position: 'absolute',
-    padding: 4,
+    padding: BAR_PADDING,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -235,9 +239,11 @@ const styles = StyleSheet.create({
   fixed: {
     flex: 0,
   },
-  // `basis-full`: the slider takes its own row, first.
+  // `basis-full`: the slider takes its own row, first. Its ends stay clear of the edge back swipe, further in than the
+  // web's `px-1.5`.
   fullRow: {
     width: '100%',
+    paddingHorizontal: EDGE_SWIPE_CLEARANCE - BAR_INSET - BAR_PADDING,
   },
   // The web's `video-time-slider-group`: `px-1.5`.
   sliderGroup: {

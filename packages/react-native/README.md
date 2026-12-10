@@ -33,6 +33,20 @@ import { Video, VideoPlayer, VideoSkin } from "@videojs/react-native";
 </VideoPlayer>
 ```
 
+### Back gestures
+
+A drag on the time slider can be taken over by the platform's back gesture, which React Native cannot claim a touch
+from. On iOS 26 and later, `native-stack` (and `react-native-screens`) lets a rightward drag anywhere on the screen go
+back, so on screens with a player, turn that off and keep back as an edge swipe:
+
+```tsx
+<Stack.Screen name="Player" component={PlayerScreen} options={{ fullScreenGestureEnabled: false }} />
+```
+
+Skins whose slider spans the player keep its ends 20 points in from the player's sides, clear of the edge swipe when
+the player spans the screen. A player with less room to the screen edge can narrow the swipe area with
+`gestureResponseDistance`, or turn the gesture off with `gestureEnabled: false`.
+
 
 ## Contributing
 
