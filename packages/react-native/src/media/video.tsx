@@ -29,6 +29,18 @@ export interface VideoProps
   resizeMode?: ResizeMode | undefined;
 }
 
+export interface VideoDefaultProps {
+  objectFit: ObjectFit;
+}
+
+/**
+ * Defaults for the props `<Video>` keeps for the native view. The adapter's own defaults are
+ * `reactNativeMediaDefaultProps`.
+ */
+export const videoDefaultProps: VideoDefaultProps = {
+  objectFit: 'contain',
+};
+
 /**
  * A video surface backed by a `ReactNativeMedia` adapter, which can come from either a `<VideoPlayer>` or can be owned
  * by this component, depending on the context
@@ -58,7 +70,7 @@ export const Video = forwardRef<ReactNativeMedia, VideoProps>(function Video({ o
     <NativePlayerView
       ref={attachRef}
       playerHandle={media.handle}
-      objectFit={resolveObjectFit(objectFit, resizeMode)}
+      objectFit={resolveObjectFit(objectFit, resizeMode) ?? videoDefaultProps.objectFit}
       {...viewProps}
     />
   );
