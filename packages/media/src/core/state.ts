@@ -21,7 +21,7 @@ export interface MediaPlaybackState {
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/ended
    */
   ended: boolean;
-  /** Whether playback has started (played or seeked). */
+  /** Whether playback has started for the current source. Seeking without playing does not start it. */
   started: boolean;
   /**
    * Whether playback is stalled waiting for data.

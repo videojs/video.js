@@ -8,11 +8,11 @@ import {
   collectPageErrors,
   controlsVisibilityContract,
   emulatePreference,
-  expectRenderingParity,
   expectPopupMovement,
   expectReducedPopupMotion,
-  failLiveManifest,
+  expectRenderingParity,
   expectSameRendering,
+  failLiveManifest,
   feedbackContract,
   freezeSliderState,
   normalizeErrorDialogCopy,
@@ -27,6 +27,7 @@ import {
   type SkinComparison,
   type SkinPanel,
   type SourceComparison,
+  startPlayback,
   surfaceContract,
   waitForStableText,
 } from './vjsc-skin-parity';
@@ -170,6 +171,8 @@ for (const variant of CASES) {
 
     for (const panel of comparison.panels) {
       const captions = await feedbackContract(panel, 'c', '[data-status="captions-on"], [data-status="captions-off"]');
+
+      await startPlayback(panel);
       const playback = await feedbackContract(panel, 'k', '[data-status="play"], [data-status="pause"]');
 
       await presetVolume(panel);

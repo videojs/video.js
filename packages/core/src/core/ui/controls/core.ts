@@ -2,8 +2,6 @@ import type { MediaControlsState, MediaPlaybackState } from '@videojs/media';
 import { defaults } from '@videojs/utils/object';
 import type { NonNullableObject } from '@videojs/utils/types';
 
-import { hasPlaybackStarted } from '../playback';
-
 export type ControlsVisibility = 'auto' | 'always';
 
 export interface ControlsProps {
@@ -16,14 +14,17 @@ export interface ControlsProps {
  *
  * @internal
  */
-export type ControlsPlaybackState = Pick<MediaPlaybackState, 'started' | 'autoplaying'>;
+export type ControlsPlaybackState = Pick<MediaPlaybackState, 'started'>;
 
 export interface ControlsState {
   /** Whether the controls are visible. */
   visible: boolean;
   /** Whether the user has recently interacted with the player. */
   userActive: boolean;
-  /** Whether playback has started or the media is trying to autoplay. */
+  /**
+   * Whether playback has started. A pending autoplay doesn't count, so a refused one never shows the controls; the play
+   * button hides while it is pending instead.
+   */
   started: boolean;
 }
 
@@ -57,7 +58,7 @@ export class ControlsCore {
     const media = this.#media;
     const playback = this.#playback;
 
-    const started = !!playback && hasPlaybackStarted(playback);
+    const started = !!playback?.started;
 
     if (!media) return this.#props.visibility === 'always' ? { visible: true, userActive: true, started } : null;
 
