@@ -1,0 +1,183 @@
+---
+import ArrowRight from '@/assets/icons/arrow-right.svg?react';
+import { resolveDocsHref } from '@/utils/docs/routing';
+import Header from '../Header.astro';
+import StoryLogos from './StoryLogos.astro';
+import StoryPlayer from './StoryPlayer';
+
+import '@videojs/react/video/skin.css';
+import '@videojs/react/video/neutral-skin.css';
+import '@videojs/react/video/compat-skin.css';
+import '@videojs/react/video/scaffold-skin.css';
+import '@videojs/react/background/skin.css';
+import '@videojs/react/live-video/skin.css';
+import '@videojs/react/audio/skin.css';
+import './Story.css';
+
+interface Props {
+  poster: string;
+}
+
+const { poster } = Astro.props;
+
+const steps = [
+  {
+    eyebrow: 'Composable',
+    title: 'Every skin comes apart',
+    body: 'A skin is a stack of layers, and every control in it is its own component, with its state and accessibility built in. Swap a layer, restyle a control, or add the skin’s source to your project and change it like your own code.',
+    link: {
+      label: 'Customize a skin',
+      href: `${resolveDocsHref({ slug: 'guides/customize-skins', framework: 'react' })}#style-skin-source`,
+      cta: 'customize-skin',
+    },
+  },
+  {
+    eyebrow: 'Better than DIY',
+    title: 'The edge cases, already handled',
+    body: 'A video tag gets you playback. Getting the rest right takes years, and the teams behind Video.js, Plyr, Vidstack, and Media Chrome have spent fifteen of them on it. Every control carries its role, name, and state, and menus move with the arrow keys and describe each item to screen readers.',
+    link: {
+      label: 'Why Video.js',
+      href: resolveDocsHref({ slug: 'guides/why-videojs', framework: null }),
+      cta: 'why-videojs',
+    },
+  },
+  {
+    eyebrow: 'Built for AI',
+    title: 'Ready for your agent',
+    body: 'Install the Video.js skill and your coding agent gets docs that match your installed version. Ask it for the player you want, or to restyle the one you have, and it changes the skin’s source in your project.',
+    link: {
+      label: 'Build with AI',
+      href: resolveDocsHref({ slug: 'guides/build-with-ai', framework: null }),
+      cta: 'build-with-ai',
+    },
+  },
+];
+---
+
+<section data-story class="story relative mb-24 md:mb-32">
+  <div class="story-track mx-auto w-full max-w-360 px-5" data-ph-capture-attribute-location="hero">
+    <Header />
+    <StoryLogos />
+
+    <div class="story-sticky">
+      <StoryPlayer client:load poster={poster} />
+    </div>
+
+    <ol class="story-steps" data-ph-capture-attribute-location="composition">
+      {
+        steps.map(({ eyebrow, title, body, link }, index) => (
+          <li class="story-step" data-story-step={index}>
+            <div class="story-step-card">
+              <p class="mb-3 font-display text-p4 text-muted uppercase">
+                {`${eyebrow} · ${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`}
+              </p>
+              <h2 class="mb-3 font-display text-h25 text-balance uppercase lg:text-h2">{title}</h2>
+              <p class="text-p2">{body}</p>
+              {link && (
+                <a
+                  class="group mt-6 inline-flex items-center gap-2 font-display text-h4 uppercase"
+                  href={link.href}
+                  data-ph-capture-attribute-cta={link.cta}
+                  data-ph-capture-attribute-destination="docs"
+                >
+                  {link.label}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  /*
+   * Drive the story from scroll position. `--handover` swaps the looks for the breakdown as the intro leaves; the
+   * breakdown phases then follow the steps. Reduced motion jumps between the finished state of each stage instead.
+   */
+  const section = document.querySelector<HTMLElement>('[data-story]');
+  const intro = document.querySelector<HTMLElement>('[data-hero]');
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-story-step]')];
+  const firstCard = steps[0]?.querySelector<HTMLElement>('.story-step-card');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Progress values that show each step's finished state: the controls spread, the menus open, the restyled bar.
+  const stepProgress = [0.35, 0.62, 1];
+  // How much scrolling, as a share of the viewport, the handover to the breakdown takes.
+  const HANDOVER_SPAN = 0.6;
+  // Beside the player, the intro starts to hand over as soon as it leaves; above it, once it has gone and the player pins.
+  const besideIntro = matchMedia('(width >= 64rem)');
+
+  /** 0 before `start`, 1 after `end`, eased in between. */
+  const ramp = (value: number, start: number, end: number) => {
+    const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+
+    return t * t * (3 - 2 * t);
+  };
+
+  if (section && intro && steps.length) {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      const middle = innerHeight / 2;
+      let active = -1;
+
+      steps.forEach((step, index) => {
+        if (step.getBoundingClientRect().top < middle) active = index;
+      });
+      steps.forEach((step, index) => step.toggleAttribute('data-active', index === Math.max(0, active)));
+
+      const introLeft = (besideIntro.matches ? innerHeight : 0) - intro.getBoundingClientRect().bottom;
+      const handoverSpans = introLeft / (innerHeight * HANDOVER_SPAN);
+      const handedOver = Math.min(1, Math.max(0, handoverSpans));
+      const first = steps[0]!.getBoundingClientRect();
+      const last = steps.at(-1)!.getBoundingClientRect();
+      const scrolled = Math.min(1, Math.max(0, (middle - first.top) / (last.bottom - first.top)));
+      const motion = !reducedMotion.matches;
+      const p = motion ? scrolled : active < 0 ? 0 : stepProgress[active]!;
+      const phases = {
+        handover: motion ? ramp(handedOver, 0, 1) : Math.round(handedOver),
+        // The layers start lifting before the handover ends and keep going well past it, so the split reads slowly.
+        // The first step then lays them flat and pulls the controls out.
+        tilt: (motion ? ramp(handoverSpans, 0.5, 1.2) : 0) * (1 - ramp(p, 0.16, 0.24)),
+        spread: ramp(p, 0.2, 0.32),
+        // The second step opens the menus over the video; the bar docks back as they open, and stays docked.
+        menus: ramp(p, 0.5, 0.58) * (1 - ramp(p, 0.72, 0.78)),
+        dock: ramp(p, 0.5, 0.58),
+        // The third step asks an agent for a restyle, then shows it.
+        prompt: ramp(p, 0.76, 0.82),
+        own: ramp(p, 0.84, 0.92),
+      };
+
+      // The logos fade out over most of the scroll it takes the first step's text to reach the viewport's bottom edge,
+      // so they are gone before it shows. A short screen that already shows it gets a quarter of the viewport instead.
+      const cardTop = firstCard?.getBoundingClientRect().top ?? innerHeight;
+      const logosSpan = Math.max(cardTop + scrollY - innerHeight, innerHeight / 4);
+
+      section.style.setProperty('--logos', (1 - ramp(scrollY, 0, logosSpan * 0.85)).toFixed(4));
+      // The carousel's drift pauses once the page leaves the top; from there it only moves with the scroll.
+      section.toggleAttribute('data-scrolled', scrollY > 0);
+
+      for (const [name, value] of Object.entries(phases)) {
+        section.style.setProperty(`--${name}`, value.toFixed(4));
+      }
+
+      // The restyle's corner shape and shadows can't interpolate, so they switch once it is halfway in.
+      section.toggleAttribute('data-own', phases.own > 0.5);
+
+      // Untilted, the layers are flat; the stylesheet drops the 3D context then so the popups' glass can blur.
+      section.toggleAttribute('data-flat', phases.tilt === 0);
+    };
+
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    update();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+  }
+</script>

@@ -1,0 +1,54 @@
+---
+import type { CSSProperties } from 'react';
+import AdobeLogo from '@/assets/logos/adobe.svg?react';
+import AmazonLogo from '@/assets/logos/amazon.svg?react';
+import AwgeLogo from '@/assets/logos/awge.svg?react';
+import CNNLogo from '@/assets/logos/cnn.svg?react';
+import ConsumerReportsLogo from '@/assets/logos/consumer-reports.svg?react';
+import CourseraLogo from '@/assets/logos/coursera.svg?react';
+import DropboxLogo from '@/assets/logos/dropbox.svg?react';
+import LinkedinLogo from '@/assets/logos/linkedin.svg?react';
+import SAPLogo from '@/assets/logos/sap.svg?react';
+import TheOnionLogo from '@/assets/logos/the-onion.svg?react';
+import UdemyLogo from '@/assets/logos/udemy.svg?react';
+import ZoomLogo from '@/assets/logos/zoom.svg?react';
+
+/*
+ * Scales even out each mark's ink area: measured from its aspect ratio and how much of its box it fills, then softened
+ * so the outliers don't swing too far. Solid marks (SAP, CNN) read heavier than their ink, so they sit a little lower.
+ */
+const LOGOS = [
+  { Logo: AdobeLogo, scale: 0.83 },
+  { Logo: LinkedinLogo, scale: 0.94 },
+  { Logo: UdemyLogo, scale: 1.31 },
+  { Logo: AmazonLogo, scale: 1.04 },
+  { Logo: AwgeLogo, scale: 1.1 },
+  { Logo: ZoomLogo, scale: 0.83 },
+  { Logo: CourseraLogo, scale: 0.67 },
+  { Logo: CNNLogo, scale: 0.95 },
+  { Logo: ConsumerReportsLogo, scale: 1.12 },
+  { Logo: TheOnionLogo, scale: 0.79 },
+  { Logo: SAPLogo, scale: 1.05 },
+  { Logo: DropboxLogo, scale: 0.95 },
+];
+---
+
+{/* The list runs twice so the loop can wrap seamlessly; the copy is hidden from assistive tech. */}
+<div class="story-logos">
+  <p class="sr-only">Video.js runs on millions of sites, including:</p>
+  <div class="story-logos-rail">
+    <div class="story-logos-track">
+      {
+        [false, true].map((copy) => (
+          <ul class="story-logos-list" aria-hidden={copy ? 'true' : undefined}>
+            {LOGOS.map(({ Logo, scale }) => (
+              <li>
+                <Logo style={{ '--logo-scale': scale } as CSSProperties} />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
