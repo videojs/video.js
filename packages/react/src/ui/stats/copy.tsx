@@ -1,6 +1,7 @@
 'use client';
 
 import { STATS_COPIED_DURATION, STATS_COPY_LABELS, type StatsCopyState, StatsCopyDataAttrs } from '@videojs/core';
+import { isFunction } from '@videojs/utils/predicate';
 import type { ForwardedRef } from 'react';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 
@@ -14,7 +15,8 @@ export interface StatsCopyProps extends UIComponentProps<'button', StatsCopyStat
 /**
  * A button that copies its stats item's full value, as for the source URL, whose shown value leaves out the query. It
  * reads "Copy", then "Copied" with `data-copied` for a moment after copying, unless given its own children. It renders
- * nothing while its figure has nothing to copy.
+ * nothing while its figure has nothing to copy, and where the page can't write to the clipboard, as outside a secure
+ * context.
  *
  * @internal
  */
@@ -30,7 +32,8 @@ export const StatsCopy = forwardRef(function StatsCopy(
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const text = row?.copy;
+  // Stats rows only exist once the client reads them, so checking the clipboard here never runs on the server.
+  const text = isFunction(navigator.clipboard?.writeText) ? row?.copy : undefined;
   if (!text) return null;
 
   async function copy() {
