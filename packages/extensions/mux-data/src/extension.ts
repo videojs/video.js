@@ -531,9 +531,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   #generatePlayerInitTime() {
-    if (!this.MuxDataSdk) return undefined;
-
-    return this.MuxDataSdk.utils.now();
+    return (this.MuxDataSdk ?? Mux).utils.now();
   }
 }
 
