@@ -1,27 +1,28 @@
 #!/usr/bin/env bash
-# Demo encoder for /spf-mux-demo/: pushes a test feed to the standard-latency,
-# no-slate Mux live stream behind the page's "Standard live (MPEG-TS)" and
-# "DVR" entries.
+# Demo encoder for /spf-mux-demo/: pushes a test feed to a standard-latency,
+# no-slate Mux live stream, the one behind the page's "Standard live (MPEG-TS)"
+# and "DVR" entries.
 #
 #   MUX_STREAM_KEY=<key> apps/sandbox/scripts/live/mux-live.sh
 #
 # Keys while it runs:
 #   Enter   drop the encoder connection; Enter again reconnects. Reconnecting
-#           inside the stream's 60s reconnect window keeps the same recording
-#           and makes Mux insert EXT-X-DISCONTINUITY at the splice.
+#           inside the stream's reconnect window keeps the same recording and
+#           makes Mux insert EXT-X-DISCONTINUITY at the splice.
 #   Ctrl-C  stop.
 #
-# The stream key is in the Mux dashboard (live stream
-# xgx74JdnTqoE3YCORj9uNSFvMSbjLMucSKTtLLddpsE, passthrough
-# spf-discontinuity-probe-noslate). Never commit it.
-#
-# With MUX_TOKEN_ID and MUX_TOKEN_SECRET also set, the script looks up the
-# recording asset once the stream goes active and prints the demo URL with the
-# DVR playback ID filled in. Without them, copy the recording's playback ID from
-# the dashboard into the page's DVR field.
+# Environment:
+#   MUX_STREAM_KEY        required; from the Mux dashboard. Never commit it.
+#   MUX_STREAM_ID         your own live stream instead of the default one.
+#   MUX_LIVE_PLAYBACK_ID  that stream's public playback ID, for the printed links.
+#   MUX_TOKEN_ID/SECRET   optional API access token: looks up the live playback ID
+#                         when it isn't given, and the DVR recording's playback ID.
+#   DEMO_URL              where the demo page is served.
 set -euo pipefail
 
-STREAM_ID='xgx74JdnTqoE3YCORj9uNSFvMSbjLMucSKTtLLddpsE'
+DEFAULT_STREAM_ID='xgx74JdnTqoE3YCORj9uNSFvMSbjLMucSKTtLLddpsE'
+STREAM_ID="${MUX_STREAM_ID:-$DEFAULT_STREAM_ID}"
+API='https://api.mux.com/video/v1'
 DEMO_URL="${DEMO_URL:-http://localhost:5173/spf-mux-demo/}"
 
 key="${MUX_STREAM_KEY:-}"
@@ -60,12 +61,36 @@ stop_encoder() {
 trap 'exit 0' INT TERM
 trap 'stop_encoder; echo; echo "stopped"' EXIT
 
-print_dvr_url() {
-  [ -n "${MUX_TOKEN_ID:-}" ] && [ -n "${MUX_TOKEN_SECRET:-}" ] || return 0
+has_token() {
+  [ -n "${MUX_TOKEN_ID:-}" ] && [ -n "${MUX_TOKEN_SECRET:-}" ]
+}
 
-  local api='https://api.mux.com/video/v1' asset='' playback=''
+mux_api() {
+  curl -fsS -u "$MUX_TOKEN_ID:$MUX_TOKEN_SECRET" "$API/$1"
+}
+
+# The page plays the default stream unless told otherwise, so a link to your own
+# stream carries its playback ID.
+live_param=''
+if [ "$STREAM_ID" != "$DEFAULT_STREAM_ID" ]; then
+  live_playback="${MUX_LIVE_PLAYBACK_ID:-}"
+  if [ -z "$live_playback" ] && has_token; then
+    live_playback=$(mux_api "live-streams/$STREAM_ID" | jq -r '[.data.playback_ids[] | select(.policy == "public")][0].id // empty')
+  fi
+  if [ -z "$live_playback" ]; then
+    echo "Set MUX_LIVE_PLAYBACK_ID (or MUX_TOKEN_ID/SECRET) for stream $STREAM_ID;" >&2
+    echo "otherwise paste its playback ID into the page's Live playback ID field." >&2
+  else
+    live_param="liveTs=$live_playback&"
+  fi
+fi
+
+print_dvr_url() {
+  has_token || return 0
+
+  local asset='' playback=''
   for _ in $(seq 1 30); do
-    asset=$(curl -fsS -u "$MUX_TOKEN_ID:$MUX_TOKEN_SECRET" "$api/live-streams/$STREAM_ID" | jq -r '.data.active_asset_id // empty')
+    asset=$(mux_api "live-streams/$STREAM_ID" | jq -r '.data.active_asset_id // empty')
     [ -n "$asset" ] && break
     sleep 2
   done
@@ -74,19 +99,19 @@ print_dvr_url() {
     return 0
   fi
 
-  playback=$(curl -fsS -u "$MUX_TOKEN_ID:$MUX_TOKEN_SECRET" "$api/assets/$asset" | jq -r '.data.playback_ids[0].id // empty')
+  playback=$(mux_api "assets/$asset" | jq -r '.data.playback_ids[0].id // empty')
   echo "  DVR playback ID: $playback"
-  echo "  open: ${DEMO_URL}?dvr=$playback#dvr"
+  echo "  open: ${DEMO_URL}?${live_param}dvr=$playback#dvr"
 }
 
-echo "Live (TS):  ${DEMO_URL}#live-ts"
+echo "Live (TS):  ${DEMO_URL}${live_param:+?${live_param%&}}#live-ts"
 start_encoder
 print_dvr_url &
 
 while true; do
   read -r -p "Enter = drop the connection " _ || exit 0
   stop_encoder
-  echo "■ dropped at $(date +%H:%M:%S). Reconnect within 60s to splice the same recording."
+  echo "■ dropped at $(date +%H:%M:%S). Reconnect inside the reconnect window (60s on the default stream) to splice the same recording."
   read -r -p "Enter = reconnect " _ || exit 0
   start_encoder
 done

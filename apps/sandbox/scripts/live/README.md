@@ -25,6 +25,22 @@ MUX_STREAM_KEY=<key> apps/sandbox/scripts/live/mux-live.sh
   set, the script prints a demo URL with that playback ID filled in; otherwise
   copy it from the dashboard into the page's DVR field.
 
+### Your own stream
+
+The default stream's key is only in Mux's account. To use your own, create a
+live stream with `latency_mode: "standard"`, no reconnect slate, a public
+playback ID, and a `reconnect_window` (60s matches the default), on the plus or
+basic tier so Mux serves MPEG-TS. Then:
+
+```sh
+MUX_STREAM_KEY=<key> MUX_STREAM_ID=<stream id> MUX_LIVE_PLAYBACK_ID=<playback id> \
+  apps/sandbox/scripts/live/mux-live.sh
+```
+
+The printed links carry `?liveTs=<playback id>`, which the page remembers. The
+sidebar's Live playback ID field sets it too; clearing it goes back to the
+default stream.
+
 While nobody is pushing, the stream's playlist answers 412 and the demo page
 says the stream is idle instead of trying to play it.
 

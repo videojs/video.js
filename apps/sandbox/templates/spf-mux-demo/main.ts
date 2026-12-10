@@ -21,11 +21,16 @@ import type { SpfMuxSizes } from '../../scripts/spf-mux-sizes';
 
 const html = String.raw;
 
-/** The standard-latency, no-slate reconnect-probe stream: MPEG-TS live that emits `EXT-X-DISCONTINUITY` on reconnect. */
+/**
+ * The default standard-latency, no-slate stream behind the encoder entries: MPEG-TS live that emits
+ * `EXT-X-DISCONTINUITY` on reconnect. Another stream of that shape can stand in through the sidebar or `?liveTs=`.
+ */
 const LIVE_TS_PLAYBACK_ID = 'QCe01PbRRQg3xgkJ4UGFVOAlFbqO9cO702A5AqodsGMYo';
+const LIVE_TS_STORAGE_KEY = 'spf-mux-demo:live-ts-playback-id';
 const DVR_STORAGE_KEY = 'spf-mux-demo:dvr-playback-id';
 const AUTOPLAY_STORAGE_KEY = 'spf-mux-demo:autoplay';
 const MUTED_STORAGE_KEY = 'spf-mux-demo:muted';
+const LOOP_STORAGE_KEY = 'spf-mux-demo:loop';
 
 interface DemoItem {
   id: string;
@@ -157,7 +162,6 @@ const GROUPS: DemoGroup[] = [
       {
         id: 'live-ts',
         title: 'Standard live (MPEG-TS)',
-        playbackId: LIVE_TS_PLAYBACK_ID,
         live: true,
         needsEncoder: true,
         note: 'Press Enter in the encoder’s terminal to drop the connection: Mux inserts EXT-X-DISCONTINUITY on reconnect and playback keeps going.',
@@ -328,6 +332,7 @@ document.getElementById('root')!.innerHTML = html`
       <div class="mb-3 flex gap-4 text-sm">
         <label class="flex items-center gap-2"><input id="autoplay-input" type="checkbox" /> Autoplay</label>
         <label class="flex items-center gap-2"><input id="muted-input" type="checkbox" /> Muted</label>
+        <label class="flex items-center gap-2"><input id="loop-input" type="checkbox" /> Loop</label>
       </div>
       <button
         id="hood-toggle"
@@ -372,7 +377,16 @@ document.getElementById('root')!.innerHTML = html`
         </form>
       </details>
       <div id="groups"></div>
-      <label class="mt-4 block text-xs text-neutral-400">
+      <h2 class="mt-4 mb-1 text-xs font-semibold tracking-wider text-neutral-400 uppercase">Local encoder</h2>
+      <label class="block text-xs text-neutral-400">
+        Live playback ID (your own stream; empty uses the default)
+        <input
+          id="live-ts-input"
+          class="mt-1 w-full rounded border border-white/20 bg-black/40 px-2 py-1 font-mono text-xs text-neutral-100"
+          placeholder="${LIVE_TS_PLAYBACK_ID}"
+        />
+      </label>
+      <label class="mt-2 block text-xs text-neutral-400">
         DVR playback ID (the live stream’s recording asset)
         <input
           id="dvr-input"
@@ -403,13 +417,16 @@ const titleEl = document.getElementById('title')!;
 const noteEl = document.getElementById('note')!;
 const statsEl = document.getElementById('stats')!;
 const logEl = document.getElementById('log')!;
+const liveTsInput = document.querySelector<HTMLInputElement>('#live-ts-input')!;
 const dvrInput = document.querySelector<HTMLInputElement>('#dvr-input')!;
 const autoplayInput = document.querySelector<HTMLInputElement>('#autoplay-input')!;
 const mutedInput = document.querySelector<HTMLInputElement>('#muted-input')!;
+const loopInput = document.querySelector<HTMLInputElement>('#loop-input')!;
 
-// Remembered between visits. Autoplay applies to the next entry loaded; Muted applies to the current one too.
+// Remembered between visits. Autoplay applies to the next entry loaded; Muted and Loop apply to the current one too.
 autoplayInput.checked = localStorage.getItem(AUTOPLAY_STORAGE_KEY) !== 'false';
-mutedInput.checked = localStorage.getItem(MUTED_STORAGE_KEY) === 'true';
+mutedInput.checked = localStorage.getItem(MUTED_STORAGE_KEY) !== 'false';
+loopInput.checked = localStorage.getItem(LOOP_STORAGE_KEY) === 'true';
 
 autoplayInput.addEventListener('change', () => {
   localStorage.setItem(AUTOPLAY_STORAGE_KEY, String(autoplayInput.checked));
@@ -419,6 +436,12 @@ mutedInput.addEventListener('change', () => {
   localStorage.setItem(MUTED_STORAGE_KEY, String(mutedInput.checked));
 
   if (media) media.muted = mutedInput.checked;
+});
+
+loopInput.addEventListener('change', () => {
+  localStorage.setItem(LOOP_STORAGE_KEY, String(loopInput.checked));
+
+  if (media) media.loop = loopInput.checked;
 });
 
 /** Availability and expected-outcome markers beside a sidebar entry. */
@@ -463,11 +486,30 @@ groupsEl.innerHTML = GROUPS.map(
 // Sources
 
 const params = new URLSearchParams(location.search);
+const liveTsFromUrl = params.get('liveTs');
 const dvrFromUrl = params.get('dvr');
+
+if (liveTsFromUrl) localStorage.setItem(LIVE_TS_STORAGE_KEY, liveTsFromUrl);
 
 if (dvrFromUrl) localStorage.setItem(DVR_STORAGE_KEY, dvrFromUrl);
 
+// Stored now, so the fields own them: a later edit isn't undone by the link on reload.
+if (liveTsFromUrl || dvrFromUrl) {
+  const query = new URLSearchParams(location.search);
+
+  query.delete('liveTs');
+  query.delete('dvr');
+  history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
+}
+
+liveTsInput.value = localStorage.getItem(LIVE_TS_STORAGE_KEY) ?? '';
 dvrInput.value = localStorage.getItem(DVR_STORAGE_KEY) ?? '';
+
+liveTsInput.addEventListener('change', () => {
+  localStorage.setItem(LIVE_TS_STORAGE_KEY, liveTsInput.value.trim());
+
+  if (current?.id === 'live-ts') select('live-ts');
+});
 
 dvrInput.addEventListener('change', () => {
   localStorage.setItem(DVR_STORAGE_KEY, dvrInput.value.trim());
@@ -652,6 +694,8 @@ byoForm.addEventListener('submit', (event) => {
 });
 
 function playbackIdFor(item: DemoItem): string | undefined {
+  if (item.id === 'live-ts') return liveTsInput.value.trim() || LIVE_TS_PLAYBACK_ID;
+
   if (item.id === 'dvr') return dvrInput.value.trim() || undefined;
 
   return item.playbackId;
@@ -719,6 +763,7 @@ type MuxVideoElement = HTMLElement & {
   readonly videoWidth: number;
   readonly videoHeight: number;
   muted: boolean;
+  loop: boolean;
   play(): Promise<void>;
   pause(): void;
 };
@@ -838,6 +883,7 @@ async function select(id: string): Promise<void> {
   });
 
   media.muted = mutedInput.checked;
+  media.loop = loopInput.checked;
   media.source = source;
 
   // Clicking the item is the user gesture, so this usually plays with sound.
