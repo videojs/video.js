@@ -17,6 +17,13 @@ export interface VideoProps
    * Strictly enforced because the underlying native view can't host children
    */
   children?: never;
+  /**
+   * How the video fits the view, with the values of CSS `object-fit`. `none` and `scale-down` treat one video pixel as
+   * one physical screen pixel, not one point or dp.
+   *
+   * @default 'contain'
+   */
+  objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down' | undefined;
 }
 
 /**
