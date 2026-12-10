@@ -16,6 +16,8 @@ import { SettingsSheetContent } from './settings-sheet-content';
 export interface SettingsButtonProps {
   /** The button's style, or a function of its press state. Applied over the pressed highlight. */
   style?: PressableProps['style'] | undefined;
+  /** Extends the touch area past the button's bounds, for buttons smaller than the 44-point minimum. */
+  hitSlop?: PressableProps['hitSlop'] | undefined;
   /** Style of the sheet the button opens. */
   sheetStyle?: StyleProp<ViewStyle> | undefined;
 }
@@ -26,7 +28,7 @@ export interface SettingsButtonProps {
  *
  * @internal
  */
-export function SettingsButton({ style, sheetStyle }: SettingsButtonProps): ReactNode {
+export function SettingsButton({ style, hitSlop, sheetStyle }: SettingsButtonProps): ReactNode {
   const theme = useTheme();
   const controls = usePlayer(selectControls);
   const [open, setOpen] = useState(false);
@@ -44,6 +46,7 @@ export function SettingsButton({ style, sheetStyle }: SettingsButtonProps): Reac
         aria-label={translateText(settingsText)}
         aria-expanded={open}
         onPress={() => setOpen(true)}
+        hitSlop={hitSlop}
         style={(state) => [
           buttonStyles.button,
           state.pressed && { backgroundColor: theme.accent },
