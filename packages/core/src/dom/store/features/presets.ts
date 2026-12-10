@@ -21,6 +21,7 @@ import {
   sourceFeature,
   timeFeature,
 } from './shared';
+import { statsFeature } from './stats';
 import { textCuesFeature } from './text-cues';
 import { textTrackFeature } from './text-track';
 import { volumeFeature } from './volume';
@@ -42,6 +43,7 @@ export const videoFeatures: VideoFeatures = [
   textCuesFeature,
   errorFeature,
   metadataFeature,
+  statsFeature,
 ];
 
 export const audioFeatures: AudioFeatures = [
@@ -81,6 +83,7 @@ export const liveVideoFeatures: LiveVideoFeatures = [
   errorFeature,
   liveFeature,
   metadataFeature,
+  statsFeature,
 ];
 
 /**

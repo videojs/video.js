@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { clamp, roundToStep, toPercent } from '../number';
+import { clamp, formatBitrate, formatBytes, formatDecimal, roundToStep, toPercent } from '../number';
 
 describe('clamp', () => {
   it('returns value when within range', () => {
@@ -63,5 +63,29 @@ describe('roundToStep', () => {
   it('returns min when value equals min', () => {
     expect(roundToStep(0, 1, 0)).toBe(0);
     expect(roundToStep(5, 10, 5)).toBe(5);
+  });
+});
+
+describe('formatDecimal', () => {
+  it('rounds to the given decimals and drops trailing zeros', () => {
+    expect(formatDecimal(2.499, 2)).toBe('2.5');
+    expect(formatDecimal(29.97, 2)).toBe('29.97');
+    expect(formatDecimal(30, 2)).toBe('30');
+  });
+});
+
+describe('formatBitrate', () => {
+  it('shows megabits with the given decimals, and kilobits below a megabit', () => {
+    expect(formatBitrate(1_500_000)).toBe('1.5 Mbps');
+    expect(formatBitrate(27_012_345, 2)).toBe('27.01 Mbps');
+    expect(formatBitrate(800_400)).toBe('800 kbps');
+  });
+});
+
+describe('formatBytes', () => {
+  it('shows the largest unit that keeps the count at one or more', () => {
+    expect(formatBytes(8_000)).toBe('8 KB');
+    expect(formatBytes(12_345_678)).toBe('12.3 MB');
+    expect(formatBytes(2_500_000_000)).toBe('2.5 GB');
   });
 });

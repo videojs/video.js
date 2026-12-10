@@ -11,6 +11,7 @@ import type {
   MediaQualityState,
   MediaRemotePlaybackState,
   MediaSourceState,
+  MediaStatsState,
   MediaTimeState,
   MediaVolumeState,
 } from '@videojs/media';
@@ -82,6 +83,7 @@ export type VideoFeatures = [
   typeof textCuesFeature,
   PlayerFeature<MediaErrorState>,
   typeof metadataFeature,
+  PlayerFeature<MediaStatsState>,
 ];
 
 export type AudioFeatures = [
@@ -121,6 +123,7 @@ export type LiveVideoFeatures = [
   PlayerFeature<MediaErrorState>,
   PlayerFeature<MediaLiveState>,
   typeof metadataFeature,
+  PlayerFeature<MediaStatsState>,
 ];
 
 /**

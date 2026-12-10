@@ -32,6 +32,11 @@ export default {
     show: 'Bedieningselementen tonen',
     hide: 'Bedieningselementen verbergen',
   },
+  stats: {
+    title: 'Statistieken voor nerds',
+    show: 'Statistieken voor nerds tonen',
+    hide: 'Statistieken voor nerds verbergen',
+  },
   live: {
     playing: 'Wordt live afgespeeld',
     seekToEdge: 'Naar de livestream gaan',

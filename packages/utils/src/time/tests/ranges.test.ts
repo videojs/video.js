@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { serializeTimeRanges, type TimeRangesLike } from '../ranges';
+import { getBufferAhead, serializeTimeRanges, type TimeRangesLike } from '../ranges';
 
 describe('serializeTimeRanges', () => {
   it('returns empty array for empty ranges', () => {
@@ -47,3 +47,20 @@ function createTimeRanges(ranges: Array<[number, number]>): TimeRangesLike {
     },
   };
 }
+
+describe('getBufferAhead', () => {
+  const ranges = (...spans: [number, number][]): TimeRangesLike => ({
+    length: spans.length,
+    start: (i) => spans[i]![0],
+    end: (i) => spans[i]![1],
+  });
+
+  it('measures the range that holds the time', () => {
+    expect(getBufferAhead(ranges([0, 4], [10, 30]), 12)).toBe(18);
+  });
+
+  it('is zero when no range holds the time', () => {
+    expect(getBufferAhead(ranges([0, 4]), 6)).toBe(0);
+    expect(getBufferAhead(ranges(), 0)).toBe(0);
+  });
+});

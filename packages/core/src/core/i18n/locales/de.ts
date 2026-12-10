@@ -32,6 +32,11 @@ export default {
     show: 'Steuerung anzeigen',
     hide: 'Steuerung ausblenden',
   },
+  stats: {
+    title: 'Statistiken für Interessierte',
+    show: 'Statistiken für Interessierte anzeigen',
+    hide: 'Statistiken für Interessierte ausblenden',
+  },
   live: {
     playing: 'Wird live wiedergegeben',
     seekToEdge: 'Zum Livestream springen',
