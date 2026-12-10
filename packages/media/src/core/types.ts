@@ -654,6 +654,60 @@ export interface MediaVideoDimensionsCapability {
 }
 
 // ----------------------------------------
+// Diagnostics
+// ----------------------------------------
+
+/**
+ * Network figures an engine measures and the media element doesn't. Read on demand, as by a stats panel, rather than
+ * kept in state; `undefined` while unknown.
+ *
+ * @internal
+ */
+export interface MediaNetworkCapability {
+  /** Estimated download bandwidth, in bits per second. */
+  readonly bandwidthEstimate: number | undefined;
+  /** Bytes of media downloaded since the source loaded. */
+  readonly bytesLoaded?: number | undefined;
+}
+
+/**
+ * How far a live stream plays behind its live edge, as the engine measures it. Read on demand; `undefined` while
+ * unknown or not live.
+ *
+ * @internal
+ */
+export interface MediaLiveLatencyCapability {
+  /** Seconds behind the live edge. */
+  readonly liveLatency: number | undefined;
+  /** Seconds behind the live edge the engine aims for. */
+  readonly targetLiveLatency?: number | undefined;
+}
+
+/**
+ * One engine-specific fact for debugging, such as the relay a session connected to.
+ *
+ * @internal
+ */
+export interface MediaDiagnostic {
+  /** Identifies the fact among the media's diagnostics. */
+  id: string;
+  label: string;
+  value: string;
+  /** Whether the panel offers to copy the value, for facts worth pasting. */
+  copy?: boolean | undefined;
+}
+
+/**
+ * A media with engine-specific facts for debugging, which a stats panel lists after the figures it knows. Read on
+ * demand, so it can build the list on each read.
+ *
+ * @internal
+ */
+export interface MediaDiagnosticsCapability {
+  readonly diagnostics: readonly MediaDiagnostic[] | undefined;
+}
+
+// ----------------------------------------
 // Base Media
 // ----------------------------------------
 

@@ -1421,4 +1421,23 @@ https://example.com/video-360p.m3u8`;
       media.destroy();
     });
   });
+
+  describe('bandwidthEstimate', () => {
+    it('is undefined until SPF has sampled enough to trust an estimate', () => {
+      const media = new HlsVideoAdapter();
+
+      expect(media.bandwidthEstimate).toBeUndefined();
+
+      media.engine.state.bandwidthState.set({
+        fastEstimate: 4_000_000,
+        fastTotalWeight: 10,
+        slowEstimate: 5_000_000,
+        slowTotalWeight: 10,
+        bytesSampled: 10_000_000,
+      });
+
+      expect(media.bandwidthEstimate).toBeGreaterThan(0);
+      media.destroy();
+    });
+  });
 });

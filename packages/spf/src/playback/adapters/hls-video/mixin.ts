@@ -28,6 +28,7 @@ import {
   type MaybeResolvedPresentation,
 } from '../../../media/types';
 import { findTrackById } from '../../../media/utils/tracks';
+import { getBandwidthEstimate } from '../../../network/bandwidth-estimator';
 import { crossOriginToRequestCredentials } from '../../../network/request-credentials';
 import { resolveSourceUrl } from '../../../network/resolve-source-url';
 import { createEngine, type EngineConfig, type EngineContext, type EngineState } from '../../engines/hls-video';
@@ -117,6 +118,8 @@ export interface HlsVideoAdapterAPI extends HlsVideoAdapterProps {
   readonly error: HlsVideoMediaError | null;
   readonly liveEdgeStart: number;
   readonly targetLiveWindow: number;
+  /** @internal */
+  readonly bandwidthEstimate: number | undefined;
   attach(mediaElement: HTMLMediaElement): void;
   detach(): void;
   destroy(): void;
@@ -285,6 +288,18 @@ export function HlsVideoMixin<Base extends Constructor<any>>(BaseClass: Base) {
      */
     get engine(): Composition<EngineState, EngineContext> {
       return this.#engine;
+    }
+
+    /**
+     * SPF's estimate of download bandwidth, in bits per second, or `undefined` until it has sampled enough to trust
+     * one.
+     *
+     * @internal
+     */
+    get bandwidthEstimate(): number | undefined {
+      const estimate = getBandwidthEstimate(this.#engine.state.bandwidthState.get(), Number.NaN);
+
+      return Number.isFinite(estimate) ? estimate : undefined;
     }
 
     // -------------------------------------------------------------------------
