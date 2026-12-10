@@ -275,7 +275,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#target?.mux?.updateData(value ? { player_software_version: value } : {});
   }
 
-  /** Epoch milliseconds the player was initialized. Defaults to when the player was created. */
+  /** Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page. */
   get playerInitTime() {
     return this.#playerInitTime ?? this.#playerCreatedAt ?? this.#attachedAt;
   }
