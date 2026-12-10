@@ -1,9 +1,11 @@
 import {
+  audioTrackFeature,
   bufferFeature,
   errorFeature,
   metadataFeature,
   playbackFeature,
   playbackRateFeature,
+  qualityFeature,
   timeFeature,
 } from '@videojs/core';
 import type { ComponentProps } from 'react';
@@ -23,6 +25,8 @@ export type NativeVideoFeatures = [
   typeof errorFeature,
   typeof metadataFeature,
   typeof playbackRateFeature,
+  typeof qualityFeature,
+  typeof audioTrackFeature,
   typeof nativeControlsFeature,
 ];
 
@@ -38,6 +42,8 @@ export const nativeVideoFeatures: NativeVideoFeatures = [
   errorFeature,
   metadataFeature,
   playbackRateFeature,
+  qualityFeature,
+  audioTrackFeature,
   nativeControlsFeature,
 ];
 

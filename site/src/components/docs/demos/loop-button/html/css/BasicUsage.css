@@ -1,0 +1,31 @@
+.html-loop-button-basic media-container {
+  position: relative;
+  display: block;
+}
+
+.html-loop-button-basic video {
+  width: 100%;
+}
+
+.html-loop-button-basic__button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding-block: 8px;
+  padding-inline: 20px;
+  color: black;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+.html-loop-button-basic__button[data-loop] {
+  background: white;
+}
+
+.html-loop-button-basic__button:not([data-loop]) .html-loop-button-basic__on,
+.html-loop-button-basic__button[data-loop] .html-loop-button-basic__off {
+  display: none;
+}

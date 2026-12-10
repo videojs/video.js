@@ -1,14 +1,12 @@
 import { TimeCore, type TimeProps, type TimeState, type TimeType } from '@videojs/core';
-import { translateText } from '@videojs/core/i18n';
-import { durationSuffixText, elapsedSuffixText, remainingSuffixText } from '@videojs/core/i18n/text/time';
 import { isFunction, isUndefined } from '@videojs/utils/predicate';
-import { formatTimeAsPhrase } from '@videojs/utils/time';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { type GestureResponderEvent, Text, type TextProps } from 'react-native';
 
 import { usePlayer } from '../../player/context';
 import { selectBuffer, selectTime } from '../../store/selectors';
+import { useTheme } from '../theme/theme';
 import { toNativeA11yProps } from '../utils/accessibility';
 import { timeStyles } from './styles';
 
@@ -16,12 +14,6 @@ export interface ValueProps extends Omit<TextProps, 'children'>, TimeProps {
   /** Replaces the default content, the signed time text, with content derived from the time state. */
   children?: ((state: TimeState) => ReactNode) | undefined;
 }
-
-const SUFFIX_TEXT = {
-  current: elapsedSuffixText,
-  duration: durationSuffixText,
-  remaining: remainingSuffixText,
-} as const;
 
 const EMPTY_SEEKABLE = { seekable: [] };
 
@@ -52,6 +44,7 @@ export function Value({
 }: ValueProps): ReactNode {
   const time = usePlayer(selectTime);
   const buffer = usePlayer(selectBuffer);
+  const theme = useTheme();
   const [core] = useState(() => new TimeCore());
 
   const defaultType = type ?? TimeCore.defaultProps.type;
@@ -69,16 +62,12 @@ export function Value({
   core.setMedia({ ...time, seekable: (buffer ?? EMPTY_SEEKABLE).seekable });
 
   const state = core.getState();
-  const labelParams = core.getLabelParams(state)
-    ? { duration: translateText(SUFFIX_TEXT[state.type], { duration: formatTimeAsPhrase(Math.abs(state.seconds)) }) }
-    : undefined;
-  const a11y = toNativeA11yProps(core.getAttrs(state, defaultType), { label: labelParams });
+  const a11y = toNativeA11yProps(core.getAttrs(state, defaultType), { label: core.getLabelParams(state) });
 
   // A native accessibility label replaces the spoken text, so the core's bare "Current time" would hide the value.
-  // Custom labels and the toggle's "Show …, {duration}." labels are spoken as given.
+  // Custom labels and the toggle's "{time}, {duration}. Show …." labels are spoken as given.
   if (!toggle && !label && !state.unavailable) a11y['aria-label'] = `${a11y['aria-label']}, ${state.phrase}`;
 
-  const description = core.getDescription(state, defaultType);
   const sign = state.negative ? (negativeSign ?? TimeCore.defaultProps.negativeSign) : '';
 
   const handlePress = (event: GestureResponderEvent) => {
@@ -95,13 +84,7 @@ export function Value({
 
   return (
     // Consumer props spread first so the core-derived accessibility props always win.
-    <Text
-      {...props}
-      {...a11y}
-      accessibilityHint={description ? translateText(description) : undefined}
-      onPress={toggle ? handlePress : onPress}
-      style={[timeStyles.text, style]}
-    >
+    <Text {...props} {...a11y} onPress={toggle ? handlePress : onPress} style={[timeStyles.text, theme.text, style]}>
       {isFunction(children) ? (
         children(state)
       ) : (

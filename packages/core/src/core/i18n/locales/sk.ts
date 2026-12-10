@@ -24,6 +24,14 @@ export default {
     enter: 'Obraz v obraze',
     exit: 'Ukončiť obraz v obraze',
   },
+  loop: {
+    enable: 'Zapnúť opakovanie',
+    disable: 'Vypnúť opakovanie',
+  },
+  controls: {
+    show: 'Zobraziť ovládače',
+    hide: 'Skryť ovládače',
+  },
   live: {
     playing: 'Prehráva sa naživo',
     seekToEdge: 'Prejsť na živé vysielanie',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} uplynulého času',
     durationSuffix: '{duration} trvania',
     remainingSuffix: 'Zostáva {duration}',
-    showElapsed: 'Zobraziť uplynulý čas, {duration}.',
-    showDuration: 'Zobraziť trvanie, {duration}.',
-    showRemaining: 'Zobraziť zostávajúci čas, {duration}.',
-    toggleElapsed: 'Prepínanie medzi uplynulým a zostávajúcim časom.',
-    toggleDuration: 'Prepínanie medzi trvaním a zostávajúcim časom.',
+    showElapsed: '{time}, {duration}. Zobraziť uplynulý čas.',
+    showDuration: '{time}, {duration}. Zobraziť trvanie.',
+    showRemaining: '{time}, {duration}. Zobraziť zostávajúci čas.',
     position: '{current} / {duration}',
     unknown: 'Médium sa nenačítalo, čas nie je známy.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: 'Automaticky',
     autoWithLabel: 'Automaticky ({label})',
     subtitles: 'Titulky',
+    loop: 'Opakovať',
   },
 } as const satisfies Translations;

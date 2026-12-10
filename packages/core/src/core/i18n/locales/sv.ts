@@ -24,6 +24,14 @@ export default {
     enter: 'Bild-i-bild',
     exit: 'Avsluta bild-i-bild',
   },
+  loop: {
+    enable: 'Aktivera upprepning',
+    disable: 'Inaktivera upprepning',
+  },
+  controls: {
+    show: 'Visa kontroller',
+    hide: 'Dölj kontroller',
+  },
   live: {
     playing: 'Sänds live',
     seekToEdge: 'Gå till live',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} förfluten tid',
     durationSuffix: '{duration} total tid',
     remainingSuffix: '{duration} kvar',
-    showElapsed: 'Visa förfluten tid, {duration}.',
-    showDuration: 'Visa total tid, {duration}.',
-    showRemaining: 'Visa återstående tid, {duration}.',
-    toggleElapsed: 'Växla mellan förfluten och återstående tid.',
-    toggleDuration: 'Växla mellan total tid och återstående tid.',
+    showElapsed: '{time}, {duration}. Visa förfluten tid.',
+    showDuration: '{time}, {duration}. Visa total tid.',
+    showRemaining: '{time}, {duration}. Visa återstående tid.',
     position: '{current} av {duration}',
     unknown: 'Mediet laddades inte, okänd tid.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Undertexter',
+    loop: 'Upprepa',
   },
 } as const satisfies Translations;

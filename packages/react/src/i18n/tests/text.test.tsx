@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { I18nProvider } from '../create-i18n';
+import { I18nProvider } from '../provider';
 import { Text } from '../text';
 
 describe('Text', () => {

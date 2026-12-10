@@ -50,6 +50,7 @@ export interface MenuOptionState {
 
 /** @internal */
 export interface MenuItemProps {
+  /** Whether the item is disabled. */
   disabled?: boolean | undefined;
 }
 

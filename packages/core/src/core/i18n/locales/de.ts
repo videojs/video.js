@@ -24,6 +24,14 @@ export default {
     enter: 'Bild-im-Bild-Modus starten',
     exit: 'Bild-im-Bild-Modus beenden',
   },
+  loop: {
+    enable: 'Schleife einschalten',
+    disable: 'Schleife ausschalten',
+  },
+  controls: {
+    show: 'Steuerung anzeigen',
+    hide: 'Steuerung ausblenden',
+  },
   live: {
     playing: 'Wird live wiedergegeben',
     seekToEdge: 'Zum Livestream springen',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} verstrichen',
     durationSuffix: '{duration} Dauer',
     remainingSuffix: 'noch {duration}',
-    showElapsed: 'Verstrichene Zeit anzeigen, {duration}.',
-    showDuration: 'Dauer anzeigen, {duration}.',
-    showRemaining: 'Verbleibende Zeit anzeigen, {duration}.',
-    toggleElapsed: 'Zwischen verstrichener und verbleibender Zeit wechseln.',
-    toggleDuration: 'Zwischen Dauer und verbleibender Zeit wechseln.',
+    showElapsed: '{time}, {duration}. Verstrichene Zeit anzeigen.',
+    showDuration: '{time}, {duration}. Dauer anzeigen.',
+    showRemaining: '{time}, {duration}. Verbleibende Zeit anzeigen.',
     position: '{current} von {duration}',
     unknown: 'Medium nicht geladen, Zeit unbekannt.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automatisch',
     autoWithLabel: 'Automatisch ({label})',
     subtitles: 'Untertitel',
+    loop: 'Schleife',
   },
 } as const satisfies Translations;

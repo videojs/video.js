@@ -17,6 +17,10 @@ export * from './ui/cast-button/core';
 export * from './ui/cast-button/data';
 export * from './ui/container/core';
 export * from './ui/container/data';
+export * from './ui/context-menu/core';
+export * from './ui/context-menu/vars';
+export * from './ui/show-controls-button/core';
+export * from './ui/show-controls-button/data';
 export * from './ui/controls/core';
 export * from './ui/controls/data';
 export * from './ui/constants';
@@ -36,6 +40,8 @@ export * from './ui/inline-error/data';
 export * from './ui/input-action';
 export * from './ui/live-button/core';
 export * from './ui/live-button/data';
+export * from './ui/loop-button/core';
+export * from './ui/loop-button/data';
 export * from './ui/menu/core';
 export * from './ui/menu/data';
 export * from './ui/menu/item';
@@ -119,6 +125,7 @@ export type {
   TextTrackInit,
 } from './text-track/app';
 export * from './text-track/chapters';
+export * from './text-track/thumbnails';
 export * from './text-track/definition';
 export * from './text-track/hls';
 export * from './text-track/read';

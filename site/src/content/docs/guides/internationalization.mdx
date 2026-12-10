@@ -172,7 +172,7 @@ registerI18n('es', { seek: { forward: 'Adelantar {seconds} segundos' } });
 registerI18n('es', { seek: { forward: 'Adelantar' } });
 ```
 
-- The Browser Translation API fallback needs Chrome with `globalThis.Translator` and downloads an on-device model on first use. It's best-effort; ship a real pack for languages you support officially.
+- The Browser Translation API fallback needs Chrome with `globalThis.Translator` and a translation model that's already on the device. The player never downloads one, so the fallback is best-effort; ship a real pack for languages you support officially.
 
 ## Common variations
 
@@ -272,6 +272,23 @@ import '@videojs/react/i18n/locales/ja/register';
 ```ts
 import '@videojs/html/i18n/locales/ja/register';
 ```
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+
+### Ship only the locales you register
+
+`I18nProvider` can lazy-load any shipped locale, so your bundler emits every locale pack as a separate chunk. They're only fetched when used, but they still appear in your build output and in anything that precaches it, such as a service worker. To ship only the locales you import, create the provider with <DocsLink slug="reference/api/create-i18n">`createI18n`</DocsLink>, which loads no shipped packs unless you pass a `loader`:
+
+```tsx
+import '@videojs/react/i18n/locales/fr/register';
+import { createI18n } from '@videojs/react/i18n';
+
+const { I18nProvider } = createI18n();
+```
+
+Locales you don't register fall back to the browser's on-device translation where available, then English.
 
 </FrameworkCase>
 

@@ -24,6 +24,14 @@ export default {
     enter: 'Irudiz-irudi',
     exit: 'Irten irudiz-irudiztik',
   },
+  loop: {
+    enable: 'Aktibatu begizta',
+    disable: 'Desaktibatu begizta',
+  },
+  controls: {
+    show: 'Erakutsi kontrolak',
+    hide: 'Ezkutatu kontrolak',
+  },
   live: {
     playing: 'Zuzenean erreproduzitzen',
     seekToEdge: 'Zuzeneko ertzeraino joan',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} igarotako denbora',
     durationSuffix: '{duration} iraupena',
     remainingSuffix: 'Geratzen den {duration}',
-    showElapsed: 'Erakutsi igarotako denbora, {duration}.',
-    showDuration: 'Erakutsi iraupena, {duration}.',
-    showRemaining: 'Erakutsi geratzen den denbora, {duration}.',
-    toggleElapsed: 'Txandakatu igarotako denboraren eta geratzen den denboraren artean.',
-    toggleDuration: 'Txandakatu iraupenaren eta geratzen den denboraren artean.',
+    showElapsed: '{time}, {duration}. Erakutsi igarotako denbora.',
+    showDuration: '{time}, {duration}. Erakutsi iraupena.',
+    showRemaining: '{time}, {duration}. Erakutsi geratzen den denbora.',
     position: '{current} / {duration}',
     unknown: 'Multimedia ez da kargatu, ordu ezezaguna.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automatikoa',
     autoWithLabel: 'Automatikoa ({label})',
     subtitles: 'Azpitituluak',
+    loop: 'Begizta',
   },
 } as const satisfies Translations;

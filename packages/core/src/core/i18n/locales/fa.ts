@@ -24,6 +24,14 @@ export default {
     enter: 'تصویر در تصویر',
     exit: 'خروج از حالت تصویر در تصویر',
   },
+  loop: {
+    enable: 'فعال‌سازی تکرار',
+    disable: 'غیرفعال‌سازی تکرار',
+  },
+  controls: {
+    show: 'نمایش دکمه‌های کنترلی',
+    hide: 'پنهان کردن دکمه‌های کنترلی',
+  },
   live: {
     playing: 'پخش زنده',
     seekToEdge: 'رفتن به پخش زنده',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} زمان سپری‌شده',
     durationSuffix: '{duration} مدت‌زمان',
     remainingSuffix: '{duration} باقی‌مانده',
-    showElapsed: 'نمایش زمان سپری‌شده، {duration}.',
-    showDuration: 'نمایش مدت‌زمان، {duration}.',
-    showRemaining: 'نمایش زمان باقی‌مانده، {duration}.',
-    toggleElapsed: 'تغییر بین زمان سپری‌شده و زمان باقی‌مانده.',
-    toggleDuration: 'تغییر بین مدت‌زمان و زمان باقی‌مانده.',
+    showElapsed: '{time}، {duration}. نمایش زمان سپری‌شده.',
+    showDuration: '{time}، {duration}. نمایش مدت‌زمان.',
+    showRemaining: '{time}، {duration}. نمایش زمان باقی‌مانده.',
     position: '{current} از {duration}',
     unknown: 'رسانه بارگذاری نشده، زمان نامشخص.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'خودکار',
     autoWithLabel: 'خودکار ({label})',
     subtitles: 'زیرنویس‌ها',
+    loop: 'تکرار',
   },
 } as const satisfies Translations;

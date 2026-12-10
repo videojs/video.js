@@ -24,6 +24,14 @@ export default {
     enter: 'পিকচার-ইন-পিকচার',
     exit: 'পিকচার-ইন-পিকচার বন্ধ করুন',
   },
+  loop: {
+    enable: 'লুপ চালু করুন',
+    disable: 'লুপ বন্ধ করুন',
+  },
+  controls: {
+    show: 'কন্ট্রোলসমূহ প্রদর্শন',
+    hide: 'কন্ট্রোলসমূহ লুকান',
+  },
   live: {
     playing: 'লাইভ চলছে',
     seekToEdge: 'লাইভে যান',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} অতিক্রান্ত সময়',
     durationSuffix: '{duration} মোট সময়',
     remainingSuffix: 'বাকি {duration}',
-    showElapsed: 'অতিক্রান্ত সময় দেখান, {duration}.',
-    showDuration: 'মোট সময় দেখান, {duration}.',
-    showRemaining: 'বাকি সময় দেখান, {duration}.',
-    toggleElapsed: 'অতিক্রান্ত সময় ও বাকি সময়ের মধ্যে টগল করুন।',
-    toggleDuration: 'মোট সময় ও বাকি সময়ের মধ্যে টগল করুন।',
+    showElapsed: '{time}, {duration}. অতিক্রান্ত সময় দেখান.',
+    showDuration: '{time}, {duration}. মোট সময় দেখান.',
+    showRemaining: '{time}, {duration}. বাকি সময় দেখান.',
     position: '{duration} এর মধ্যে {current}',
     unknown: 'মিডিয়া লোড হয়নি, সময় অজানা।',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'স্বয়ংক্রিয়',
     autoWithLabel: 'স্বয়ংক্রিয় ({label})',
     subtitles: 'সাবটাইটেল',
+    loop: 'লুপ',
   },
 } as const satisfies Translations;

@@ -4,6 +4,7 @@ import {
   getInstallationPreset,
   installationExtensionsFor,
   PRIVATE_INSTALLATION_QUERY_PARAMETERS,
+  rendererAllowsSkin,
   resolveInstallationTemplate,
   resolveRegistryStyling,
   sourceFrameworkFor,
@@ -267,7 +268,22 @@ skin.listen((next) => {
   if (selected.length !== extensions.get().length) extensions.set(selected);
 });
 
+// The skin a reader had before picking media that renders without one, such as Dailymotion. Picking other media again
+// restores it, so trying that media doesn't silently drop the skin they chose.
+let skinBeforeSkinlessMedia: Skin | null = null;
+
 media.listen((next) => {
+  if (!rendererAllowsSkin(next)) {
+    if (skin.get() !== 'none') {
+      skinBeforeSkinlessMedia = skin.get();
+      skin.set('none');
+    }
+  } else if (skinBeforeSkinlessMedia) {
+    if (skin.get() === 'none') skin.set(fitSelectionToPreset(useCase.get(), skinBeforeSkinlessMedia, next).skin);
+
+    skinBeforeSkinlessMedia = null;
+  }
+
   const available = installationExtensionsFor(useCase.get(), skin.get(), next);
   const selected = extensions.get().filter((extension) => available.includes(extension));
   const defaults = defaultInstallationExtensions(next).filter((extension) => available.includes(extension));

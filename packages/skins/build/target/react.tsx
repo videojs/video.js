@@ -108,6 +108,7 @@ export const reactComponentTarget: ComponentTarget<CoreSchema> = defineComponent
     },
     primitives: {
       Box: Div,
+      Link: element('a'),
       Slot: ({ children }) => children,
       Text: ({ props, children }) =>
         props.has('token') ? <I18nText {...props}>{children}</I18nText> : <Span {...props}>{children}</Span>,

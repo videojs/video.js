@@ -25,6 +25,16 @@ import { HlsJsStreamTypeMixin } from './stream-type';
 import { HlsJsTextTracksMixin, withPreservedTextTracks } from './text-tracks';
 
 const defaultHlsConfig: Partial<HlsConfig> = {
+  // hls.js gives up on a playlist after two retries, which a live stream exhausts within seconds of a network drop.
+  // About two minutes of reloads lets playback recover from a brief outage while a 4xx still fails at once.
+  // hls.js replaces the whole policy rather than merging it, so the request timeouts keep their hls.js values.
+  playlistLoadPolicy: {
+    default: {
+      ...Hls.DefaultConfig.playlistLoadPolicy.default,
+      timeoutRetry: { maxNumRetry: 6, retryDelayMs: 0, maxRetryDelayMs: 0 },
+      errorRetry: { maxNumRetry: 30, retryDelayMs: 1000, maxRetryDelayMs: 4000 },
+    },
+  },
   backBufferLength: 30,
   renderTextTracksNatively: false,
   liveDurationInfinity: true,
@@ -34,6 +44,24 @@ const defaultHlsConfig: Partial<HlsConfig> = {
   capLevelOnFPSDrop: true,
   autoStartLoad: false,
 };
+
+/** Deprecated options that hls.js maps onto `playlistLoadPolicy` only while no policy is set. */
+const deprecatedPlaylistOptions = [
+  'levelLoadingTimeOut',
+  'levelLoadingMaxRetry',
+  'levelLoadingRetryDelay',
+  'levelLoadingMaxRetryTimeout',
+] as const;
+
+function withDefaultConfig(config: Partial<HlsConfig>): Partial<HlsConfig> {
+  const merged = { ...defaultHlsConfig, ...config };
+
+  if (!config.playlistLoadPolicy && deprecatedPlaylistOptions.some((option) => config[option] !== undefined)) {
+    delete merged.playlistLoadPolicy;
+  }
+
+  return merged;
+}
 
 export interface HlsJsOnlyMediaParams {
   /** Options forwarded to the hls.js constructor, merged over {@link defaultHlsConfig}. */
@@ -53,7 +81,7 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
 
   constructor(params: HlsJsOnlyMediaParams) {
     super();
-    const config = { ...defaultHlsConfig, ...params.config };
+    const config = withDefaultConfig(params.config);
 
     this.#engine = new Hls({
       ...config,

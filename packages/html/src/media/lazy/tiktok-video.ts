@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays TikTok sources with `<tiktok-video>`.
  *
- * @internal
+ * @experimental
  */
 export const tiktokVideo: LazyMediaDefinition = {
   match: matchAdapterType('tiktok'),
