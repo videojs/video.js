@@ -32,6 +32,11 @@ export default {
     show: 'Näytä säätimet',
     hide: 'Piilota säätimet',
   },
+  stats: {
+    title: 'Tilastoja nörteille',
+    show: 'Näytä tilastot nörteille',
+    hide: 'Piilota tilastot nörteille',
+  },
   live: {
     playing: 'Toistetaan livenä',
     seekToEdge: 'Siirry liveen',

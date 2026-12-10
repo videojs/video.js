@@ -32,6 +32,11 @@ export default {
     show: 'Afișează comenzile',
     hide: 'Ascunde comenzile',
   },
+  stats: {
+    title: 'Statistici pentru pasionați',
+    show: 'Afișează statisticile pentru pasionați',
+    hide: 'Ascunde statisticile pentru pasionați',
+  },
   live: {
     playing: 'Redare în direct',
     seekToEdge: 'Salt la direct',

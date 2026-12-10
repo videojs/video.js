@@ -19,6 +19,9 @@ export interface TranslationParams {
   'loop.disable': never;
   'controls.show': never;
   'controls.hide': never;
+  'stats.title': never;
+  'stats.show': never;
+  'stats.hide': never;
   'live.playing': never;
   'live.seekToEdge': never;
   'live.badge': never;
