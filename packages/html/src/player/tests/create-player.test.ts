@@ -291,6 +291,26 @@ describe('createPlayer', () => {
       expect(attach).not.toHaveBeenCalled();
     });
 
+    it('gives extensions the time the player was constructed, not the time they registered', () => {
+      vi.useFakeTimers({ now: 1_000 });
+
+      try {
+        const { PlayerElement } = createPlayer({ features: [volumeFeature] });
+        const player = document.createElement(defineTestElement(PlayerElement));
+
+        document.body.append(player);
+        vi.setSystemTime(5_000);
+
+        const extension = document.createElement(observerTag) as ObserverExtensionElement;
+
+        player.append(extension);
+
+        expect(extension.instance.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 1_000 }));
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("gives extensions the player's resolved title and notifies them when it changes", async () => {
       const { PlayerElement } = createPlayer({ features: [metadataFeature] });
       const player = document.createElement(defineTestElement(PlayerElement)) as InstanceType<typeof PlayerElement>;
