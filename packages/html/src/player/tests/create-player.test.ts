@@ -291,21 +291,35 @@ describe('createPlayer', () => {
       expect(attach).not.toHaveBeenCalled();
     });
 
-    it('gives extensions the time the player was constructed, not the time they registered', () => {
+    it('gives extensions the time the player was first connected, across a move to another parent', () => {
       vi.useFakeTimers({ now: 1_000 });
 
       try {
         const { PlayerElement } = createPlayer({ features: [volumeFeature] });
         const player = document.createElement(defineTestElement(PlayerElement));
 
+        vi.setSystemTime(2_000);
         document.body.append(player);
+
         vi.setSystemTime(5_000);
+        const first = document.createElement(observerTag) as ObserverExtensionElement;
 
-        const extension = document.createElement(observerTag) as ObserverExtensionElement;
+        player.append(first);
 
-        player.append(extension);
+        expect(first.instance.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 2_000 }));
 
-        expect(extension.instance.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 1_000 }));
+        first.remove();
+        vi.setSystemTime(7_000);
+        const parent = document.createElement('div');
+
+        document.body.append(parent);
+        parent.append(player);
+
+        const second = document.createElement(observerTag) as ObserverExtensionElement;
+
+        player.append(second);
+
+        expect(second.instance.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 2_000 }));
       } finally {
         vi.useRealTimers();
       }

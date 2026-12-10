@@ -131,7 +131,6 @@ export function createPlayerElement<Store extends PlayerStore>(
 
     constructor() {
       super();
-      this.#extensions.start();
       // Registers itself as a controller on this element; the value never changes, so nothing reads it back.
       new ContextProvider(this, {
         context: options.extensionContext,
@@ -148,6 +147,7 @@ export function createPlayerElement<Store extends PlayerStore>(
     }
 
     override connectedCallback(): void {
+      this.#extensions.start();
       this.#connected = true;
       super.connectedCallback();
       this.#syncInitialConfig();

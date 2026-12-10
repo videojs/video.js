@@ -19,9 +19,9 @@ function overridesMedia(extension: PlayerExtension | undefined): boolean {
 /**
  * Holds one extension per class for a player and keeps them attached to the player's current media.
  *
- * Create one per player, and call {@link PlayerExtensionCoordinator.start} outside render when the player is created:
- * that time is the player's `initTime`. The coordinator outlives any store the player replaces. Registered extensions
- * connect to its {@link ExtensionPlayer}. The player wraps its media with
+ * Create one per player, and call {@link PlayerExtensionCoordinator.start} outside render when the player is connected
+ * to the page: that time is the player's `initTime`. The coordinator outlives any store the player replaces. Registered
+ * extensions connect to its {@link ExtensionPlayer}. The player wraps its media with
  * {@link PlayerExtensionCoordinator.getStoreMedia} before attaching the store, and re-attaches the store whenever
  * `onChange` fires so features re-read members an extension now owns (such as `remote`). The player also has it
  * {@link PlayerExtensionCoordinator.followStore | follow} the store it attaches, which keeps the player's `title`
