@@ -568,7 +568,7 @@ describe('VidyardAdapter', () => {
       player.emit('volumeChange', 0.5);
       player.emit('volumeChange', 0.8);
 
-      expect(player.setVolume.mock.calls).toEqual([[0.5], [0.8]]);
+      expect(player.setVolume.mock.calls).toEqual([[1], [0.5], [0.8]]);
       expect(media.volume).toBe(0.8);
       expect(events).toEqual(['volumechange', 'volumechange']);
     });
@@ -582,7 +582,7 @@ describe('VidyardAdapter', () => {
       media.volume = 0.4;
       media.muted = false;
 
-      expect(player.setVolume.mock.calls).toEqual([[0.6], [0], [0.4]]);
+      expect(player.setVolume.mock.calls).toEqual([[1], [0.6], [0], [0.4]]);
       expect(media.volume).toBe(0.4);
     });
 
@@ -599,6 +599,17 @@ describe('VidyardAdapter', () => {
       expect(media.muted).toBe(false);
       expect(media.volume).toBe(0.3);
       expect(events).toEqual(['volumechange', 'volumechange']);
+    });
+
+    it("gives the player the media's level once ready, over the one Vidyard restores", async () => {
+      const media = new VidyardAdapter();
+      const player = await attachAndReady(media);
+
+      expect(player.setVolume.mock.calls).toEqual([[1]]);
+
+      player.emit('volumeChange', 1);
+      expect(media.volume).toBe(1);
+      expect(media.muted).toBe(false);
     });
 
     it('applies a level and mute set before the player was ready', async () => {

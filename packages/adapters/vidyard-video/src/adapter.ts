@@ -610,7 +610,8 @@ export class VidyardAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     this.#readyState = READY_STATE_HAVE_METADATA;
     this.dispatchEvent(new Event('loadedmetadata'));
 
-    if (this.#muted || this.#volume !== 1) this.#setPlayerVolume(this.#playerVolume());
+    // Vidyard restores the level a viewer left in an earlier visit and reports nothing of it, even at the default.
+    this.#setPlayerVolume(this.#playerVolume());
 
     if (this.#playbackRate !== 1) tryCall(() => player.setPlaybackSpeed(this.#playbackRate));
 
