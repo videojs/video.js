@@ -24,6 +24,14 @@ export default {
     enter: 'Vaizdas vaizde',
     exit: 'Išjungti vaizdą vaizde',
   },
+  loop: {
+    enable: 'Įjungti kartojimą',
+    disable: 'Išjungti kartojimą',
+  },
+  controls: {
+    show: 'Rodyti mygtukus',
+    hide: 'Slėpti mygtukus',
+  },
   live: {
     playing: 'Rodoma tiesiogiai',
     seekToEdge: 'Pereiti prie tiesioginės transliacijos',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} praėjusio laiko',
     durationSuffix: '{duration} trukmės',
     remainingSuffix: 'Liko {duration}',
-    showElapsed: 'Rodyti praėjusį laiką, {duration}.',
-    showDuration: 'Rodyti trukmę, {duration}.',
-    showRemaining: 'Rodyti likusį laiką, {duration}.',
-    toggleElapsed: 'Perjungti praėjusį ir likusį laiką.',
-    toggleDuration: 'Perjungti trukmę ir likusį laiką.',
+    showElapsed: '{time}, {duration}. Rodyti praėjusį laiką.',
+    showDuration: '{time}, {duration}. Rodyti trukmę.',
+    showRemaining: '{time}, {duration}. Rodyti likusį laiką.',
     position: '{current} / {duration}',
     unknown: 'Medija neįkelta, laikas nežinomas.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'Automatinė',
     autoWithLabel: 'Automatinė ({label})',
     subtitles: 'Subtitrai',
+    loop: 'Kartoti',
   },
 } as const satisfies Translations;

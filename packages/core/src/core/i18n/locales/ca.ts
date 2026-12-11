@@ -24,6 +24,14 @@ export default {
     enter: 'Imatge en imatge',
     exit: 'Surt de la imatge en imatge',
   },
+  loop: {
+    enable: 'Activa el bucle',
+    disable: 'Desactiva el bucle',
+  },
+  controls: {
+    show: 'Mostra els controls',
+    hide: 'Amaga els controls',
+  },
   live: {
     playing: 'Reproducció en directe',
     seekToEdge: 'Vés al directe',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} de temps transcorregut',
     durationSuffix: '{duration} de durada',
     remainingSuffix: 'Queden {duration}',
-    showElapsed: 'Mostra el temps transcorregut, {duration}.',
-    showDuration: 'Mostra la durada, {duration}.',
-    showRemaining: 'Mostra el temps restant, {duration}.',
-    toggleElapsed: 'Alterna entre el temps transcorregut i el temps restant.',
-    toggleDuration: 'Alterna entre la durada i el temps restant.',
+    showElapsed: '{time}, {duration}. Mostra el temps transcorregut.',
+    showDuration: '{time}, {duration}. Mostra la durada.',
+    showRemaining: '{time}, {duration}. Mostra el temps restant.',
     position: '{current} de {duration}',
     unknown: 'Contingut multimèdia no carregat, temps desconegut.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automàtic',
     autoWithLabel: 'Automàtic ({label})',
     subtitles: 'Subtítols',
+    loop: 'Bucle',
   },
 } as const satisfies Translations;

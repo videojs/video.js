@@ -24,6 +24,14 @@ export default {
     enter: 'Pilt pildis',
     exit: 'Välju režiimist Pilt pildis',
   },
+  loop: {
+    enable: 'Lülita kordus sisse',
+    disable: 'Lülita kordus välja',
+  },
+  controls: {
+    show: 'Näita juhtnuppe',
+    hide: 'Peida juhtnupud',
+  },
   live: {
     playing: 'Esitatakse reaalajas',
     seekToEdge: 'Mine otseülekande juurde',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} möödunud aega',
     durationSuffix: '{duration} kestust',
     remainingSuffix: 'Jäänud {duration}',
-    showElapsed: 'Kuva möödunud aeg, {duration}.',
-    showDuration: 'Kuva kestus, {duration}.',
-    showRemaining: 'Kuva järelejäänud aeg, {duration}.',
-    toggleElapsed: 'Lülita möödunud ja järelejäänud aja vahel.',
-    toggleDuration: 'Lülita kestuse ja järelejäänud aja vahel.',
+    showElapsed: '{time}, {duration}. Kuva möödunud aeg.',
+    showDuration: '{time}, {duration}. Kuva kestus.',
+    showRemaining: '{time}, {duration}. Kuva järelejäänud aeg.',
     position: '{current} / {duration}',
     unknown: 'Meedium pole laaditud, aeg teadmata.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: 'Automaatne',
     autoWithLabel: 'Automaatne ({label})',
     subtitles: 'Subtiitrid',
+    loop: 'Kordus',
   },
 } as const satisfies Translations;

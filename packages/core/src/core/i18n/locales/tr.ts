@@ -24,6 +24,14 @@ export default {
     enter: 'Resim içinde resim',
     exit: 'Resim içinde resimden çık',
   },
+  loop: {
+    enable: 'Döngüyü aç',
+    disable: 'Döngüyü kapat',
+  },
+  controls: {
+    show: 'Düğmeleri göster',
+    hide: 'Düğmeleri gizle',
+  },
   live: {
     playing: 'Canlı oynatılıyor',
     seekToEdge: 'Canlı yayına git',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} geçen süre',
     durationSuffix: '{duration} toplam süre',
     remainingSuffix: '{duration} kaldı',
-    showElapsed: 'Geçen süreyi göster, {duration}.',
-    showDuration: 'Toplam süreyi göster, {duration}.',
-    showRemaining: 'Kalan süreyi göster, {duration}.',
-    toggleElapsed: 'Geçen süre ile kalan süre arasında geçiş yap.',
-    toggleDuration: 'Toplam süre ile kalan süre arasında geçiş yap.',
+    showElapsed: '{time}, {duration}. Geçen süreyi göster.',
+    showDuration: '{time}, {duration}. Toplam süreyi göster.',
+    showRemaining: '{time}, {duration}. Kalan süreyi göster.',
     position: '{current} / {duration}',
     unknown: 'Medya yüklenmedi, süre bilinmiyor.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'Otomatik',
     autoWithLabel: 'Otomatik ({label})',
     subtitles: 'Altyazılar',
+    loop: 'Döngü',
   },
 } as const satisfies Translations;

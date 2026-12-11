@@ -17,6 +17,8 @@ export interface MuxStoryboardMedia {
   removeEventListener(type: string, listener: () => void): void;
 }
 
+const getServerSnapshot = () => '';
+
 /** Renders the storyboard track in its own component so media changes don't re-render the whole media component. */
 export function MuxStoryboard({ media }: { media: MuxStoryboardMedia }) {
   const subscribe = useCallback(
@@ -51,8 +53,9 @@ export function MuxStoryboard({ media }: { media: MuxStoryboardMedia }) {
 
   // The stream type is detected at runtime and live streams have no storyboard.
   // The '' fallback keeps the snapshot a string rather than sometimes undefined.
+  // The server never writes `source` (see `useSyncProps`), so hydrate without the track and add it after.
   const getSnapshot = () => (media.streamType === MediaStreamTypes.LIVE ? '' : (media.contentData.storyboard ?? ''));
-  const src = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const src = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   if (!src) return null;
 
   return <track kind="metadata" label="thumbnails" src={src} default />;

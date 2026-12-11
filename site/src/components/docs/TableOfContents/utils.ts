@@ -27,27 +27,21 @@ export function calculateActiveHeadingOffset(scrollPaddingTop: string, scrollMar
 
 const DEFAULT_RAIL_GEOMETRY: RailGeometry = { stripeHeight: 1, gap: 4 };
 
-/** Keep the full heading map visible by reducing gaps first, then stripe height. */
-export function calculateRailGeometry(
-  headingCount: number,
-  availableHeight: number,
-  preferred: RailGeometry = DEFAULT_RAIL_GEOMETRY
-): RailGeometry {
+/**
+ * Build CSS lengths that keep the full heading map within `--rail-available-height`, reducing gaps first, then stripe
+ * height.
+ */
+export function railGeometryStyle(headingCount: number, preferred: RailGeometry = DEFAULT_RAIL_GEOMETRY) {
   const { stripeHeight, gap } = preferred;
 
-  if (headingCount <= 1) {
-    return { stripeHeight, gap };
-  }
+  if (headingCount <= 1) return { stripeHeight: `${stripeHeight}px`, gap: `${gap}px` };
 
-  const desiredHeight = headingCount * stripeHeight + (headingCount - 1) * gap;
-  if (desiredHeight <= availableHeight) return { stripeHeight, gap };
-
-  const compressedGap = (availableHeight - headingCount * stripeHeight) / (headingCount - 1);
-  if (compressedGap >= 0) return { stripeHeight, gap: compressedGap };
+  const available = 'var(--rail-available-height)';
+  const fittedStripeHeight = `min(${stripeHeight}px, ${available} / ${headingCount})`;
 
   return {
-    stripeHeight: Math.max(0, availableHeight / headingCount),
-    gap: 0,
+    stripeHeight: fittedStripeHeight,
+    gap: `clamp(0px, (${available} - ${headingCount} * ${fittedStripeHeight}) / ${headingCount - 1}, ${gap}px)`,
   };
 }
 

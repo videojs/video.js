@@ -284,8 +284,10 @@ describe('TimeSliderCore', () => {
         waiting: false,
         autoplay: false,
         autoplaying: false,
+        loop: false,
         play: vi.fn(async () => {}),
         pause: vi.fn(),
+        setLoop: vi.fn(),
         ...overrides,
       };
     }

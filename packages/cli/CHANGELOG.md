@@ -1,5 +1,85 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.8.0...@videojs/cli@10.9.0) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/installation bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.7.1...@videojs/cli@10.8.0) (2026-12-05)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/installation bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/cli@10.7.0...@videojs/cli@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.7.1
+    * @videojs/installation bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.6.0...@videojs/cli@10.7.0) (2026-11-24)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.7.0
+    * @videojs/installation bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.5.0...@videojs/cli@10.6.0) (2026-11-20)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.6.0
+    * @videojs/installation bumped to 10.6.0
+    * @videojs/utils bumped to 10.6.0
+
 ## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.4.0...@videojs/cli@10.5.0) (2026-11-16)
 
 

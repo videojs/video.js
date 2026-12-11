@@ -33,6 +33,10 @@ export const vars = {
     description:
       'Visibility of the video skin controls before playback starts. Defaults to `hidden`, leaving only the centre play button; set `visible` to show the controls.',
   },
+  '--media-focus-ring-color': {
+    kind: 'public',
+    description: 'Focus ring color for the player container, independent of the control focus rings.',
+  },
   '--media-font-family': {
     kind: 'public',
     description: 'Font family used by the player interface.',
@@ -70,6 +74,10 @@ export const vars = {
     kind: 'internal',
     description: 'Theme corner radius of the controls surface.',
   },
+  '--media-audio-controls-inset': {
+    kind: 'internal',
+    description: 'Audio control bar padding, also read by the audio error dialog to leave the bar out.',
+  },
   '--media-control-corner-shape': {
     kind: 'internal',
     description: 'Theme control corner treatment.',
@@ -93,6 +101,38 @@ export const vars = {
   '--media-popover': {
     kind: 'internal',
     description: 'Scoped popup surface color.',
+  },
+  '--media-context-menu': {
+    kind: 'internal',
+    description: 'Context menu surface color, following the page color scheme.',
+  },
+  '--media-context-menu-backdrop': {
+    kind: 'internal',
+    description: 'Context menu backdrop blur and saturation.',
+  },
+  '--media-context-menu-border': {
+    kind: 'internal',
+    description: 'Context menu hairline and separator color.',
+  },
+  '--media-context-menu-foreground': {
+    kind: 'internal',
+    description: 'Context menu text color.',
+  },
+  '--media-context-menu-shadow': {
+    kind: 'internal',
+    description: 'Context menu drop shadow.',
+  },
+  '--media-context-menu-highlight': {
+    kind: 'internal',
+    description: 'Context menu highlighted item background.',
+  },
+  '--media-context-menu-solid': {
+    kind: 'internal',
+    description: 'Opaque Context menu surface that highlighted text contrasts with when no accent color is set.',
+  },
+  '--media-context-menu-muted-foreground': {
+    kind: 'internal',
+    description: 'Context menu icon and secondary text color.',
   },
   '--media-popover-foreground': {
     kind: 'internal',
@@ -125,6 +165,10 @@ export const vars = {
   '--media-border': {
     kind: 'internal',
     description: 'Scoped border color.',
+  },
+  '--media-container-ring': {
+    kind: 'internal',
+    description: 'Container focus-ring fallback for themes that inset the ring over the media.',
   },
   '--media-ring': {
     kind: 'internal',
@@ -437,6 +481,10 @@ export const vars = {
   '--media-icon-airplay-triangle-animation': {
     kind: 'runtime',
     description: 'Animation override supplied by the Skin and consumed by the AirPlay icon.',
+  },
+  '--media-context-menu-transform-origin': {
+    kind: 'runtime',
+    description: 'Pointer position within the Context Menu popup, published so the popup scales in from it.',
   },
   '--media-menu-available-height': {
     kind: 'runtime',

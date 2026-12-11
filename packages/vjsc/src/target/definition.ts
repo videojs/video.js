@@ -11,7 +11,14 @@ import type {
   EmptyProps,
   InferProps,
 } from '../components/definition';
-import type { BoxProps, SlotProps, TemplatePartProps, TemplateProps, TextProps } from '../components/jsx-runtime';
+import type {
+  BoxProps,
+  LinkProps,
+  SlotProps,
+  TemplatePartProps,
+  TemplateProps,
+  TextProps,
+} from '../components/jsx-runtime';
 import type { GraphModule } from '../graph/types';
 import { createTargetCode } from './expression';
 
@@ -205,6 +212,7 @@ export type TemplateTargetRule = PrimitiveTargetRule<Omit<TemplateProps, 'name'>
 
 export interface PrimitiveRules {
   readonly Box?: PrimitiveTargetRule<BoxProps> | undefined;
+  readonly Link?: PrimitiveTargetRule<LinkProps> | undefined;
   readonly Slot?: PrimitiveTargetRule<SlotProps> | undefined;
   readonly Text?: PrimitiveTargetRule<TextProps> | undefined;
   readonly Template?: Readonly<Record<string, TemplateTargetRule>> | undefined;

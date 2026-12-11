@@ -77,6 +77,21 @@
     --media-tooltip-boundary-offset: var(--media-popover-boundary-offset);
     --media-tooltip-side-offset: var(--media-popover-side-offset);
 
+    /*
+     * Context menu. It opens over the page as much as the video, so it follows the page's color scheme with a material
+     * modelled on native macOS menus: an off-white or off-black tint over a heavy, saturating blur, a hairline edge, and
+     * a wide soft shadow. Dark values here; light ones in the `@supports` below.
+     */
+    --media-context-menu: rgb(36 36 36 / 0.7);
+    --media-context-menu-foreground: rgb(255 255 255);
+    --media-context-menu-muted-foreground: rgb(255 255 255 / 0.6);
+    --media-context-menu-highlight: rgb(255 255 255 / 0.1);
+    --media-context-menu-border: rgb(255 255 255 / 0.12);
+    /* The opaque surface the tint stands for, which highlighted text contrasts with when no accent color is set. */
+    --media-context-menu-solid: rgb(0 0 0);
+    --media-context-menu-backdrop: blur(30px) saturate(180%);
+    --media-context-menu-shadow: 0 10px 30px 0 rgb(0 0 0 / 0.25), 0 2px 6px 0 rgb(0 0 0 / 0.1);
+
     /* Dialogs. */
     --media-dialog-radius: calc(var(--media-spacing) * 7);
     --media-dialog-width: calc(100% - var(--media-spacing) * 6);
@@ -116,6 +131,17 @@
   @supports (color: oklch(0 0 0)) {
     .media-skin {
       --media-live-color: oklch(0.65 0.22 27);
+    }
+  }
+
+  @supports (color: light-dark(red, red)) {
+    .media-skin {
+      --media-context-menu: light-dark(oklch(0.97 0 0 / 0.7), oklch(0.25 0 0 / 0.7));
+      --media-context-menu-foreground: light-dark(oklch(0.2 0 0), oklch(1 0 0));
+      --media-context-menu-muted-foreground: light-dark(oklch(0 0 0 / 0.5), oklch(1 0 0 / 0.6));
+      --media-context-menu-highlight: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.1));
+      --media-context-menu-border: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.12));
+      --media-context-menu-solid: light-dark(oklch(1 0 0), oklch(0 0 0));
     }
   }
 

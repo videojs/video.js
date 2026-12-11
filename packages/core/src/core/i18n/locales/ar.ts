@@ -24,6 +24,14 @@ export default {
     enter: 'صورة داخل صورة',
     exit: 'الخروج من وضع صورة داخل صورة',
   },
+  loop: {
+    enable: 'تفعيل التكرار',
+    disable: 'إيقاف التكرار',
+  },
+  controls: {
+    show: 'أظهر أزرار التحكم',
+    hide: 'أخفِ أزرار التحكم',
+  },
   live: {
     playing: 'بث مباشر',
     seekToEdge: 'الانتقال إلى البث المباشر',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} من الوقت المنقضي',
     durationSuffix: 'المدة {duration}',
     remainingSuffix: 'متبقٍ {duration}',
-    showElapsed: 'عرض الوقت المنقضي، {duration}.',
-    showDuration: 'عرض المدة، {duration}.',
-    showRemaining: 'عرض الوقت المتبقي، {duration}.',
-    toggleElapsed: 'التبديل بين الوقت المنقضي والوقت المتبقي.',
-    toggleDuration: 'التبديل بين المدة والوقت المتبقي.',
+    showElapsed: '{time}، {duration}. عرض الوقت المنقضي.',
+    showDuration: '{time}، {duration}. عرض المدة.',
+    showRemaining: '{time}، {duration}. عرض الوقت المتبقي.',
     position: '{current} من {duration}',
     unknown: 'الوسائط غير محملة، الوقت غير معلوم.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'تلقائي',
     autoWithLabel: 'تلقائي ({label})',
     subtitles: 'الترجمة',
+    loop: 'تكرار',
   },
 } as const satisfies Translations;

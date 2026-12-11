@@ -14,12 +14,21 @@
     --media-primary: var(--media-accent-color, white);
     --media-primary-foreground: var(--media-accent-text-color, black);
     --media-ring: var(--media-accent-color, white);
+    /* The container ring is inset over the media, so it matches the control rings. */
+    --media-container-ring: var(--media-ring);
     --media-surface-border: var(--media-border);
     --media-scrollbar-thumb-color: rgb(255 255 255 / 0.3);
     --media-shadow-surface: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --media-spacing: calc(var(--media-scale-unit, 16px) / 4);
     --media-video-border-radius: var(--media-border-radius, 0.75rem);
     --media-button-highlight: rgb(255 255 255 / 0.15);
+    /* The context menu matches Neutral's: always dark rather than following the page's color scheme. */
+    --media-context-menu: rgb(36 36 36 / 0.7);
+    --media-context-menu-foreground: rgb(255 255 255);
+    --media-context-menu-muted-foreground: rgb(255 255 255 / 0.6);
+    --media-context-menu-highlight: rgb(255 255 255 / 0.1);
+    --media-context-menu-border: rgb(255 255 255 / 0.12);
+    --media-context-menu-solid: rgb(0 0 0);
 
     --media-backdrop-filter-surface: none;
     --media-backdrop-filter-indicator: none;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { applyStateDataAttrs, getStateDataAttrs } from '../state-data-attrs';
 
@@ -132,5 +132,23 @@ describe('applyStateDataAttrs', () => {
     applyStateDataAttrs(element, { muted: false, volumeLevel: '' }, mapping);
     expect(element.hasAttribute('data-muted')).toBe(false);
     expect(element.hasAttribute('data-volume-level')).toBe(false);
+  });
+
+  it('writes only attributes whose value changes', () => {
+    const element = document.createElement('div');
+
+    applyStateDataAttrs(element, { paused: true, volume: 0.5, ended: false });
+    const setAttribute = vi.spyOn(element, 'setAttribute');
+    const removeAttribute = vi.spyOn(element, 'removeAttribute');
+
+    applyStateDataAttrs(element, { paused: true, volume: 0.5, ended: false });
+    expect(setAttribute).not.toHaveBeenCalled();
+    expect(removeAttribute).not.toHaveBeenCalled();
+
+    applyStateDataAttrs(element, { paused: false, volume: 0.75, ended: false });
+    expect(element.getAttribute('data-volume')).toBe('0.75');
+    expect(element.hasAttribute('data-paused')).toBe(false);
+    expect(setAttribute).toHaveBeenCalledOnce();
+    expect(removeAttribute).toHaveBeenCalledOnce();
   });
 });

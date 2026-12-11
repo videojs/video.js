@@ -236,7 +236,7 @@ export class MenuContentElement extends UIElement {
 
   /** Keep every page as a direct popup child, including authored nested pages. */
   #normalize(): void {
-    const popup = this.closest('media-menu');
+    const popup = this.closest('media-menu, media-context-menu');
     if (!popup || this.parentElement === popup) return;
 
     this.#normalizing = true;

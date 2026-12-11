@@ -5,8 +5,16 @@ export type {
   MuxAdapterAPI,
   MuxAdapterProps,
   MuxContentData,
+  MuxSource,
   MuxSourceBase,
   MuxVideoAdapter,
+  MuxVideoAdapterProps,
+  SpfAdapterLike,
+  SpfPlaybackAPI,
+  SpfPlaybackType,
+  SpfVideoAdapter,
+  SpfPlaybackProps,
+  SpfPlaybackSource,
 } from '@videojs/mux-video/spf';
 
 export class MuxVideoElement extends MuxVideo {

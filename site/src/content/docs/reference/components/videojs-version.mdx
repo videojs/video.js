@@ -1,0 +1,48 @@
+---
+title: VideoJsVersion
+frameworkTitle:
+  html: videojs-version
+description: Text of the Video.js version, such as 10.0.0, for an about item in a menu
+---
+
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+
+## Import
+
+<ComponentImports component="VideoJsVersion" html="videojs-version" />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<VideoJsVersion />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<videojs-version></videojs-version>
+```
+</FrameworkCase>
+
+## Behavior
+
+Renders the version of the installed player package, such as `10.0.0`, as plain text. It takes no props. The <DocsLink slug="reference/components/context-menu">context menu</DocsLink> in the built-in skins uses it in the item that links to videojs.org, an `<a href role="menuitem">` placed directly in the menu content.
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<a href="https://videojs.org" target="_blank" rel="noopener" role="menuitem">
+  Video.js <VideoJsVersion />
+</a>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<a href="https://videojs.org" target="_blank" rel="noopener" role="menuitem">
+  Video.js <videojs-version></videojs-version>
+</a>
+```
+</FrameworkCase>

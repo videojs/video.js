@@ -39,7 +39,7 @@ if (project.extensions.findByName("kotlin") == null) {
 apply plugin: "com.facebook.react"
 
 android {
-  namespace "com.reactnative"
+  namespace "org.videojs"
 
   compileSdkVersion getExtOrDefault("compileSdkVersion")
 
@@ -59,7 +59,8 @@ dependencies {
   def media3Version = getExtOrDefault("media3Version")
 
   implementation "androidx.media3:media3-exoplayer:${media3Version}"
-  // Pulled in for its side effect: DefaultMediaSourceFactory discovers the HLS
-  // source reflectively, so no engine code references this artifact.
+  // Pulled in for their side effect: DefaultMediaSourceFactory discovers the HLS
+  // and DASH sources reflectively, so no engine code references these artifacts.
   implementation "androidx.media3:media3-exoplayer-hls:${media3Version}"
+  implementation "androidx.media3:media3-exoplayer-dash:${media3Version}"
 }

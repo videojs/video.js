@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays Spotify sources with `SpotifyAudio`.
  *
- * @internal
+ * @experimental
  */
 export const spotifyAudio: LazyMediaDefinition = {
   match: matchAdapterType('spotify'),

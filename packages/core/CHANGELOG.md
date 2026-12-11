@@ -1,5 +1,123 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0) (2026-12-11)
+
+
+### Features
+
+* add loop button ([#9945](https://github.com/videojs/video.js/issues/9945)) ([a50dfe1](https://github.com/videojs/video.js/commit/a50dfe1d04527b7e5d48c6027f53e12a55f77eeb))
+* **core:** add context menu that opens at the pointer ([#9918](https://github.com/videojs/video.js/issues/9918)) ([1c801c9](https://github.com/videojs/video.js/commit/1c801c93dc51d9153123500018bc0c5e5b7f7546))
+* **core:** add media loop state, loop icon and label ([#9914](https://github.com/videojs/video.js/issues/9914)) ([f5ac31e](https://github.com/videojs/video.js/commit/f5ac31ec6452629097820f4ab8726bd1fd7a5657))
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+* **mux-data:** report the player content title as the video title ([#9876](https://github.com/videojs/video.js/issues/9876)) ([4394f1e](https://github.com/videojs/video.js/commit/4394f1e33f0e322f80b5d4fbb8acf71cee4aa9dd))
+* **skin:** add context menu to video skins ([#9916](https://github.com/videojs/video.js/issues/9916)) ([4b64605](https://github.com/videojs/video.js/commit/4b646057ff035add59f96ae162665f8cf5fe661a))
+
+
+### Bug Fixes
+
+* **core:** derive playback started from pause and source transitions ([#9982](https://github.com/videojs/video.js/issues/9982)) ([6365c0a](https://github.com/videojs/video.js/commit/6365c0a13efc9be47ec4d8589bb44ed6e79b0b77))
+* **core:** position popovers manually when their anchor position is stale ([#9972](https://github.com/videojs/video.js/issues/9972)) ([e0b1e55](https://github.com/videojs/video.js/commit/e0b1e556cb6c80dd4f5e3eb7827b1898872cca4c))
+* **core:** start time toggle names with the time they show ([#9970](https://github.com/videojs/video.js/issues/9970)) ([46d90ae](https://github.com/videojs/video.js/commit/46d90ae8e6e935cc971a384e8bced576a0fe30ab))
+* **react:** load no built-in locale packs from createI18n without a loader ([#9959](https://github.com/videojs/video.js/issues/9959)) ([f1d8324](https://github.com/videojs/video.js/commit/f1d8324b8d5af3614d60e91f99ce6898977f6181))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/store bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+    * video.js bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **core:** add muxStoryboard thumbnail format ([#9909](https://github.com/videojs/video.js/issues/9909)) ([900ed69](https://github.com/videojs/video.js/commit/900ed691a4dabeca1ddd911f19d94bd79fcb5078))
+* **core:** read thumbnail frames from cue values ([#9908](https://github.com/videojs/video.js/issues/9908)) ([7dddcce](https://github.com/videojs/video.js/commit/7dddccee97f6cf35fe7def2a379375c025dc9408))
+* **react-native:** basic components + skin for react-native ([#9809](https://github.com/videojs/video.js/issues/9809)) ([bc9131a](https://github.com/videojs/video.js/commit/bc9131ac21a13239bbb82571b7f3205fb1a19228))
+
+
+### Bug Fixes
+
+* **core:** skip DOM writes that leave the value unchanged ([#9897](https://github.com/videojs/video.js/issues/9897)) ([afbcd62](https://github.com/videojs/video.js/commit/afbcd62dd44c80b89c65d013e6ad5e79838f6eb6))
+* **core:** snap the time slider fill to device pixels ([#9896](https://github.com/videojs/video.js/issues/9896)) ([76b22b8](https://github.com/videojs/video.js/commit/76b22b8af3834fc50cb928e04a3200fdcc326c39))
+* **store:** keep equal derived values by reference ([#9894](https://github.com/videojs/video.js/issues/9894)) ([1a56f15](https://github.com/videojs/video.js/commit/1a56f15d47b5fa8c8c5a81f056155941d6a1f247))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.8.0
+    * @videojs/store bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+    * video.js bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* prevent hidden controls from receiving the revealing tap ([#9792](https://github.com/videojs/video.js/issues/9792)) ([c41f3e5](https://github.com/videojs/video.js/commit/c41f3e58ec1110ccb9405cc3de90ea259083210f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/store bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+    * video.js bumped to 10.7.1
+
+## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/core@10.6.0...@videojs/core@10.7.0) (2026-11-24)
+
+
+### Features
+
+* **core:** add auto orientation lock type ([#9806](https://github.com/videojs/video.js/issues/9806)) ([419fded](https://github.com/videojs/video.js/commit/419fded10de693b4c34bc75c819ee57febfd3ed6))
+
+
+### Bug Fixes
+
+* **core:** open hover popovers from trackpad and pencil on touch-first devices ([#9832](https://github.com/videojs/video.js/issues/9832)) ([4c2f0de](https://github.com/videojs/video.js/commit/4c2f0de0d3394cc7c59ad166f9fc24e385399a76))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.0
+    * @videojs/store bumped to 10.7.0
+    * @videojs/utils bumped to 10.7.0
+    * video.js bumped to 10.7.0
+
+## [10.6.0](https://github.com/videojs/video.js/compare/@videojs/core@10.5.0...@videojs/core@10.6.0) (2026-11-20)
+
+
+### Features
+
+* add quality and audio track selection to live video ([#9798](https://github.com/videojs/video.js/issues/9798)) ([3d55540](https://github.com/videojs/video.js/commit/3d555407f2c3bc6a01459a385a9ec0e83a3028e6))
+
+
+### Bug Fixes
+
+* **core:** position popovers manually under a transformed ancestor ([#9762](https://github.com/videojs/video.js/issues/9762)) ([e9da7b8](https://github.com/videojs/video.js/commit/e9da7b8af6a5e2c7e6fdb62761a283d9d3477a09))
+* **hlsjs-video:** surface fatal errors raised while media is attaching ([#9729](https://github.com/videojs/video.js/issues/9729)) ([4fc4e64](https://github.com/videojs/video.js/commit/4fc4e647f240c86a442dde36c338d76fefdd4cfe))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.6.0
+    * @videojs/store bumped to 10.6.0
+    * @videojs/utils bumped to 10.6.0
+    * video.js bumped to 10.6.0
+
 ## [10.5.0](https://github.com/videojs/video.js/compare/@videojs/core@10.4.0...@videojs/core@10.5.0) (2026-11-16)
 
 

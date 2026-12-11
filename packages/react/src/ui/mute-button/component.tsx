@@ -20,6 +20,7 @@ export const MuteButton = createMediaButton<MuteButtonCore, MuteButtonProps>({
   stateAttrMap: MuteButtonDataAttrs,
   selector: selectVolume,
   action: (core, state) => core.toggle(state),
+  checkedState: 'muted',
   hotkeyAction: 'toggleMuted',
   isSupported: (state) => !state.hidden,
 });

@@ -5,6 +5,7 @@ import type { SkinDescription } from '../../../meta';
 import { LiveVideoGestures } from '../../shared/live-video/behaviors/gestures';
 import { LiveVideoHotkeys } from '../../shared/live-video/behaviors/hotkeys';
 import containerStyles from '../shared/container.styles';
+import { ContextMenu } from '../shared/context-menu';
 import { ErrorDialog } from '../shared/error-dialog';
 import { Indicators } from '../shared/indicators';
 import { StatusAnnouncer } from '../shared/status-announcer';
@@ -36,6 +37,7 @@ export function LiveVideoSkin({ children, className, renderPoster, ...props }: L
       <LiveVideoGestures />
       <StatusAnnouncer />
       <Indicators />
+      <ContextMenu />
     </$.Container>
   );
 }

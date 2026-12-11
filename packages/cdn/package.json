@@ -1,6 +1,6 @@
 {
   "name": "@videojs/cdn",
-  "version": "10.5.0",
+  "version": "10.9.0",
   "description": "Video.js 10 as browser-ready bundles for script tags, with no build step",
   "keywords": [
     "audio",
@@ -90,6 +90,7 @@
     "@videojs/google-cast": "workspace:*",
     "@videojs/hlsjs-video": "workspace:*",
     "@videojs/html": "workspace:*",
+    "@videojs/hyperframes-video": "workspace:*",
     "@videojs/mixcloud-audio": "workspace:*",
     "@videojs/mux-audio": "workspace:*",
     "@videojs/mux-data": "workspace:*",
@@ -106,6 +107,7 @@
     "@videojs/wistia-video": "workspace:*",
     "@videojs/youtube-video": "workspace:*",
     "happy-dom": "^20.11.1",
+    "oxc-parser": "0.146.0",
     "rolldown": "~1.2.5",
     "tsx": "^4.23.1",
     "vite-plus": "catalog:"

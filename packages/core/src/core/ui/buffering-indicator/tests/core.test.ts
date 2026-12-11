@@ -12,8 +12,10 @@ function createMediaState(overrides: Partial<MediaPlaybackState> = {}): MediaPla
     waiting: false,
     autoplay: false,
     autoplaying: false,
+    loop: false,
     play: vi.fn(async () => {}),
     pause: vi.fn(),
+    setLoop: vi.fn(),
     ...overrides,
   };
 }

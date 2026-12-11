@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { formatTime, formatTimeAsPhrase, secondsToIsoDuration } from '../format';
 
@@ -59,6 +59,17 @@ describe('formatTime', () => {
   it('uses locale digits', () => {
     expect(formatTime(90, undefined, { locale: 'fa' })).toBe('۱:۳۰');
     expect(formatTime(35, 600, { locale: 'fa' })).toBe('۰۰:۳۵');
+  });
+
+  // Time displays format on every playback frame, so a repeat call must not build new formatters.
+  it('reuses its formatters across calls', () => {
+    expect(formatTime(95, undefined, { locale: 'ar-EG' })).toBe('١:٣٥');
+    const numberFormat = vi.spyOn(Intl, 'NumberFormat');
+
+    expect(formatTime(96, undefined, { locale: 'ar-EG' })).toBe('١:٣٦');
+    expect(formatTime(97, undefined, { locale: 'ar-EG' })).toBe('١:٣٧');
+    expect(numberFormat).not.toHaveBeenCalled();
+    numberFormat.mockRestore();
   });
 });
 
