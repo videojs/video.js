@@ -130,7 +130,7 @@ export const playbackFeature = definePlayerFeature({
     // Derived from how `src` and `paused` change, not from which event reported them. Media resets `paused` before a
     // new `src` reads back, so a new source starts paused unless it is already playing again. Seeks don't start
     // playback, since a start offset seeks too. Media attached after it played, such as on a remount, has played ranges.
-    const resolveStarted = (paused: boolean): boolean => {
+    const resolveStarted = (): boolean => {
       // The source the app set, which adapters keep across their own swaps (AirPlay, for example) while `currentSrc`
       // follows the underlying element. A `<video>` with `<source>` children has only a `currentSrc`.
       const source = media.src || media.currentSrc;
@@ -140,11 +140,11 @@ export const playbackFeature = definePlayerFeature({
 
       if (!source) return false;
 
-      if (previous === undefined) return !paused || hasPlayed();
+      if (previous === undefined) return !media.paused || hasPlayed();
 
-      if (source !== previous) return !paused;
+      if (source !== previous) return !media.paused;
 
-      return get().started || (get().paused && !paused);
+      return get().started || (get().paused && !media.paused);
     };
 
     const sync = () => {
@@ -153,7 +153,7 @@ export const playbackFeature = definePlayerFeature({
       if (!starved) starvedAt = null;
       else starvedAt ??= media.currentTime;
 
-      const started = resolveStarted(media.paused);
+      const started = resolveStarted();
 
       set({
         paused: media.paused,
