@@ -312,7 +312,11 @@ export function HlsBackgroundVideoMixin<Base extends Constructor<any>>(BaseClass
       // No selection config of its own: the engine's default rule chain already
       // narrows to the largest rendition that fits the screen, which is exactly
       // what this adapter used to hand over as a bespoke picker.
-      return (this.constructor as typeof HlsBackgroundVideoImpl).createEngine(this.#config);
+      return (this.constructor as typeof HlsBackgroundVideoImpl).createEngine({
+        // Stop loading once a fatal condition is surfaced, as a media element does. A consumer-supplied set wins.
+        haltLoadingOn: FATAL_SVTA_CODES,
+        ...this.#config,
+      });
     }
 
     #cancelPendingPlay(): void {

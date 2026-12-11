@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { ContextSignals, StateSignals } from '../../../../core/composition/define-behavior';
 import { signal } from '../../../../core/signals/primitives';
+import type { SvtaError } from '../../../../media/errors';
 import type { MaybeResolvedPresentation, Segment } from '../../../../media/types';
 import { type FetchBytes, fetchStream } from '../../../../network/fetch';
 import { createSegmentLoaderActor, type SegmentLoaderActor } from '../../../actors/dom/segment-loader';
@@ -908,6 +909,68 @@ describe('loadVideoSegments', () => {
     await vi.waitFor(() => expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'load' })));
 
     reactor.destroy();
+  });
+
+  // haltLoadingOn — once a listed code is reported, nothing more loads for the
+  // source, as a media element stops fetching after a fatal error.
+  describe('haltLoadingOn', () => {
+    const HALTING = new Set([2029]);
+
+    function setupHaltable(errors: SvtaError[] | undefined) {
+      const send = vi.fn();
+      const fakeLoader = { send } as unknown as SegmentLoaderActor;
+      const state = {
+        ...makeState({
+          preload: 'auto',
+          selectedVideoTrackId: 'track-1',
+          currentTime: 0,
+          presentation: makePresentation([makeSegment('s1', 0, 10), makeSegment('s2', 10, 10)]),
+        }),
+        errors: signal<SvtaError[] | undefined>(errors),
+      };
+      const context = makeContext({ videoSegmentLoaderActor: fakeLoader });
+      const reactor = loadVideoSegments.setup({ state, context, config: { haltLoadingOn: HALTING } });
+
+      return { send, state, reactor };
+    }
+
+    it('stops dispatching once a halting code is reported', async () => {
+      const { send, state, reactor } = setupHaltable(undefined);
+
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+      state.errors.set([{ code: 2029, message: 'segment load failed' }]);
+      state.currentTime.set(12);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(send).toHaveBeenCalledTimes(1);
+
+      reactor.destroy();
+    });
+
+    it('keeps loading after a code it does not list', async () => {
+      const { send, state, reactor } = setupHaltable(undefined);
+
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+      state.errors.set([{ code: 9999, message: 'non-fatal notice' }]);
+      state.currentTime.set(12);
+
+      await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+
+      reactor.destroy();
+    });
+
+    it('loads again once the errors clear for a new source', async () => {
+      const { send, state, reactor } = setupHaltable([{ code: 2029, message: 'segment load failed' }]);
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(send).not.toHaveBeenCalled();
+
+      state.errors.set(undefined);
+
+      await vi.waitFor(() => expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'load' })));
+
+      reactor.destroy();
+    });
   });
 
   // Every dispatch carries a resolved track. `planTasks` reads `track.segments`

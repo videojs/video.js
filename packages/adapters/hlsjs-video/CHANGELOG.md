@@ -1,5 +1,22 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.8.0...@videojs/hlsjs-video@10.9.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **hlsjs-video:** retry playlist loads for longer by default ([#9963](https://github.com/videojs/video.js/issues/9963)) ([b3708ea](https://github.com/videojs/video.js/commit/b3708ea7f88dff7690fcc5375595ccd10c19916d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/native-hls-video bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.7.1...@videojs/hlsjs-video@10.8.0) (2026-12-05)
 
 

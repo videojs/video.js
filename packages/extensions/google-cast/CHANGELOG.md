@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/google-cast@10.8.0...@videojs/google-cast@10.9.0) (2026-12-11)
+
+
+### Features
+
+* **google-cast:** send the title and poster to the receiver ([#9882](https://github.com/videojs/video.js/issues/9882)) ([683d921](https://github.com/videojs/video.js/commit/683d9213dae07cd5b2cf4981d1151deb96fd3f7f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/google-cast@10.7.1...@videojs/google-cast@10.8.0) (2026-12-05)
 
 

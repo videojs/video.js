@@ -6,14 +6,44 @@ import type { FetchText } from '../../../network/fetch';
 import { createTrackedFetch, fetchStream } from '../../../network/fetch';
 import { failoverFetch } from '../failover-fetch';
 
-const presentationWithVideo = (url: string): MaybeResolvedPresentation => ({
+// `v0` is the selected track; `v1` is the same rendition on a backup CDN, so failing `v0`'s CDN has somewhere to go.
+const BACKUP_URL = 'https://cdn-b.example.com/r.m3u8?cdn=cloudflare';
+
+const presentationWithVideo = (
+  url: string,
+  { backupUrl = BACKUP_URL, audioUrls = [] }: { backupUrl?: string | null; audioUrls?: string[] } = {}
+): MaybeResolvedPresentation => ({
   url: 'https://cdn-a.example.com/master.m3u8',
   selectionSets: [
     {
       id: 'video-set',
       type: 'video',
-      switchingSets: [{ id: 'sw', type: 'video', tracks: [{ id: 'v0', type: 'video', url, bandwidth: 0 }] }],
+      switchingSets: [
+        {
+          id: 'sw',
+          type: 'video',
+          tracks: [
+            { id: 'v0', type: 'video', url, bandwidth: 0 },
+            ...(backupUrl ? [{ id: 'v1', type: 'video', url: backupUrl, bandwidth: 0 }] : []),
+          ],
+        },
+      ],
     },
+    ...(audioUrls.length
+      ? [
+          {
+            id: 'audio-set',
+            type: 'audio',
+            switchingSets: [
+              {
+                id: 'asw',
+                type: 'audio',
+                tracks: audioUrls.map((audioUrl, i) => ({ id: `a${i}`, type: 'audio', url: audioUrl })),
+              },
+            ],
+          },
+        ]
+      : []),
   ] as MaybeResolvedPresentation['selectionSets'],
 });
 
@@ -21,10 +51,10 @@ const presentationWithVideo = (url: string): MaybeResolvedPresentation => ({
 // param is absent — as it is on segment URLs after relative resolution.
 const byCdnParam = (url: string) => new URL(url).searchParams.get('cdn') ?? new URL(url).origin;
 
-const makeState = (presentation: MaybeResolvedPresentation, selectedId: string | undefined) => ({
+const makeState = (presentation: MaybeResolvedPresentation, selectedId: string | undefined, failed?: string[]) => ({
   presentation: signal<MaybeResolvedPresentation | undefined>(presentation),
   selectedVideoTrackId: signal<string | undefined>(selectedId),
-  failedCdns: signal<string[] | undefined>(undefined),
+  failedCdns: signal<string[] | undefined>(failed),
 });
 
 const reject: FetchText = async () => {
@@ -123,6 +153,72 @@ describe('failoverFetch', () => {
 
     await expect(fetch(segment)).rejects.toThrow();
     expect(state.failedCdns.get()).toBeUndefined();
+  });
+
+  it('does not mark the last CDN as failed, and reports the failure instead', async () => {
+    const state = makeState(
+      presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly', { backupUrl: null }),
+      'v0'
+    );
+    const onExhausted = vi.fn();
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      getCdnId: byCdnParam,
+      onExhausted,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toBeUndefined();
+    expect(onExhausted).toHaveBeenCalledWith({
+      track: expect.objectContaining({ id: 'v0' }),
+      url: segment.url,
+      error: expect.objectContaining({ message: 'boom' }),
+    });
+  });
+
+  it('treats a CDN as the last one when every other CDN has already failed', async () => {
+    const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0', ['cloudflare']);
+    const onExhausted = vi.fn();
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      getCdnId: byCdnParam,
+      onExhausted,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toEqual(['cloudflare']);
+    expect(onExhausted).toHaveBeenCalledOnce();
+  });
+
+  it('does not mark a CDN as failed when audio has no other CDN, even if video does', async () => {
+    const presentation = presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly', {
+      audioUrls: ['https://cdn-a.example.com/audio.m3u8?cdn=fastly'],
+    });
+    const state = makeState(presentation, 'v0');
+    const onExhausted = vi.fn();
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      getCdnId: byCdnParam,
+      onExhausted,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toBeUndefined();
+    expect(onExhausted).toHaveBeenCalledOnce();
+  });
+
+  it('does not report a failure it could fail over from', async () => {
+    const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
+    const onExhausted = vi.fn();
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      getCdnId: byCdnParam,
+      onExhausted,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toEqual(['fastly']);
+    expect(onExhausted).not.toHaveBeenCalled();
   });
 
   it('passes a successful fetch through unchanged', async () => {

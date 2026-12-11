@@ -1,5 +1,81 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/react@10.8.0...@videojs/react@10.9.0) (2026-12-11)
+
+
+### Features
+
+* add loop button ([#9945](https://github.com/videojs/video.js/issues/9945)) ([a50dfe1](https://github.com/videojs/video.js/commit/a50dfe1d04527b7e5d48c6027f53e12a55f77eeb))
+* **core:** add context menu that opens at the pointer ([#9918](https://github.com/videojs/video.js/issues/9918)) ([1c801c9](https://github.com/videojs/video.js/commit/1c801c93dc51d9153123500018bc0c5e5b7f7546))
+* **google-cast:** send the title and poster to the receiver ([#9882](https://github.com/videojs/video.js/issues/9882)) ([683d921](https://github.com/videojs/video.js/commit/683d9213dae07cd5b2cf4981d1151deb96fd3f7f))
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+* **mux-data:** report the player content title as the video title ([#9876](https://github.com/videojs/video.js/issues/9876)) ([4394f1e](https://github.com/videojs/video.js/commit/4394f1e33f0e322f80b5d4fbb8acf71cee4aa9dd))
+* **react:** add context menu and VideoJsVersion components, with player buttons and links as menu items ([#9920](https://github.com/videojs/video.js/issues/9920)) ([9d8bec6](https://github.com/videojs/video.js/commit/9d8bec670124565f58db7b09ee0c5b631e1e4a1f))
+* **skin:** add context menu to video skins ([#9916](https://github.com/videojs/video.js/issues/9916)) ([4b64605](https://github.com/videojs/video.js/commit/4b646057ff035add59f96ae162665f8cf5fe661a))
+
+
+### Bug Fixes
+
+* **core:** start time toggle names with the time they show ([#9970](https://github.com/videojs/video.js/issues/9970)) ([46d90ae](https://github.com/videojs/video.js/commit/46d90ae8e6e935cc971a384e8bced576a0fe30ab))
+* **react:** load no built-in locale packs from createI18n without a loader ([#9959](https://github.com/videojs/video.js/issues/9959)) ([f1d8324](https://github.com/videojs/video.js/commit/f1d8324b8d5af3614d60e91f99ce6898977f6181))
+* **react:** render the time toggle as a native button ([#9960](https://github.com/videojs/video.js/issues/9960)) ([f9d34a8](https://github.com/videojs/video.js/commit/f9d34a83b35b225710df75bb87c59a70ccdcbb7e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/native-hls-video bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/store bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.9.0
+    * @videojs/dailymotion-video bumped to 10.9.0
+    * @videojs/dash-video bumped to 10.9.0
+    * @videojs/google-analytics bumped to 10.9.0
+    * @videojs/google-cast bumped to 10.9.0
+    * @videojs/hlsjs-video bumped to 10.9.0
+    * @videojs/hyperframes-video bumped to 10.9.0
+    * @videojs/icons bumped to 10.9.0
+    * @videojs/mixcloud-audio bumped to 10.9.0
+    * @videojs/mux-audio bumped to 10.9.0
+    * @videojs/mux-data bumped to 10.9.0
+    * @videojs/mux-video bumped to 10.9.0
+    * @videojs/playerjs-video bumped to 10.9.0
+    * @videojs/shaka-video bumped to 10.9.0
+    * @videojs/soundcloud-audio bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/spotify-audio bumped to 10.9.0
+    * @videojs/tiktok-video bumped to 10.9.0
+    * @videojs/twitch-video bumped to 10.9.0
+    * @videojs/vimeo-video bumped to 10.9.0
+    * @videojs/wistia-video bumped to 10.9.0
+    * @videojs/youtube-video bumped to 10.9.0
+  * peerDependencies
+    * @videojs/cloudflare-video bumped to 10.9.0
+    * @videojs/dailymotion-video bumped to 10.9.0
+    * @videojs/dash-video bumped to 10.9.0
+    * @videojs/google-analytics bumped to 10.9.0
+    * @videojs/google-cast bumped to 10.9.0
+    * @videojs/hlsjs-video bumped to 10.9.0
+    * @videojs/hyperframes-video bumped to 10.9.0
+    * @videojs/mixcloud-audio bumped to 10.9.0
+    * @videojs/mux-audio bumped to 10.9.0
+    * @videojs/mux-data bumped to 10.9.0
+    * @videojs/mux-video bumped to 10.9.0
+    * @videojs/playerjs-video bumped to 10.9.0
+    * @videojs/shaka-video bumped to 10.9.0
+    * @videojs/soundcloud-audio bumped to 10.9.0
+    * @videojs/spotify-audio bumped to 10.9.0
+    * @videojs/tiktok-video bumped to 10.9.0
+    * @videojs/twitch-video bumped to 10.9.0
+    * @videojs/vimeo-video bumped to 10.9.0
+    * @videojs/wistia-video bumped to 10.9.0
+    * @videojs/youtube-video bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/react@10.7.1...@videojs/react@10.8.0) (2026-12-05)
 
 
