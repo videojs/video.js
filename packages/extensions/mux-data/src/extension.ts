@@ -297,7 +297,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
    * Without a `video_title`, the view reports the player's content title (the author-set title, else the media's), when
    * there is one.
    */
-  get metadata() {
+  get metadata(): MuxDataOptions['data'] | undefined {
     return this.#metadata;
   }
 
