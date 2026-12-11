@@ -78,10 +78,10 @@ using namespace facebook::react;
   }
 }
 
-/// When glass appears on screen fully visible (joining a window, or getting a new effect), UIKit draws it through an
-/// implicit glass group that stays for the view's lifetime and renders a flat, milky material. Glass that appears
-/// under a hidden ancestor skips the group. Hiding the host's layer, rather than the view, keeps UIKit from treating
-/// the reveal on the next turn as another appearance.
+// Work around a rendering issue when using the Glass material. When added to the window, UIKit adds it in a
+// special group where the underlying views can't be reached, so the glass material looks wierd and milky until
+// the EffectView is hidden and shown again. We have to hide our host's layer and then unhide it to get the right
+// glass effect
 - (void)concealEffectForUpdate:(void (^_Nullable)(void))update
 {
   CALayer *hostLayer = _host.layer;
