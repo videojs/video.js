@@ -1,4 +1,5 @@
 import { HTMLVideoAdapter } from '@videojs/media/dom';
+import Mux from 'mux-embed';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MuxDataExtension } from '..';
@@ -885,6 +886,45 @@ describe('MuxDataExtension', () => {
 
       expect(monitor.mock.lastCall![1].hlsjs).toBe(adapter.engine);
       expect(translate(monitor, hlsState)).toEqual(hlsState);
+    });
+
+    // Runs the real SDK, so a release that stops calling the translator, or reads the source after it, is caught.
+    // Beacons are captured from the transport and never sent.
+    it('sends the media source on the beacons the real SDK builds', async () => {
+      const sendBeacon = vi.fn((_url: string, _body: string) => true);
+      const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 200 }));
+
+      vi.stubGlobal('fetch', fetch);
+      vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { sendBeacon }));
+
+      const data = new MuxDataExtension({ MuxDataSdk: Mux, envKey: 'test-env-not-sent' });
+      const adapter = new FakeEngineAdapter();
+
+      adapter.engine = {};
+      adapter.src = 'https://stream.mux.com/abc123.m3u8';
+
+      const video = attach(data, adapter);
+
+      setCurrentSrc(video, MSE_STATE.video_source_url);
+      await settle();
+      video.dispatchEvent(new Event('play'));
+      data.destroy();
+      await Promise.resolve();
+      vi.unstubAllGlobals();
+
+      const bodies = [
+        ...sendBeacon.mock.calls.map(([, body]) => body),
+        ...fetch.mock.calls.map(([, init]) => init?.body),
+      ];
+      const events = bodies.flatMap((body) => {
+        const beacon: { events: { vsour?: string; vsohn?: string; vsodm?: string }[] } = JSON.parse(String(body));
+
+        return beacon.events;
+      });
+
+      expect(events.length).toBeGreaterThan(0);
+      expect(events.every(({ vsour }) => vsour === undefined || vsour === adapter.src)).toBe(true);
+      expect(events.find(({ vsour }) => vsour)).toMatchObject({ vsohn: 'stream.mux.com', vsodm: 'mux.com' });
     });
 
     it('does not invent a source URL for media without one', async () => {
