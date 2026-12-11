@@ -4,7 +4,7 @@ export type { NativeEngineHandle } from './media/engine-store';
 export type { NativeEvents, NativeMedia } from './media/native-capability';
 export { type PlayerSurface, PlayerSurfaceHost } from './media/player-surface-host';
 export { ReactNativeMedia, type ReactNativeMediaProps, reactNativeMediaDefaultProps } from './media/react-native-media';
-export { Video, type VideoProps } from './media/video';
+export { Video, type VideoProps, type VideoStyle, videoDefaultStyle as VideoDefaultStyle } from './media/video';
 export { Container, type ContainerProps } from './player/container';
 export type { NativePlayerContextValue } from './player/context';
 export {
@@ -49,3 +49,4 @@ export { Time } from './ui/time';
 export type { PlayerTheme } from './ui/theme/resolve-theme';
 export { TimeSlider, type TimeSliderProps } from './ui/time-slider';
 export { Title, type TitleProps } from './ui/title';
+export type { ObjectFit, ResizeMode } from './utils/object-fit';
