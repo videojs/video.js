@@ -742,6 +742,78 @@ describe('YouTubeAdapter', () => {
     media.detach();
   });
 
+  it('resets before the setter returns when src changes during playback, without a pause event', async () => {
+    const media = new YouTubeAdapter();
+    const { player } = await attachAndLoad(media);
+    const pause = vi.fn();
+
+    player.emit('onStateChange', STATE.PLAYING);
+    player.getCurrentTime.mockReturnValue(12);
+    media.currentTime = 12;
+    media.addEventListener('pause', pause);
+    media.src = 'https://youtu.be/dQw4w9WgXcQ';
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+
+    await Promise.resolve();
+
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('resets before the setter returns when src changes before the player is ready', async () => {
+    const media = new YouTubeAdapter();
+
+    media.src = 'aqz-KE-bpKQ';
+    media.attach(createIframe());
+    await waitForEngine(media);
+    media.currentTime = 12;
+    media.src = 'https://youtu.be/dQw4w9WgXcQ';
+
+    expect(media.currentTime).toBe(0);
+    expect(media.seeking).toBe(false);
+    media.detach();
+  });
+
+  it('resets nothing when the same src is assigned again', async () => {
+    const media = new YouTubeAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('onStateChange', STATE.PLAYING);
+    media.src = 'aqz-KE-bpKQ';
+
+    expect(media.paused).toBe(false);
+    expect(media.readyState).toBe(3);
+    expect(player.cueVideoById).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('stays paused through a src change under autoplay until playback starts', async () => {
+    const media = new YouTubeAdapter();
+
+    media.autoplay = true;
+
+    const { player } = await attachAndLoad(media);
+    const play = vi.fn();
+
+    player.emit('onStateChange', STATE.PLAYING);
+    media.addEventListener('play', play);
+    media.src = 'https://youtu.be/dQw4w9WgXcQ';
+
+    expect(media.paused).toBe(true);
+    expect(player.loadVideoById).toHaveBeenCalledWith({ videoId: 'dQw4w9WgXcQ' });
+
+    player.emit('onStateChange', STATE.BUFFERING);
+
+    expect(media.paused).toBe(false);
+    expect(play).toHaveBeenCalledOnce();
+    media.detach();
+  });
+
   it('errors and unblocks pending play() when src is unrecognized', async () => {
     const media = new YouTubeAdapter();
 

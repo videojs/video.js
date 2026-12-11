@@ -58,6 +58,11 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
   // A rebuilt embed is on its way; the one being replaced can still be talking.
   #rebuilding = false;
   #loadComplete = createPublicPromise<void>();
+  // Aborted when a different `src` replaces the current one, failing the plays still waiting on its load.
+  #srcAbort = new AbortController();
+  // A swapped embed briefly reports playing while it changes videos. As a media element only plays a new source when
+  // asked, those reports are held back until `play()` asks for playback, unless the source autoplays.
+  #holdPlayback = false;
   // Guards deferred work across attach/detach cycles.
   #attachId = 0;
   // The embed URL currently in the iframe, or `''` when the iframe brought its own.
@@ -184,6 +189,7 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
 
     // Reset before bailing on an empty src: nothing to load, but the old video's reported state still has to go.
     this.#resetState();
+    this.#holdPlayback = false;
     // `emptied` announces that reset before the empty-src bail: a cleared source is the one case where the embed
     // reports nothing further, stranding listeners on the last video's duration and buffer.
     this.dispatchEvent(new Event('emptied'));
@@ -213,6 +219,7 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     // embed URL, so a changed parameter or an unbuilt URL we cannot compare has to rebuild the iframe.
     if (isContentOnlyChange(this.#embedSrc, nextEmbedSrc)) {
       this.#embedSrc = nextEmbedSrc;
+      this.#holdPlayback = !this.#autoplay;
 
       if (parsed.kind === 'video') this.#sendCommand(COMMAND_SET_VIDEO, `v${parsed.id}`);
       else this.#sendCommand(COMMAND_SET_CHANNEL, parsed.channel);
@@ -255,11 +262,13 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
   }
 
   async play() {
-    await this.#loadComplete;
+    // A play waiting on a load that a different `src` replaces is rejected, as a media element's load algorithm does.
+    await Promise.race([this.#loadComplete, rejectOnAbort(this.#srcAbort.signal)]);
 
     // The embed still holds the paused video, so playing it would resume a source that was cleared.
     if (!this.#src) return;
 
+    this.#holdPlayback = false;
     this.#paused = false;
     this.#sendCommand(COMMAND_PLAY);
   }
@@ -375,6 +384,8 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
 
     this.#source = source;
     this.#src = src;
+
+    if (srcChanged) this.#abortPlayback();
 
     if (srcChanged || engineChanged) void this.load();
 
@@ -511,6 +522,21 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     };
   }
 
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. A ready embed is swapped or rebuilt by the load
+  // straight after, which stops the old video; one not yet ready reloads once it is. Like the load algorithm, this
+  // dispatches no `pause`.
+  #abortPlayback() {
+    this.#srcAbort.abort(new DOMException('The play() request was interrupted by a new load request.', 'AbortError'));
+    this.#srcAbort = new AbortController();
+    this.#playback = null;
+    this.#paused = true;
+    this.#currentTime = 0;
+    this.#progress = 0;
+    this.#readyState = READY_STATE_HAVE_NOTHING;
+    this.#seeking = false;
+  }
+
   #resetState() {
     this.#kind = null;
     this.#playback = null;
@@ -518,7 +544,8 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     this.#duration = Number.NaN;
     // Kept across a reset, so a load replayed after `ready` still builds the embed muted.
     this.#muted = this.#nextMuted;
-    this.#paused = !this.#autoplay;
+    // Paused until the embed reports playback, even under autoplay, as a media element is until it starts.
+    this.#paused = true;
     this.#progress = 0;
     this.#readyState = READY_STATE_HAVE_NOTHING;
     this.#seeking = false;
@@ -619,7 +646,9 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     // earlier snapshots would release waiting commands into an embed that drops them.
     if (this.#playerReady && !this.#loaded) this.#onLoaded();
 
-    if (state.playback && state.playback !== this.#playback) {
+    const reportsPlaying = state.playback === PLAYBACK_PLAYING || state.playback === PLAYBACK_BUFFERING;
+
+    if (state.playback && state.playback !== this.#playback && !(this.#holdPlayback && reportsPlaying)) {
       // No lifecycle event says the embed ran dry, so entering the buffering state is the whole of `waiting`.
       if (state.playback === PLAYBACK_BUFFERING) this.dispatchEvent(new Event('waiting'));
 
@@ -679,6 +708,13 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     this.dispatchEvent(new Event('loadcomplete'));
     this.#loadComplete.resolve();
   }
+}
+
+// Reject once the signal aborts, with the reason it was aborted for.
+function rejectOnAbort(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
 }
 
 // Whether two embed URLs differ only in content, the one change the embed can be commanded through. An unbuilt or

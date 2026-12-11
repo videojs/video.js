@@ -331,6 +331,69 @@ describe('VimeoAdapter preload', () => {
 });
 
 describe('VimeoAdapter', () => {
+  it('resets before the setter returns when src changes during playback, without a pause event', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const pause = vi.fn();
+
+    player.emit('play', {});
+    player.emit('playing', {});
+    player.emit('timeupdate', { seconds: 12, duration: 60 });
+    media.addEventListener('pause', pause);
+    media.src = '12345';
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+    expect(player.loadVideo).toHaveBeenCalledOnce();
+
+    // The outgoing video reporting that it stopped is not announced either.
+    player.emit('pause', {});
+    await Promise.resolve();
+
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('resets nothing when the same src is assigned again', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('play', {});
+    player.emit('playing', {});
+    player.emit('timeupdate', { seconds: 12, duration: 60 });
+    media.src = '76979871';
+
+    expect(media.paused).toBe(false);
+    expect(media.readyState).toBe(3);
+    expect(media.currentTime).toBe(12);
+    expect(player.loadVideo).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('stays paused through a src change under autoplay until playback starts', async () => {
+    const media = new VimeoAdapter();
+
+    media.autoplay = true;
+
+    const { player } = await attachAndLoad(media);
+    const play = vi.fn();
+
+    player.emit('play', {});
+    media.addEventListener('play', play);
+    media.src = '12345';
+
+    expect(media.paused).toBe(true);
+
+    player.emit('play', {});
+
+    expect(media.paused).toBe(false);
+    expect(play).toHaveBeenCalledOnce();
+    media.detach();
+  });
+
   it('has expected default state before attach', () => {
     const media = new VimeoAdapter();
 

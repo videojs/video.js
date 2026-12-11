@@ -204,6 +204,37 @@ describe('HlsJsAdapter', () => {
       });
     });
 
+    it('pauses before the setter returns when src changes during playback', () => {
+      const { media, video } = setup();
+      let paused = false;
+
+      Object.defineProperty(video, 'paused', { get: () => paused, configurable: true });
+      const pause = vi.spyOn(video, 'pause').mockImplementation(() => {
+        paused = true;
+      });
+
+      media.src = 'https://example.com/other.m3u8';
+
+      expect(pause).toHaveBeenCalledOnce();
+      expect(media.paused).toBe(true);
+    });
+
+    it('does not pause when src is unchanged or the media is already paused', () => {
+      const { media, video } = setup();
+
+      media.src = 'https://example.com/video.m3u8';
+      const pause = vi.spyOn(video, 'pause').mockImplementation(() => {});
+
+      // jsdom reports `paused` as true.
+      media.src = 'https://example.com/other.m3u8';
+
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+      media.src = 'https://example.com/other.m3u8';
+      media.source = { ...media.source, preferPlayback: 'mse' };
+
+      expect(pause).not.toHaveBeenCalled();
+    });
+
     it('derives src from source and fires sourcechange', () => {
       const media = new HlsJsAdapter();
       const handler = vi.fn();

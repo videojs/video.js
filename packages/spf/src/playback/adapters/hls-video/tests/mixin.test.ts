@@ -124,6 +124,48 @@ describe.each([
       }
     }
   );
+
+  it('pauses before the src setter returns when the URL changes during playback', () => {
+    const media = new Adapter();
+    const video = document.createElement('video');
+    let paused = false;
+
+    // Nothing plays here; stand in for an element that is playing.
+    Object.defineProperty(video, 'paused', { get: () => paused, configurable: true });
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {
+      paused = true;
+    });
+
+    try {
+      media.attach(video);
+      media.src = 'https://example.com/next.m3u8';
+
+      expect(pause).toHaveBeenCalledOnce();
+      expect(video.paused).toBe(true);
+    } finally {
+      media.destroy();
+    }
+  });
+
+  it('does not pause when the URL is unchanged or the element is already paused', () => {
+    const media = new Adapter();
+    const video = document.createElement('video');
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {});
+
+    try {
+      media.attach(video);
+
+      // A fresh element is paused.
+      media.src = 'https://example.com/v.m3u8';
+
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+      media.src = 'https://example.com/v.m3u8';
+
+      expect(pause).not.toHaveBeenCalled();
+    } finally {
+      media.destroy();
+    }
+  });
 });
 
 describe('HlsVideoAdapterCore', () => {
@@ -935,6 +977,28 @@ https://example.com/video-360p.m3u8`;
       media.source = { src: 'https://example.com/a.m3u8' };
 
       expect(media.src).toBe('https://example.com/a.m3u8');
+      media.destroy();
+    });
+
+    it('pauses for a new source URL but not for a licensing change', () => {
+      const media = new HlsVideoAdapterCore();
+      const video = document.createElement('video');
+      let paused = false;
+
+      Object.defineProperty(video, 'paused', { get: () => paused, configurable: true });
+      const pause = vi.spyOn(video, 'pause').mockImplementation(() => {
+        paused = true;
+      });
+
+      media.attach(video);
+      media.source = { src: 'https://example.com/a.m3u8' };
+      expect(pause).toHaveBeenCalledOnce();
+
+      paused = false;
+      media.source = { src: 'https://example.com/a.m3u8', drm: { 'com.widevine.alpha': { licenseUrl: 'https://l' } } };
+
+      expect(pause).toHaveBeenCalledOnce();
+      expect(video.paused).toBe(false);
       media.destroy();
     });
 

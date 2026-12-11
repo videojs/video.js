@@ -365,6 +365,8 @@ export class TikTokAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     this.#source = source;
     this.#src = src;
 
+    if (srcChanged && !this.#keepsEmbed()) this.#abortPlayback();
+
     if (srcChanged || engineChanged) void this.load();
 
     // Assigning is always a source change, so it is always announced.
@@ -556,12 +558,34 @@ export class TikTokAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     };
   }
 
+  // Whether the frame already shows the embed the current source builds, which `load()` keeps rather than reloading.
+  #keepsEmbed() {
+    const embedSrc = this.#src ? buildTikTokIframeSrc(this.#src, this.#snapshotProps()) : '';
+
+    return !!embedSrc && this.#target?.getAttribute('src') === embedSrc;
+  }
+
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. The deferred load rewrites the frame, which
+  // stops the old video, and resets the rest. Like the load algorithm, this dispatches no `pause`.
+  #abortPlayback() {
+    // A play asked of the old source is not one asked of the new.
+    this.#playRequested = false;
+    this.#playFired = false;
+    this.#paused = true;
+    this.#ended = false;
+    this.#seeking = false;
+    this.#currentTime = 0;
+    this.#readyState = READY_STATE_HAVE_NOTHING;
+  }
+
   #resetState() {
     this.#currentTime = 0;
     this.#duration = Number.NaN;
     // The next embed comes back in whatever state it is built with.
     this.#muted = this.#nextMuted;
-    this.#paused = !this.#autoplay;
+    // Paused until the embed reports playback, even under autoplay, as a media element is until it starts.
+    this.#paused = true;
     this.#ended = false;
     this.#readyState = READY_STATE_HAVE_NOTHING;
     this.#seeking = false;

@@ -769,6 +769,75 @@ describe('PlayerJsAdapter', () => {
       expect(media.supports('method', 'play')).toBe(false);
     });
 
+    it('resets playback before the src setter returns, without a pause event', async () => {
+      const media = new PlayerJsAdapter();
+      const { iframe, commands, listener } = await attachAndReady(media);
+
+      report(iframe, 'play', undefined, listener);
+      report(iframe, 'timeupdate', { seconds: 5, duration: 100 }, listener);
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(3);
+
+      const pause = vi.fn();
+
+      media.addEventListener('pause', pause);
+      commands.clear();
+      media.src = OTHER_EMBED_SRC;
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+      expect(media.ended).toBe(false);
+      expect(media.seeking).toBe(false);
+      // The outgoing embed is told to stop, since the frame is only rewritten after the setter returns.
+      expect(commands.named('pause')).toHaveLength(1);
+
+      // What it reports on its way out, its pause included, is no longer the host's.
+      report(iframe, 'pause', undefined, listener);
+      report(iframe, 'play', undefined);
+      await flush();
+      expect(pause).not.toHaveBeenCalled();
+      expect(media.paused).toBe(true);
+    });
+
+    it('drops a play asked of the old source when the src changes', async () => {
+      const media = new PlayerJsAdapter();
+
+      media.src = EMBED_SRC;
+      const iframe = createIframe();
+
+      media.attach(iframe);
+      void media.play();
+
+      media.src = OTHER_EMBED_SRC;
+      await flush();
+
+      const commands = watchCommands(iframe);
+
+      report(iframe, 'ready', { ...FULL_SUPPORT, src: OTHER_EMBED_SRC });
+      await flush();
+      expect(commands.named('play')).toHaveLength(0);
+      expect(media.paused).toBe(true);
+    });
+
+    it('stays paused under autoplay after a src change until the embed reports playback', async () => {
+      const media = new PlayerJsAdapter();
+
+      media.autoplay = true;
+      const { iframe, listener } = await attachAndReady(media);
+
+      report(iframe, 'play', undefined, listener);
+      expect(media.paused).toBe(false);
+
+      media.src = OTHER_EMBED_SRC;
+      expect(media.paused).toBe(true);
+
+      await flush();
+      report(iframe, 'ready', { ...FULL_SUPPORT, src: OTHER_EMBED_SRC });
+      await flush();
+      expect(media.paused).toBe(true);
+    });
+
     it('rebuilds the frame when engine options change for the same embed', async () => {
       const media = new PlayerJsAdapter();
       const { iframe } = await attachAndReady(media);
@@ -791,6 +860,23 @@ describe('PlayerJsAdapter', () => {
       expect(iframe.getAttribute('src')).toBe(EMBED_SRC);
       expect(emptied).not.toHaveBeenCalled();
       expect(media.readyState).toBe(1);
+    });
+
+    it('keeps playback when the same src is assigned again', async () => {
+      const media = new PlayerJsAdapter();
+      const { iframe, commands, listener } = await attachAndReady(media);
+
+      report(iframe, 'play', undefined, listener);
+      report(iframe, 'timeupdate', { seconds: 5, duration: 100 }, listener);
+      commands.clear();
+
+      media.src = EMBED_SRC;
+      media.source = { src: EMBED_SRC };
+
+      expect(media.paused).toBe(false);
+      expect(media.currentTime).toBe(5);
+      expect(media.readyState).toBe(3);
+      expect(commands.named('pause')).toHaveLength(0);
     });
 
     it('keeps the frame when only the URL hash changes, since no new document loads to report ready', async () => {

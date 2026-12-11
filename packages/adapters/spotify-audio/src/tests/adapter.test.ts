@@ -698,6 +698,97 @@ describe('SpotifyAdapter', () => {
     media.detach();
   });
 
+  it('pauses and starts over before the setter returns when src changes during playback', async () => {
+    const media = new SpotifyAdapter();
+    const { controller } = await attachAndLoad(media);
+
+    controller.update({ isPaused: false, position: 5_000 });
+    expect(media.paused).toBe(false);
+
+    const pause = vi.fn();
+
+    media.addEventListener('pause', pause);
+    media.src = EPISODE_URL;
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+    expect(controller.pause).toHaveBeenCalledTimes(1);
+
+    // The paused embed reports the stop it was asked for, which is not a pause of the new source.
+    controller.update({ isPaused: true, position: 5_000 });
+
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('aborts a play() waiting on a load when src changes', async () => {
+    const media = new SpotifyAdapter();
+
+    media.src = TRACK_URL;
+    media.attach(createIframe());
+
+    const controller = await waitForEngine(media);
+    const pending = media.play();
+
+    media.src = EPISODE_URL;
+    controller.ready();
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(controller.resume).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('changes nothing when the same src is assigned again', async () => {
+    const media = new SpotifyAdapter();
+    const { controller } = await attachAndLoad(media);
+
+    controller.update({ isPaused: false, position: 5_000 });
+
+    const emptied = vi.fn();
+
+    media.addEventListener('emptied', emptied);
+    media.src = TRACK_URL;
+    await Promise.resolve();
+
+    expect(media.paused).toBe(false);
+    expect(media.currentTime).toBe(5);
+    expect(controller.pause).not.toHaveBeenCalled();
+    expect(controller.loadUri).not.toHaveBeenCalled();
+    expect(emptied).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('stays paused with autoplay after a src change until the embed plays', async () => {
+    const media = new SpotifyAdapter();
+
+    media.autoplay = true;
+
+    const { controller } = await attachAndLoad(media);
+    const play = vi.fn();
+
+    media.addEventListener('play', play);
+    media.src = EPISODE_URL;
+
+    expect(media.paused).toBe(true);
+
+    // The first update after the reload completes the load, which asks the embed to play.
+    controller.update({ isPaused: true });
+    await vi.waitFor(() => {
+      if (!controller.resume.mock.calls.length) throw new Error('playback not started yet');
+    });
+
+    expect(media.paused).toBe(true);
+
+    controller.update({ isPaused: false, position: 1_000 });
+
+    expect(media.paused).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+    media.detach();
+  });
+
   it('starts the new entity where its t param says when src changes after attach', async () => {
     const media = new SpotifyAdapter();
     const { controller } = await attachAndLoad(media);
@@ -987,7 +1078,7 @@ describe('SpotifyAdapter', () => {
     media.detach();
   });
 
-  it('unblocks waiters from a superseded load when a reload starts first', async () => {
+  it('aborts waiters from a superseded load when a reload starts first', async () => {
     const media = new SpotifyAdapter();
     const { controller } = await attachAndLoad(media);
 
@@ -996,10 +1087,11 @@ describe('SpotifyAdapter', () => {
     const pending = media.play();
 
     // A third load takes over; the waiter above must not be stranded on the
-    // barrier it already captured.
+    // barrier it already captured, nor resume the source that replaced its own.
     media.src = `spotify:album:${TRACK_ID}`;
 
-    await expect(pending).resolves.toBeUndefined();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(controller.resume).not.toHaveBeenCalled();
     expect(controller.loadUri).toHaveBeenLastCalledWith(`spotify:album:${TRACK_ID}`);
     media.detach();
   });

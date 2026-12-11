@@ -6,6 +6,7 @@ import {
   type EngineAdapter,
   MediaError,
   type MediaPreloadType,
+  MediaReadyState,
   type MediaStreamType,
   MediaStreamTypes,
 } from '@videojs/media';
@@ -124,6 +125,7 @@ class ShakaAdapterCore
   #source: ShakaSource | null = ShakaAdapterCore.defaultProps.source;
   #preload: MediaPreloadType = ShakaAdapterCore.defaultProps.preload;
   #playIntentAbort: AbortController | null = null;
+  #resetAbort: AbortController | null = null;
   #isLoadDeferred = false;
   #clampedGoals: { bufferingGoal: number; rebufferingGoal: number } | null = null;
   #error: MediaError | null = null;
@@ -158,6 +160,10 @@ class ShakaAdapterCore
     // Shaka's `attach()` tears playback down and builds it back up, so the
     // target it is already playing in is left alone.
     const isNewTarget = this.target !== target;
+
+    // A pending reset belongs to the target it was reported for.
+    if (isNewTarget) this.#endReset();
+
     // Read before attaching: a source assigned while there was nothing to play
     // it in never reached the engine, and this attach is what loads it. Anything
     // assigned from here on has a target of its own to load into.
@@ -182,8 +188,9 @@ class ShakaAdapterCore
     const engine = this.#engine;
     const wasAttached = this.target !== null;
 
-    // The play listener belongs to the target that is leaving.
+    // The play listener and a pending reset belong to the target that is leaving.
     this.#disarmPlayIntent();
+    this.#endReset();
 
     super.detach();
 
@@ -193,6 +200,7 @@ class ShakaAdapterCore
   destroy() {
     this.detach();
     this.#disarmPlayIntent();
+    this.#endReset();
 
     const engine = this.#engine;
 
@@ -317,9 +325,38 @@ class ShakaAdapterCore
 
     if (configChanged) this.#applyEngineConfig();
 
-    if (loadChanged) this.#requestLoad();
+    if (loadChanged) {
+      // The load reads the target's play intent, so it is requested before the reset pauses it.
+      this.#requestLoad();
+      this.#beginReset();
+    }
 
     this.dispatchEvent(new Event('sourcechange'));
+  }
+
+  /**
+   * Reported as `HAVE_NOTHING` from a new source until the element empties for it, as the media element load algorithm
+   * resets it on a `src` change.
+   */
+  get readyState() {
+    return this.#resetAbort ? MediaReadyState.HAVE_NOTHING : super.readyState;
+  }
+
+  /** Reported as `0` from a new source until the element empties for it. */
+  get currentTime() {
+    return this.#resetAbort ? 0 : super.currentTime;
+  }
+
+  set currentTime(value) {
+    super.currentTime = value;
+  }
+
+  dispatchEvent(event: Event) {
+    // The `pause` queued by a reset is one the load algorithm would have dropped. While the reset is pending the
+    // target can only pause again after a `play`, which ends the reset, so this is never a later pause.
+    if (this.#resetAbort && event.type === 'pause') return true;
+
+    return super.dispatchEvent(event);
   }
 
   // `engine.shaka` is replaced, not merged, but Shaka merges every
@@ -416,6 +453,36 @@ class ShakaAdapterCore
 
     this.#clampedGoals = null;
     engine.configure({ streaming: goals });
+  }
+
+  /**
+   * A new source stops the old one before the setter returns, as the load algorithm does for a media element. Shaka
+   * empties the element only once its asynchronous unload has settled in-flight appends and requests, which can take
+   * longer than a task, so until the element empties, starts loading, or plays, this reports it reset and holds back
+   * the `pause` event the stop queues.
+   */
+  #beginReset() {
+    const { target } = this;
+    if (!this.#engine || !target) return;
+
+    this.#endReset();
+
+    // Already reset, or never loaded: nothing to report.
+    if (target.paused && target.readyState === MediaReadyState.HAVE_NOTHING) return;
+
+    this.#resetAbort = new AbortController();
+
+    const { signal } = this.#resetAbort;
+    const endReset = () => this.#endReset();
+
+    for (const type of ['emptied', 'loadstart', 'play']) target.addEventListener(type, endReset, { signal });
+
+    if (!target.paused) target.pause();
+  }
+
+  #endReset() {
+    this.#resetAbort?.abort();
+    this.#resetAbort = null;
   }
 
   #armPlayIntent(onPlay: () => void) {

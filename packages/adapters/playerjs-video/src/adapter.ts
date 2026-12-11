@@ -458,6 +458,8 @@ export class PlayerJsAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
     this.#source = source;
     this.#src = src;
 
+    if (srcChanged && !this.#keepsEmbed()) this.#abortPlayback();
+
     if (srcChanged || engineChanged) void this.load();
 
     // Assigning is always a source change, so it is always announced.
@@ -924,6 +926,25 @@ export class PlayerJsAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
       preload: this.#activated ? 'auto' : this.#preload,
       source: this.#source,
     };
+  }
+
+  // Whether the frame keeps its document for the embed the current source builds, which `load()` keeps playing.
+  #keepsEmbed() {
+    const embedSrc = buildPlayerJsIframeSrc(this.#src, this.#snapshotProps());
+
+    return !!embedSrc && keepsDocument(this.#target?.getAttribute('src') ?? null, embedSrc);
+  }
+
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. The reset renews the listener and drops `ready`,
+  // so nothing the outgoing embed still reports, its pause included, reaches the host; the deferred load then rewrites
+  // the frame.
+  #abortPlayback() {
+    if (this.#ready && !this.#paused) this.#post('pause');
+
+    // A play asked of the old source is not one asked of the new.
+    this.#playRequested = false;
+    this.#resetState();
   }
 
   #resetState() {
