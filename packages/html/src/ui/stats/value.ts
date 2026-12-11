@@ -7,7 +7,7 @@ import { statsItemContext } from './context';
 /**
  * Writes its stats item's value, such as "3.00 s", into its own text content.
  *
- * @internal
+ * @experimental
  */
 export class StatsValueElement extends UIElement {
   static readonly tagName: string = 'media-stats-value';

@@ -20,7 +20,7 @@ import { UIElement } from '../ui-element';
  * figures and their order. Where the browser supports anchor positioning, the open panel is a manual popover anchored
  * to the player container; elsewhere it stays in the player. Escape closes it while it has focus.
  *
- * @internal
+ * @experimental
  */
 export class StatsPanelElement extends UIElement {
   static readonly tagName: string = 'media-stats-panel';

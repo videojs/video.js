@@ -9,7 +9,7 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useStatsItem } from './context';
 
-/** @internal */
+/** @experimental */
 export interface StatsCopyProps extends UIComponentProps<'button', StatsCopyState> {}
 
 /**
@@ -18,7 +18,7 @@ export interface StatsCopyProps extends UIComponentProps<'button', StatsCopyStat
  * nothing while its figure has nothing to copy, and where the page can't write to the clipboard, as outside a secure
  * context.
  *
- * @internal
+ * @experimental
  */
 export const StatsCopy = forwardRef(function StatsCopy(
   componentProps: StatsCopyProps,
@@ -69,7 +69,7 @@ export const StatsCopy = forwardRef(function StatsCopy(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsCopy {
   export type Props = StatsCopyProps;
   export type State = StatsCopyState;

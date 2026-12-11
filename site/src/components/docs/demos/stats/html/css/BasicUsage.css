@@ -1,0 +1,44 @@
+.html-stats-basic media-container,
+.html-stats-basic {
+  position: relative;
+}
+
+.html-stats-basic video {
+  width: 100%;
+}
+
+.html-stats-basic__stats {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 8px 12px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  color: white;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 8px;
+}
+
+.html-stats-basic__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.html-stats-basic__graph {
+  display: block;
+  box-sizing: border-box;
+  width: 80px;
+  height: 24px;
+  padding: 3px;
+  color: #4ade80;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+/* Parts hide themselves while the player doesn't have their figure */
+.html-stats-basic__item[hidden],
+.html-stats-basic__graph[hidden] {
+  display: none;
+}

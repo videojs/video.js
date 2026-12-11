@@ -10,7 +10,7 @@ import { statsContext, statsItemContext } from './context';
  * hidden while the stats don't have its figure, as for a live latency on demand. Without a `stat`, it shows the label
  * and value its parts hold, as for a figure the page provides.
  *
- * @internal
+ * @experimental
  */
 export class StatsItemElement extends UIElement {
   static readonly tagName: string = 'media-stats-item';

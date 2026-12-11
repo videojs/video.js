@@ -8,14 +8,14 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useStatsItem } from './context';
 
-/** @internal */
+/** @experimental */
 export interface StatsGraphProps extends Omit<UIComponentProps<'svg', StatsRow>, 'children'> {}
 
 /**
  * Draws its stats item's recent history as a line, like an icon: an `<svg>` stroked in `currentColor` and stretched to
  * its size. It renders nothing while its figure has no history to draw.
  *
- * @internal
+ * @experimental
  */
 export const StatsGraph = forwardRef(function StatsGraph(
   componentProps: StatsGraphProps,
@@ -54,7 +54,7 @@ export const StatsGraph = forwardRef(function StatsGraph(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsGraph {
   export type Props = StatsGraphProps;
 }

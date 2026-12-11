@@ -1,0 +1,61 @@
+---
+title: Stats
+description: Stats panel state and playback diagnostics for the player store
+stability: unstable
+---
+
+import FeatureImports from "@/components/docs/api-reference/FeatureImports.astro";
+import FeatureReference from "@/components/docs/api-reference/FeatureReference.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+
+Tracks whether the <DocsLink slug="reference/components/stats-panel">stats panel</DocsLink> is open, and reads playback diagnostics: what the media reports, the player's viewport, and the startup time and stalls observed since the source loaded.
+
+## Import
+
+<FeatureImports feature="stats" />
+
+<FeatureReference feature="stats" />
+
+The figures themselves aren't store state, since they change continuously. To show them, use the <DocsLink slug="reference/components/stats">Stats</DocsLink> or <DocsLink slug="reference/components/stats-panel">StatsPanel</DocsLink> parts, which read and format them every second. Each figure is measured only while a part shows it, and the code that measures them loads on the first read.
+
+### Selector
+
+<FrameworkCase frameworks={["react"]}>
+Pass `selectStats` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to stats state. Returns `undefined` if the stats feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Pass `selectStats` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to stats state. Returns `undefined` if the stats feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+```tsx title="StatsToggle.tsx"
+import { selectStats, usePlayer } from '@videojs/react';
+
+function StatsToggle() {
+  const stats = usePlayer(selectStats);
+  if (!stats) return null;
+
+  return (
+    <label>
+      <input type="checkbox" checked={stats.statsOpen} onChange={(event) => stats.setStatsOpen(event.target.checked)} />
+      Stats for nerds
+    </label>
+  );
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```ts title="stats-toggle.ts"
+import { createPlayer, UIElement, selectStats } from '@videojs/html';
+import { videoFeatures } from '@videojs/html/video';
+
+const { PlayerController } = createPlayer({ features: videoFeatures });
+
+class StatsToggle extends UIElement {
+  readonly #stats = new PlayerController(this, selectStats);
+}
+```
+</FrameworkCase>

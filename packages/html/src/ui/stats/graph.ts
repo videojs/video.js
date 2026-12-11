@@ -10,7 +10,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * Draws its stats item's recent history as a line, like an icon: an `<svg>` it renders itself, stroked in
  * `currentColor` and stretched to the element's size. It's hidden while its figure has no history to draw.
  *
- * @internal
+ * @experimental
  */
 export class StatsGraphElement extends UIElement {
   static readonly tagName: string = 'media-stats-graph';
