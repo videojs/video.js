@@ -120,12 +120,19 @@ describe('retryFetch', () => {
     expect(base).toHaveBeenCalledTimes(2);
   });
 
-  it('does not retry a 4xx', async () => {
-    const error = statusError(404);
+  it.each([400, 401, 403, 404, 410])('does not retry a %i', async (status) => {
+    const error = statusError(status);
     const base = vi.fn().mockRejectedValue(error);
 
     await expect(retryFetch(base, FAST)(resource)).rejects.toBe(error);
     expect(base).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([408, 429])('retries a %i', async (status) => {
+    const base = vi.fn().mockRejectedValueOnce(statusError(status)).mockResolvedValueOnce('body');
+
+    expect(await retryFetch(base, FAST)(resource)).toBe('body');
+    expect(base).toHaveBeenCalledTimes(2);
   });
 
   it('does not retry a failure that is not a transport failure', async () => {
@@ -257,6 +264,89 @@ describe('retryFetch', () => {
     expect(await retryFetch(base, FAST, { shouldRetry })(resource)).toBe('body');
     expect(shouldRetry).toHaveBeenCalledTimes(1);
     expect(base).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits as long as Retry-After asks when that is longer than the backoff', async () => {
+    const limited = (retryAfter: string) =>
+      new HttpStatusError(
+        'fetchStream',
+        new Response(null, { status: 429, headers: { 'Retry-After': retryAfter } }),
+        ''
+      );
+    const base = vi
+      .fn()
+      .mockRejectedValueOnce(limited('5'))
+      .mockRejectedValueOnce(limited('0'))
+      .mockResolvedValue('ok');
+    const wait = vi.fn(async (_ms: number, _signal: AbortSignal) => {});
+
+    expect(await retryFetch(base, { maxRetries: 2, baseDelayMs: 100 }, { wait })(resource)).toBe('ok');
+    expect(wait.mock.calls.map(([ms]) => ms)).toEqual([5000, 200]);
+  });
+
+  it('caps a Retry-After at 30 seconds', async () => {
+    const error = new HttpStatusError(
+      'fetchStream',
+      new Response(null, { status: 503, headers: { 'Retry-After': '600' } }),
+      ''
+    );
+    const base = vi.fn().mockRejectedValueOnce(error).mockResolvedValue('ok');
+    const wait = vi.fn(async (_ms: number, _signal: AbortSignal) => {});
+
+    await retryFetch(base, FAST, { wait })(resource);
+    expect(wait.mock.calls.map(([ms]) => ms)).toEqual([30_000]);
+  });
+
+  describe('while offline', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('waits for the connection to return without spending a retry', async () => {
+      const online = { onLine: false };
+
+      vi.stubGlobal('navigator', online);
+
+      const base = vi.fn(async (_resource: Resource) => {
+        if (!online.onLine) throw new TypeError('Failed to fetch');
+
+        return 'body';
+      });
+      let reconnect = () => {};
+      const waitForOnline = vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            reconnect = () => {
+              online.onLine = true;
+              resolve();
+            };
+          })
+      );
+
+      const result = retryFetch(base, { maxRetries: 0, baseDelayMs: 0 }, { waitForOnline })(resource);
+
+      await vi.waitFor(() => expect(waitForOnline).toHaveBeenCalledTimes(1));
+      reconnect();
+
+      expect(await result).toBe('body');
+      expect(base).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops waiting when the caller aborts', async () => {
+      vi.stubGlobal('navigator', { onLine: false });
+
+      const controller = new AbortController();
+      const base = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+      const waitForOnline = (signal: AbortSignal) =>
+        new Promise<void>((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+
+      const result = retryFetch(base, FAST, { waitForOnline })(resource, { signal: controller.signal });
+
+      controller.abort();
+
+      await expect(result).rejects.toThrow();
+      expect(base).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('waits through a custom wait with the policy backoff', async () => {

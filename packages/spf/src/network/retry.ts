@@ -1,18 +1,19 @@
-import { anyAbortSignal } from '@videojs/utils/events';
+import { anyAbortSignal, onEvent } from '@videojs/utils/events';
 import { isFunction, isObject } from '@videojs/utils/predicate';
 import { sleep } from '@videojs/utils/time';
 
+import { classifyFailure, isOffline, isRetryableFailure } from './classify-failure';
 import { type FetchOptions, HttpStatusError, type Resource } from './fetch';
 
 /**
- * Naive retry-with-backoff and a first-byte timeout — the first slice of the network-resilience feature's Tier 1
- * (`internal/design/spf/features/network-resilience.md`). Retries transient failures (network errors, first-byte
- * timeouts, and 5xx) with capped exponential backoff, and treats a 4xx as fatal.
+ * Retry-with-backoff and a first-byte timeout — the first slice of the network-resilience feature's Tier 1
+ * (`internal/design/spf/features/network-resilience.md`). Retries the failures `classifyFailure` deems retryable with
+ * capped exponential backoff, honouring `Retry-After`.
  *
- * Deliberately minimal: the per-fetch-site policy, the full error-class matrix (`Retry-After`, 408 / 429 handling), a
- * session retry budget, and a circuit breaker all belong to that feature. This is the least that keeps a flaky server
- * from parking playback on a single transient blip. `fetchDrm` retries through {@link fetchWithRetry}; media-playlist
- * and segment fetches through the {@link retryFetch} decorator, under the engine's `retry` config.
+ * Deliberately minimal: the per-fetch-site policy, a session retry budget, and a circuit breaker all belong to that
+ * feature. This is the least that keeps a flaky server from parking playback on a single transient blip. `fetchDrm`
+ * retries through {@link fetchWithRetry}; media-playlist and segment fetches through the {@link retryFetch} decorator,
+ * under the engine's `retry` config.
  */
 
 /** Retry policy. Defaults mirror hls.js's key/segment loader: ≈1s / 2s / 4s backoff, an 8s first-byte ceiling. */
@@ -91,13 +92,12 @@ export interface RetryConfig {
 type RetryableFetch = (addressable: Resource, options?: FetchOptions) => Promise<unknown>;
 
 /**
- * Whether a failed attempt is worth repeating: a network error, a first-byte timeout, or a 5xx. A 4xx and anything that
- * isn't a transport failure (a missing body, say) would fail the same way again.
+ * Whether a failed attempt is worth repeating: a request that hung, didn't get through, met a 5xx, or was rate-limited.
+ * A missing resource, a refused credential, and anything that isn't a transport failure (a missing body, say) would
+ * fail the same way again.
  */
 export function isTransientFailure(error: unknown): boolean {
-  if (error instanceof HttpStatusError) return isTransientStatus(error.status);
-
-  return error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+  return isRetryableFailure(classifyFailure(error));
 }
 
 /** How {@link retryFetch} decides on and waits for a retry. Each field defaults to this module's own. */
@@ -106,6 +106,27 @@ export interface RetryStrategy {
   shouldRetry?: (error: unknown) => boolean;
   /** Wait `ms` before the next attempt, rejecting when `signal` aborts. Defaults to `sleep`. */
   wait?: (ms: number, signal: AbortSignal) => Promise<void>;
+  /**
+   * Wait for the browser to report a network connection, rejecting when `signal` aborts. Defaults to its `online`
+   * event.
+   */
+  waitForOnline?: (signal: AbortSignal) => Promise<void>;
+}
+
+/** The longest `Retry-After` honoured. A server asking for more is treated as asking for this. */
+const MAX_RETRY_AFTER_MS = 30_000;
+
+/** The wait a failed attempt asked for through `Retry-After`, if any. */
+function retryAfterMs(error: unknown): number {
+  return error instanceof HttpStatusError && error.retryAfterMs !== undefined
+    ? Math.min(error.retryAfterMs, MAX_RETRY_AFTER_MS)
+    : 0;
+}
+
+async function waitForOnlineEvent(signal: AbortSignal): Promise<void> {
+  if (!isOffline()) return;
+
+  await onEvent(globalThis, 'online', { signal });
 }
 
 /** Whether a fetch result is a body still to be read: `FetchBytes` resolves to one, `FetchText` to the finished text. */
@@ -162,14 +183,16 @@ async function* resumeOnFailure(
  * before resolving, so a failure there is a failure reaching the response.
  *
  * A request timeout is the decorated fetch's to apply (see `timeoutFetch`); the `TimeoutError` it raises is retried
- * like a network error. The caller's own abort is never retried and ends a backoff wait at once.
+ * like a network error. A `Retry-After` longer than the backoff is waited out instead. A failure while the browser is
+ * offline waits for it to come back online and doesn't count against the budget. The caller's own abort is never
+ * retried and ends any wait at once.
  *
  * Sits below `failoverFetch`, so a CDN is only marked as failed once its retries are spent.
  */
 export function retryFetch<Fetch extends RetryableFetch>(
   baseFetch: Fetch,
   policy?: Partial<RetryFetchPolicy>,
-  { shouldRetry = isTransientFailure, wait = sleep }: RetryStrategy = {}
+  { shouldRetry = isTransientFailure, wait = sleep, waitForOnline = waitForOnlineEvent }: RetryStrategy = {}
 ): Fetch {
   const { maxRetries, baseDelayMs } = { ...DEFAULT_RETRY_POLICY, ...policy };
 
@@ -182,9 +205,20 @@ export function retryFetch<Fetch extends RetryableFetch>(
 
     // Wait out the backoff before the next attempt, or rethrow a failure that isn't getting one.
     const backOff = async (error: unknown): Promise<void> => {
-      if (signal.aborted || attempt >= maxRetries || !shouldRetry(error)) throw error;
+      if (signal.aborted) throw error;
 
-      const delayMs = baseDelayMs * 2 ** attempt;
+      // Stopgap, subject to change: a failure while offline waits for the connection to return and tries again without
+      // spending a retry, so it neither ends playback nor blames the CDN. A connection that never returns leaves the
+      // request waiting until the caller aborts it, as a media element waits.
+      if (classifyFailure(error) === 'offline') {
+        await waitForOnline(signal);
+        return;
+      }
+
+      if (attempt >= maxRetries || !shouldRetry(error)) throw error;
+
+      // The server's own `Retry-After` wins when it asks for longer than the backoff.
+      const delayMs = Math.max(baseDelayMs * 2 ** attempt, retryAfterMs(error));
 
       attempt++;
       await wait(delayMs, signal);

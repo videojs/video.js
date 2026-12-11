@@ -34,12 +34,31 @@ export interface Resource {
  */
 export class HttpStatusError extends Error {
   readonly status: number;
+  /** How long the server asked to wait before trying again, from its `Retry-After` header. Absent when it didn't say. */
+  readonly retryAfterMs: number | undefined;
 
-  constructor(source: string, response: Pick<Response, 'status' | 'statusText'>, url: string) {
+  constructor(
+    source: string,
+    response: Pick<Response, 'status' | 'statusText'> & { headers?: Pick<Headers, 'get'> },
+    url: string
+  ) {
     super(`${source}: ${response.status} ${response.statusText} for ${url}`);
     this.name = 'HttpStatusError';
     this.status = response.status;
+    this.retryAfterMs = parseRetryAfter(response.headers?.get('Retry-After') ?? null);
   }
+}
+
+/** `Retry-After` in milliseconds from now: the header holds either delay seconds or an HTTP date. */
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+
+  const date = Date.parse(trimmed);
+
+  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 /**

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { Resource } from '../fetch';
-import { createTrackedFetch, fetchResolvable, fetchStream, getResponseText } from '../fetch';
+import { createTrackedFetch, fetchResolvable, fetchStream, getResponseText, HttpStatusError } from '../fetch';
 
 describe('fetchResolvable', () => {
   beforeEach(() => {
@@ -254,5 +254,27 @@ describe('createTrackedFetch', () => {
     expect(onSample.mock.calls.map(([state]) => state.bytesSampled)).toEqual([20_000, 60_000, 80_000, 120_000]);
     expect(onSample.mock.calls.map(([state]) => state.fastTotalWeight)).toEqual([1, 3, 4, 6]);
     expect(onSample.mock.calls.map(([state]) => state.slowTotalWeight)).toEqual([1, 3, 4, 6]);
+  });
+});
+
+describe('HttpStatusError', () => {
+  const error = (headers?: Record<string, string>) =>
+    new HttpStatusError('test', new Response(null, { status: 429, headers }), 'https://example.com/a');
+
+  it('reads a Retry-After given in seconds', () => {
+    expect(error({ 'Retry-After': '3' }).retryAfterMs).toBe(3000);
+  });
+
+  it('reads a Retry-After given as a date', () => {
+    vi.useFakeTimers({ now: Date.parse('2026-12-11T12:00:00Z') });
+
+    expect(error({ 'Retry-After': 'Fri, 11 Dec 2026 12:00:05 GMT' }).retryAfterMs).toBe(5000);
+
+    vi.useRealTimers();
+  });
+
+  it('leaves retryAfterMs out without a usable header', () => {
+    expect(error().retryAfterMs).toBeUndefined();
+    expect(error({ 'Retry-After': 'soon' }).retryAfterMs).toBeUndefined();
   });
 });
