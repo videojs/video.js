@@ -62,18 +62,6 @@ using namespace facebook::react;
   return [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark];
 }
 
-// An effect assigned before the view has a window renders a flat stand-in for glass, so rebuild it each time the view
-// joins one. Assigning an equal effect is a no-op, which is why it is cleared first.
-- (void)didMoveToWindow
-{
-  [super didMoveToWindow];
-
-  if (self.window) {
-    _effectView.effect = nil;
-    _effectView.effect = [BgBlurView backdropEffectWithGlass:_glass];
-  }
-}
-
 // Glass draws its own edge, so it takes the view's corners rather than being clipped to them.
 - (void)finalizeUpdates:(RNComponentViewUpdateMask)updateMask
 {
