@@ -37,15 +37,11 @@ export interface VideoProps
   style?: StyleProp<VideoStyle> | undefined;
 }
 
-export interface VideoDefaultProps {
-  objectFit: ObjectFit;
-}
-
 /**
  * Defaults for the props `<Video>` keeps for the native view. The adapter's own defaults are
  * `reactNativeMediaDefaultProps`.
  */
-export const videoDefaultProps: VideoDefaultProps = {
+export const videoDefaultStyle: VideoStyle = {
   objectFit: 'contain',
 };
 
@@ -81,7 +77,7 @@ export const Video = forwardRef<ReactNativeMedia, VideoProps>(function Video({ s
     <NativePlayerView
       ref={attachRef}
       playerHandle={media.handle}
-      objectFit={resolveObjectFit(objectFit, resizeMode) ?? videoDefaultProps.objectFit}
+      objectFit={resolveObjectFit(objectFit, resizeMode) ?? videoDefaultStyle.objectFit}
       {...viewProps}
       style={viewStyle}
     />
