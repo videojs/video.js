@@ -13,6 +13,7 @@ import {
   isPromise,
   isString,
   isUndefined,
+  isFiniteNumber,
 } from '../predicate';
 
 describe('predicate', () => {
@@ -270,5 +271,16 @@ describe('predicate', () => {
       expect(isAbortError('AbortError')).toBe(false);
       expect(isAbortError({ name: 'AbortError' })).toBe(false);
     });
+  });
+});
+
+describe('isFiniteNumber', () => {
+  it('accepts finite numbers only', () => {
+    expect(isFiniteNumber(0)).toBe(true);
+    expect(isFiniteNumber(-2.5)).toBe(true);
+    expect(isFiniteNumber(Number.NaN)).toBe(false);
+    expect(isFiniteNumber(Number.POSITIVE_INFINITY)).toBe(false);
+    expect(isFiniteNumber('1')).toBe(false);
+    expect(isFiniteNumber(undefined)).toBe(false);
   });
 });

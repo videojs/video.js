@@ -8,6 +8,11 @@ export function isNumber(value: unknown): value is number {
   return typeof value === 'number';
 }
 
+/** A number other than `NaN` or ±`Infinity`. @internal */
+export function isFiniteNumber(value: unknown): value is number {
+  return isNumber(value) && Number.isFinite(value);
+}
+
 /** @internal */
 export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';

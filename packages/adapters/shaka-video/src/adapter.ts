@@ -12,7 +12,7 @@ import {
 import { HTMLVideoAdapter } from '@videojs/media/dom';
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
 import { deepEqual } from '@videojs/utils/object';
-import { isObject } from '@videojs/utils/predicate';
+import { isFiniteNumber, isObject } from '@videojs/utils/predicate';
 // The es2021 bundle is the same everything-but-UI API as the package default,
 // minus the ES5 down-compilation nothing this repo targets needs. Shaka ships
 // no `exports` map, so the deep path is public surface — and `dist/*.ui*` is
@@ -217,6 +217,35 @@ class ShakaAdapterCore
    */
   get engine() {
     return this.#engine;
+  }
+
+  /**
+   * Shaka's estimate of download bandwidth, in bits per second.
+   *
+   * @internal
+   */
+  get bandwidthEstimate(): number | undefined {
+    return known(this.#engine?.getStats().estimatedBandwidth);
+  }
+
+  /**
+   * Bytes of media Shaka downloaded for the current source.
+   *
+   * @internal
+   */
+  get bytesLoaded(): number | undefined {
+    return known(this.#engine?.getStats().bytesDownloaded);
+  }
+
+  /**
+   * Seconds behind the live edge, while a live stream plays.
+   *
+   * @internal
+   */
+  get liveLatency(): number | undefined {
+    const engine = this.#engine;
+
+    return engine?.isLive() ? known(engine.getStats().liveLatency) : undefined;
   }
 
   /**
@@ -582,4 +611,9 @@ function toMediaError(error: unknown): MediaError | null {
 
 function isShakaError(value: unknown): value is shaka.util.Error & { message?: string } {
   return typeof value === 'object' && value !== null && 'code' in value && 'category' in value;
+}
+
+/** Shaka reports a figure it hasn't measured as `NaN`. */
+function known(value: number | undefined): number | undefined {
+  return isFiniteNumber(value) ? value : undefined;
 }
