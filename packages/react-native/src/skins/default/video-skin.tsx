@@ -164,7 +164,7 @@ function SurfaceLayers(): ReactNode {
 
   return (
     <>
-      <BgBlurViewNativeComponent pointerEvents="none" style={[styles.surfaceLayer, blurFallback]} />
+      <BgBlurViewNativeComponent pointerEvents="none" glass={true} style={[styles.surfaceLayer, blurFallback]} />
       <View pointerEvents="none" style={[styles.surfaceLayer, { boxShadow: theme.surfaceHighlight }]} />
     </>
   );
