@@ -135,6 +135,13 @@ export interface MediaTimeState {
 
 export interface MediaSourceState {
   /**
+   * The source the app set (empty string if none). Adapters keep it across their own internal swaps, such as handing
+   * playback to AirPlay, while `currentSrc` follows what is actually loaded.
+   *
+   * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/src
+   */
+  src: string;
+  /**
    * Current media source URL (empty string if none).
    *
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/currentSrc
