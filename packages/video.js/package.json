@@ -35,7 +35,8 @@
       "development": "./dist/dev/errors/index.js",
       "default": "./dist/default/errors/index.js"
     },
-    "./dist/video-js.css": "./dist/video-js.css"
+    "./dist/video-js.css": "./dist/empty.css",
+    "./dist/video-js.min.css": "./dist/empty.css"
   },
   "publishConfig": {
     "access": "public"
