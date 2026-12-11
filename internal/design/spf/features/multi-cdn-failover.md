@@ -63,6 +63,8 @@ ambiguity reflects that split.
   `SVTA_SECONDARY_MANIFEST_LOAD_ERROR` (2017) for a media playlist,
   `SVTA_SEGMENT_LOAD_ERROR` (2029) for a segment — and the video and audio
   adapters treat both as fatal. A single-CDN source always takes this path.
+  Each adapter passes its fatal codes as the engine's `haltLoadingOn`, so once
+  one is reported no new segment loads or playlist reloads start for the source.
 - **CDN identity for Mux:** the Mux adapters set `getCdnId` to
   `getMuxCdnId` (playlist origin + `cdn` param). A Mux redundant manifest
   lists every (playlist host × segment CDN) pair; keying on either half alone

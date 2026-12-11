@@ -650,6 +650,8 @@ export function HlsVideoMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
     #createEngine(): Composition<EngineState, EngineContext> {
       return (this.constructor as typeof HlsVideoImpl).createEngine({
+        // Stop loading once a fatal condition is surfaced, as a media element does. A consumer-supplied set wins.
+        haltLoadingOn: FATAL_SVTA_CODES,
         ...this.#config,
         // A policy, not a value: the engine outlives `crossOrigin` changes and
         // consults this on every request. A consumer-supplied policy wins.

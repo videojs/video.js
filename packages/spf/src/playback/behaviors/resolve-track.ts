@@ -28,7 +28,13 @@ import { type ExhaustedFetch, failoverFetch } from '../primitives/failover-fetch
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../primitives/track-types';
-import { type ErrorEmitterState, emitError, reportExhaustedFetch } from './collect-errors';
+import {
+  type ErrorEmitterState,
+  emitError,
+  type HaltLoadingConfig,
+  hasReported,
+  reportExhaustedFetch,
+} from './collect-errors';
 
 // ============================================================================
 // Specialization helper
@@ -115,7 +121,7 @@ type SiblingSelectionSignals = {
   selectedAudioTrackId?: ReadonlySignal<ResolveTrackState['selectedAudioTrackId']>;
 };
 
-interface TrackResolutionConfig<K extends SelectedTrackKey> {
+interface TrackResolutionConfig<K extends SelectedTrackKey> extends HaltLoadingConfig {
   selectedKey: K;
   findTrackToResolve: (
     presentation: MaybeResolvedPresentation,
@@ -136,7 +142,8 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
 }
 
 /** Engine-config slice each `resolve*` behavior reads to build its failover- decorated playlist fetch. */
-export interface ResolveTrackConfig extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig {
+export interface ResolveTrackConfig
+  extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig, HaltLoadingConfig {
   /**
    * CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See
    * `TrackSwitchingSharedConfig['getCdnId']`.
@@ -189,17 +196,22 @@ function setupTrackResolution<K extends SelectedTrackKey>({
   // → re-parse), so the common case is covered by state-exit alone; the
   // task body's commit-time id check covers the pathological
   // resolved→resolved-without-unresolved transition.
-  const derivedStateSignal = computed(() =>
-    isResolvedPresentation(state.presentation.get())
+  // A reported halting error parks the reactor too: leaving 'presentation-resolved' aborts the in-flight resolution and
+  // any live reload, and a new source clears the errors.
+  const derivedStateSignal = computed(() => {
+    if (hasReported(state.errors, config.haltLoadingOn)) return 'halted' as const;
+
+    return isResolvedPresentation(state.presentation.get())
       ? ('presentation-resolved' as const)
-      : ('presentation-unresolved' as const)
-  );
+      : ('presentation-unresolved' as const);
+  });
 
   return createMachineReactor({
     initial: 'presentation-unresolved',
     monitor: () => derivedStateSignal.get(),
     states: {
       'presentation-unresolved': {},
+      halted: {},
       'presentation-resolved': {
         // `entry` runs on state entry; the function it returns is the
         // state-exit cleanup. Returning `() => runner.abortAll()` binds

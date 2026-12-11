@@ -47,6 +47,24 @@ export function emitError(state: ErrorEmitterState, error: SvtaError): void {
   update(state.errors, (errors) => [...(errors ?? []), error]);
 }
 
+/** The config key every loading behavior reads, declared once so it carries one meaning. */
+export interface HaltLoadingConfig {
+  /**
+   * Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the
+   * way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as
+   * fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts.
+   */
+  haltLoadingOn?: ReadonlySet<number>;
+}
+
+/** Whether `errors` holds a code from `codes`. Reads through the optional `errors` signal, so it tracks it. */
+export function hasReported(
+  errors: ReadonlySignal<SvtaError[] | undefined> | undefined,
+  codes: ReadonlySet<number> | undefined
+): boolean {
+  return !!codes && !!errors?.get()?.some((error) => codes.has(error.code));
+}
+
 /**
  * A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN
  * left to move to. `data` carries what a consumer needs to tell which request it was and why it failed.
