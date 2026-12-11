@@ -90,7 +90,11 @@ describe('failoverFetch', () => {
     ].flatMap((fetch) => ['HTTP', 'body', 'aborted body'].map((failure) => ({ ...fetch, failure })))
   )('tracks streaming failures without tripping on abort ($name, $failure)', async ({ baseFetch, failure }) => {
     const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
-    const fetch = failoverFetch(baseFetch, state, { selectedKey: 'selectedVideoTrackId', getCdnId: byCdnParam });
+    const fetch = failoverFetch(baseFetch, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byCdnParam,
+    });
     const controller = new AbortController();
     const error = new TypeError('body failed');
     const data = new Uint8Array([1]);
@@ -135,7 +139,11 @@ describe('failoverFetch', () => {
 
   it('trips the selected track CDN — not the failed addressable — on a failed fetch', async () => {
     const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
-    const fetch = failoverFetch(reject, state, { selectedKey: 'selectedVideoTrackId', getCdnId: byCdnParam });
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byCdnParam,
+    });
 
     await expect(fetch(segment)).rejects.toThrow('boom');
     // Keyed on the track URL (`cdn=fastly`), not the param-less segment URL.
@@ -145,7 +153,11 @@ describe('failoverFetch', () => {
 
   it('does not trip on an aborted fetch', async () => {
     const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
-    const fetch = failoverFetch(reject, state, { selectedKey: 'selectedVideoTrackId', getCdnId: byCdnParam });
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byCdnParam,
+    });
     const controller = new AbortController();
 
     controller.abort();
@@ -156,7 +168,11 @@ describe('failoverFetch', () => {
 
   it('no-ops when the selected track cannot be located', async () => {
     const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'missing');
-    const fetch = failoverFetch(reject, state, { selectedKey: 'selectedVideoTrackId', getCdnId: byCdnParam });
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byCdnParam,
+    });
 
     await expect(fetch(segment)).rejects.toThrow();
     expect(state.failedCdns.get()).toBeUndefined();
@@ -170,6 +186,7 @@ describe('failoverFetch', () => {
     const onUnrecovered = vi.fn();
     const fetch = failoverFetch(reject, state, {
       selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
       getCdnId: byCdnParam,
       onUnrecovered,
     });
@@ -188,6 +205,7 @@ describe('failoverFetch', () => {
     const onUnrecovered = vi.fn();
     const fetch = failoverFetch(reject, state, {
       selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
       getCdnId: byCdnParam,
       onUnrecovered,
     });
@@ -205,6 +223,7 @@ describe('failoverFetch', () => {
     const onUnrecovered = vi.fn();
     const fetch = failoverFetch(reject, state, {
       selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
       getCdnId: byCdnParam,
       onUnrecovered,
     });
@@ -219,6 +238,7 @@ describe('failoverFetch', () => {
     const onUnrecovered = vi.fn();
     const fetch = failoverFetch(reject, state, {
       selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
       getCdnId: byCdnParam,
       onUnrecovered,
     });
@@ -233,6 +253,7 @@ describe('failoverFetch', () => {
     const onUnrecovered = vi.fn();
     const fetch = failoverFetch(rejectWith(status), state, {
       selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
       getCdnId: byCdnParam,
       onUnrecovered,
     });
@@ -249,6 +270,7 @@ describe('failoverFetch', () => {
       const onUnrecovered = vi.fn();
       const fetch = failoverFetch(rejectWith(status), state, {
         selectedKey: 'selectedVideoTrackId',
+        request: 'segment',
         getCdnId: byCdnParam,
         onUnrecovered,
       });
@@ -262,7 +284,7 @@ describe('failoverFetch', () => {
   it('passes a successful fetch through unchanged', async () => {
     const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8'), 'v0');
     const ok: FetchText = async () => 'body';
-    const fetch = failoverFetch(ok, state, { selectedKey: 'selectedVideoTrackId' });
+    const fetch = failoverFetch(ok, state, { selectedKey: 'selectedVideoTrackId', request: 'segment' });
 
     await expect(fetch(segment)).resolves.toBe('body');
     expect(state.failedCdns.get()).toBeUndefined();
@@ -270,7 +292,7 @@ describe('failoverFetch', () => {
 });
 
 describe('failFastStrategy', () => {
-  const config = { selectedKey: 'selectedVideoTrackId' as const, getCdnId: byCdnParam };
+  const config = { selectedKey: 'selectedVideoTrackId' as const, request: 'segment' as const, getCdnId: byCdnParam };
   const status = (code: number) => new HttpStatusError('test', { status: code, statusText: '' }, segment.url);
 
   it('keeps the default strategy unless failFast is on', () => {
@@ -306,5 +328,85 @@ describe('failFastStrategy', () => {
     expect(shouldRetry?.(status(429))).toBe(true);
     expect(shouldRetry?.(status(403))).toBe(false);
     expect(shouldRetry?.(status(404))).toBe(false);
+  });
+});
+
+describe('failoverFetch failure domains', () => {
+  // Mux's shape: a track per (playlist host × segment CDN) pair, keyed on both.
+  const redundant = (hosts: string[], cdns: string[]): MaybeResolvedPresentation => ({
+    url: 'https://manifest.example.com/master.m3u8',
+    selectionSets: [
+      {
+        id: 'video-set',
+        type: 'video',
+        switchingSets: [
+          {
+            id: 'sw',
+            type: 'video',
+            tracks: hosts.flatMap((host) =>
+              cdns.map((cdn) => ({
+                id: `${host}-${cdn}`,
+                type: 'video',
+                url: `https://${host}.example.com/r.m3u8?cdn=${cdn}`,
+                bandwidth: 0,
+              }))
+            ),
+          },
+        ],
+      },
+    ] as MaybeResolvedPresentation['selectionSets'],
+  });
+  const byHostAndCdn = (url: string) => `${new URL(url).origin} cdn=${new URL(url).searchParams.get('cdn')}`;
+  const byPart = (url: string, request: 'playlist' | 'segment') =>
+    request === 'segment' ? (new URL(url).searchParams.get('cdn') ?? '') : new URL(url).origin;
+
+  it('marks the failed segment CDN as failed behind every playlist host', async () => {
+    const state = makeState(redundant(['r1', 'r2', 'r3'], ['c1', 'c2']), 'r1-c1');
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byHostAndCdn,
+      getFailureDomain: byPart,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toEqual([
+      'https://r1.example.com cdn=c1',
+      'https://r2.example.com cdn=c1',
+      'https://r3.example.com cdn=c1',
+    ]);
+  });
+
+  it('marks the failed playlist host as failed for every segment CDN', async () => {
+    const state = makeState(redundant(['r1', 'r2'], ['c1', 'c2', 'c3']), 'r1-c1');
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'playlist',
+      getCdnId: byHostAndCdn,
+      getFailureDomain: byPart,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toEqual([
+      'https://r1.example.com cdn=c1',
+      'https://r1.example.com cdn=c2',
+      'https://r1.example.com cdn=c3',
+    ]);
+  });
+
+  it('reports instead when every path goes through the failed part', async () => {
+    const state = makeState(redundant(['r1', 'r2', 'r3'], ['c1']), 'r1-c1');
+    const onUnrecovered = vi.fn();
+    const fetch = failoverFetch(reject, state, {
+      selectedKey: 'selectedVideoTrackId',
+      request: 'segment',
+      getCdnId: byHostAndCdn,
+      getFailureDomain: byPart,
+      onUnrecovered,
+    });
+
+    await expect(fetch(segment)).rejects.toThrow('boom');
+    expect(state.failedCdns.get()).toBeUndefined();
+    expect(onUnrecovered).toHaveBeenCalledOnce();
   });
 });

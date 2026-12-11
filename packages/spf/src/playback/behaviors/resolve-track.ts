@@ -14,7 +14,7 @@ import { NON_FMP4_CONTAINER_MIMES, parseMediaPlaylist } from '../../media/hls/pa
 import type { ResolveKeyUri } from '../../media/hls/resolve-url';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
 import { deriveStreamType, getMediaPlaylistMetadata, isResolvedPresentation, isResolvedTrack } from '../../media/types';
-import type { GetCdnId } from '../../media/utils/cdn';
+import type { GetCdnId, GetFailureDomain } from '../../media/utils/cdn';
 import { applyContainerMimeType, findTrack, getAllTracks, updateTrackInPresentation } from '../../media/utils/tracks';
 import {
   credentialsFetch,
@@ -78,19 +78,26 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
  */
 function playlistFetch<K extends SelectedTrackKey>(
   state: ResolveTrackStateMap<K> & ErrorEmitterState,
-  config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
+  config: {
+    selectedKey: K;
+    getCdnId?: GetCdnId;
+    getFailureDomain?: GetFailureDomain;
+    requestCredentials?: RequestCredentialsPolicy;
+  } & RetryConfig &
     RequestTimeoutConfig &
     FailFastConfig,
   onUnrecovered?: (failure: UnrecoveredFetch) => void
 ): FetchText {
+  const failoverConfig = { ...config, request: 'playlist' as const };
+
   return failoverFetch(
     retryFetch(
       timeoutFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), config.requestTimeoutMs),
       config.retry,
-      failFastStrategy(state, config)
+      failFastStrategy(state, failoverConfig)
     ),
     state,
-    { ...config, onUnrecovered }
+    { ...failoverConfig, onUnrecovered }
   );
 }
 
@@ -156,6 +163,8 @@ export interface ResolveTrackConfig
    * `TrackSwitchingSharedConfig['getCdnId']`.
    */
   getCdnId?: GetCdnId;
+  /** What a failed media-playlist request blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. */
+  getFailureDomain?: GetFailureDomain;
   /** First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. */
   gateFirstParse?: GateFirstParse;
   /** Live media-playlist re-run policy; absent → resolve once. */

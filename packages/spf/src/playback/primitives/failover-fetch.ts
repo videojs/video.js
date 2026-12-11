@@ -2,8 +2,14 @@ import { isFunction, isObject } from '@videojs/utils/predicate';
 
 import { type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
-import { addFailedCdn, getCdnId as defaultGetCdnId, type GetCdnId } from '../../media/utils/cdn';
-import { findTrackById, getTracksByType } from '../../media/utils/tracks';
+import {
+  addFailedCdn,
+  type FailedRequest,
+  getCdnId as defaultGetCdnId,
+  type GetCdnId,
+  type GetFailureDomain,
+} from '../../media/utils/cdn';
+import { findTrackById, getAllTracks, getTracksByType } from '../../media/utils/tracks';
 import { classifyFailure, isCdnFailure } from '../../network/classify-failure';
 import type { FetchOptions, Resource } from '../../network/fetch';
 import { isTransientFailure, type RetryStrategy } from '../../network/retry';
@@ -38,7 +44,11 @@ export interface UnrecoveredFetch {
 
 export interface FailoverFetchConfig<K extends SelectedTrackKey> {
   selectedKey: K;
+  /** What the decorated fetch requests, which decides what part of the delivery path its failure blames. */
+  request: FailedRequest;
   getCdnId?: GetCdnId;
+  /** What a failure blames; see {@link GetFailureDomain}. Absent: the selected track's CDN alone. */
+  getFailureDomain?: GetFailureDomain;
   /**
    * Called for a failure that failing over won't fix: one that doesn't point at the CDN (a refused credential, a rate
    * limit, a response that isn't usable), or one that does when marking the CDN as failed would leave video or audio
@@ -81,23 +91,35 @@ function wouldEmptyAPlayableType(
 }
 
 /**
- * The selected track, its CDN, and whether marking that CDN as failed would still leave video and audio something to
- * play. Absent when nothing is selected or the selected track can't be found.
+ * The selected track, the CDNs a failure of its `request` blames, and whether marking them as failed would still leave
+ * video and audio something to play. Absent when nothing is selected or the selected track can't be found.
  */
-function selectedCdn<K extends SelectedTrackKey>(
+function blamedCdns<K extends SelectedTrackKey>(
   state: FailoverState<K>,
-  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'getCdnId'>
-): { track: PartiallyResolvedTrack | ResolvedTrack; cdn: string; canFailOver: boolean } | undefined {
+  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'request' | 'getCdnId' | 'getFailureDomain'>
+): { track: PartiallyResolvedTrack | ResolvedTrack; cdns: string[]; canFailOver: boolean } | undefined {
   const getCdnId = config.getCdnId ?? defaultGetCdnId;
   const presentation = state.presentation.get();
   const trackId = state[config.selectedKey].get();
   const track = presentation && trackId ? findTrackById(presentation, trackId) : undefined;
   if (!presentation || !track) return undefined;
 
-  const cdn = getCdnId(track.url);
+  const cdns = [getCdnId(track.url)];
+
+  if (config.getFailureDomain) {
+    const { getFailureDomain, request } = config;
+    const domain = getFailureDomain(track.url, request);
+
+    for (const other of getAllTracks(presentation.selectionSets ?? [])) {
+      const cdn = getCdnId(other.url);
+
+      if (!cdns.includes(cdn) && getFailureDomain(other.url, request) === domain) cdns.push(cdn);
+    }
+  }
+
   const failed = state.failedCdns?.get() ?? [];
 
-  return { track, cdn, canFailOver: !wouldEmptyAPlayableType(presentation, [...failed, cdn], getCdnId) };
+  return { track, cdns, canFailOver: !wouldEmptyAPlayableType(presentation, [...failed, ...cdns], getCdnId) };
 }
 
 /**
@@ -107,7 +129,7 @@ function selectedCdn<K extends SelectedTrackKey>(
  */
 export function failFastStrategy<K extends SelectedTrackKey>(
   state: FailoverState<K>,
-  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'getCdnId'> & FailFastConfig
+  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'request' | 'getCdnId' | 'getFailureDomain'> & FailFastConfig
 ): RetryStrategy {
   if (!config.failover?.failFast) return {};
 
@@ -117,7 +139,7 @@ export function failFastStrategy<K extends SelectedTrackKey>(
 
       if (!state.failedCdns || !isCdnFailure(classifyFailure(error))) return true;
 
-      return !selectedCdn(state, config)?.canFailOver;
+      return !blamedCdns(state, config)?.canFailOver;
     },
   };
 }
@@ -133,6 +155,10 @@ export function failFastStrategy<K extends SelectedTrackKey>(
  * play: there is no other CDN to move to, and pruning the last one would turn a network failure into "no supported
  * track". Either way the request still rejects. Retries belong below this decorator, so a failure that reaches it has
  * already been retried. An aborted request is neither.
+ *
+ * With `getFailureDomain`, a failure marks every CDN that shares the selected track's failure domain for that kind of
+ * request, such as every playlist host whose tracks use the failed segment CDN. That moves playback straight to a path
+ * that avoids the failed part, rather than to another that also goes through it.
  *
  * The CDN id comes from the selected track's media-playlist URL, never the failed addressable: a segment URL resolves
  * relative to its playlist and, per RFC 3986, drops the playlist's query string (`…/r.m3u8?cdn=fastly` → `…/0.ts`), so
@@ -154,15 +180,15 @@ export function failoverFetch<K extends SelectedTrackKey, Fetch extends Failover
     const failureClass = classifyFailure(error);
     if (failureClass === 'aborted') return;
 
-    const selected = selectedCdn(state, config);
-    if (!selected) return;
+    const blamed = blamedCdns(state, config);
+    if (!blamed) return;
 
-    if (!isCdnFailure(failureClass) || !selected.canFailOver) {
-      config.onUnrecovered?.({ track: selected.track, url: addressable.url, error });
+    if (!isCdnFailure(failureClass) || !blamed.canFailOver) {
+      config.onUnrecovered?.({ track: blamed.track, url: addressable.url, error });
       return;
     }
 
-    update(state.failedCdns, (cdns) => addFailedCdn(cdns, selected.cdn));
+    update(state.failedCdns, (failed) => blamed.cdns.reduce(addFailedCdn, failed));
   };
 
   // SAFETY: the wrapper preserves fetch arguments and text or byte-iterable results.

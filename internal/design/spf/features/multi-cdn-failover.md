@@ -77,6 +77,13 @@ ambiguity reflects that split.
   `getMuxCdnId` (playlist origin + `cdn` param). A Mux redundant manifest
   lists every (playlist host × segment CDN) pair; keying on either half alone
   turns one kind of outage into "nothing playable".
+- **Failure domains:** `getFailureDomain` names the part of a track's
+  delivery path a failed request blames, by request kind. A failure marks
+  every CDN sharing the selected track's domain as failed. The Mux adapters set
+  `getMuxFailureDomain`: a failed segment blames the `cdn` param, a failed
+  media playlist the origin, so a segment-CDN outage moves off that CDN behind
+  every playlist host in one failover instead of one per host. Absent, a
+  failure blames the selected track's CDN alone.
 - **Governing model:** [track-switching-model.md](../track-switching-model.md)
   — multi-CDN is the canonical *constraint + scope* feature there. Both halves
   are now built: the active-CDN scope (soft filter in the rule chain) and the

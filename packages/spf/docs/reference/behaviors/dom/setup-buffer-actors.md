@@ -63,6 +63,7 @@ The setup declares `config?`: callers may omit it.
 | `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `forwardBuffer?` | `Partial<ForwardBufferConfig>` | Forward-buffer tuning. `bufferDuration` controls how far ahead of the playhead segments are loaded (and where forward-flush kicks in). Defaults: see `DEFAULT_FORWARD_BUFFER_CONFIG` (30 seconds). Threaded to segment-loader actors (v/a + text) at construction time and to `loadXSegments` dispatchers for the load-message range. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
+| `getFailureDomain?` | `GetFailureDomain` | What a failed segment blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
 | `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
@@ -112,6 +113,7 @@ The setup declares `config?`: callers may omit it.
 | `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `forwardBuffer?` | `Partial<ForwardBufferConfig>` | Forward-buffer tuning. `bufferDuration` controls how far ahead of the playhead segments are loaded (and where forward-flush kicks in). Defaults: see `DEFAULT_FORWARD_BUFFER_CONFIG` (30 seconds). Threaded to segment-loader actors (v/a + text) at construction time and to `loadXSegments` dispatchers for the load-message range. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
+| `getFailureDomain?` | `GetFailureDomain` | What a failed segment blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
 | `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |

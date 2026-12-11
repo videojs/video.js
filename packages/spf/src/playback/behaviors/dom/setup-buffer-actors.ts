@@ -50,7 +50,7 @@ import { computed, type ReadonlySignal, type Signal } from '../../../core/signal
 import { createSourceBuffer } from '../../../media/dom/mse/mediasource-setup';
 import { SVTA_SEGMENT_LOAD_ERROR } from '../../../media/errors';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack } from '../../../media/types';
-import type { GetCdnId } from '../../../media/utils/cdn';
+import type { GetCdnId, GetFailureDomain } from '../../../media/utils/cdn';
 import { getSelectedTrack, type TrackSelectionState } from '../../../media/utils/track-selection';
 import { buildMimeCodec } from '../../../media/utils/tracks';
 import { hasCodecs } from '../../../media/utils/tracks';
@@ -268,6 +268,8 @@ export const setupVideoBufferActors = defineBehavior({
       FailFastConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
+        /** What a failed segment blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. */
+        getFailureDomain?: GetFailureDomain;
         /**
          * Optional pipelines that relocate segments whose timestamps don't start at zero; absent, segments append
          * as-is.
@@ -298,6 +300,7 @@ export const setupVideoBufferActors = defineBehavior({
     // retries sit below the failover check, so a CDN is only marked as failed
     // once they are spent.
     const typeConfig = { ...VIDEO_TYPE_CONFIG, ...config };
+    const segmentConfig = { ...typeConfig, request: 'segment' as const };
 
     return setupBufferActors({
       state,
@@ -309,10 +312,10 @@ export const setupVideoBufferActors = defineBehavior({
           retryFetch(
             timeoutFetch(credentialsFetch(trackedFetch, config.requestCredentials), config.requestTimeoutMs),
             config.retry,
-            failFastStrategy(state, typeConfig)
+            failFastStrategy(state, segmentConfig)
           ),
           state,
-          { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+          { ...segmentConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });
@@ -348,6 +351,8 @@ export const setupAudioBufferActors = defineBehavior({
       FailFastConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
+        /** What a failed segment blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. */
+        getFailureDomain?: GetFailureDomain;
         /**
          * Optional pipelines that relocate segments whose timestamps don't start at zero; absent, segments append
          * as-is.
@@ -359,6 +364,7 @@ export const setupAudioBufferActors = defineBehavior({
   }) => {
     // Key order mirrors setupVideoBufferActors.
     const typeConfig = { ...AUDIO_TYPE_CONFIG, ...config };
+    const segmentConfig = { ...typeConfig, request: 'segment' as const };
 
     return setupBufferActors({
       state,
@@ -370,10 +376,10 @@ export const setupAudioBufferActors = defineBehavior({
           retryFetch(
             timeoutFetch(credentialsFetch(fetchStream, config.requestCredentials), config.requestTimeoutMs),
             config.retry,
-            failFastStrategy(state, typeConfig)
+            failFastStrategy(state, segmentConfig)
           ),
           state,
-          { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+          { ...segmentConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });
