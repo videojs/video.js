@@ -17,7 +17,7 @@ export default styles({
       utilities: [
         'absolute max-h-full overflow-auto overscroll-none outline-hidden',
         '[clip-path:inset(0)]',
-        'flex flex-col gap-2! p-2 not-data-submenu:inset-x-0 not-data-submenu:top-0',
+        'flex flex-col gap-px! p-2 not-data-submenu:inset-x-0 not-data-submenu:top-0',
         'not-data-submenu:data-child-open:transform-[translateX(-100%)]',
         'not-data-submenu:data-child-open:rtl:transform-[translateX(100%)]',
         'not-data-submenu:data-child-open:[clip-path:inset(0_0_0_100%)] not-data-submenu:data-child-open:rtl:[clip-path:inset(0_100%_0_0)]',
@@ -54,7 +54,7 @@ export default styles({
       utilities: 'rounded-none bg-media-muted px-1.5 text-media-sm',
     },
     radioGroup: {
-      utilities: 'flex flex-col gap-2',
+      utilities: 'flex flex-col gap-px',
     },
     radioItem: {
       utilities: [

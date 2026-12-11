@@ -27,14 +27,25 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './player/video-player';
+export { ProtoVideoSkin, type ProtoVideoSkinProps } from './skins/proto-video-skin';
 export { VideoSkin, type VideoSkinProps } from './skins/video-skin';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
   selectBuffer,
+  selectControls,
   selectError,
   selectMetadata,
   selectPlayback,
   selectPlaybackRate,
   selectTime,
 } from './store/selectors';
+export { BufferingIndicator, type BufferingIndicatorProps } from './ui/buffering-indicator';
+export { Controls, type ControlsProps } from './ui/controls';
+export { InlineError, type InlineErrorProps } from './ui/inline-error';
 export { PlayButton, type PlayButtonProps } from './ui/play-button';
+export { Poster, type PosterProps } from './ui/poster';
+export { SeekButton, type SeekButtonProps } from './ui/seek-button';
+export { Time } from './ui/time';
+export type { PlayerTheme } from './ui/theme/resolve-theme';
+export { TimeSlider, type TimeSliderProps } from './ui/time-slider';
+export { Title, type TitleProps } from './ui/title';

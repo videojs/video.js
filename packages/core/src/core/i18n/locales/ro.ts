@@ -24,6 +24,14 @@ export default {
     enter: 'Imagine în imagine',
     exit: 'Ieși din modul imagine în imagine',
   },
+  loop: {
+    enable: 'Activează redarea în buclă',
+    disable: 'Dezactivează redarea în buclă',
+  },
+  controls: {
+    show: 'Afișează comenzile',
+    hide: 'Ascunde comenzile',
+  },
   live: {
     playing: 'Redare în direct',
     seekToEdge: 'Salt la direct',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} de timp scurs',
     durationSuffix: '{duration} durată',
     remainingSuffix: 'Mai rămân {duration}',
-    showElapsed: 'Afișează timpul scurs, {duration}.',
-    showDuration: 'Afișează durata, {duration}.',
-    showRemaining: 'Afișează timpul rămas, {duration}.',
-    toggleElapsed: 'Comută între timpul scurs și timpul rămas.',
-    toggleDuration: 'Comută între durată și timpul rămas.',
+    showElapsed: '{time}, {duration}. Afișează timpul scurs.',
+    showDuration: '{time}, {duration}. Afișează durata.',
+    showRemaining: '{time}, {duration}. Afișează timpul rămas.',
     position: '{current} din {duration}',
     unknown: 'Fișierul media nu s-a încărcat, durată necunoscută.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automat',
     autoWithLabel: 'Automat ({label})',
     subtitles: 'Subtitrări',
+    loop: 'Redare în buclă',
   },
 } as const satisfies Translations;

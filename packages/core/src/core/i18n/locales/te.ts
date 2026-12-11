@@ -24,6 +24,14 @@ export default {
     enter: 'పిక్చర్-ఇన్-పిక్చర్',
     exit: 'పిక్చర్-ఇన్-పిక్చర్ నుండి నిష్క్రమించండి',
   },
+  loop: {
+    enable: 'లూప్‌ను ఆన్ చేయండి',
+    disable: 'లూప్‌ను ఆఫ్ చేయండి',
+  },
+  controls: {
+    show: 'నియంత్రికలను చూపించు',
+    hide: 'నియంత్రికలను దాచు',
+  },
   live: {
     playing: 'లైవ్‌లో ప్లే అవుతోంది',
     seekToEdge: 'లైవ్‌కు వెళ్లండి',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} గడిచిన సమయం',
     durationSuffix: '{duration} వ్యవధి',
     remainingSuffix: '{duration} మిగిలి ఉంది',
-    showElapsed: 'గడిచిన సమయం చూపండి, {duration}.',
-    showDuration: 'వ్యవధి చూపండి, {duration}.',
-    showRemaining: 'మిగిలిన సమయం చూపండి, {duration}.',
-    toggleElapsed: 'గడిచిన సమయం మరియు మిగిలిన సమయం మధ్య మార్చండి.',
-    toggleDuration: 'వ్యవధి మరియు మిగిలిన సమయం మధ్య మార్చండి.',
+    showElapsed: '{time}, {duration}. గడిచిన సమయం చూపండి.',
+    showDuration: '{time}, {duration}. వ్యవధి చూపండి.',
+    showRemaining: '{time}, {duration}. మిగిలిన సమయం చూపండి.',
     position: '{current} / {duration}',
     unknown: 'మీడియా లోడ్ కాలేదు, సమయం తెలియదు.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'ఆటో',
     autoWithLabel: 'ఆటో ({label})',
     subtitles: 'ఉపశీర్షికలు',
+    loop: 'లూప్',
   },
 } as const satisfies Translations;

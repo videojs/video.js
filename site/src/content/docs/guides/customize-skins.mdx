@@ -71,7 +71,7 @@ When the player has keyboard focus, the skins draw a ring around it in [`current
 
 The skins use [`Inter`](https://rsms.me/inter/) when your page loads it and fall back to the system UI font. Video.js does not load the webfont for you. Set `--media-font-family` to use another font. The Scaffold skin inherits your page's font instead, and it has no hairline, so `--media-border-color` doesn't change it.
 
-Before playback starts, the video and live video skins show only the large center play button. The controls appear once playback starts or the media begins to autoplay. Set `--media-controls-before-start: visible` to show the controls from the start, for example so viewers can pick captions or quality before they press play.
+Before playback starts, the video and live video skins show only the large center play button. The controls appear once playback starts or the media begins to autoplay. Set `--media-controls-before-start: visible` to show the controls from the start, for example so viewers can pick captions or quality before they press play. Viewers can also show them early from the context menu's **Show controls** item, which sets this property to `visible` on the player container.
 
 The media component and poster share `--media-object-fit` and `--media-object-position`, so a `cover` poster stays aligned with `cover` video. See <DocsLink slug="guides/poster">Add a poster and loading placeholder</DocsLink>.
 
@@ -86,6 +86,8 @@ The audio skins adapt their main palette for light and dark mode using [`light-d
 ```
 
 The video skins keep their dark controls in both color schemes. Only their hairline border follows the scheme, and `--media-border-color` replaces it.
+
+The audio skins' error dialog has the same exception. When it shows as a card over visible media, it stays dark in both color schemes, like the video skins.
 
 ### Scale from the document font size
 
@@ -191,6 +193,8 @@ The installed skin sets `data-theme` and `data-preset` on its `Container`. Keep 
 <FrameworkCase frameworks={["html"]}>
 The `skin.html` file contains the layout. The `skin.ts` module registers the custom elements and loads `skin.css`. Elements use class names that start with `media-`; change a class in `skin.html` or a rule in the stylesheet to change one part of the interface.
 </FrameworkCase>
+
+The audio skins wrap the error dialog in a frame that measures the room for the card to choose between the control bar layout and the card. Keep that frame around the dialog when you rearrange an audio skin or build one from the installed components.
 
 ### Inspect or update the skin source
 

@@ -1,7 +1,8 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { HlsJsAdapter } from '@videojs/hlsjs-video';
 import { MuxVideoAdapter } from '@videojs/mux-video';
 import type { ReactElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { MuxVideo } from '../mux-video';
@@ -100,6 +101,33 @@ describe('MuxVideo', () => {
 
     expect(track?.kind).toBe('metadata');
     expect(track?.getAttribute('src')).toBe('https://image.mux.com/abc123/storyboard.vtt?format=webp');
+  });
+
+  it('hydrates server HTML without a request and adds the storyboard track after', async () => {
+    const source = vi.spyOn(MuxVideoAdapter.prototype, 'source', 'set');
+    const container = document.createElement('div');
+
+    vi.stubGlobal('document', undefined);
+
+    try {
+      container.innerHTML = renderToString(<MuxVideo source={{ playbackId: 'abc123' }} />);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(source).not.toHaveBeenCalled();
+    expect(container.querySelector('track')).toBeNull();
+
+    source.mockRestore();
+    const onRecoverableError = vi.fn();
+
+    render(<MuxVideo source={{ playbackId: 'abc123' }} />, { container, hydrate: true, onRecoverableError });
+    await act(async () => {});
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(container.querySelector('track')?.getAttribute('src')).toBe(
+      'https://image.mux.com/abc123/storyboard.vtt?format=webp'
+    );
   });
 
   it('adds a storyboard track inferred from a Mux stream src', () => {

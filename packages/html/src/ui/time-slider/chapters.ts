@@ -8,6 +8,7 @@ import { applyStateDataAttrs, selectBuffer, selectTextTrack, selectTime } from '
 import type { PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
 import { cloneTemplateRoot, getTemplateElement, getTemplateRoot } from '@videojs/utils/dom';
+import { isUndefined } from '@videojs/utils/predicate';
 
 import { playerContext } from '../../player/context';
 import { PlayerController } from '../../player/controller';
@@ -64,10 +65,11 @@ export class TimeSliderChaptersElement extends UIElement {
     const bufferedEnd = buffered.length ? buffered[buffered.length - 1]![1] : 0;
 
     const next = new Map<string, HTMLElement>();
+    const fillState = isUndefined(slider.fillValue) ? slider.state : { ...slider.state, value: slider.fillValue };
 
     for (const segment of geometry) {
       const state = this.#core.getState(
-        this.#segments.getState(segment, slider.state, slider.pointerValue),
+        this.#segments.getState(segment, fillState, slider.pointerValue),
         chapters,
         bufferedEnd
       );

@@ -24,6 +24,14 @@ export default {
     enter: 'Beeld-in-beeld starten',
     exit: 'Beeld-in-beeld stoppen',
   },
+  loop: {
+    enable: 'Herhalen inschakelen',
+    disable: 'Herhalen uitschakelen',
+  },
+  controls: {
+    show: 'Bedieningselementen tonen',
+    hide: 'Bedieningselementen verbergen',
+  },
   live: {
     playing: 'Wordt live afgespeeld',
     seekToEdge: 'Naar de livestream gaan',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} verstreken',
     durationSuffix: '{duration} totaal',
     remainingSuffix: 'Nog {duration}',
-    showElapsed: 'Verstreken tijd tonen, {duration}.',
-    showDuration: 'Duur tonen, {duration}.',
-    showRemaining: 'Resterende tijd tonen, {duration}.',
-    toggleElapsed: 'Schakelen tussen verstreken en resterende tijd.',
-    toggleDuration: 'Schakelen tussen duur en resterende tijd.',
+    showElapsed: '{time}, {duration}. Verstreken tijd tonen.',
+    showDuration: '{time}, {duration}. Duur tonen.',
+    showRemaining: '{time}, {duration}. Resterende tijd tonen.',
     position: '{current} van {duration}',
     unknown: 'Media niet geladen, onbekende tijd.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automatisch',
     autoWithLabel: 'Automatisch ({label})',
     subtitles: 'Ondertiteling',
+    loop: 'Herhalen',
   },
 } as const satisfies Translations;

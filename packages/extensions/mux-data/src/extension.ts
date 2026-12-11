@@ -109,6 +109,8 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   // Mux measures Player Startup Time from `player_init_time`, so it comes from the player rather than from when this
   // extension happened to load. The construction time only stands in when no player has connected this extension.
   #playerCreatedAt: number | undefined;
+  #player: ExtensionPlayer | null = null;
+  #unsubscribePlayer: (() => void) | null = null;
   readonly #constructedAt: number | undefined = this.#generatePlayerInitTime();
   #media: Media | null = null;
   #stopListening: (() => void) | null = null;
@@ -116,6 +118,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   // What the live monitor currently reflects, so a sync can react only to what changed.
   #monitoredSrc: string | null = null;
   #monitoredMetadata: MuxDataOptions['data'] | undefined;
+  #monitoredTitle = '';
   #monitoredEngine: unknown = null;
   #engineHook: 'hlsjs' | 'dashjs' | null = null;
   #monitoredSoftwareName: string | null = null;
@@ -128,11 +131,18 @@ export class MuxDataExtension implements MuxDataExtensionProps {
 
   /** @internal Player lifecycle; the player calls it. */
   connect(player: ExtensionPlayer) {
+    this.#unsubscribePlayer?.();
+    this.#player = player;
     this.#playerCreatedAt = player.initTime;
+    // The player's title feeds `video_title`, so a change syncs like a metadata change.
+    this.#unsubscribePlayer = player.subscribe(this.#syncMonitor);
   }
 
   /** @internal Player lifecycle; the player calls it. */
   disconnect() {
+    this.#unsubscribePlayer?.();
+    this.#unsubscribePlayer = null;
+    this.#player = null;
     this.#playerCreatedAt = undefined;
   }
 
@@ -160,11 +170,11 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.detach();
   }
 
-  get MuxDataSdk() {
+  get MuxDataSdk(): MuxDataSdk | undefined {
     return this.#MuxDataSdk;
   }
 
-  set MuxDataSdk(value) {
+  set MuxDataSdk(value: MuxDataSdk | undefined) {
     if (this.#MuxDataSdk === value) return;
 
     this.#MuxDataSdk = value;
@@ -283,6 +293,9 @@ export class MuxDataExtension implements MuxDataExtensionProps {
    * Video metadata reported with the view. Applied on the next sync rather than immediately: when it changes together
    * with the source, it belongs to the incoming video, so it rides the `videochange` instead of relabelling the
    * outgoing view.
+   *
+   * Without a `video_title`, the view reports the player's content title (the author-set title, else the media's), when
+   * there is one.
    */
   get metadata(): MuxDataOptions['data'] | undefined {
     return this.#metadata;
@@ -303,6 +316,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
 
     this.#monitoredSrc = null;
     this.#monitoredMetadata = undefined;
+    this.#monitoredTitle = '';
     this.#monitoredEngine = null;
     this.#engineHook = null;
     this.#monitoredSoftwareName = null;
@@ -373,7 +387,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     const isFirstSource = !this.#monitoredSrc;
 
     this.#monitoredSrc = src;
-    this.#monitoredMetadata = this.#metadata;
+    this.#trackMetadata();
 
     // A monitor started before the first source has its pending view: name the video rather than change it.
     if (isFirstSource) {
@@ -384,13 +398,33 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     mux.emit('videochange', this.#videoData(media));
   }
 
-  /** Apply a metadata change to the current video's view. */
+  /** Apply a metadata or player title change to the current video's view. */
   #syncMetadata(mux: LiveMuxMonitor) {
-    const metadata = this.#metadata;
-    if (metadata === this.#monitoredMetadata) return;
+    if (this.#metadata === this.#monitoredMetadata && this.#playerTitle() === this.#monitoredTitle) return;
 
-    this.#monitoredMetadata = metadata;
-    mux.updateData(metadata ? { ...metadata } : {});
+    this.#trackMetadata();
+    mux.updateData(this.#viewMetadata());
+  }
+
+  /** Record which metadata and player title the monitor reflects. */
+  #trackMetadata() {
+    this.#monitoredMetadata = this.#metadata;
+    this.#monitoredTitle = this.#playerTitle();
+  }
+
+  #playerTitle(): string {
+    return this.#player?.title ?? '';
+  }
+
+  /**
+   * The caller's metadata, with the player's title as its `video_title` when it names none. Built fresh per use — the
+   * caller's `metadata` object is never mutated.
+   */
+  #viewMetadata(): NonNullable<MuxDataOptions['data']> {
+    const metadata = this.#metadata ?? {};
+    const title = this.#playerTitle();
+
+    return title && !metadata.video_title ? { ...metadata, video_title: title } : { ...metadata };
   }
 
   /** Keep engine telemetry hooked to the engine actually playing, without restarting the monitor. */
@@ -453,7 +487,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     const player_software_name = this.#softwareName();
 
     this.#monitoredSrc = srcOf(media);
-    this.#monitoredMetadata = this.#metadata;
+    this.#trackMetadata();
     this.#monitoredSoftwareName = player_software_name;
     this.#trackEngine(engine, engineOptions);
 
@@ -477,11 +511,11 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   /**
-   * The video-scoped beacon data: the session id, the derived `video_id`, and the caller's metadata, which may override
-   * both. Built fresh per use — the caller's `metadata` object is never mutated.
+   * The video-scoped beacon data: the session id, the derived `video_id`, and the view metadata (see
+   * {@link #viewMetadata}), which may override both.
    */
   #videoData(media: Media) {
-    const metadata = this.metadata ?? {};
+    const metadata = this.#viewMetadata();
     const view_session_id = metadata.view_session_id ?? (this.#viewSessionId ??= this.MuxDataSdk?.utils.generateUUID());
     const video_id = toVideoId({ metadata, src: srcOf(media) });
 

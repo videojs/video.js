@@ -1,5 +1,5 @@
 import { createState, type State } from '@videojs/store';
-import { isPointInElement, observeResize } from '@videojs/utils/dom';
+import { getDevicePixelRatio, isPointInElement, observeResize } from '@videojs/utils/dom';
 import { throttle } from '@videojs/utils/function';
 import { clamp, roundToStep } from '@videojs/utils/number';
 import { isNull } from '@videojs/utils/predicate';
@@ -82,6 +82,12 @@ export interface SliderApi {
    * elements. No-op when `adjustPercent` was not provided or `thumbAlignment` is not `'edge'`.
    */
   adjustForAlignment: <S extends SliderState>(state: S) => S;
+  /**
+   * Round `fillPercent` to the root element's device-pixel grid, so a fill that moves less than a pixel produces the
+   * same value and skips the style write. `value` stays exact for ARIA and value text. Unchanged before the root
+   * element has a size.
+   */
+  snapToPixels: <S extends SliderState>(state: S) => S;
   destroy: () => void;
 }
 
@@ -379,6 +385,43 @@ export function createSlider(options: SliderOptions): SliderApi {
     return adjusted;
   }
 
+  // Measured once and cached until the root resizes, so snapping a value every frame never forces layout.
+  let trackElement: HTMLElement | null = null;
+  let trackSize: { width: number; height: number } | null = null;
+  let stopObservingTrack: (() => void) | null = null;
+
+  function getTrackSize(orientation: SliderState['orientation']): number {
+    // SAFETY: React resolves the root through a ref that stays null until mount, whatever the option's type says.
+    const element = options.getElement() as HTMLElement | null;
+    if (!element) return 0;
+
+    if (element !== trackElement) {
+      stopObservingTrack?.();
+      trackElement = element;
+      trackSize = null;
+      stopObservingTrack = observeResize(element, () => (trackSize = null));
+    }
+
+    if (!trackSize) {
+      const size = { width: element.offsetWidth, height: element.offsetHeight };
+      // An element without layout yet reads as empty. Measure it again next time rather than wait for a resize.
+      if (!size.width && !size.height) return 0;
+
+      trackSize = size;
+    }
+
+    return orientation === 'horizontal' ? trackSize.width : trackSize.height;
+  }
+
+  function snapToPixels<S extends SliderState>(state: S): S {
+    const pixels = getTrackSize(state.orientation) * getDevicePixelRatio();
+    if (pixels <= 0) return state;
+
+    const fillPercent = (Math.round((state.fillPercent / 100) * pixels) / pixels) * 100;
+
+    return fillPercent === state.fillPercent ? state : { ...state, fillPercent };
+  }
+
   let stopObservingResize: (() => void) | null = null;
 
   if (options.onResize) {
@@ -396,11 +439,13 @@ export function createSlider(options: SliderOptions): SliderApi {
     rootStyle,
     thumbProps,
     adjustForAlignment,
+    snapToPixels,
     destroy() {
       if (abort.signal.aborted) return;
 
       abort.abort();
       stopObservingResize?.();
+      stopObservingTrack?.();
       releaseCapture();
 
       cleanup();

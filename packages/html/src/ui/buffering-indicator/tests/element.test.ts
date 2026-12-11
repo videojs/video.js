@@ -18,8 +18,10 @@ class TestBufferingProvider extends UIElement {
       waiting: true,
       autoplay: false,
       autoplaying: false,
+      loop: false,
       play: vi.fn(async () => {}),
       pause: vi.fn(),
+      setLoop: vi.fn(),
     }),
   });
   readonly playerProvider = new ContextProvider(this, {

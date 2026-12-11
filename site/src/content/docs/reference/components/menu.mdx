@@ -67,6 +67,10 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
         </Menu.Group>
         <Menu.Separator />
         <Menu.Item />
+        <LoopButton role="menuitemcheckbox">
+          <Menu.ItemIndicator />
+        </LoopButton>
+        <a href="https://videojs.org" role="menuitem" />
       </Menu.Content>
     </Menu.Popup>
   </Menu.Root>
@@ -93,6 +97,10 @@ A root menu owns one positioned Popup. Nested `Content` elements share that Popu
       </media-menu-group>
       <media-menu-separator></media-menu-separator>
       <media-menu-item></media-menu-item>
+      <media-loop-button role="menuitemcheckbox">
+        <media-menu-item-indicator></media-menu-item-indicator>
+      </media-loop-button>
+      <a href="https://videojs.org" role="menuitem"></a>
     </media-menu-content>
 
     <!-- Sibling Content opened by the parent item -->
@@ -122,6 +130,31 @@ Create a submenu by nesting another `Menu.Root` in the parent `Menu.Content`; it
 <FrameworkCase frameworks={["html"]}>
 To create a submenu, add another `<media-menu-content>` as a sibling, give it an `id`, and point the parent `<media-menu-item>` at it with `commandfor`.
 </FrameworkCase>
+
+### Links as items
+
+To make an item a link, place an `<a href>` with `role="menuitem"` directly in the menu content. The menu picks it up as an item, so arrow keys, type-ahead, and highlighting reach it. Selecting it by pointer or keyboard follows the link with its `target` and `rel`, then closes the menu. The link keeps browser behavior such as opening in a new tab. Set `aria-disabled="true"` to keep it from navigating.
+
+In development builds, a link in a menu logs a console warning when it has no menu item role or no accessible name.
+
+### Media buttons as items
+
+Player buttons, such as <DocsLink slug="reference/components/play-button">PlayButton</DocsLink>, <DocsLink slug="reference/components/mute-button">MuteButton</DocsLink>, and <DocsLink slug="reference/components/loop-button">LoopButton</DocsLink>, can be menu items. A button inside a menu registers with it, so arrow keys, type-ahead, and highlighting reach it like any other item.
+
+Give each button the role it plays in the menu:
+
+- `role="menuitem"` for a command, such as play or pause. Activating it closes the menu.
+- `role="menuitemcheckbox"` for a toggle, such as mute, loop, captions, picture-in-picture, or fullscreen. The button reports the state it toggles as `aria-checked` and leaves the menu open so the new state shows.
+
+<FrameworkCase frameworks={["react"]}>
+The button's children name the item, so write text that matches the rest of the menu, such as "Loop", rather than the button's own label, such as "Enable loop". Pass `label` to name it another way.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+The button's text content names the item, so write text that matches the rest of the menu, such as "Loop", rather than the button's own label, such as "Enable loop". Set `label` to name it another way.
+</FrameworkCase>
+
+In development builds, a button in a menu logs a console warning, as a link does, when it has no menu item role, has `role="menuitemcheckbox"` without a state to check, or has no accessible name. The button keeps its own data attributes, such as `data-paused` or `data-loop`, for styling, and a button the player can't use sets `data-availability` or `hidden` as it does in the control bar.
 
 Media option groups share their option state with the enclosing menu: the selected value, and whether the options are disabled, hidden, or available. The menu's trigger inherits the disabled and hidden state and exposes `data-availability`, and the menu closes if its options disappear while open. See <DocsLink slug="reference/components/playback-rate-radio-group">PlaybackRateRadioGroup</DocsLink>, <DocsLink slug="reference/components/quality-radio-group">QualityRadioGroup</DocsLink>, <DocsLink slug="reference/components/audio-track-radio-group">AudioTrackRadioGroup</DocsLink>, and <DocsLink slug="reference/components/captions-radio-group">CaptionsRadioGroup</DocsLink>.
 

@@ -21,6 +21,7 @@ export const FullscreenButton = createMediaButton<FullscreenButtonCore, Fullscre
   stateAttrMap: FullscreenButtonDataAttrs,
   selector: selectFullscreen,
   action: (core, state) => core.toggle(state),
+  checkedState: 'fullscreen',
   hotkeyAction: 'toggleFullscreen',
   isSupported: (state) => !state.hidden,
   focusContainerOnPointerActivation: true,

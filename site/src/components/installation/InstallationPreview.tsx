@@ -72,7 +72,7 @@ import '@videojs/react/background/skin.css';
 import { withSelectionMarker } from './withSelectionMarker';
 
 const FILE_RENDERERS: Renderer[] = ['html5-video', 'html5-audio'];
-const HLS_RENDERERS: Renderer[] = ['hls', 'mux-video', 'mux-audio'];
+const HLS_RENDERERS: Renderer[] = ['hls', 'hls-audio', 'mux-video', 'mux-audio'];
 
 const SKIN_PAGES = {
   'default-video': {

@@ -1,11 +1,9 @@
-import { TimeCore, TimeDataAttrs, type TimeType, type TimeProps, type TimeState } from '@videojs/core';
+import { TimeCore, TimeDataAttrs, type TimeType, type TimeProps } from '@videojs/core';
 import { applyElementProps, applyStateDataAttrs, logMissingFeature, selectBuffer, selectTime } from '@videojs/core/dom';
 import { type Text, translateText } from '@videojs/core/i18n';
-import { durationSuffixText, elapsedSuffixText, remainingSuffixText } from '@videojs/core/i18n/text/time';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { hasTimeRange } from '@videojs/media';
 import { isInteractiveActivation } from '@videojs/utils/dom';
-import { formatTimeAsPhrase } from '@videojs/utils/time';
 
 import { i18nContext } from '../../i18n/context';
 import { I18nController } from '../../i18n/controller';
@@ -96,40 +94,30 @@ export class TimeElement extends UIElement {
     this.#core.setFormatLocale(this.#i18n.locale);
     const state = this.#core.getState();
 
-    this.#signSpan.hidden = !state.negative;
-    this.#signSpan.textContent = state.negative ? this.negativeSign : '';
-    this.#textNode.textContent = state.text;
+    const sign = state.negative ? this.negativeSign : '';
+
+    // Rewriting unchanged text still replaces the sign's text node, which costs a layout on every playback frame.
+    if (this.#signSpan.hidden === state.negative) this.#signSpan.hidden = !state.negative;
+
+    if (this.#signSpan.textContent !== sign) this.#signSpan.textContent = sign;
+
+    if (this.#textNode.data !== state.text) this.#textNode.data = state.text;
 
     const attrs = this.#core.getAttrs(state, this.type);
-    const label = translateText(attrs['aria-label'], this.#i18n.value, this.#getLabelParams(state));
-    const description = attrs['aria-description']
-      ? translateText(attrs['aria-description'], this.#i18n.value)
-      : undefined;
+    const label = translateText(
+      attrs['aria-label'],
+      this.#i18n.value,
+      this.#core.getLabelParams(state, this.#i18n.value)
+    );
 
     applyElementProps(this, {
       'aria-label': label,
-      'aria-description': description,
       'aria-disabled': attrs['aria-disabled'],
       role: this.toggle ? attrs.role : 'time',
       tabIndex: attrs.tabIndex,
       datetime: this.toggle || state.unavailable ? undefined : state.datetime,
     });
     applyStateDataAttrs(this, state, TimeDataAttrs);
-  }
-
-  #getLabelParams(state: TimeState): { duration: string } | undefined {
-    const params = this.#core.getLabelParams(state);
-    if (!params) return undefined;
-
-    const duration = formatTimeAsPhrase(Math.abs(state.seconds), { locale: this.#i18n.locale });
-
-    const text = {
-      current: elapsedSuffixText,
-      duration: durationSuffixText,
-      remaining: remainingSuffixText,
-    }[state.type];
-
-    return { duration: translateText(text, this.#i18n.value, { duration }) };
   }
 
   #handleClick = (event: MouseEvent): void => {
@@ -185,7 +173,6 @@ export class TimeElement extends UIElement {
   #clearAttrs(): void {
     applyElementProps(this, {
       'aria-label': undefined,
-      'aria-description': undefined,
       'aria-disabled': undefined,
       role: undefined,
       tabIndex: undefined,

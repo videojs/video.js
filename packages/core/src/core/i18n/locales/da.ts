@@ -24,6 +24,14 @@ export default {
     enter: 'Billede i billede',
     exit: 'Afslut billede i billede',
   },
+  loop: {
+    enable: 'Aktivér gentagelse',
+    disable: 'Deaktivér gentagelse',
+  },
+  controls: {
+    show: 'Vis knapper',
+    hide: 'Skjul knapper',
+  },
   live: {
     playing: 'Afspiller live',
     seekToEdge: 'Gå til live',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} forløbet tid',
     durationSuffix: '{duration} varighed',
     remainingSuffix: '{duration} tilbage',
-    showElapsed: 'Vis forløbet tid, {duration}.',
-    showDuration: 'Vis varighed, {duration}.',
-    showRemaining: 'Vis resterende tid, {duration}.',
-    toggleElapsed: 'Skift mellem forløbet og resterende tid.',
-    toggleDuration: 'Skift mellem varighed og resterende tid.',
+    showElapsed: '{time}, {duration}. Vis forløbet tid.',
+    showDuration: '{time}, {duration}. Vis varighed.',
+    showRemaining: '{time}, {duration}. Vis resterende tid.',
     position: '{current} af {duration}',
     unknown: 'Mediet er ikke indlæst, tidspunktet er ukendt.',
   },
@@ -107,5 +113,6 @@ export default {
     auto: 'Automatisk',
     autoWithLabel: 'Automatisk ({label})',
     subtitles: 'Undertekster',
+    loop: 'Gentag',
   },
 } as const satisfies Translations;

@@ -21,7 +21,7 @@ export interface MediaPlaybackState {
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/ended
    */
   ended: boolean;
-  /** Whether playback has started (played or seeked). */
+  /** Whether playback has started for the current source. Seeking without playing does not start it. */
   started: boolean;
   /**
    * Whether playback is stalled waiting for data.
@@ -43,6 +43,12 @@ export interface MediaPlaybackState {
    */
   autoplaying: boolean;
   /**
+   * Whether playback restarts from the beginning when it reaches the end.
+   *
+   * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/loop
+   */
+  loop: boolean;
+  /**
    * Start playback. Updates `paused` immediately when the media starts.
    *
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play
@@ -54,6 +60,8 @@ export interface MediaPlaybackState {
    * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/pause
    */
   pause(): void;
+  /** Turn looping on or off. Updates `loop` immediately, since the media fires no event for it. */
+  setLoop(loop: boolean): void;
 }
 
 export interface MediaVolumeState {
@@ -237,6 +245,22 @@ export interface MediaControlsState {
   requestControlsLock(): () => void;
   /** Toggle controls visibility, or force it with `forceShow`. Returns the new `controlsVisible` value. */
   toggleControls(forceShow?: boolean): boolean;
+  /**
+   * Whether the viewer chose to show (`true`) or hide (`false`) the controls, as with a native player's Show controls
+   * menu item and like a media element's `controls`. `undefined` leaves them to the skin, which can hide them until
+   * playback starts. `false` keeps `controlsVisible` false.
+   */
+  controls?: boolean | undefined;
+  /**
+   * Whether the skin hides the controls until playback starts, read from the container's
+   * `--media-controls-before-start` when the player attaches and on each context menu request.
+   */
+  controlsHiddenBeforeStart?: boolean | undefined;
+  /**
+   * Show (`true`) or hide (`false`) the controls; `true` also shows them before playback starts. `undefined` leaves
+   * them to the skin again.
+   */
+  setControls?(controls: boolean | undefined): void;
 }
 
 export interface MediaPlaybackRateState {

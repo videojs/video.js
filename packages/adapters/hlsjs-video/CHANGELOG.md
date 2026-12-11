@@ -1,5 +1,56 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.8.0...@videojs/hlsjs-video@10.9.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **hlsjs-video:** retry playlist loads for longer by default ([#9963](https://github.com/videojs/video.js/issues/9963)) ([b3708ea](https://github.com/videojs/video.js/commit/b3708ea7f88dff7690fcc5375595ccd10c19916d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/native-hls-video bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.7.1...@videojs/hlsjs-video@10.8.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **hlsjs:** show localized error copy instead of raw hls.js messages ([#9855](https://github.com/videojs/video.js/issues/9855)) ([19aa561](https://github.com/videojs/video.js/commit/19aa561e751ae8b21d82af95f3b721481c5cd8d1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.8.0
+    * @videojs/native-hls-video bumped to 10.8.0
+    * @videojs/spf bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
+## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.7.0...@videojs/hlsjs-video@10.7.1) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **@videojs/hlsjs-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.7.1
+    * @videojs/native-hls-video bumped to 10.7.1
+    * @videojs/spf bumped to 10.7.1
+    * @videojs/utils bumped to 10.7.1
+
 ## [10.7.0](https://github.com/videojs/video.js/compare/@videojs/hlsjs-video@10.6.0...@videojs/hlsjs-video@10.7.0) (2026-11-24)
 
 

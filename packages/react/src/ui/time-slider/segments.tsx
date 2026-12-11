@@ -7,6 +7,7 @@ import {
   TimeSliderChapterCSSVars,
 } from '@videojs/core';
 import { getStateDataAttrs } from '@videojs/core/dom';
+import { isUndefined } from '@videojs/utils/predicate';
 import type { CSSProperties, ReactElement } from 'react';
 import { Fragment, forwardRef, useMemo, useState } from 'react';
 
@@ -39,8 +40,10 @@ export const SliderSegments = forwardRef<HTMLDivElement, SliderSegmentsProps>(
     );
     const sliderAttrs = getStateDataAttrs(slider.state, slider.stateAttrMap);
 
+    const fillState = isUndefined(slider.fillValue) ? slider.state : { ...slider.state, value: slider.fillValue };
+
     const segments = geometry.map((segment) => {
-      const state = core.getState(segment, slider.state, pointerValue);
+      const state = core.getState(segment, fillState, pointerValue);
       const segmentStyle = {
         [TimeSliderChapterCSSVars.start]: state.startPercent,
         [TimeSliderChapterCSSVars.end]: state.endPercent,

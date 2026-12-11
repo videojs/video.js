@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays YouTube sources with `<youtube-video>`.
  *
- * @internal
+ * @experimental
  */
 export const youtubeVideo: LazyMediaDefinition = {
   match: matchAdapterType('youtube'),
