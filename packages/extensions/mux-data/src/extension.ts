@@ -496,6 +496,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       ...(beaconCollectionDomain ? { beaconCollectionDomain } : {}),
       ...(disableCookies ? { disableCookies } : {}),
       ...engineOptions,
+      stateDataTranslator: this.#translateStateData,
       data: {
         ...MUX_PLUGIN_DATA,
         ...(env_key ? { env_key } : {}),
@@ -509,6 +510,19 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       },
     });
   }
+
+  /**
+   * The SDK re-reads the element before nearly every event and reports its `currentSrc` as `video_source_url`, over any
+   * `data` it was given. Behind an adapter that is a `blob:` (sent as `MSE style URL`), and without an env key Mux Data
+   * infers the environment from that URL. Report the media's source instead, as `video_id` already is; a
+   * `video_source_url` in the applied metadata wins.
+   */
+  #translateStateData: NonNullable<MuxDataOptions['stateDataTranslator']> = (stateData) => {
+    const media = this.#media;
+    const video_source_url = this.#monitoredMetadata?.video_source_url || (media ? srcOf(media) : '');
+
+    return video_source_url ? { ...stateData, video_source_url } : stateData;
+  };
 
   /**
    * The video-scoped beacon data: the session id, the derived `video_id`, and the view metadata (see
