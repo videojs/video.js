@@ -2,7 +2,7 @@ import { HTMLVideoAdapter } from '@videojs/media/dom';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MuxDataExtension } from '..';
-import type { MuxDataSdk } from '../types';
+import type { MuxDataOptions, MuxDataSdk } from '../types';
 
 function createSdk() {
   const emit = vi.fn();
@@ -133,6 +133,16 @@ function attach(data: MuxDataExtension, adapter: FakeAdapter) {
 /** The test environment's `currentSrc` never reflects resource selection, so stand in for the browser's pick. */
 function setCurrentSrc(video: HTMLVideoElement, value: string) {
   Object.defineProperty(video, 'currentSrc', { value, configurable: true });
+}
+
+/** The state translator the extension handed the SDK's monitor, which the SDK runs on each element-state read. */
+function stateTranslatorOf(
+  monitor: ReturnType<typeof createSdk>['monitor']
+): NonNullable<MuxDataOptions['stateDataTranslator']> {
+  const translate = monitor.mock.lastCall?.[1]?.stateDataTranslator;
+  if (!translate) throw new Error('monitor() was not given a stateDataTranslator');
+
+  return translate;
 }
 
 // Syncing is deferred by a microtask so all props settle first.
@@ -952,5 +962,80 @@ describe('MuxDataExtension', () => {
 
     expect(monitor).toHaveBeenCalledTimes(1);
     expect(emit).not.toHaveBeenCalled();
+  });
+
+  describe('source url', () => {
+    const MSE_STATE = { player_is_paused: false, video_source_url: 'blob:https://example.com/0f3a' };
+
+    it("reports the adapter's source in place of the element's blob url", async () => {
+      const { sdk, monitor } = createSdk();
+      const data = new MuxDataExtension({ MuxDataSdk: sdk });
+      const adapter = new FakeAdapter();
+
+      adapter.src = 'https://stream.mux.com/abc123.m3u8';
+      attach(data, adapter);
+      await settle();
+
+      expect(stateTranslatorOf(monitor)(MSE_STATE)).toEqual({
+        player_is_paused: false,
+        video_source_url: 'https://stream.mux.com/abc123.m3u8',
+      });
+    });
+
+    it('follows the source across a video change', async () => {
+      const { sdk, monitor, emit } = createSdk();
+      const data = new MuxDataExtension({ MuxDataSdk: sdk });
+      const adapter = new FakeAdapter();
+
+      adapter.src = 'https://stream.mux.com/abc123.m3u8';
+      attach(data, adapter);
+      await settle();
+
+      adapter.src = 'https://stream.mux.com/def456.m3u8';
+      adapter.dispatchEvent(new Event('loadstart'));
+      await settle();
+
+      expect(emit).toHaveBeenCalledWith('videochange', expect.anything());
+      expect(stateTranslatorOf(monitor)(MSE_STATE)?.video_source_url).toBe('https://stream.mux.com/def456.m3u8');
+    });
+
+    it('reports the selected source of a plain video', async () => {
+      const { sdk, monitor } = createSdk();
+      const data = new MuxDataExtension({ MuxDataSdk: sdk });
+      const video = document.createElement('video');
+
+      setCurrentSrc(video, 'https://example.com/video.mp4');
+      data.attach({ media: video, container: null });
+      await settle();
+
+      const state = { video_source_url: 'https://example.com/video.mp4' };
+
+      expect(stateTranslatorOf(monitor)(state)).toEqual(state);
+    });
+
+    it('prefers a video_source_url in the metadata', async () => {
+      const { sdk, monitor } = createSdk();
+      const data = new MuxDataExtension({
+        MuxDataSdk: sdk,
+        metadata: { video_source_url: 'https://cdn.example.com/abc123.m3u8' },
+      });
+      const adapter = new FakeAdapter();
+
+      adapter.src = 'https://stream.mux.com/abc123.m3u8';
+      attach(data, adapter);
+      await settle();
+
+      expect(stateTranslatorOf(monitor)(MSE_STATE)?.video_source_url).toBe('https://cdn.example.com/abc123.m3u8');
+    });
+
+    it("leaves the SDK's reading alone when the media has no source", async () => {
+      const { sdk, monitor } = createSdk();
+      const data = new MuxDataExtension({ MuxDataSdk: sdk });
+
+      attach(data, new FakeAdapter());
+      await settle();
+
+      expect(stateTranslatorOf(monitor)(MSE_STATE)).toBe(MSE_STATE);
+    });
   });
 });
