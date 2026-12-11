@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Demo encoder for /spf-mux-demo/: pushes a test feed to a standard-latency,
 # no-slate Mux live stream, the one behind the page's "Standard live (MPEG-TS)"
-# and "DVR" entries, then opens the page with both ready to play.
+# and "DVR" entries, then prints a page link with both ready to play.
 #
-#   pnpm -F @videojs/sandbox live:mux [--local] [--no-open]
+#   pnpm -F @videojs/sandbox live:mux [--local]
 #
 # Settings come from the environment or from scripts/live/.env (gitignored; copy
 # .env.example). --local overrides DEMO_URL with the local dev server.
@@ -17,7 +17,7 @@
 # Environment:
 #   MUX_STREAM_KEY        required; from the Mux dashboard. Never commit it.
 #   MUX_TOKEN_ID/SECRET   optional API access token: finds the DVR recording, so
-#                         the opened page has it filled in.
+#                         the printed link has it filled in.
 #   DEMO_URL              where the demo page is served (default: local dev).
 #   MUX_STREAM_ID         your own live stream instead of the default one.
 #   MUX_LIVE_PLAYBACK_ID  that stream's public playback ID.
@@ -32,11 +32,9 @@ if [ -f "$env_file" ]; then
 fi
 
 LOCAL_URL='http://localhost:5173/spf-mux-demo/'
-open_page=1
 for arg in "$@"; do
   case "$arg" in
     --local) DEMO_URL="$LOCAL_URL" ;;
-    --no-open) open_page=0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -131,7 +129,7 @@ recording_playback_id() {
   [ -n "$asset" ] && mux_api "assets/$asset" | jq -r '.data.playback_ids[0].id // empty'
 }
 
-# Waits for the stream to go live, then opens the page on the live entry with the
+# Waits for the stream to go live, then prints a link to the live entry with the
 # DVR recording already filled in, so both entries play on the first click.
 announce() {
   wait_until_live
@@ -144,9 +142,6 @@ announce() {
   echo
   echo "● live. Demo page: $url"
   [ -n "$dvr" ] || echo "  (no MUX_TOKEN_ID/SECRET: paste the recording's playback ID into the page's DVR field)"
-  if [ "$open_page" = 1 ] && command -v open >/dev/null; then
-    open "$url"
-  fi
 }
 
 start_encoder

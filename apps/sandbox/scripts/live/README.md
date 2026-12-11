@@ -16,15 +16,15 @@ MPEG-TS and an encoder reconnect inside the 60s reconnect window produces
 One-time setup: copy `.env.example` to `.env` here (gitignored) and fill in the
 stream key from the Mux dashboard (the stream ID is in the script). An API
 access token there too lets the script find the DVR recording, and `DEMO_URL`
-picks the page to open (a PR's sandbox preview, say; empty means local dev).
+picks the page the link points at (a PR's sandbox preview, say; empty means local dev).
 
 ```sh
-pnpm -F @videojs/sandbox live:mux            # opens DEMO_URL
-pnpm -F @videojs/sandbox live:mux --local    # opens the local dev server
+pnpm -F @videojs/sandbox live:mux            # links to DEMO_URL
+pnpm -F @videojs/sandbox live:mux --local    # links to the local dev server
 ```
 
-It connects the encoder, waits until Mux is serving the stream, and opens the
-page on "Standard live" with the DVR recording already filled in.
+It connects the encoder, waits until Mux is serving the stream, and prints a
+link to "Standard live" with the DVR recording already filled in.
 
 - **Enter** drops the encoder connection; **Enter** again reconnects.
 - **Ctrl-C** stops it.
