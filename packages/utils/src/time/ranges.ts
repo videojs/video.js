@@ -23,3 +23,16 @@ export function serializeTimeRanges(ranges: TimeRangesLike): Array<[number, numb
 
   return result;
 }
+
+/**
+ * Seconds buffered past `time` in the range that holds it; `0` when no range holds it.
+ *
+ * @internal
+ */
+export function getBufferAhead(ranges: TimeRangesLike, time: number): number {
+  for (let i = 0; i < ranges.length; i++) {
+    if (time >= ranges.start(i) && time <= ranges.end(i)) return ranges.end(i) - time;
+  }
+
+  return 0;
+}

@@ -32,6 +32,11 @@ export default {
     show: 'Prikaži gradnike',
     hide: 'Skrij gradnike',
   },
+  stats: {
+    title: 'Statistika za strokovnjake',
+    show: 'Prikaži statistiko za strokovnjake',
+    hide: 'Skrij statistiko za strokovnjake',
+  },
   live: {
     playing: 'Predvajanje v živo',
     seekToEdge: 'Skoči na predvajanje v živo',

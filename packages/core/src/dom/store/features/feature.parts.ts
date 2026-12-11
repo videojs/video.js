@@ -15,6 +15,7 @@ import {
   streamTypeFeature,
   timeFeature,
 } from './shared';
+import { statsFeature } from './stats';
 import { textCuesFeature } from './text-cues';
 import { textTrackFeature } from './text-track';
 import { volumeFeature } from './volume';
@@ -36,6 +37,7 @@ export {
   qualityFeature as quality,
   remotePlaybackFeature as remotePlayback,
   sourceFeature as source,
+  statsFeature as stats,
   streamTypeFeature as streamType,
   textCuesFeature as textCues,
   textTrackFeature as textTrack,

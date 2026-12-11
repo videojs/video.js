@@ -32,6 +32,11 @@ export default {
     show: 'Show controls',
     hide: 'Hide controls',
   },
+  stats: {
+    title: 'Stats for nerds',
+    show: 'Show stats for nerds',
+    hide: 'Hide stats for nerds',
+  },
   live: {
     playing: 'Playing live',
     seekToEdge: 'Seek to live edge',

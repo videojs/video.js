@@ -32,6 +32,11 @@ export default {
     show: 'Vis kontrollar',
     hide: 'Gøym kontrollar',
   },
+  stats: {
+    title: 'Statistikk for nerdar',
+    show: 'Vis statistikk for nerdar',
+    hide: 'Gøym statistikk for nerdar',
+  },
   live: {
     playing: 'Spelar direkte',
     seekToEdge: 'Gå til direktesendinga',

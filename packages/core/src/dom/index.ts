@@ -32,6 +32,7 @@ export type { PositioningCSSVars, PositioningOptions } from './ui/popover/positi
 export * from './ui/popover/group';
 export * from './ui/popover/positioner';
 export * from './ui/slider/slider';
+export * from './ui/stats-panel';
 export * from './ui/slider/css-vars';
 export * from './ui/slider/focus';
 export * from './ui/time-slider/seek';

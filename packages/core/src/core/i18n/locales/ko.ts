@@ -32,6 +32,11 @@ export default {
     show: '컨트롤 표시',
     hide: '컨트롤 숨기기',
   },
+  stats: {
+    title: '전문가용 통계',
+    show: '전문가용 통계 표시',
+    hide: '전문가용 통계 숨기기',
+  },
   live: {
     playing: '라이브 재생 중',
     seekToEdge: '라이브 지점으로 이동',

@@ -32,6 +32,11 @@ export default {
     show: 'Vis knapper',
     hide: 'Skjul knapper',
   },
+  stats: {
+    title: 'Statistik for nørder',
+    show: 'Vis statistik for nørder',
+    hide: 'Skjul statistik for nørder',
+  },
   live: {
     playing: 'Afspiller live',
     seekToEdge: 'Gå til live',

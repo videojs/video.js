@@ -32,6 +32,11 @@ export default {
     show: 'Wyświetl elementy sterujące',
     hide: 'Ukryj elementy sterujące',
   },
+  stats: {
+    title: 'Statystyki dla nerdów',
+    show: 'Wyświetl statystyki dla nerdów',
+    hide: 'Ukryj statystyki dla nerdów',
+  },
   live: {
     playing: 'Odtwarzanie na żywo',
     seekToEdge: 'Przejdź na transmisję na żywo',

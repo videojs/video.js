@@ -1,5 +1,6 @@
 import type { MediaQualityState, MediaVideoRendition } from '@videojs/media';
 import { createState } from '@videojs/store';
+import { formatBitrate } from '@videojs/utils/number';
 import { defaults } from '@videojs/utils/object';
 import type { NonNullableObject } from '@videojs/utils/types';
 
@@ -28,10 +29,6 @@ export interface QualityRadioGroupState extends RadioOptionsState<QualityRadioGr
 export const QUALITY_AUTO_VALUE = 'auto';
 
 const STANDARD_RENDITION_SIZES: readonly number[] = [4320, 2160, 1440, 1080, 720, 480, 360, 240];
-
-function formatBitrate(bitrate: number): string {
-  return bitrate >= 1_000_000 ? `${Math.round(bitrate / 100_000) / 10} Mbps` : `${Math.round(bitrate / 1000)} kbps`;
-}
 
 function getWidescreenSize(width: number): number | undefined {
   const size = Math.round((width * 9) / 16);

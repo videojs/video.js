@@ -32,6 +32,11 @@ export default {
     show: 'Seall na h-uidheaman-smachd',
     hide: 'Falaich na h-uidheaman-smachd',
   },
+  stats: {
+    title: 'Stadastaireachd mhionaideach',
+    show: 'Seall an stadastaireachd mhionaideach',
+    hide: 'Falaich an stadastaireachd mhionaideach',
+  },
   live: {
     playing: 'A’ cluich beò',
     seekToEdge: 'Sir an sruth beò',
