@@ -8,6 +8,7 @@ import containerStyles from '../shared/container.styles';
 import { ContextMenu } from '../shared/context-menu';
 import { ErrorDialog } from '../shared/error-dialog';
 import { Indicators } from '../shared/indicators';
+import { StatsPanel } from '../shared/stats-panel';
 import { StatusAnnouncer } from '../shared/status-announcer';
 import { Poster } from '../shared/video-feedback';
 import { LiveVideoControls } from './controls';
@@ -34,6 +35,7 @@ export function LiveVideoSkin({ children, className, renderPoster, ...props }: L
       <LiveVideoGestures />
       <StatusAnnouncer />
       <Indicators />
+      <StatsPanel />
       <ContextMenu />
     </$.Container>
   );

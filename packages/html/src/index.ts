@@ -99,6 +99,14 @@ export type {
   StandardSchemaV1,
   StandardSchemaV1Props,
   StandardSchemaV1Result,
+  StatsButtonAction,
+  StatsButtonMediaState,
+  StatsButtonProps,
+  StatsButtonState,
+  StatsGraph,
+  StatsItemProps,
+  StatsPanelState,
+  StatsRow,
   StatusAnnouncerLabels,
   StatusAnnouncerProps,
   StatusAnnouncerState,
@@ -420,6 +428,15 @@ export { SliderThumbElement } from './ui/slider/thumb';
 export { SliderThumbnailElement } from './ui/slider/thumbnail';
 export { SliderTrackElement } from './ui/slider/track';
 export { SliderValueElement } from './ui/slider/value';
+export { StatsButtonElement } from './ui/stats-button/element';
+export { StatsPanelElement } from './ui/stats-panel/element';
+export { StatsElement } from './ui/stats/element';
+export { StatsCopyElement } from './ui/stats/copy';
+export { StatsDiagnosticsElement } from './ui/stats/diagnostics';
+export { StatsGraphElement } from './ui/stats/graph';
+export { StatsItemElement } from './ui/stats/item';
+export { StatsLabelElement } from './ui/stats/label';
+export { StatsValueElement } from './ui/stats/value';
 export { StatusAnnouncerElement } from './ui/status-announcer/element';
 export { StatusIndicatorElement } from './ui/status-indicator/element';
 export { StatusIndicatorValueElement } from './ui/status-indicator/value';
