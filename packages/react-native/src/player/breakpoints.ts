@@ -1,23 +1,37 @@
 /**
+ * Each player width category's rank, smallest to largest. The single source for `Breakpoint` and `BREAKPOINT_ORDER`.
+ *
+ * @internal
+ */
+export const BREAKPOINT_RANK = {
+  '5xs': 0,
+  '4xs': 1,
+  '3xs': 2,
+  '2xs': 3,
+  xs: 4,
+  '360': 5,
+  sm: 6,
+  md: 7,
+  lg: 8,
+  xl: 9,
+  '2xl': 10,
+} as const;
+
+/**
  * Player width categories, smallest to largest. Mirrors the web skin's `--container-media-*` sizes, measured against
  * the `Container` like the web's `media-root` container queries.
  */
-export type Breakpoint = '5xs' | '4xs' | '3xs' | '2xs' | 'xs' | '360' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type Breakpoint = keyof typeof BREAKPOINT_RANK;
 
-/** @internal */
-export const BREAKPOINT_ORDER: readonly Breakpoint[] = [
-  '5xs',
-  '4xs',
-  '3xs',
-  '2xs',
-  'xs',
-  '360',
-  'sm',
-  'md',
-  'lg',
-  'xl',
-  '2xl',
-];
+/**
+ * Sorted by rank rather than read from key order: `Object.keys` lists integer-like keys such as `'360'` first.
+ *
+ * @internal
+ */
+// SAFETY: `BREAKPOINT_RANK` is a const object, so its keys are the only valid `Breakpoint`s.
+export const BREAKPOINT_ORDER: readonly Breakpoint[] = (Object.keys(BREAKPOINT_RANK) as Breakpoint[]).sort(
+  (a, b) => BREAKPOINT_RANK[a] - BREAKPOINT_RANK[b]
+);
 
 /** Each category's minimum width, in points, as a style sheet so it can be created and composed like other styles. */
 export type BreakpointSheet = Readonly<Record<Breakpoint, { readonly minWidth: number }>>;
@@ -44,7 +58,7 @@ export function matchBreakpoint(width: number, sheet: BreakpointSheet): Breakpoi
  * @internal
  */
 export function isAtLeast(size: Breakpoint | null, breakpoint: Breakpoint): boolean {
-  return size !== null && BREAKPOINT_ORDER.indexOf(size) >= BREAKPOINT_ORDER.indexOf(breakpoint);
+  return size !== null && BREAKPOINT_RANK[size] >= BREAKPOINT_RANK[breakpoint];
 }
 
 /**

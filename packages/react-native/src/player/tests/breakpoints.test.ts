@@ -21,6 +21,7 @@ describe('matchBreakpoint', () => {
   it('picks the largest category the width reaches, inclusive of its minimum', () => {
     expect(matchBreakpoint(239.5, WEB)).toBe('4xs');
     expect(matchBreakpoint(240, WEB)).toBe('3xs');
+    expect(matchBreakpoint(370, WEB)).toBe('360');
     expect(matchBreakpoint(511, WEB)).toBe('md');
     expect(matchBreakpoint(2000, WEB)).toBe('2xl');
   });
@@ -42,6 +43,8 @@ describe('isAtLeast', () => {
     expect(isAtLeast('md', 'md')).toBe(true);
     expect(isAtLeast('md', '2xs')).toBe(true);
     expect(isAtLeast('md', 'lg')).toBe(false);
+    expect(isAtLeast('360', 'xs')).toBe(true);
+    expect(isAtLeast('xs', '360')).toBe(false);
   });
 
   it('is false for every category when narrower than all of them', () => {
