@@ -476,6 +476,10 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     this.#source = source;
     this.#src = src;
 
+    // As the media element load algorithm does, a new `src` drops the old video's state before the setter returns,
+    // whether or not the player can take the reload yet. The reset announces nothing: a media element fires no `pause`.
+    if (srcChanged) this.#resetState();
+
     const target = this.#target;
     const embedSrc =
       this.#pendingEmbedOptions && target?.getAttribute('src') ? buildYouTubeIframeSrc(src, this.#snapshotProps()) : '';
@@ -697,7 +701,8 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
   #resetState() {
     this.#currentTime = 0;
     this.#duration = Number.NaN;
-    this.#paused = !this.#autoplay;
+    // Even under `autoplay`: as on a media element, the media is paused until playback starts and fires `play`.
+    this.#paused = true;
     this.#ended = false;
     this.#progress = 0;
     this.#readyState = READY_STATE_HAVE_NOTHING;

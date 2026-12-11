@@ -223,22 +223,33 @@ describe('playbackFeature', () => {
       expect(store.state.started).toBe(false);
     });
 
-    it('resets started when the source changes while the old source still plays', () => {
+    it('resets started when the source changes during playback', () => {
       const video = createMockVideo({ paused: false, currentSrc: SRC });
 
       const store = createStore<PlayerTarget>()(playbackFeature);
 
       store.attach({ media: video, container: null });
 
-      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
-      video.dispatchEvent(new Event('timeupdate'));
-
-      expect(store.state.started).toBe(false);
-
+      // Media pauses before a new `src` reads back.
       Object.defineProperty(video, 'paused', { value: true, configurable: true });
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
       video.dispatchEvent(new Event('emptied'));
 
       expect(store.state.started).toBe(false);
+    });
+
+    it('reports started when a new source is already playing', () => {
+      const video = createMockVideo({ paused: true, currentSrc: SRC });
+
+      const store = createStore<PlayerTarget>()(playbackFeature);
+
+      store.attach({ media: video, container: null });
+
+      Object.defineProperty(video, 'currentSrc', { value: 'https://example.com/next.mp4', configurable: true });
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+      video.dispatchEvent(new Event('playing'));
+
+      expect(store.state.started).toBe(true);
     });
 
     it('starts again when the new source plays', () => {

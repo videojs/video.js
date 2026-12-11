@@ -342,6 +342,30 @@ describe('DashAdapter', () => {
       expect(engine.updateSettings).not.toHaveBeenCalled();
     });
 
+    it('reports the reset of a new URL before the setter returns', () => {
+      const { media, video, engine } = setup();
+      const playing = { paused: false, readyState: 4, currentTime: 10 };
+
+      media.src = MANIFEST;
+
+      for (const key of ['paused', 'readyState', 'currentTime'] as const) {
+        Object.defineProperty(video, key, { configurable: true, get: () => playing[key] });
+      }
+
+      // Dash.js tears the playing session down inside `attachSource()`, ending in `removeAttribute('src')` and
+      // `load()`, whose load algorithm resets the element synchronously.
+      engine.attachSource.mockImplementation(() => {
+        Object.assign(playing, { paused: true, readyState: 0, currentTime: 0 });
+      });
+
+      media.src = OTHER_MANIFEST;
+
+      expect(engine.attachSource).toHaveBeenLastCalledWith(OTHER_MANIFEST);
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+    });
+
     it('fires sourcechange through the source setter', () => {
       const { media, engine } = setup();
       const sourcechange = vi.fn(() => media.source?.src);

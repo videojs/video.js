@@ -664,6 +664,93 @@ describe('TikTokAdapter', () => {
     media.detach();
   });
 
+  it('resets playback before the src setter returns, without a pause event', async () => {
+    const media = new TikTokAdapter();
+    const { iframe } = await attachAndLoad(media);
+
+    report(iframe, 'onStateChange', STATE.PLAYING);
+    report(iframe, 'onCurrentTime', { currentTime: 5, duration: 15 });
+    expect(media.paused).toBe(false);
+    expect(media.readyState).toBe(3);
+
+    const pause = vi.fn();
+
+    media.addEventListener('pause', pause);
+    media.src = OTHER_VIDEO_ID;
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+
+    await flushLoad();
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('keeps playback when the same src is assigned again', async () => {
+    const media = new TikTokAdapter();
+    const { iframe } = await attachAndLoad(media);
+
+    report(iframe, 'onStateChange', STATE.PLAYING);
+    report(iframe, 'onCurrentTime', { currentTime: 5, duration: 15 });
+
+    media.src = VIDEO_ID;
+    media.source = { src: VIDEO_ID };
+
+    expect(media.paused).toBe(false);
+    expect(media.currentTime).toBe(5);
+    expect(media.readyState).toBe(3);
+    media.detach();
+  });
+
+  it('drops a play asked of the old source when the src changes', async () => {
+    const media = new TikTokAdapter();
+
+    media.src = VIDEO_ID;
+    media.controls = true;
+    const iframe = createIframe();
+
+    media.attach(iframe);
+    void media.play();
+
+    media.src = OTHER_VIDEO_ID;
+    await flushLoad();
+
+    const commands = watchCommands(iframe);
+
+    report(iframe, 'onPlayerReady');
+    expect(commands).not.toHaveBeenCalledWith({ 'x-tiktok-player': true, type: 'play' }, '*');
+    expect(media.paused).toBe(true);
+    media.detach();
+  });
+
+  it('stays paused under autoplay after a src change until the embed reports playback', async () => {
+    const media = new TikTokAdapter();
+
+    media.autoplay = true;
+    const { iframe } = await attachAndLoad(media);
+
+    report(iframe, 'onStateChange', STATE.PLAYING);
+    expect(media.paused).toBe(false);
+
+    media.src = OTHER_VIDEO_ID;
+    expect(media.paused).toBe(true);
+
+    await flushLoad();
+    report(iframe, 'onPlayerReady');
+    expect(media.paused).toBe(true);
+
+    const play = vi.fn();
+
+    media.addEventListener('play', play);
+    report(iframe, 'onStateChange', STATE.PLAYING);
+    expect(media.paused).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
+    media.detach();
+  });
+
   it('leaves a frame that already shows the embed alone', async () => {
     const media = new TikTokAdapter();
     const iframe = createIframe();

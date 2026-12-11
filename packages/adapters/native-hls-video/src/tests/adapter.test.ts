@@ -72,6 +72,29 @@ describe('NativeHlsAdapter', () => {
       expect(media.source).toEqual({ src: 'https://example.test/other.m3u8', engine: DRM });
     });
 
+    it('reports the reset of a new URL before the setter returns', () => {
+      const { media, video } = setup();
+      const playing = { paused: false, readyState: 4, currentTime: 10 };
+
+      media.source = { src: MANIFEST };
+
+      for (const key of ['paused', 'readyState', 'currentTime'] as const) {
+        Object.defineProperty(video, key, { configurable: true, get: () => playing[key] });
+      }
+
+      // Assigning the element's `src` runs the load algorithm, which resets it synchronously.
+      Object.defineProperty(video, 'src', {
+        configurable: true,
+        set: () => Object.assign(playing, { paused: true, readyState: 0, currentTime: 0 }),
+      });
+
+      media.source = { src: 'https://example.test/other.m3u8' };
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+    });
+
     it('reloads when `src` is assigned the URL already playing', () => {
       const { media, loads } = setup();
 

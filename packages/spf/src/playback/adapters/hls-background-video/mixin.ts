@@ -270,6 +270,7 @@ export function HlsBackgroundVideoMixin<Base extends Constructor<any>>(BaseClass
       if (url === this.src) return;
 
       this.#cancelPendingPlay();
+      this.#pauseMediaElement();
       this.#engine.state.presentation.set(url ? { url } : undefined);
     }
 
@@ -313,6 +314,17 @@ export function HlsBackgroundVideoMixin<Base extends Constructor<any>>(BaseClass
       // narrows to the largest rendition that fits the screen, which is exactly
       // what this adapter used to hand over as a bespoke picker.
       return (this.constructor as typeof HlsBackgroundVideoImpl).createEngine(this.#config);
+    }
+
+    /**
+     * A new URL stops the old one before the setter returns, as the load algorithm does for a media element. The
+     * teardown that detaches the old MediaSource runs on the following microtasks, and the `load()` it ends with drops
+     * the `pause` event this queues.
+     */
+    #pauseMediaElement(): void {
+      const mediaElement = this.#engine.context.mediaElement.get();
+
+      if (mediaElement && !mediaElement.paused) mediaElement.pause();
     }
 
     #cancelPendingPlay(): void {

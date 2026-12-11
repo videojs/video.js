@@ -322,6 +322,70 @@ describe('DailymotionAdapter', () => {
       expect(media.duration).toBe(86);
     });
 
+    it('resets before the setter returns when src changes during playback, without a pause event', async () => {
+      const media = new DailymotionAdapter();
+      const { player } = await attachAndReady(media);
+      const pause = vi.fn();
+
+      player.emit('VIDEO_PLAY');
+      player.emit('VIDEO_PLAYING');
+      player.emit('VIDEO_TIMECHANGE', { videoTime: 12 });
+      media.addEventListener('pause', pause);
+      media.src = OTHER_VIDEO_SRC;
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+      expect(media.ended).toBe(false);
+      expect(media.seeking).toBe(false);
+      // The outgoing video is stopped, and its report of stopping is not announced either.
+      expect(player.pause).toHaveBeenCalledOnce();
+
+      player.emit('VIDEO_PAUSE');
+      await flush();
+
+      expect(pause).not.toHaveBeenCalled();
+    });
+
+    it('resets nothing when the same src is assigned again', async () => {
+      const media = new DailymotionAdapter();
+      const { player } = await attachAndReady(media);
+
+      player.emit('VIDEO_PLAY');
+      player.emit('VIDEO_PLAYING');
+      player.emit('VIDEO_TIMECHANGE', { videoTime: 12 });
+      media.src = VIDEO_SRC;
+
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(3);
+      expect(media.currentTime).toBe(12);
+      expect(player.pause).not.toHaveBeenCalled();
+    });
+
+    it('stays paused through a src change under autoplay until playback starts', async () => {
+      const media = new DailymotionAdapter();
+
+      media.autoplay = true;
+
+      const { player } = await attachAndReady(media);
+      const play = vi.fn();
+
+      player.emit('VIDEO_PLAY');
+      media.addEventListener('play', play);
+      media.src = OTHER_VIDEO_SRC;
+
+      expect(media.paused).toBe(true);
+
+      await flush();
+
+      expect(media.paused).toBe(true);
+
+      player.emit('VIDEO_PLAY');
+
+      expect(media.paused).toBe(false);
+      expect(play).toHaveBeenCalledOnce();
+    });
+
     it('rebuilds the player for a new video when autoplay changed, since the player reads it only when created', async () => {
       const media = new DailymotionAdapter();
       const { player } = await attachAndReady(media);

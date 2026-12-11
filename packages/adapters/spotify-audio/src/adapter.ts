@@ -74,6 +74,8 @@ export class SpotifyAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
   #closeToEnded = false;
   // The embed reported a playback failure; see `#onEmbedError`.
   #playbackFailed = false;
+  // Counts `src` changes, so a `play()` still waiting on a load can tell its source was replaced.
+  #srcGeneration = 0;
 
   /** Engine this media plays through, reported to analytics such as Mux Data. */
   static readonly engineName: string = 'spotify';
@@ -236,7 +238,14 @@ export class SpotifyAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
   }
 
   async play() {
+    const generation = this.#srcGeneration;
+
     await this.#loadComplete;
+
+    // A new source aborts a pending play, as the load algorithm does for a media element.
+    if (generation !== this.#srcGeneration) {
+      throw new DOMException('The play() request was interrupted by a new load request.', 'AbortError');
+    }
 
     // The embed still holds the paused entity, so playing it would resume a cleared source.
     if (!this.#src) return;
@@ -336,6 +345,8 @@ export class SpotifyAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     const srcChanged = this.#src !== src;
     // Embed options are read when the embed is built, so a change to them needs its own reload even with the same URL.
     const engineChanged = !deepEqual(this.#source?.engine?.spotify ?? null, source?.engine?.spotify ?? null);
+
+    if (srcChanged) this.#abortPlayback();
 
     this.#source = source;
     this.#src = src;
@@ -461,10 +472,26 @@ export class SpotifyAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     };
   }
 
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. A load that waits on the controller resets the
+  // rest later; like the load algorithm, this dispatches no `pause`.
+  #abortPlayback() {
+    this.#srcGeneration++;
+
+    if (!this.#paused) tryCall(() => this.#controller?.pause());
+
+    this.#paused = true;
+    this.#ended = false;
+    this.#seeking = false;
+    this.#currentTime = 0;
+    this.#readyState = READY_STATE_HAVE_NOTHING;
+  }
+
   #resetState() {
     this.#currentTime = 0;
     this.#duration = Number.NaN;
-    this.#paused = !this.#autoplay;
+    // Autoplay does not count as playing until the embed reports it is, which dispatches `play`.
+    this.#paused = true;
     this.#ended = false;
     this.#readyState = READY_STATE_HAVE_NOTHING;
     this.#seeking = false;
