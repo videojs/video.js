@@ -8,9 +8,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
+  type StyleProp,
   StyleSheet,
   View,
   type ViewProps,
+  type ViewStyle,
 } from 'react-native';
 
 import { usePlayer } from '../player/context';
@@ -26,6 +28,17 @@ export interface TimeSliderProps extends Omit<ViewProps, 'children'> {
   pauseOnDrag?: boolean | undefined;
   /** Leading+trailing throttle (ms) for seeks while dragging. Read once, on mount. Defaults to the core's `100`. */
   changeThrottle?: number | undefined;
+  /** Style of the track, over its default height, rounding, and theme color. */
+  trackStyle?: StyleProp<ViewStyle> | undefined;
+  /** Style of the buffered range inside the track. Its width is the slider's. */
+  bufferStyle?: StyleProp<ViewStyle> | undefined;
+  /** Style of the played range inside the track. Its width is the slider's. */
+  fillStyle?: StyleProp<ViewStyle> | undefined;
+  /**
+   * Style of the thumb, over its default size and theme color. Its position is the slider's; a thumb of another width
+   * sets `marginLeft` to minus half of it to stay centered on the value.
+   */
+  thumbStyle?: StyleProp<ViewStyle> | undefined;
 }
 
 const ACCESSIBILITY_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
@@ -43,7 +56,17 @@ const EMPTY_BUFFER = { buffered: [], seekable: [] };
  * carries accessibility props (as the root must) when no child can take the touch, so the root cannot be the target
  * itself. The layer fills the root, so responder `locationX` is root-relative; the track and thumb ignore touches.
  */
-export function TimeSlider({ disabled, pauseOnDrag, changeThrottle, style, ...props }: TimeSliderProps): ReactNode {
+export function TimeSlider({
+  disabled,
+  pauseOnDrag,
+  changeThrottle,
+  trackStyle,
+  bufferStyle,
+  fillStyle,
+  thumbStyle,
+  style,
+  ...props
+}: TimeSliderProps): ReactNode {
   const time = usePlayer(selectTime);
   const buffer = usePlayer(selectBuffer);
   const playback = usePlayer(selectPlayback);
@@ -155,16 +178,25 @@ export function TimeSlider({ disabled, pauseOnDrag, changeThrottle, style, ...pr
     >
       {/* `collapsable={false}`: an empty view is otherwise flattened away and could not be hit. */}
       <View collapsable={false} style={styles.hitLayer} />
-      <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.track }]}>
-        <View style={[styles.buffer, { width: `${state.bufferPercent}%`, backgroundColor: theme.trackBuffer }]} />
-        <View style={[styles.fill, { width: `${fillPercent}%`, backgroundColor: theme.trackFill }]} />
+      <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.track }, trackStyle]}>
+        <View
+          style={[
+            styles.buffer,
+            { backgroundColor: theme.trackBuffer },
+            bufferStyle,
+            { width: `${state.bufferPercent}%` },
+          ]}
+        />
+        <View style={[styles.fill, { backgroundColor: theme.trackFill }, fillStyle, { width: `${fillPercent}%` }]} />
       </View>
       <View
         pointerEvents="none"
         style={[
           styles.thumb,
           state.dragging && styles.thumbDragging,
-          { left: `${fillPercent}%`, backgroundColor: theme.thumb, boxShadow: theme.thumbShadow },
+          { backgroundColor: theme.thumb, boxShadow: theme.thumbShadow },
+          thumbStyle,
+          { left: `${fillPercent}%` },
         ]}
       />
     </View>

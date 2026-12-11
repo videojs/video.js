@@ -5,7 +5,8 @@ export type { NativeEvents, NativeMedia } from './media/native-capability';
 export { type PlayerSurface, PlayerSurfaceHost } from './media/player-surface-host';
 export { ReactNativeMedia, type ReactNativeMediaProps, reactNativeMediaDefaultProps } from './media/react-native-media';
 export { Video, type VideoProps, type VideoStyle, videoDefaultStyle as VideoDefaultStyle } from './media/video';
-export { Container, type ContainerProps } from './player/container';
+export type { Breakpoint, BreakpointSheet } from './player/breakpoints';
+export { Container, type ContainerProps, defaultBreakpoints } from './player/container';
 export type { NativePlayerContextValue } from './player/context';
 export {
   type AnyNativeFeature,
@@ -27,8 +28,8 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './player/video-player';
-export { ProtoVideoSkin, type ProtoVideoSkinProps } from './skins/proto-video-skin';
-export { VideoSkin, type VideoSkinProps } from './skins/video-skin';
+export { VideoSkin, type VideoSkinProps } from './skins/default';
+export { ScaffoldVideoSkin, type ScaffoldVideoSkinProps } from './skins/scaffold';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
   selectBuffer,
