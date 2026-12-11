@@ -77,8 +77,9 @@ function SkinControls(): ReactNode {
 
   const layout = defaultLayout(container.size);
   const { narrow, merged, smallPlay, inset } = layout;
-  // Before playback starts, the title and the center play button stand alone.
   const started = playback?.started ?? false;
+  // Before playback starts, the title and the center play button stand alone unless the theme keeps the controls.
+  const showControls = started || theme.controlsBeforeStart;
   // A touch affordance once playback is under way.
   const showSeek = layout.showSeek && started;
 
@@ -91,14 +92,14 @@ function SkinControls(): ReactNode {
 
   return (
     <Controls>
-      {started && <ControlsBackdrop />}
+      {showControls && <ControlsBackdrop />}
       {layout.showTitle && (
         <Title
           style={[
             styles.title,
             layout.roomyTitle ? styles.titleMd : null,
             layout.smallTitle ? styles.titleSmall : null,
-            started && layout.showTopControls ? styles.titleBesideTopControls : null,
+            showControls && layout.showTopControls ? styles.titleBesideTopControls : null,
           ]}
         />
       )}
@@ -116,7 +117,7 @@ function SkinControls(): ReactNode {
           </View>
         </View>
       )}
-      {started && !narrow && (
+      {showControls && !narrow && (
         <View
           pointerEvents="box-none"
           style={[styles.bottom, surfaceShadow, { bottom: inset, left: inset, right: inset }]}
@@ -144,7 +145,7 @@ function SkinControls(): ReactNode {
       )}
 
       {/* Below lg the web Default floats these in a second frosted pill at the top right. */}
-      {started && layout.showTopControls && (
+      {showControls && layout.showTopControls && (
         <View pointerEvents="box-none" style={[styles.topControls, surfaceShadow]}>
           <SurfaceLayers />
           <ThemeScope iconSize={BAR_ICON_SIZE}>

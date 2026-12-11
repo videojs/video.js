@@ -21,6 +21,8 @@ interface PlayerOptionsState {
   accentColor: string | undefined;
   accentTextColor: string | undefined;
   fontId: string;
+  /** Show the skin's controls before playback starts, rather than only the center play button. */
+  controlsBeforeStart: boolean;
 }
 
 export interface PlayerOptions extends PlayerOptionsState {
@@ -43,6 +45,7 @@ export interface PlayerOptionsActions {
   setAccentColor: (color: string | undefined) => void;
   setAccentTextColor: (color: string | undefined) => void;
   setFont: (id: string) => void;
+  setControlsBeforeStart: (visible: boolean) => void;
   resetTheme: () => void;
 }
 
@@ -50,7 +53,8 @@ const DEFAULT_THEME = {
   accentColor: undefined,
   accentTextColor: undefined,
   fontId: DEFAULT_FONT_ID,
-} satisfies Pick<PlayerOptionsState, 'accentColor' | 'accentTextColor' | 'fontId'>;
+  controlsBeforeStart: false,
+} satisfies Pick<PlayerOptionsState, 'accentColor' | 'accentTextColor' | 'fontId' | 'controlsBeforeStart'>;
 
 const INITIAL_STATE: PlayerOptionsState = {
   source: { kind: 'preset', id: DEFAULT_SOURCE_ID },
@@ -79,6 +83,7 @@ export function PlayerOptionsProvider({ children }: { children: ReactNode }): Re
       setAccentColor: (accentColor) => setState((s) => ({ ...s, accentColor })),
       setAccentTextColor: (accentTextColor) => setState((s) => ({ ...s, accentTextColor })),
       setFont: (fontId) => setState((s) => ({ ...s, fontId })),
+      setControlsBeforeStart: (controlsBeforeStart) => setState((s) => ({ ...s, controlsBeforeStart })),
       resetTheme: () => setState((s) => ({ ...s, ...DEFAULT_THEME })),
     }),
     []
@@ -126,6 +131,7 @@ function resolveOptions(state: PlayerOptionsState): PlayerOptions {
       accentColor: state.accentColor,
       accentTextColor: state.accentTextColor,
       fontFamily: font?.fontFamily,
+      controlsBeforeStart: state.controlsBeforeStart ? 'visible' : 'hidden',
     },
   };
 }

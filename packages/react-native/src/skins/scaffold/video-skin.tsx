@@ -79,8 +79,8 @@ function SkinControls(): ReactNode {
   if (!container) return null;
 
   const layout = scaffoldLayout(container.size);
-  // Before playback starts, only the center play button shows.
-  const started = playback?.started ?? false;
+  // Before playback starts, only the center play button shows unless the theme keeps the controls.
+  const showControls = (playback?.started ?? false) || theme.controlsBeforeStart;
 
   const barButton = ({ pressed }: PressableStateCallbackType) => [
     styles.barButton,
@@ -95,8 +95,8 @@ function SkinControls(): ReactNode {
     // The highlight is white whatever the accent, so pressed icons keep the foreground color.
     <ThemeScope color={theme.foreground}>
       <Controls>
-        {started && <ControlsBackdrop />}
-        {started && (
+        {showControls && <ControlsBackdrop />}
+        {showControls && (
           <View pointerEvents="box-none" style={styles.top}>
             {layout.showTitle && <Title style={styles.title} />}
             <ThemeScope iconSize={BAR_ICON_SIZE}>
@@ -113,7 +113,7 @@ function SkinControls(): ReactNode {
             </ThemeScope>
           </View>
         )}
-        {started && !layout.narrow && (
+        {showControls && !layout.narrow && (
           <View pointerEvents="box-none" style={styles.bottom}>
             <TimeSlider
               style={styles.slider}
