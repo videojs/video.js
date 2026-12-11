@@ -304,6 +304,37 @@ const SOURCE_MAP = {
     subType: 'mp4',
     live: true,
   },
+  // Recordings of live streams whose encoder dropped and reconnected inside the
+  // reconnect window. Without a slate, Mux marks the splice with one
+  // EXT-X-DISCONTINUITY and keeps media timestamps continuous across it; the
+  // program date-time jumps by the outage. With a slate, Mux fills the gap
+  // instead and emits no tag.
+  'hls-reconnect-ts': {
+    label: 'HLS - Encoder reconnect, 23s outage (TS, discontinuity)',
+    url: 'https://stream.mux.com/qAV01Zn27UnA02Zmbfrw01UCdxIYc6zaOfUCCXfPSXiacI.m3u8',
+    type: 'hls',
+    subType: 'ts',
+  },
+  'hls-reconnect-ts-long': {
+    label: 'HLS - Encoder reconnect, 32s outage (TS, discontinuity)',
+    url: 'https://stream.mux.com/hvT02HJ00MyK4J00QH7VxSJPxZjWZH6sQ0200e5Pc2u9vlqs.m3u8',
+    type: 'hls',
+    subType: 'ts',
+  },
+  'hls-reconnect-cmaf': {
+    // Premium tier, so CMAF with audio demuxed into its own renditions; the tag
+    // lands at the same media sequence number in the audio and video playlists.
+    label: 'HLS - Encoder reconnect, 27s outage (CMAF, discontinuity)',
+    url: 'https://stream.mux.com/JxJ2p00kftX01W02toU01w77V9RrZ4ThbvZUhMmHcdaezmA.m3u8',
+    type: 'hls',
+    subType: 'mp4',
+  },
+  'hls-reconnect-slate': {
+    label: 'HLS - Encoder reconnect with slate (TS, no discontinuity)',
+    url: 'https://stream.mux.com/oT72a2GXqr3PaS6zOt4COZ5AMj5ElE02vwxRx00Wr95OY.m3u8',
+    type: 'hls',
+    subType: 'ts',
+  },
   /**
    * A 4K ladder over HLS, and the default source for the SPF background presets.
    *
