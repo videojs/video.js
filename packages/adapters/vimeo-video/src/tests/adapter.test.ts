@@ -838,6 +838,16 @@ describe('VimeoAdapter', () => {
     expect(player.setLoop).toHaveBeenCalledWith(true);
   });
 
+  it('keeps the duration from `durationchange` when `timeupdate` reports another', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('durationchange', { duration: 61.853 });
+    player.emit('timeupdate', { seconds: 1, duration: 61.867 });
+
+    expect(media.duration).toBe(61.853);
+  });
+
   it('calls loadVideo when src changes after attach', async () => {
     const media = new VimeoAdapter();
     const { player } = await attachAndLoad(media);
