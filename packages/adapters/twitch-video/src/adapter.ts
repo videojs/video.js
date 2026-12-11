@@ -60,6 +60,9 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
   #loadComplete = createPublicPromise<void>();
   // Aborted when a different `src` replaces the current one, failing the plays still waiting on its load.
   #srcAbort = new AbortController();
+  // A swapped embed briefly reports playing while it changes videos. As a media element only plays a new source when
+  // asked, those reports are held back until `play()` asks for playback, unless the source autoplays.
+  #holdPlayback = false;
   // Guards deferred work across attach/detach cycles.
   #attachId = 0;
   // The embed URL currently in the iframe, or `''` when the iframe brought its own.
@@ -186,6 +189,7 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
 
     // Reset before bailing on an empty src: nothing to load, but the old video's reported state still has to go.
     this.#resetState();
+    this.#holdPlayback = false;
     // `emptied` announces that reset before the empty-src bail: a cleared source is the one case where the embed
     // reports nothing further, stranding listeners on the last video's duration and buffer.
     this.dispatchEvent(new Event('emptied'));
@@ -215,6 +219,7 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     // embed URL, so a changed parameter or an unbuilt URL we cannot compare has to rebuild the iframe.
     if (isContentOnlyChange(this.#embedSrc, nextEmbedSrc)) {
       this.#embedSrc = nextEmbedSrc;
+      this.#holdPlayback = !this.#autoplay;
 
       if (parsed.kind === 'video') this.#sendCommand(COMMAND_SET_VIDEO, `v${parsed.id}`);
       else this.#sendCommand(COMMAND_SET_CHANNEL, parsed.channel);
@@ -263,6 +268,7 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     // The embed still holds the paused video, so playing it would resume a source that was cleared.
     if (!this.#src) return;
 
+    this.#holdPlayback = false;
     this.#paused = false;
     this.#sendCommand(COMMAND_PLAY);
   }
@@ -640,7 +646,9 @@ export class TwitchAdapter extends MediaPlayedRangesMixin(EventTarget) implement
     // earlier snapshots would release waiting commands into an embed that drops them.
     if (this.#playerReady && !this.#loaded) this.#onLoaded();
 
-    if (state.playback && state.playback !== this.#playback) {
+    const reportsPlaying = state.playback === PLAYBACK_PLAYING || state.playback === PLAYBACK_BUFFERING;
+
+    if (state.playback && state.playback !== this.#playback && !(this.#holdPlayback && reportsPlaying)) {
       // No lifecycle event says the embed ran dry, so entering the buffering state is the whole of `waiting`.
       if (state.playback === PLAYBACK_BUFFERING) this.dispatchEvent(new Event('waiting'));
 

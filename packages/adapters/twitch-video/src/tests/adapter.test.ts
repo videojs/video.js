@@ -825,6 +825,34 @@ describe('TwitchAdapter source', () => {
     media.detach();
   });
 
+  it('stays paused when the swapped embed still reports the outgoing video playing', async () => {
+    const media = new TwitchAdapter();
+    const { iframe } = await attachAndLoad(media);
+
+    await media.play();
+    postEmbedEvent(iframe, 'playing');
+    await settle();
+    postPlayerState(iframe, { currentTime: 5, playback: 'Playing' });
+    expect(media.paused).toBe(false);
+
+    media.src = 'https://www.twitch.tv/videos/222';
+    await flushDeferredEmbed();
+    await settle();
+
+    postPlayerState(iframe, { currentTime: 0, playback: 'Playing' });
+    await settle();
+    expect(media.paused).toBe(true);
+
+    postPlayerState(iframe, { playback: 'Idle' });
+    await settle();
+    void media.play();
+    await settle();
+    postPlayerState(iframe, { playback: 'Playing' });
+    await settle();
+    expect(media.paused).toBe(false);
+    media.detach();
+  });
+
   it('resets playback before the src setter returns while the embed is not ready', async () => {
     const media = new TwitchAdapter();
 
