@@ -99,7 +99,7 @@ export interface ThemeEnvironment {
 }
 
 /** Default icon size, in points. Twice the 18-point icon grid, so strokes stay crisp. */
-export const DEFAULT_ICON_SIZE = 36;
+export const DEFAULT_ICON_SIZE = 24;
 
 const FOREGROUND = 'white';
 const BACKGROUND = 'black';
