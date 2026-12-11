@@ -711,6 +711,9 @@ importers:
         specifier: workspace:*
         version: link:../../utils
     devDependencies:
+      '@videojs/mux':
+        specifier: workspace:*
+        version: link:../mux
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0(supports-color@8.1.1)

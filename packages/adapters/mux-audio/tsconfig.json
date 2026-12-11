@@ -14,6 +14,9 @@
       "path": "../../media/src/dom"
     },
     {
+      "path": "../mux"
+    },
+    {
       "path": "../mux-video"
     },
     {
