@@ -22,8 +22,10 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `getFailureDomain?` | `GetFailureDomain` | What a failed media-playlist request blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
@@ -52,8 +54,10 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `getFailureDomain?` | `GetFailureDomain` | What a failed media-playlist request blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
@@ -82,8 +86,10 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `getFailureDomain?` | `GetFailureDomain` | What a failed media-playlist request blames; see `GetFailureDomain`. Absent: the selected track's CDN alone. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |

@@ -20,3 +20,24 @@ export function getMuxCdnId(url: string): string {
     return url;
   }
 }
+
+/**
+ * The part of a Mux Video delivery path a failed request blames, for the SPF engine's `getFailureDomain` config.
+ *
+ * The two halves of a {@link getMuxCdnId} pair fail independently: a failed media-playlist request blames the playlist
+ * host (the URL's origin), and a failed segment request the segment CDN (its `cdn` query parameter). The engine then
+ * marks every pair sharing the failed half as failed, so a segment-CDN outage moves playback off that CDN behind every
+ * playlist host at once. A URL without `cdn` blames its origin for both, as its CDN id does.
+ *
+ * @internal
+ */
+export function getMuxFailureDomain(url: string, request: 'playlist' | 'segment'): string {
+  try {
+    const { origin, searchParams } = new URL(url);
+    const cdn = searchParams.get('cdn');
+
+    return request === 'segment' && cdn ? `cdn=${cdn}` : origin;
+  } catch {
+    return url;
+  }
+}

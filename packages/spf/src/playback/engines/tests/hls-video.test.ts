@@ -613,6 +613,25 @@ describe('createEngine', () => {
       engine.destroy();
     });
 
+    it('fails over after one timeout under failFast', async () => {
+      const hung = hangCdnA();
+      const engine = createEngine({
+        requestTimeoutMs: 20,
+        retry: { maxRetries: 3, baseDelayMs: 0 },
+        failover: { cooldownMs: 60_000, failFast: true },
+      });
+
+      engine.state.presentation.set(presentationOn(['cdn-a.example.com', 'cdn-b.example.com']));
+
+      await vi.waitFor(() => {
+        expect(engine.state.selectedVideoTrackId.get()).toBe('vid-1');
+      });
+      expect(hung).toHaveLength(1);
+      expect(engine.state.failedCdns.get()).toEqual(['https://cdn-a.example.com']);
+
+      engine.destroy();
+    });
+
     it('reports a playlist load error when it is the only CDN', async () => {
       hangCdnA();
       const engine = createEngine({
@@ -2217,12 +2236,22 @@ http://example.com/video-seg1.m4s
       return `${origin} cdn=${searchParams.get('cdn')}`;
     };
 
-    function playRedundant(hosts: string[], cdns: string[], isDown: (url: string) => boolean) {
+    function playRedundant(
+      hosts: string[],
+      cdns: string[],
+      isDown: (url: string) => boolean,
+      config: Parameters<typeof createEngine>[0] = {}
+    ) {
       const segments: string[] = [];
+      const failed: string[] = [];
 
       globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
         const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
-        if (isDown(url)) throw new TypeError(`unreachable: ${url}`);
+
+        if (isDown(url)) {
+          failed.push(url);
+          throw new TypeError(`unreachable: ${url}`);
+        }
 
         if (url.endsWith('master.m3u8')) return new Response(multivariant(hosts, cdns));
 
@@ -2233,14 +2262,14 @@ http://example.com/video-seg1.m4s
         return new Response(new Uint8Array([0]));
       }) as typeof fetch;
 
-      const engine = createEngine({ getCdnId: byHostAndCdn, retry: { maxRetries: 0 } });
+      const engine = createEngine({ getCdnId: byHostAndCdn, retry: { maxRetries: 0 }, ...config });
       const video = document.createElement('video');
 
       engine.context.mediaElement.set(video);
       engine.state.presentation.set({ url: 'https://manifest.example.com/master.m3u8' } as Presentation);
       engine.state.preload.set('auto');
 
-      return { engine, segments };
+      return { engine, segments, failed };
     }
 
     const HOSTS = ['r1.example.com', 'r2.example.com', 'r3.example.com'];
@@ -2252,6 +2281,22 @@ http://example.com/video-seg1.m4s
       await vi.waitFor(() => expect(segments.some((url) => /\/seg\d\.m4s$/.test(url))).toBe(true));
       expect(segments.every((url) => !url.includes('chunk-c1.'))).toBe(true);
       expect(engine.state.failedCdns.get()?.every((cdn) => cdn.endsWith('cdn=c1'))).toBe(true);
+      expect(engine.state.errors.get()).toBeUndefined();
+
+      await engine.destroy();
+    });
+
+    it('fails a segment CDN over behind every playlist host at once, given failure domains', async () => {
+      const byPart = (url: string, request: 'playlist' | 'segment') =>
+        request === 'segment' ? (new URL(url).searchParams.get('cdn') ?? '') : new URL(url).origin;
+      const { engine, segments, failed } = playRedundant(HOSTS, CDNS, (url) => url.includes('://chunk-c1.'), {
+        getFailureDomain: byPart,
+      });
+
+      await vi.waitFor(() => expect(segments.some((url) => /\/seg\d\.m4s$/.test(url))).toBe(true));
+      // One failed request moves playback off c1 everywhere, instead of one per playlist host.
+      expect(failed).toHaveLength(1);
+      expect(engine.state.failedCdns.get()).toEqual(HOSTS.map((host) => `https://${host} cdn=c1`));
       expect(engine.state.errors.get()).toBeUndefined();
 
       await engine.destroy();

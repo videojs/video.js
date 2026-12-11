@@ -48,7 +48,7 @@ The setup declares `config?`: callers may omit it. It has no keys.
 | `emitError` | function | Append `error` to the engine's error sequence. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 | `hasReported` | function | Whether `errors` holds a code from `codes`. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 | `reportAbsentTrackType` | function | A "constraint" that reports a type the source carries **no** renditions of, for a composition that can't play without it. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
-| `reportExhaustedFetch` | function | A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN left to move to. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
+| `reportUnrecoveredFetch` | function | A `failoverFetch` `onUnrecovered` handler that reports `code`: a request whose retries are spent and that failing over can't recover, because the failure isn't the CDN's or no other CDN is left to move to. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 
 ## Types
 

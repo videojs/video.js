@@ -28,7 +28,10 @@ export interface SetupFailoverMonitorState {
 }
 
 export interface SetupFailoverMonitorConfig {
-  /** Failover policy (cooldown); defaults to `DEFAULT_FAILOVER_MONITOR_CONFIG`. */
+  /**
+   * Failover policy: the cooldown, which defaults to `DEFAULT_FAILOVER_MONITOR_CONFIG`'s, and `failFast` (see
+   * `FailFastConfig`), which the playlist and segment fetches read.
+   */
   failover?: Partial<FailoverMonitorConfig>;
 }
 

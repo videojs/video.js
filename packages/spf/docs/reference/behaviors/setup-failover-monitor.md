@@ -30,7 +30,7 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
-| `failover?` | `Partial<FailoverMonitorConfig>` | Failover policy (cooldown); defaults to `DEFAULT_FAILOVER_MONITOR_CONFIG`. |
+| `failover?` | `Partial<FailoverMonitorConfig>` | Failover policy: the cooldown, which defaults to `DEFAULT_FAILOVER_MONITOR_CONFIG`'s, and `failFast` (see `FailFastConfig`), which the playlist and segment fetches read. |
 
 ### State
 

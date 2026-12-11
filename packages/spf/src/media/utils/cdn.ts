@@ -9,6 +9,17 @@ import { getAllTracks } from './tracks';
  */
 export type GetCdnId = (url: string) => string;
 
+/** The kind of request that failed: a media playlist, or a segment. */
+export type FailedRequest = 'playlist' | 'segment';
+
+/**
+ * The part of a track's delivery path a failed request blames, derived from the track's media-playlist URL. Tracks that
+ * share it fail together: a failure marks the CDN of every track with the same failure domain as failed, not only the
+ * selected track's. Consumers override the default via the engine's `getFailureDomain` config, for a source whose CDN
+ * ids combine parts that fail independently (e.g. Mux's playlist host and segment CDN).
+ */
+export type GetFailureDomain = (url: string, request: FailedRequest) => string;
+
 /**
  * Default {@link GetCdnId}: the URL's origin (scheme + host + port); falls back to the raw string when the URL can't be
  * parsed, so the return value is always a stable grouping key.
