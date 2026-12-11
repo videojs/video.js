@@ -1,9 +1,8 @@
 [build]
   command = "pnpm exec vp run --no-cache @videojs/skins#build:shadcn"
   publish = "packages/skins/dist/shadcn"
+  # The registry pins the workspace package versions, so production deploys come only from the release workflow
+  # (.github/workflows/cd.yml) once those versions are on npm. Git pushes build deploy previews only.
   # Netlify only watches this package by default, but the registry renders from other workspace packages and root
   # config too. A missing cached ref makes git fail, which builds.
-  ignore = "git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- ':(top)packages' ':(top)build' ':(top)package.json' ':(top)pnpm-lock.yaml' ':(top)pnpm-workspace.yaml' ':(top)tsconfig.base.json' ':(top)vite.config.ts'"
-
-[context.production]
-  command = "pnpm exec vp run --no-cache @videojs/e2e#test:registry:published"
+  ignore = "[ \"$CONTEXT\" = production ] || git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- ':(top)packages' ':(top)build' ':(top)package.json' ':(top)pnpm-lock.yaml' ':(top)pnpm-workspace.yaml' ':(top)tsconfig.base.json' ':(top)vite.config.ts'"
