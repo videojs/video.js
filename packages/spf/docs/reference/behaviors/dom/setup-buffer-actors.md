@@ -60,6 +60,7 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `backBuffer?` | `Partial<BackBufferConfig>` | Back-buffer tuning. `keepSegments` controls how many segments stay behind the playhead before eviction. Defaults: see `DEFAULT_BACK_BUFFER_CONFIG` (2 segments). Threaded to the v/a segment-loader actor only (text tracks don't use back-buffer eviction). |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `forwardBuffer?` | `Partial<ForwardBufferConfig>` | Forward-buffer tuning. `bufferDuration` controls how far ahead of the playhead segments are loaded (and where forward-flush kicks in). Defaults: see `DEFAULT_FORWARD_BUFFER_CONFIG` (30 seconds). Threaded to segment-loader actors (v/a + text) at construction time and to `loadXSegments` dispatchers for the load-message range. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |
@@ -108,6 +109,7 @@ The setup declares `config?`: callers may omit it.
 | --- | --- | --- |
 | `audioMessagePipelines?` | `MessagePipelines` | Optional pipelines that relocate segments whose timestamps don't start at zero; absent, segments append as-is. |
 | `backBuffer?` | `Partial<BackBufferConfig>` | Back-buffer tuning. `keepSegments` controls how many segments stay behind the playhead before eviction. Defaults: see `DEFAULT_BACK_BUFFER_CONFIG` (2 segments). Threaded to the v/a segment-loader actor only (text tracks don't use back-buffer eviction). |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `forwardBuffer?` | `Partial<ForwardBufferConfig>` | Forward-buffer tuning. `bufferDuration` controls how far ahead of the playhead segments are loaded (and where forward-flush kicks in). Defaults: see `DEFAULT_FORWARD_BUFFER_CONFIG` (30 seconds). Threaded to segment-loader actors (v/a + text) at construction time and to `loadXSegments` dispatchers for the load-message range. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |

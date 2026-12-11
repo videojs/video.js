@@ -613,6 +613,25 @@ describe('createEngine', () => {
       engine.destroy();
     });
 
+    it('fails over after one timeout under failFast', async () => {
+      const hung = hangCdnA();
+      const engine = createEngine({
+        requestTimeoutMs: 20,
+        retry: { maxRetries: 3, baseDelayMs: 0 },
+        failover: { cooldownMs: 60_000, failFast: true },
+      });
+
+      engine.state.presentation.set(presentationOn(['cdn-a.example.com', 'cdn-b.example.com']));
+
+      await vi.waitFor(() => {
+        expect(engine.state.selectedVideoTrackId.get()).toBe('vid-1');
+      });
+      expect(hung).toHaveLength(1);
+      expect(engine.state.failedCdns.get()).toEqual(['https://cdn-a.example.com']);
+
+      engine.destroy();
+    });
+
     it('reports a playlist load error when it is the only CDN', async () => {
       hangCdnA();
       const engine = createEngine({

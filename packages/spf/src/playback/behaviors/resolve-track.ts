@@ -24,7 +24,12 @@ import {
 import { fetchResolvableText as defaultFetchResolvableText, type FetchText } from '../../network/fetch';
 import { type RetryConfig, retryFetch } from '../../network/retry';
 import { type RequestTimeoutConfig, timeoutFetch } from '../../network/timeout-fetch';
-import { type UnrecoveredFetch, failoverFetch } from '../primitives/failover-fetch';
+import {
+  type FailFastConfig,
+  failFastStrategy,
+  failoverFetch,
+  type UnrecoveredFetch,
+} from '../primitives/failover-fetch';
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../primitives/track-types';
@@ -74,13 +79,15 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
 function playlistFetch<K extends SelectedTrackKey>(
   state: ResolveTrackStateMap<K> & ErrorEmitterState,
   config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
-    RequestTimeoutConfig,
+    RequestTimeoutConfig &
+    FailFastConfig,
   onUnrecovered?: (failure: UnrecoveredFetch) => void
 ): FetchText {
   return failoverFetch(
     retryFetch(
       timeoutFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), config.requestTimeoutMs),
-      config.retry
+      config.retry,
+      failFastStrategy(state, config)
     ),
     state,
     { ...config, onUnrecovered }
@@ -143,7 +150,7 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> extends HaltLoadingC
 
 /** Engine-config slice each `resolve*` behavior reads to build its failover- decorated playlist fetch. */
 export interface ResolveTrackConfig
-  extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig, HaltLoadingConfig {
+  extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig, HaltLoadingConfig, FailFastConfig {
   /**
    * CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See
    * `TrackSwitchingSharedConfig['getCdnId']`.

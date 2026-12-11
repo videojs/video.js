@@ -65,7 +65,7 @@ import {
   type SegmentLoaderActorConfig,
 } from '../../actors/dom/segment-loader';
 import { createSourceBufferActor, type SourceBufferActor } from '../../actors/dom/source-buffer';
-import { failoverFetch } from '../../primitives/failover-fetch';
+import { type FailFastConfig, failFastStrategy, failoverFetch } from '../../primitives/failover-fetch';
 import type { MessagePipelines } from '../../primitives/segment-load-pipeline';
 import { AUDIO_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../../primitives/track-types';
 import { reportUnrecoveredFetch } from '../collect-errors';
@@ -264,7 +264,8 @@ export const setupVideoBufferActors = defineBehavior({
     config?: SegmentLoaderActorConfig &
       RequestCredentialsConfig &
       RetryConfig &
-      RequestTimeoutConfig & {
+      RequestTimeoutConfig &
+      FailFastConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -307,7 +308,8 @@ export const setupVideoBufferActors = defineBehavior({
         fetch: failoverFetch(
           retryFetch(
             timeoutFetch(credentialsFetch(trackedFetch, config.requestCredentials), config.requestTimeoutMs),
-            config.retry
+            config.retry,
+            failFastStrategy(state, typeConfig)
           ),
           state,
           { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
@@ -342,7 +344,8 @@ export const setupAudioBufferActors = defineBehavior({
     config?: SegmentLoaderActorConfig &
       RequestCredentialsConfig &
       RetryConfig &
-      RequestTimeoutConfig & {
+      RequestTimeoutConfig &
+      FailFastConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -366,7 +369,8 @@ export const setupAudioBufferActors = defineBehavior({
         fetch: failoverFetch(
           retryFetch(
             timeoutFetch(credentialsFetch(fetchStream, config.requestCredentials), config.requestTimeoutMs),
-            config.retry
+            config.retry,
+            failFastStrategy(state, typeConfig)
           ),
           state,
           { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }

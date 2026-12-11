@@ -22,6 +22,7 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
@@ -52,6 +53,7 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
@@ -82,6 +84,7 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
+| `failover?` | `{ failFast?: boolean \| undefined; }` | No description. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
 | `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |

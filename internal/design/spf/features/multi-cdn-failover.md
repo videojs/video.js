@@ -57,7 +57,11 @@ ambiguity reflects that split.
   failure `isCdnFailure` blames on the CDN trips it: a request that hung,
   didn't get through, met a 5xx, or found the resource missing (404 / 410).
   A refused credential (401 / 403), a rate limit (429) and other failures are
-  reported without tripping, since another CDN would fail them too; cooldown is
+  reported without tripping, since another CDN would fail them too. With
+  `failover.failFast`, a CDN failure isn't retried when another CDN can take
+  over (`failFastStrategy`), so a hung CDN costs one request timeout instead
+  of every retry's; it's off by default, since failing over on one failure
+  moves traffic for blips a retry would ride out. Cooldown is
   the only back-off after that. `setupFailoverMonitor` is a per-source cooldown
   timer, *not* a circuit-breaker imported from
   [network-resilience](./network-resilience.md).

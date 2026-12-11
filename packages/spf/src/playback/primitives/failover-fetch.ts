@@ -6,6 +6,7 @@ import { addFailedCdn, getCdnId as defaultGetCdnId, type GetCdnId } from '../../
 import { findTrackById, getTracksByType } from '../../media/utils/tracks';
 import { classifyFailure, isCdnFailure } from '../../network/classify-failure';
 import type { FetchOptions, Resource } from '../../network/fetch';
+import { isTransientFailure, type RetryStrategy } from '../../network/retry';
 
 type SelectedTrackKey = 'selectedVideoTrackId' | 'selectedAudioTrackId' | 'selectedTextTrackId';
 
@@ -46,6 +47,18 @@ export interface FailoverFetchConfig<K extends SelectedTrackKey> {
   onUnrecovered?: (failure: UnrecoveredFetch) => void;
 }
 
+/** The config key that opts a failover-decorated fetch into failing over without retrying first. */
+export interface FailFastConfig {
+  failover?: {
+    /**
+     * Fail over on a CDN failure without retrying it first, whenever another CDN can take over, so a hung CDN costs one
+     * request timeout rather than every retry's. A failure with no CDN to move to is still retried. Off by default:
+     * moving viewers to another CDN on one failure can shift traffic for a blip that a retry would have ridden out.
+     */
+    failFast?: boolean;
+  };
+}
+
 // The types playback needs. A text track failing over is welcome, but text alone never decides whether a CDN may go.
 const PLAYABLE_TYPES = ['video', 'audio'] as const;
 
@@ -65,6 +78,48 @@ function wouldEmptyAPlayableType(
 
     return tracks.length > 0 && tracks.every((track) => failedSet.has(getCdnId(track.url)));
   });
+}
+
+/**
+ * The selected track, its CDN, and whether marking that CDN as failed would still leave video and audio something to
+ * play. Absent when nothing is selected or the selected track can't be found.
+ */
+function selectedCdn<K extends SelectedTrackKey>(
+  state: FailoverState<K>,
+  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'getCdnId'>
+): { track: PartiallyResolvedTrack | ResolvedTrack; cdn: string; canFailOver: boolean } | undefined {
+  const getCdnId = config.getCdnId ?? defaultGetCdnId;
+  const presentation = state.presentation.get();
+  const trackId = state[config.selectedKey].get();
+  const track = presentation && trackId ? findTrackById(presentation, trackId) : undefined;
+  if (!presentation || !track) return undefined;
+
+  const cdn = getCdnId(track.url);
+  const failed = state.failedCdns?.get() ?? [];
+
+  return { track, cdn, canFailOver: !wouldEmptyAPlayableType(presentation, [...failed, cdn], getCdnId) };
+}
+
+/**
+ * The retry strategy for the fetch a `failoverFetch` decorates. Under `failFast`, a CDN failure isn't retried when
+ * another CDN can take over, so it reaches the failover at once; everything else retries as usual. Without `failFast`,
+ * the default strategy.
+ */
+export function failFastStrategy<K extends SelectedTrackKey>(
+  state: FailoverState<K>,
+  config: Pick<FailoverFetchConfig<K>, 'selectedKey' | 'getCdnId'> & FailFastConfig
+): RetryStrategy {
+  if (!config.failover?.failFast) return {};
+
+  return {
+    shouldRetry: (error) => {
+      if (!isTransientFailure(error)) return false;
+
+      if (!state.failedCdns || !isCdnFailure(classifyFailure(error))) return true;
+
+      return !selectedCdn(state, config)?.canFailOver;
+    },
+  };
 }
 
 /**
@@ -93,28 +148,21 @@ export function failoverFetch<K extends SelectedTrackKey, Fetch extends Failover
   state: FailoverState<K>,
   config: FailoverFetchConfig<K>
 ): Fetch {
-  const getCdnId = config.getCdnId ?? defaultGetCdnId;
-
   const trackFailure = (addressable: Resource, error: unknown, options?: FetchOptions) => {
     if (options?.signal?.aborted || !state.failedCdns) return;
 
     const failureClass = classifyFailure(error);
     if (failureClass === 'aborted') return;
 
-    const presentation = state.presentation.get();
-    const trackId = state[config.selectedKey].get();
-    const track = presentation && trackId ? findTrackById(presentation, trackId) : undefined;
-    if (!presentation || !track) return;
+    const selected = selectedCdn(state, config);
+    if (!selected) return;
 
-    const cdn = getCdnId(track.url);
-    const failed = state.failedCdns.get() ?? [];
-
-    if (!isCdnFailure(failureClass) || wouldEmptyAPlayableType(presentation, [...failed, cdn], getCdnId)) {
-      config.onUnrecovered?.({ track, url: addressable.url, error });
+    if (!isCdnFailure(failureClass) || !selected.canFailOver) {
+      config.onUnrecovered?.({ track: selected.track, url: addressable.url, error });
       return;
     }
 
-    update(state.failedCdns, (cdns) => addFailedCdn(cdns, cdn));
+    update(state.failedCdns, (cdns) => addFailedCdn(cdns, selected.cdn));
   };
 
   // SAFETY: the wrapper preserves fetch arguments and text or byte-iterable results.

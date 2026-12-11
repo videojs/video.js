@@ -4,7 +4,7 @@ import { signal } from '../../../core/signals/primitives';
 import type { MaybeResolvedPresentation } from '../../../media/types';
 import type { FetchText } from '../../../network/fetch';
 import { createTrackedFetch, fetchStream, HttpStatusError } from '../../../network/fetch';
-import { failoverFetch } from '../failover-fetch';
+import { failFastStrategy, failoverFetch } from '../failover-fetch';
 
 // `v0` is the selected track; `v1` is the same rendition on a backup CDN, so failing `v0`'s CDN has somewhere to go.
 const BACKUP_URL = 'https://cdn-b.example.com/r.m3u8?cdn=cloudflare';
@@ -266,5 +266,45 @@ describe('failoverFetch', () => {
 
     await expect(fetch(segment)).resolves.toBe('body');
     expect(state.failedCdns.get()).toBeUndefined();
+  });
+});
+
+describe('failFastStrategy', () => {
+  const config = { selectedKey: 'selectedVideoTrackId' as const, getCdnId: byCdnParam };
+  const status = (code: number) => new HttpStatusError('test', { status: code, statusText: '' }, segment.url);
+
+  it('keeps the default strategy unless failFast is on', () => {
+    const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
+
+    expect(failFastStrategy(state, config)).toEqual({});
+    expect(failFastStrategy(state, { ...config, failover: { failFast: false } })).toEqual({});
+  });
+
+  it('skips retrying a CDN failure when another CDN can take over', () => {
+    const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
+    const { shouldRetry } = failFastStrategy(state, { ...config, failover: { failFast: true } });
+
+    expect(shouldRetry?.(new TypeError('Failed to fetch'))).toBe(false);
+    expect(shouldRetry?.(new DOMException('timed out', 'TimeoutError'))).toBe(false);
+    expect(shouldRetry?.(status(503))).toBe(false);
+  });
+
+  it('still retries a CDN failure with no other CDN to move to', () => {
+    const state = makeState(
+      presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly', { backupUrl: null }),
+      'v0'
+    );
+    const { shouldRetry } = failFastStrategy(state, { ...config, failover: { failFast: true } });
+
+    expect(shouldRetry?.(new TypeError('Failed to fetch'))).toBe(true);
+  });
+
+  it('retries what failing over would not fix, and nothing more', () => {
+    const state = makeState(presentationWithVideo('https://cdn-a.example.com/r.m3u8?cdn=fastly'), 'v0');
+    const { shouldRetry } = failFastStrategy(state, { ...config, failover: { failFast: true } });
+
+    expect(shouldRetry?.(status(429))).toBe(true);
+    expect(shouldRetry?.(status(403))).toBe(false);
+    expect(shouldRetry?.(status(404))).toBe(false);
   });
 });
