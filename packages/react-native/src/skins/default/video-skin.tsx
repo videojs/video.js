@@ -1,7 +1,8 @@
 import { FullscreenEnterIcon } from '@videojs/icons/react-native';
 import type { ReactNode } from 'react';
-import { type PressableStateCallbackType, StyleSheet, View } from 'react-native';
+import { Platform, type PressableStateCallbackType, StyleSheet, View } from 'react-native';
 
+import BgBlurViewNativeComponent from '../../BgBlurViewNativeComponent';
 import { Container, type ContainerProps, useContainerSize } from '../../player/container';
 import { usePlayer } from '../../player/context';
 import { selectPlayback } from '../../store/selectors';
@@ -61,9 +62,9 @@ export function VideoSkin({ children, ...props }: VideoSkinProps): ReactNode {
 /** Rendered inside `Container` so it reads the theme that `Container` provides. */
 function SkinControls(): ReactNode {
   const theme = useTheme();
-  // Below the web's lg breakpoint the bar floats as a frosted surface. React-native has no backdrop blur, so a slightly
-  // darker fill, the hairline, and the inner highlight carry the look over the backdrop gradient.
-  const surface = { backgroundColor: theme.surface, boxShadow: theme.surfaceShadow };
+  // Below the web's lg breakpoint the bar and the top controls float as frosted pills. The outer shadow stays on the
+  // pill; `SurfaceLayers` stacks the blur and the inner highlight above it, under the controls.
+  const surfaceShadow = { boxShadow: theme.surfaceShadow };
   // Like the web Default skin on touch, the center play and seek buttons share one solid primary fill.
   const fill = ({ pressed }: PressableStateCallbackType) => ({
     backgroundColor: pressed ? theme.primaryPressed : theme.primary,
@@ -116,7 +117,11 @@ function SkinControls(): ReactNode {
         </View>
       )}
       {started && !narrow && (
-        <View pointerEvents="box-none" style={[styles.bottom, surface, { bottom: inset, left: inset, right: inset }]}>
+        <View
+          pointerEvents="box-none"
+          style={[styles.bottom, surfaceShadow, { bottom: inset, left: inset, right: inset }]}
+        >
+          <SurfaceLayers />
           <ThemeScope iconSize={BAR_ICON_SIZE}>
             <PlayButton style={styles.barButton} />
             <View
@@ -140,13 +145,28 @@ function SkinControls(): ReactNode {
 
       {/* Below lg the web Default floats these in a second frosted pill at the top right. */}
       {started && layout.showTopControls && (
-        <View pointerEvents="box-none" style={[styles.topControls, surface]}>
+        <View pointerEvents="box-none" style={[styles.topControls, surfaceShadow]}>
+          <SurfaceLayers />
           <ThemeScope iconSize={BAR_ICON_SIZE}>
             <PlaceholderButton Icon={FullscreenEnterIcon} style={styles.barButton} />
           </ThemeScope>
         </View>
       )}
     </Controls>
+  );
+}
+
+/** The blur and inner highlight of a frosted pill, filling it beneath its controls. */
+function SurfaceLayers(): ReactNode {
+  const theme = useTheme();
+  // BgBlurView only blurs on iOS so far; elsewhere the pill keeps the plain fill.
+  const blurFallback = Platform.OS === 'ios' ? undefined : { backgroundColor: theme.surface };
+
+  return (
+    <>
+      <BgBlurViewNativeComponent pointerEvents="none" style={[styles.surfaceLayer, blurFallback]} />
+      <View pointerEvents="none" style={[styles.surfaceLayer, { boxShadow: theme.surfaceHighlight }]} />
+    </>
   );
 }
 
@@ -254,5 +274,15 @@ const styles = StyleSheet.create({
   // `media-max-360:p-3`.
   playButtonSmall: {
     padding: 12,
+  },
+  // Fills a pill exactly: the blur clips to its rounded ends and the highlight follows them.
+  surfaceLayer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 9999,
+    overflow: 'hidden',
   },
 });

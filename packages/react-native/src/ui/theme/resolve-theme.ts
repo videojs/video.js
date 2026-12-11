@@ -52,11 +52,16 @@ export interface ResolvedTheme {
    */
   surface: string;
   /**
-   * Hairline, drop shadow, and inner highlight of floating control surfaces, as a `boxShadow` value. The web's
-   * `surface-media` plus `surface-media-inset`, strengthened: without a blur the surface's edge needs the contrast of a
-   * darker outline against a brighter inner ring to stand out from the video.
+   * Hairline and drop shadow outside floating control surfaces, as a `boxShadow` value. The web's `surface-media`,
+   * strengthened: the surface's edge needs the contrast of a darker outline against the inner highlight to stand out
+   * from the video.
    */
   surfaceShadow: string;
+  /**
+   * Inner highlight of floating control surfaces, as a `boxShadow` value: the web's `surface-media-inset`. Separate
+   * from `surfaceShadow` so it can be drawn over a blur that sits inside the surface.
+   */
+  surfaceHighlight: string;
   /** Background of a pressed control. */
   accent: string;
   /** Icons and text of a pressed control. */
@@ -122,6 +127,8 @@ export function resolveTheme(theme: PlayerTheme, env: ThemeEnvironment): Resolve
       '0 0 0 1px rgba(0, 0, 0, 0.25)',
       '0 2px 8px 0 rgba(0, 0, 0, 0.3)',
       '0 1px 3px 0 rgba(0, 0, 0, 0.3)',
+    ].join(', '),
+    surfaceHighlight: [
       // Reduced transparency strengthens the inner highlight further to make up for the opaque fill, as
       // `preferences.css` does.
       opaque ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.25)' : 'inset 0 1px 0 0 rgba(255, 255, 255, 0.2)',

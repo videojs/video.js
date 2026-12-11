@@ -13,7 +13,7 @@ class VideoJSPackage : BaseReactPackage() {
   private val playerRegistry = PlayerRegistry()
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
-    return listOf(VideoJSPlayerViewManager(playerRegistry))
+    return listOf(VideoJSPlayerViewManager(playerRegistry), BgBlurViewManager())
   }
 
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =

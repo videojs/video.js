@@ -96,7 +96,7 @@ describe('resolveTheme', () => {
     expect(theme.backdrop(0.35)).toBe(theme.background);
     expect(theme.popover).toBe(theme.background);
     expect(theme.surface).toBe(theme.background);
-    expect(theme.surfaceShadow).toContain('inset 0 1px 0 0 rgba(255, 255, 255, 0.25)');
+    expect(theme.surfaceHighlight).toContain('inset 0 1px 0 0 rgba(255, 255, 255, 0.25)');
     expect(theme.track).not.toMatch(/rgba/);
     expect(theme.trackBuffer).not.toMatch(/rgba/);
   });

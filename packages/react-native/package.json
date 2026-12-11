@@ -89,6 +89,9 @@
       "components": {
         "VideoJSPlayerView": {
           "className": "VideoJSPlayerView"
+        },
+        "BgBlurView": {
+          "className": "BgBlurView"
         }
       }
     }
