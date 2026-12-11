@@ -4,13 +4,7 @@ export type { NativeEngineHandle } from './media/engine-store';
 export type { NativeEvents, NativeMedia } from './media/native-capability';
 export { type PlayerSurface, PlayerSurfaceHost } from './media/player-surface-host';
 export { ReactNativeMedia, type ReactNativeMediaProps, reactNativeMediaDefaultProps } from './media/react-native-media';
-export {
-  Video,
-  type VideoDefaultStyle as VideoDefaultProps,
-  type VideoProps,
-  type VideoStyle,
-  videoDefaultStyle as videoDefaultProps,
-} from './media/video';
+export { Video, type VideoProps, type VideoStyle, videoDefaultStyle as VideoDefaultStyle } from './media/video';
 export { Container, type ContainerProps } from './player/container';
 export type { NativePlayerContextValue } from './player/context';
 export {
