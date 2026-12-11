@@ -184,6 +184,72 @@ describe('retryFetch', () => {
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     expect(base).toHaveBeenCalledTimes(1);
   });
+  describe('a streamed body', () => {
+    /** A byte stream yielding `chunks`, then failing with `failure` if one is given. */
+    async function* stream(chunks: number[][], failure?: Error) {
+      for (const chunk of chunks) yield new Uint8Array(chunk);
+
+      if (failure) throw failure;
+    }
+
+    async function read(body: AsyncIterable<Uint8Array>): Promise<number[]> {
+      const bytes: number[] = [];
+
+      for await (const chunk of body) bytes.push(...chunk);
+
+      return bytes;
+    }
+
+    it('resumes where it broke, so each byte arrives once', async () => {
+      const base = vi
+        .fn()
+        .mockResolvedValueOnce(stream([[1, 2], [3]], new TypeError('connection reset')))
+        .mockResolvedValueOnce(stream([[1], [2, 3, 4], [5]]));
+
+      expect(await read(await retryFetch(base, FAST)(resource))).toEqual([1, 2, 3, 4, 5]);
+      expect(base).toHaveBeenCalledTimes(2);
+    });
+
+    it('shares one retry budget with the request', async () => {
+      const reset = new TypeError('connection reset');
+      const base = vi
+        .fn()
+        .mockRejectedValueOnce(new TypeError('network down'))
+        .mockResolvedValueOnce(stream([[1]], reset));
+
+      await expect(read(await retryFetch(base, { maxRetries: 1, baseDelayMs: 0 })(resource))).rejects.toBe(reset);
+      expect(base).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not resume a failure that is not worth retrying', async () => {
+      const failure = new Error('corrupt');
+      const base = vi.fn().mockResolvedValueOnce(stream([[1]], failure));
+
+      await expect(read(await retryFetch(base, FAST)(resource))).rejects.toBe(failure);
+      expect(base).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not resume once the caller has aborted', async () => {
+      const controller = new AbortController();
+      const base = vi.fn().mockResolvedValueOnce(stream([[1]], new TypeError('aborted mid-body')));
+      const body = await retryFetch(base, FAST)(resource, { signal: controller.signal });
+
+      controller.abort();
+
+      await expect(read(body)).rejects.toThrow('aborted mid-body');
+      expect(base).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails when the retried body is shorter than what was already read', async () => {
+      const base = vi
+        .fn()
+        .mockResolvedValueOnce(stream([[1, 2, 3]], new TypeError('connection reset')))
+        .mockResolvedValueOnce(stream([[1, 2]]));
+
+      await expect(read(await retryFetch(base, FAST)(resource))).rejects.toThrow('1 bytes short');
+    });
+  });
+
   it('retries whatever a custom shouldRetry accepts', async () => {
     const base = vi.fn().mockRejectedValueOnce(statusError(404)).mockResolvedValueOnce('body');
     const shouldRetry = vi.fn((error: unknown) => error instanceof HttpStatusError);

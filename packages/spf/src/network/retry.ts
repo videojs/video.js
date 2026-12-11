@@ -1,4 +1,5 @@
 import { anyAbortSignal } from '@videojs/utils/events';
+import { isFunction, isObject } from '@videojs/utils/predicate';
 import { sleep } from '@videojs/utils/time';
 
 import { type FetchOptions, HttpStatusError, type Resource } from './fetch';
@@ -107,13 +108,61 @@ export interface RetryStrategy {
   wait?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
+/** Whether a fetch result is a body still to be read: `FetchBytes` resolves to one, `FetchText` to the finished text. */
+function isByteStream(result: unknown): result is AsyncIterable<Uint8Array> {
+  return isObject(result) && Symbol.asyncIterator in result && isFunction(result[Symbol.asyncIterator]);
+}
+
+/**
+ * Yield `body`'s bytes. When reading it fails, `resume` supplies a fresh copy of the same body (or rethrows a failure
+ * not worth retrying), and reading carries on from where the caller left off: the bytes it already has are skipped, so
+ * it sees one unbroken stream.
+ */
+async function* resumeOnFailure(
+  body: AsyncIterable<Uint8Array>,
+  resume: (error: unknown) => Promise<AsyncIterable<Uint8Array>>
+): AsyncGenerator<Uint8Array> {
+  let source = body;
+  let delivered = 0;
+
+  for (;;) {
+    let skip = delivered;
+
+    try {
+      for await (const chunk of source) {
+        if (skip >= chunk.byteLength) {
+          skip -= chunk.byteLength;
+          continue;
+        }
+
+        const fresh = chunk.subarray(skip);
+
+        skip = 0;
+        delivered += fresh.byteLength;
+        yield fresh;
+      }
+    } catch (error) {
+      source = await resume(error);
+      continue;
+    }
+
+    if (skip > 0) throw new Error(`Retried response ended ${skip} bytes short of what was already delivered`);
+
+    return;
+  }
+}
+
 /**
  * Decorate a fetch so a failure `strategy` deems worth repeating is retried under `policy` before the caller sees it.
  * The decorated fetch's type is preserved, so this wraps the playlist and segment fetches alike.
  *
- * Retries cover reaching the response: a failure while reading the body is left to the caller. A request timeout is the
- * decorated fetch's to apply (see `timeoutFetch`); the `TimeoutError` it raises is retried like a network error. The
- * caller's own abort is never retried and ends a backoff wait at once.
+ * A failure reaching the response is retried by requesting again. A failure partway through a streamed body is retried
+ * by requesting the resource again and resuming the stream where it broke, so the caller, which may already have
+ * appended what it read, sees each byte once. Both draw on one retry budget per call. A text fetch reads its body
+ * before resolving, so a failure there is a failure reaching the response.
+ *
+ * A request timeout is the decorated fetch's to apply (see `timeoutFetch`); the `TimeoutError` it raises is retried
+ * like a network error. The caller's own abort is never retried and ends a backoff wait at once.
  *
  * Sits below `failoverFetch`, so a CDN is only marked as failed once its retries are spent.
  */
@@ -124,21 +173,45 @@ export function retryFetch<Fetch extends RetryableFetch>(
 ): Fetch {
   const { maxRetries, baseDelayMs } = { ...DEFAULT_RETRY_POLICY, ...policy };
 
-  // SAFETY: the wrapper preserves the decorated fetch's arguments and result.
+  // SAFETY: the wrapper preserves the decorated fetch's arguments, and its result apart from replacing a byte stream
+  // with one carrying the same bytes.
   return (async (addressable: Resource, options?: FetchOptions) => {
-    // A caller without a signal gets one that never aborts, so the rest of the loop can rely on having one.
+    // A caller without a signal gets one that never aborts, so the rest can rely on having one.
     const signal = options?.signal ?? new AbortController().signal;
+    let attempt = 0;
 
-    for (let attempt = 0; ; attempt++) {
-      if (signal.aborted) throw abortError();
+    // Wait out the backoff before the next attempt, or rethrow a failure that isn't getting one.
+    const backOff = async (error: unknown): Promise<void> => {
+      if (signal.aborted || attempt >= maxRetries || !shouldRetry(error)) throw error;
 
-      try {
-        return await baseFetch(addressable, options);
-      } catch (error) {
-        if (signal.aborted || attempt >= maxRetries || !shouldRetry(error)) throw error;
+      const delayMs = baseDelayMs * 2 ** attempt;
+
+      attempt++;
+      await wait(delayMs, signal);
+    };
+
+    const request = async (): Promise<unknown> => {
+      for (;;) {
+        if (signal.aborted) throw abortError();
+
+        try {
+          return await baseFetch(addressable, options);
+        } catch (error) {
+          await backOff(error);
+        }
       }
+    };
 
-      await wait(baseDelayMs * 2 ** attempt, signal);
-    }
+    const result = await request();
+    if (!isByteStream(result)) return result;
+
+    return resumeOnFailure(result, async (error) => {
+      await backOff(error);
+
+      const retried = await request();
+      if (!isByteStream(retried)) throw error;
+
+      return retried;
+    });
   }) as Fetch;
 }
