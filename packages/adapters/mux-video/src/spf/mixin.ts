@@ -50,8 +50,8 @@ export const MUX_ALTERNATIVE_MEDIA_SUGGESTION =
  * Unlike the hls.js-backed `MuxVideoAdapter`, there is no inherited `source` to delegate to — the SPF Medias know only
  * `src` — so this owns the structured source and dispatches `sourcechange` itself.
  *
- * The metadata Mux publishes for the asset is fetched as soon as a playback ID is known. The hls.js-backed flavor waits
- * for its `load()`; SPF has no such step — assigning `src` is the load — so the assignment is the moment here.
+ * The metadata Mux publishes for the asset is fetched once a playback ID is known and an element is attached, by
+ * whichever of the assignment and the attach comes last. The hls.js-backed flavor waits for its `load()` instead.
  *
  * @fires sourcechange - Fired when `source` changes, either directly or by parsing a new `src`. Read `source` for the
  *   new value.
@@ -77,6 +77,11 @@ export function MuxMixin<Base extends Constructor<any>, Source extends MuxSource
     #metadata = new MuxMetadataLoader(() => {
       if (this.#refreshContentData()) this.dispatchEvent?.(new Event('contentdatachange'));
     });
+
+    attach(target: HTMLMediaElement) {
+      super.attach?.(target);
+      this.#metadata.load();
+    }
 
     destroy() {
       this.#metadata.destroy();
@@ -151,7 +156,7 @@ export function MuxMixin<Base extends Constructor<any>, Source extends MuxSource
 
       if (contentDataChanged) this.dispatchEvent?.(new Event('contentdatachange'));
 
-      this.#metadata.load();
+      if (this.target) this.#metadata.load();
     }
 
     /**

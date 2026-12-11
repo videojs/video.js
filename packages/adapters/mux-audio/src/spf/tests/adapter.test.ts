@@ -15,9 +15,15 @@ const DOCUMENT = [{ 'start-time': 0, titles: [{ language: 'und', title: 'Big Buc
 // Every Mux source fetches its metadata, so no test here reaches the network.
 // jsdom has no MediaSource; standing one in keeps these sources on SPF.
 beforeEach(() => {
+  // Only the metadata document is answered: a manifest would take the engine
+  // on to MediaSource, which jsdom does not have.
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify(DOCUMENT), { status: 200 }))
+    vi.fn(async (input: string | URL | Request) =>
+      String(input).includes('metadata.json')
+        ? new Response(JSON.stringify(DOCUMENT), { status: 200 })
+        : new Promise<Response>(() => {})
+    )
   );
   vi.stubGlobal('MediaSource', class {});
 });
@@ -136,6 +142,7 @@ describe('MuxAudioAdapter', () => {
   it('loads the title from the asset metadata, like the video flavor', async () => {
     const media = new MuxAudioAdapter();
 
+    media.attach(document.createElement('audio'));
     media.source = { playbackId: 'abc123' };
     await new Promise((resolve) => {
       setTimeout(resolve, 0);

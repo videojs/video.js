@@ -143,6 +143,75 @@ describe('HlsJsAdapter', () => {
     });
   });
 
+  describe('detached', () => {
+    it('waits for an element before loading the source', async () => {
+      vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+      const media = new HlsJsAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('loadstart', handler);
+      media.src = 'https://example.com/a.m3u8';
+      media.src = 'https://example.com/b.m3u8';
+      await Promise.resolve();
+
+      expect(media.engine).toBeNull();
+      expect(handler).not.toHaveBeenCalled();
+
+      media.attach(document.createElement('video'));
+      await Promise.resolve();
+
+      expect(media.engine?.url).toBe('https://example.com/b.m3u8');
+      expect(handler).toHaveBeenCalledOnce();
+
+      media.destroy();
+    });
+
+    it('loads once when attached while a source change is still pending', async () => {
+      vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+      const media = new HlsJsAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('loadstart', handler);
+      media.src = 'https://example.com/a.m3u8';
+      await Promise.resolve();
+
+      media.src = 'https://example.com/b.m3u8';
+      media.attach(document.createElement('video'));
+      await Promise.resolve();
+
+      expect(media.engine?.url).toBe('https://example.com/b.m3u8');
+      expect(handler).toHaveBeenCalledOnce();
+
+      media.destroy();
+    });
+
+    it('loads a source changed while detached once reattached', async () => {
+      vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+      const media = new HlsJsAdapter();
+      const video = document.createElement('video');
+
+      media.attach(video);
+      media.src = 'https://example.com/a.m3u8';
+      await Promise.resolve();
+
+      media.detach();
+      media.src = 'https://example.com/b.m3u8';
+      await Promise.resolve();
+
+      expect(media.engine?.url).toBe('https://example.com/a.m3u8');
+
+      media.attach(video);
+      await Promise.resolve();
+
+      expect(media.engine?.url).toBe('https://example.com/b.m3u8');
+
+      media.destroy();
+    });
+  });
+
   describe('source', () => {
     it('recreates the engine when new engine options are assigned', () => {
       const { media, video } = setup();
