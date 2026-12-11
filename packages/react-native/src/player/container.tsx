@@ -1,7 +1,7 @@
 import { isUndefined } from '@videojs/utils/predicate';
 import type { ReactNode } from 'react';
 import { createContext, useContext, useMemo, useState } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewProps } from 'react-native';
 
 import type { PlayerTheme } from '../ui/theme/resolve-theme';
 import { ThemeProvider } from '../ui/theme/theme';
@@ -13,18 +13,17 @@ export interface ContainerProps extends ViewProps {
   theme?: PlayerTheme | undefined;
   /**
    * The minimum width of each size category, in points. Skins show, hide, and resize controls by category, like the
-   * web's `media-<breakpoint>:` container queries. Defaults to `defaultBreakpoints`.
+   * web's `media-<breakpoint>:` container queries. A style prop: it is flattened over `defaultBreakpoints` like `style`
+   * over a component's own styles, so it may set only some categories, or be an array of sheets.
+   *
+   * ```tsx
+   * <VideoSkin breakpoints={{ sm: { minWidth: 400 } }}>
+   * ```
    */
-  breakpoints?: BreakpointSheet | undefined;
+  breakpoints?: StyleProp<Partial<BreakpointSheet>> | undefined;
 }
 
-/**
- * The web skins' container breakpoints: their rem values at a 16px root font size. Spread it to change some of them:
- *
- * ```tsx
- * <VideoSkin breakpoints={{ ...defaultBreakpoints, sm: { minWidth: 400 } }}>
- * ```
- */
+/** The web skins' container breakpoints: their rem values at a 16px root font size. */
 export const defaultBreakpoints: BreakpointSheet = StyleSheet.create({
   '5xs': { minWidth: 160 },
   '4xs': { minWidth: 200 },
@@ -38,6 +37,12 @@ export const defaultBreakpoints: BreakpointSheet = StyleSheet.create({
   xl: { minWidth: 576 },
   '2xl': { minWidth: 672 },
 });
+
+/** `breakpoints` over `defaultBreakpoints`, as `StyleSheet.flatten` layers styles. */
+function flattenBreakpoints(breakpoints: ContainerProps['breakpoints']): BreakpointSheet {
+  // `flatten`'s types only admit view, text, and image styles; it merges any object's keys.
+  return StyleSheet.flatten([defaultBreakpoints, breakpoints] as StyleProp<object>) as BreakpointSheet;
+}
 
 /** @internal */
 export interface ContainerSize {
@@ -73,16 +78,9 @@ export function useContainerSize(): ContainerSize | undefined {
  * reachable yet — `PlayerTarget.container` is `HTMLElement`-typed, so nothing can be registered. See
  * `NativePlayerTarget` for what de-DOMing it would unlock. Controls activity is reported by `Controls` instead.
  */
-export function Container({
-  children,
-  style,
-  theme,
-  breakpoints = defaultBreakpoints,
-  onLayout,
-  ...props
-}: ContainerProps): ReactNode {
+export function Container({ children, style, theme, breakpoints, onLayout, ...props }: ContainerProps): ReactNode {
   const [width, setWidth] = useState<number>();
-  const size = isUndefined(width) ? undefined : matchBreakpoint(width, breakpoints);
+  const size = isUndefined(width) ? undefined : matchBreakpoint(width, flattenBreakpoints(breakpoints));
   const value = useMemo<ContainerSize | undefined>(
     () =>
       isUndefined(size)

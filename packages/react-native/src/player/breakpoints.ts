@@ -19,7 +19,7 @@ export const BREAKPOINT_ORDER: readonly Breakpoint[] = [
   '2xl',
 ];
 
-/** Each category's minimum width, in points, as a style sheet entry so it can sit beside other styles. */
+/** Each category's minimum width, in points, as a style sheet so it can be created and composed like other styles. */
 export type BreakpointSheet = Readonly<Record<Breakpoint, { readonly minWidth: number }>>;
 
 /**
