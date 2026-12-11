@@ -66,6 +66,28 @@ export function useContainerSize(): ContainerSize | undefined {
   return useContext(ContainerSizeContext);
 }
 
+interface ContainerSizeProviderProps {
+  /** The container's laid-out width, or `undefined` before its first layout. */
+  width: number | undefined;
+  breakpoints: ContainerProps['breakpoints'];
+  children?: ReactNode | undefined;
+}
+
+function ContainerSizeProvider({ width, breakpoints, children }: ContainerSizeProviderProps): ReactNode {
+  const size = isUndefined(width) ? undefined : matchBreakpoint(width, flattenBreakpoints(breakpoints));
+
+  // Keyed on the category rather than the width, so consumers re-render only when it changes.
+  const value = useMemo<ContainerSize | undefined>(
+    () =>
+      isUndefined(size)
+        ? undefined
+        : { size, atLeast: (breakpoint) => isAtLeast(size, breakpoint), narrow: isNarrow(size) },
+    [size]
+  );
+
+  return <ContainerSizeContext.Provider value={value}>{children}</ContainerSizeContext.Provider>;
+}
+
 /**
  * The player's layout and stacking root. Holds the media surface and the chrome as siblings.
  *
@@ -80,18 +102,10 @@ export function useContainerSize(): ContainerSize | undefined {
  */
 export function Container({ children, style, theme, breakpoints, onLayout, ...props }: ContainerProps): ReactNode {
   const [width, setWidth] = useState<number>();
-  const size = isUndefined(width) ? undefined : matchBreakpoint(width, flattenBreakpoints(breakpoints));
-  const value = useMemo<ContainerSize | undefined>(
-    () =>
-      isUndefined(size)
-        ? undefined
-        : { size, atLeast: (breakpoint) => isAtLeast(size, breakpoint), narrow: isNarrow(size) },
-    [size]
-  );
 
   return (
     <ThemeProvider theme={theme}>
-      <ContainerSizeContext.Provider value={value}>
+      <ContainerSizeProvider width={width} breakpoints={breakpoints}>
         <View
           style={[styles.container, style]}
           onLayout={(event) => {
@@ -102,7 +116,7 @@ export function Container({ children, style, theme, breakpoints, onLayout, ...pr
         >
           {children}
         </View>
-      </ContainerSizeContext.Provider>
+      </ContainerSizeProvider>
     </ThemeProvider>
   );
 }
