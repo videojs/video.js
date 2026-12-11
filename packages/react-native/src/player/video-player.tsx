@@ -6,6 +6,7 @@ import {
   playbackFeature,
   playbackRateFeature,
   qualityFeature,
+  sourceFeature,
   timeFeature,
 } from '@videojs/core';
 import type { ComponentProps } from 'react';
@@ -20,6 +21,7 @@ import { createPlayer } from './create-player';
  */
 export type NativeVideoFeatures = [
   typeof playbackFeature,
+  typeof sourceFeature,
   typeof timeFeature,
   typeof bufferFeature,
   typeof errorFeature,
@@ -37,6 +39,7 @@ export type NativeVideoFeatures = [
  */
 export const nativeVideoFeatures: NativeVideoFeatures = [
   playbackFeature,
+  sourceFeature,
   timeFeature,
   bufferFeature,
   errorFeature,
