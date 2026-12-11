@@ -57,6 +57,12 @@ describe('resolveTheme', () => {
     expect(resolveTheme({ fontFamily: 'Inter' }, env).text).toEqual({ color: 'white', fontFamily: 'Inter' });
   });
 
+  it('keeps the controls before playback starts only when set to visible', () => {
+    expect(resolveTheme({}, env).controlsBeforeStart).toBe(false);
+    expect(resolveTheme({ controlsBeforeStart: 'hidden' }, env).controlsBeforeStart).toBe(false);
+    expect(resolveTheme({ controlsBeforeStart: 'visible' }, env).controlsBeforeStart).toBe(true);
+  });
+
   it('defaults the primary action to white with black content', () => {
     const theme = resolveTheme({}, env);
 

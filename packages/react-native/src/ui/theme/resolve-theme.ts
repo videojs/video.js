@@ -16,6 +16,11 @@ export interface PlayerTheme {
   accentTextColor?: string | undefined;
   /** Font family of the player's text. Mirrors `--media-font-family`. */
   fontFamily?: string | undefined;
+  /**
+   * Whether the video skins show their controls before playback starts. Mirrors `--media-controls-before-start`.
+   * Defaults to `hidden`, leaving only the center play button; set `visible` to show the controls from the start.
+   */
+  controlsBeforeStart?: 'hidden' | 'visible' | undefined;
 }
 
 /** Color and font for the player's text and icons, ready to spread into a text style. */
@@ -30,6 +35,8 @@ export interface ThemeTextStyle {
  * @internal Like the web skin's internal CSS variables, these may change without notice.
  */
 export interface ResolvedTheme {
+  /** Whether the skins show their controls before playback starts. */
+  controlsBeforeStart: boolean;
   /** Icons and text at rest. */
   foreground: string;
   /** `foreground` plus the font family, for text at rest. */
@@ -109,12 +116,13 @@ const BACKDROP = 'black';
  * @internal
  */
 export function resolveTheme(theme: PlayerTheme, env: ThemeEnvironment): ResolvedTheme {
-  const { accentColor, accentTextColor, fontFamily } = theme;
+  const { accentColor, accentTextColor, fontFamily, controlsBeforeStart } = theme;
   const opaque = env.reduceTransparency;
   const primary = accentColor ?? DEFAULT_PRIMARY;
   const primaryForeground = accentTextColor ?? contrastColor(primary, env, DEFAULT_PRIMARY_FOREGROUND);
 
   return {
+    controlsBeforeStart: controlsBeforeStart === 'visible',
     foreground: FOREGROUND,
     text: isUndefined(fontFamily) ? { color: FOREGROUND } : { color: FOREGROUND, fontFamily },
     iconSize: DEFAULT_ICON_SIZE,
