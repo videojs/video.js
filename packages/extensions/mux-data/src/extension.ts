@@ -107,11 +107,11 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   #playerInitTime: number | undefined = MuxDataExtension.defaultProps.playerInitTime;
   #framework: MuxDataFramework | undefined;
   // Mux measures Player Startup Time from `player_init_time`, so it comes from the player rather than from when this
-  // extension happened to load. The construction time only stands in when no player has connected this extension.
+  // extension happened to load. Not read on construction: the React player constructs extensions during render.
   #playerCreatedAt: number | undefined;
+  #attachedAt: number | undefined;
   #player: ExtensionPlayer | null = null;
   #unsubscribePlayer: (() => void) | null = null;
-  readonly #constructedAt: number | undefined = this.#generatePlayerInitTime();
   #media: Media | null = null;
   #stopListening: (() => void) | null = null;
   #target: HTMLVideoElement | null = null;
@@ -151,6 +151,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     if (this.#media === media) return;
 
     this.detach();
+    this.#attachedAt ??= this.#generatePlayerInitTime();
     this.#media = media;
     this.#stopListening = listen(media, 'loadstart', this.#syncMonitor);
 
@@ -274,9 +275,9 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#target?.mux?.updateData(value ? { player_software_version: value } : {});
   }
 
-  /** Epoch milliseconds the player was initialized. Defaults to when the player was created. */
+  /** Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page. */
   get playerInitTime() {
-    return this.#playerInitTime ?? this.#playerCreatedAt ?? this.#constructedAt;
+    return this.#playerInitTime ?? this.#playerCreatedAt ?? this.#attachedAt;
   }
 
   set playerInitTime(value) {
@@ -530,9 +531,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   #generatePlayerInitTime() {
-    if (!this.MuxDataSdk) return undefined;
-
-    return this.MuxDataSdk.utils.now();
+    return (this.MuxDataSdk ?? Mux).utils.now();
   }
 }
 
