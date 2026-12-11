@@ -159,13 +159,13 @@ function SkinControls(): ReactNode {
 /** The blur and inner highlight of a frosted pill, filling it beneath its controls. */
 function SurfaceLayers(): ReactNode {
   const theme = useTheme();
-  // BgBlurView only blurs on iOS so far; elsewhere the pill keeps the plain fill.
-  const blurFallback = Platform.OS === 'ios' ? undefined : { backgroundColor: theme.surface };
+  // BgBlurView only blurs on iOS so far and draws nothing elsewhere, so other platforms fill the pill instead.
+  const fill = Platform.OS === 'ios' ? undefined : { backgroundColor: theme.surface };
 
   return (
     <>
-      <BgBlurViewNativeComponent pointerEvents="none" glass={true} style={[styles.surfaceLayer, blurFallback]} />
-      <View pointerEvents="none" style={[styles.surfaceLayer, { boxShadow: theme.surfaceHighlight }]} />
+      <BgBlurViewNativeComponent pointerEvents="none" glass={true} style={styles.surfaceLayer} />
+      <View pointerEvents="none" style={[styles.surfaceLayer, fill, { boxShadow: theme.surfaceHighlight }]} />
     </>
   );
 }
