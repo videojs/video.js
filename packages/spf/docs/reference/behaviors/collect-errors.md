@@ -7,19 +7,19 @@ Source: [src/playback/behaviors/collect-errors.ts](../../../src/playback/behavio
 ## collectErrors
 
 **Collects the errors every behavior reports into `state.errors`, and clears them per source.** Reporters append
-through `emitError`; this behavior owns the signal and its per-source lifecycle, clearing it on exit so a new
-source starts clean and the sequence can't grow unbounded across a session.
+through `emitError`; this behavior owns the signal and its per-source lifecycle, clearing it when the source
+changes so a new source starts clean and the sequence can't grow unbounded across a session.
 
 Same split as `setupFailoverMonitor` and `failedCdns`: writes come from wherever the condition is detected, one
 behavior owns the signal. Deliberately has no `effects` — it holds no policy and derives nothing. Severity is decided
 at the adapter, not here (see `internal/design/spf/features/errors.md`), which is why this is a lifecycle owner
 rather than an error _handler_.
 
-Clearing binds to _exit_ of `presentation-resolved`, mirroring the sibling mixins' clear-on-teardown (`emptied` /
-`MEDIA_DETACHED`). A live reload swaps the presentation object without leaving the resolved state, so it doesn't
-clear — only an actual source change or destroy does. Known gap: a resolved→resolved source swap that never passes
-through unresolved carries the prior source's errors forward; `resolve-track` guards the same transition with a
-commit-time id check, and doing likewise here is a follow-up.
+Clearing binds to the source URL, mirroring the sibling mixins' clear-on-teardown (`emptied` / `MEDIA_DETACHED`): the
+errors are dropped whenever `presentation.url` changes, including to no source, and on destroy. A live reload swaps
+the presentation object but keeps its URL, so it doesn't clear. Neither does a source resolving, so an error reported
+while it loads stays with it. A source that never resolves, such as one whose multivariant playlist fails, is cleared
+as soon as another replaces it.
 
 The vocabulary itself (`SvtaError` and the codes) is DOM- and signal-free in `media/errors`; only the write
 seam lives here, with the signal it writes.

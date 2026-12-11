@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { signal } from '../../../core/signals/primitives';
-import { SVTA_NO_SUPPORTED_AUDIO_TRACK, SVTA_NO_SUPPORTED_VIDEO_TRACK, type SvtaError } from '../../../media/errors';
+import {
+  SVTA_NO_SUPPORTED_AUDIO_TRACK,
+  SVTA_NO_SUPPORTED_VIDEO_TRACK,
+  SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  type SvtaError,
+} from '../../../media/errors';
 import type { MaybeResolvedPresentation, Presentation } from '../../../media/types';
 import { collectErrors, emitError } from '../collect-errors';
 
@@ -126,6 +131,56 @@ describe('collectErrors', () => {
     await flush();
 
     expect(state.errors.get()).toBeUndefined();
+
+    reactor.destroy();
+  });
+
+  it('clears errors when a source that never resolved is replaced', async () => {
+    const state = makeState({ url: 'https://example.com/missing.m3u8' });
+    const reactor = collectErrors.setup({ state });
+
+    await flush();
+
+    // A multivariant playlist that fails to load leaves the presentation unresolved.
+    emitError(state, { code: SVTA_PRIMARY_MANIFEST_LOAD_ERROR });
+    await flush();
+
+    state.presentation.set({ url: 'https://example.com/master.m3u8' });
+    await flush();
+
+    expect(state.errors.get()).toBeUndefined();
+
+    reactor.destroy();
+  });
+
+  it('clears errors when one resolved source replaces another', async () => {
+    const state = makeState(resolved());
+    const reactor = collectErrors.setup({ state });
+
+    await flush();
+
+    emitError(state, { code: SVTA_NO_SUPPORTED_VIDEO_TRACK });
+    await flush();
+
+    state.presentation.set({ ...resolved('pres-2'), url: 'https://example.com/other.m3u8' });
+    await flush();
+
+    expect(state.errors.get()).toBeUndefined();
+
+    reactor.destroy();
+  });
+
+  it('keeps errors reported while the same source resolves', async () => {
+    const state = makeState({ url: 'https://example.com/master.m3u8' });
+    const reactor = collectErrors.setup({ state });
+
+    await flush();
+
+    emitError(state, { code: SVTA_NO_SUPPORTED_VIDEO_TRACK });
+    state.presentation.set(resolved());
+    await flush();
+
+    expect(state.errors.get()).toEqual([{ code: SVTA_NO_SUPPORTED_VIDEO_TRACK }]);
 
     reactor.destroy();
   });

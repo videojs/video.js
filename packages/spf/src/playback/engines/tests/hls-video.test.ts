@@ -4,6 +4,7 @@ import { snapshot } from '../../../core/signals/primitives';
 import { appendSegment } from '../../../media/dom/mse/append-segment';
 import {
   SVTA_NO_SUPPORTED_VIDEO_TRACK,
+  SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
   SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
   SVTA_SEGMENT_LOAD_ERROR,
 } from '../../../media/errors';
@@ -630,6 +631,48 @@ describe('createEngine', () => {
 
       engine.destroy();
     });
+  });
+
+  it('loads a new source after the previous one failed to load and halted loading', async () => {
+    const requested: string[] = [];
+
+    // SAFETY: the mock covers only the engine's own requests, which is all this test makes.
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      // SAFETY: the engine fetches through fetchResolvable, which passes a native Request.
+      const { url } = input as Request;
+
+      requested.push(url);
+
+      if (url.includes('missing.m3u8')) return new Response('', { status: 404 });
+
+      if (url.includes('playlist.m3u8')) {
+        return new Response(`#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-STREAM-INF:BANDWIDTH=1000000,CODECS="avc1.42E01E",RESOLUTION=640x360
+http://example.com/video-360p.m3u8`);
+      }
+
+      return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\nseg-1.m4s\n#EXT-X-ENDLIST');
+    }) as typeof fetch;
+
+    const engine = createEngine({
+      haltLoadingOn: new Set([SVTA_PRIMARY_MANIFEST_LOAD_ERROR]),
+      retry: { maxRetries: 0 },
+    });
+
+    engine.state.preload.set('auto');
+    engine.state.presentation.set({ url: 'http://example.com/missing.m3u8' });
+
+    await vi.waitFor(() => {
+      expect(engine.state.errors.get()?.map((error) => error.code)).toEqual([SVTA_PRIMARY_MANIFEST_LOAD_ERROR]);
+    });
+
+    engine.state.presentation.set({ url: 'http://example.com/playlist.m3u8' });
+
+    await vi.waitFor(() => expect(requested).toContain('http://example.com/video-360p.m3u8'));
+    expect(engine.state.errors.get()).toBeUndefined();
+
+    engine.destroy();
   });
 
   it('honors a custom getCdnId across cdnPriority, the trip, and the constraint/scope', async () => {

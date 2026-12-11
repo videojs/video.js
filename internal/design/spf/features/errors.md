@@ -142,11 +142,6 @@ retry-exhaustion, pipeline producers) are not.
   `ErrorLike` _structurally_ rather than importing it. That direction is
   now reversed — the Medias live in `@videojs/spf` and import the real
   type.)
-- **Source-swap carry-forward.** `collectErrors` clears on exit from
-  `presentation-resolved`; a resolved→resolved swap that never passes
-  through unresolved carries the prior source's errors forward.
-  `resolve-track` guards the same transition with a commit-time id
-  check; doing likewise here is a follow-up.
 - **Manifest fetch/parse failure never reaches `errors`.**
   `resolve-presentation` carries a `TODO(error-management)` and only
   `console.error`s. Notably the path a 403 takes, so an expired signed or
