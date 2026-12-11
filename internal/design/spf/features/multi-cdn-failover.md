@@ -51,15 +51,19 @@ ambiguity reflects that split.
   for segments in `setup-buffer-actors`); `setupFailoverMonitor` owns `failedCdns`
   and removes each CDN once its cooldown lapses.
 - **Definition depth:** implemented.
-- **Detection:** a CDN trips on the **first fetch failure that survives
-  retries** (`retryFetch` under the engine's `retry` config: network errors,
-  request timeouts (`timeoutFetch` under the engine's `requestTimeoutMs`) and
-  5xx are retried; a 4xx trips at once); cooldown is
+- **Detection:** a CDN trips on the **first CDN failure that survives
+  retries** (`retryFetch` under the engine's `retry` config, with request
+  timeouts from `timeoutFetch` under the engine's `requestTimeoutMs`). Only a
+  failure `isCdnFailure` blames on the CDN trips it: a request that hung,
+  didn't get through, met a 5xx, or found the resource missing (404 / 410).
+  A refused credential (401 / 403), a rate limit (429) and other failures are
+  reported without tripping, since another CDN would fail them too; cooldown is
   the only back-off after that. `setupFailoverMonitor` is a per-source cooldown
   timer, *not* a circuit-breaker imported from
   [network-resilience](./network-resilience.md).
 - **Last CDN:** `failoverFetch` never trips a CDN when that would leave video
-  or audio with no CDN to play from. The failure is reported instead —
+  or audio with no CDN to play from. The failure is reported instead, like
+  one that doesn't blame the CDN —
   `SVTA_SECONDARY_MANIFEST_LOAD_ERROR` (2017) for a media playlist,
   `SVTA_SEGMENT_LOAD_ERROR` (2029) for a segment — and the video and audio
   adapters treat both as fatal. A single-CDN source always takes this path.
@@ -239,8 +243,9 @@ tracking as a future effort:
   owns `failedCdns`; per-source, watches the set and schedules a cooldown
   removal per CDN, clears on src unload. Config `failover?: { cooldownMs }`.
 - **`playback/primitives/failover-fetch.ts`** — `failoverFetch` decorates a
-  fetch: a failed request adds the selected track's CDN to `failedCdns`, or,
-  when that would leave video or audio with no CDN, calls `onExhausted`.
+  fetch: a CDN failure adds the selected track's CDN to `failedCdns`; any
+  other failure, or a CDN failure that would leave video or audio with no CDN,
+  calls `onUnrecovered`.
 - **`network/retry.ts`** — `retryFetch` decorates the same fetches below
   `failoverFetch`, under the engine's `retry` config.
 - **`network/timeout-fetch.ts`** — `timeoutFetch` decorates the same fetches
@@ -289,7 +294,7 @@ sites, read by the `excludeFailedCdns` constraint).
   end-to-end.
 - `playback/primitives/tests/failover-fetch.test.ts` — the last CDN is never
   tripped (alone, with every other CDN already failed, or when audio has no
-  other CDN) and its failure goes to `onExhausted`.
+  other CDN) and its failure goes to `onUnrecovered`.
 - `playback/engines/tests/hls-video.test.ts` — `redundant streams`: a 3×3
   Mux-shaped manifest keeps playing through a segment-CDN outage and a
   playlist-host outage, and a single-CDN segment failure reports 2029 without

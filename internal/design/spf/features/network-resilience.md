@@ -38,9 +38,13 @@ Tier 2 phases.
   `timeoutFetch`, under the engine's `requestTimeoutMs`: it bounds a segment
   request until its response headers and a playlist request until its body is
   read. The multivariant manifest and text-track segment fetches are still
-  bare. The full error-class matrix
-  (`Retry-After`, 408 / 429), per-site policy, retry budget, and circuit
-  breaker are the Tier-1/Tier-2 work below.
+  bare. `classifyFailure` (`network/classify-failure.ts`) sorts a failure
+  into a class that decides both retrying and failover: hung (timeout, 408),
+  unreachable, server error (5xx) and rate-limited (429) retry, honouring
+  `Retry-After` up to 30 s; missing (404 / 410), auth (401 / 403) and other
+  4xx don't. As a stopgap, a failure while `navigator.onLine` is false waits
+  for the `online` event without spending a retry. Per-site policy, a retry
+  budget, and a circuit breaker are the Tier-1/Tier-2 work below.
 - **Definition depth:** coarse — scope identified from the cluster
   taxonomy + the conversation reframe + Notion epics; SPF touchpoints
   sketched at the cluster level. Implementation details (retry-policy

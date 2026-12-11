@@ -3,7 +3,7 @@ import { createMachineReactor } from '../../core/reactors/create-machine-reactor
 import { computed, peek, type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import type { SvtaError } from '../../media/errors';
 import type { MaybeResolvedPresentation } from '../../media/types';
-import type { ExhaustedFetch } from '../primitives/failover-fetch';
+import type { UnrecoveredFetch } from '../primitives/failover-fetch';
 import type { SelectionRule } from '../primitives/selection-rules';
 
 export interface CollectErrorsState {
@@ -66,15 +66,16 @@ export function hasReported(
 }
 
 /**
- * A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN
- * left to move to. `data` carries what a consumer needs to tell which request it was and why it failed.
+ * A `failoverFetch` `onUnrecovered` handler that reports `code`: a request whose retries are spent and that failing
+ * over can't recover, because the failure isn't the CDN's or no other CDN is left to move to. `data` carries what a
+ * consumer needs to tell which request it was and why it failed.
  */
-export function reportExhaustedFetch<S extends object>(
+export function reportUnrecoveredFetch<S extends object>(
   // Generic so a behavior's own typed slice passes as is: the `errors` signal is present at runtime only when
   // `collectErrors` is composed, and `emitError` no-ops without it.
   state: S & ErrorEmitterState,
   code: number
-): (failure: ExhaustedFetch) => void {
+): (failure: UnrecoveredFetch) => void {
   return ({ track, url, error }) =>
     emitError(state, {
       code,

@@ -4,6 +4,7 @@ import { type ReadonlySignal, type Signal, update } from '../../core/signals/pri
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
 import { addFailedCdn, getCdnId as defaultGetCdnId, type GetCdnId } from '../../media/utils/cdn';
 import { findTrackById, getTracksByType } from '../../media/utils/tracks';
+import { classifyFailure, isCdnFailure } from '../../network/classify-failure';
 import type { FetchOptions, Resource } from '../../network/fetch';
 
 type SelectedTrackKey = 'selectedVideoTrackId' | 'selectedAudioTrackId' | 'selectedTextTrackId';
@@ -24,8 +25,8 @@ type FailoverState<K extends SelectedTrackKey> = {
 /** Any `Resource`-addressable fetch — both `FetchText` and `FetchBytes` qualify. */
 type FailoverableFetch = (addressable: Resource, options?: FetchOptions) => Promise<unknown>;
 
-/** A failed request that had no other CDN to fail over to, handed to {@link FailoverFetchConfig.onExhausted}. */
-export interface ExhaustedFetch {
+/** A failed request that failing over didn't recover, handed to {@link FailoverFetchConfig.onUnrecovered}. */
+export interface UnrecoveredFetch {
   /** The selected track the request was made for. */
   track: PartiallyResolvedTrack | ResolvedTrack;
   /** The URL that failed: the media playlist or a segment. */
@@ -38,10 +39,11 @@ export interface FailoverFetchConfig<K extends SelectedTrackKey> {
   selectedKey: K;
   getCdnId?: GetCdnId;
   /**
-   * Called instead of marking the CDN as failed when doing so would leave video or audio with no CDN to play from. The
-   * request's retries are spent and nothing is left to fail over to, so this is where the caller reports it.
+   * Called for a failure that failing over won't fix: one that doesn't point at the CDN (a refused credential, a rate
+   * limit, a response that isn't usable), or one that does when marking the CDN as failed would leave video or audio
+   * with no CDN to play from. The request's retries are spent, so this is where the caller reports it.
    */
-  onExhausted?: (failure: ExhaustedFetch) => void;
+  onUnrecovered?: (failure: UnrecoveredFetch) => void;
 }
 
 // The types playback needs. A text track failing over is welcome, but text alone never decides whether a CDN may go.
@@ -70,10 +72,12 @@ function wouldEmptyAPlayableType(
  * `failedCdns`, so track selection moves to the next CDN. The decorated fetch's type is preserved, so this wraps both
  * `resolve-track`'s playlist `FetchText` and the segment loaders' `FetchBytes`.
  *
- * A CDN is never marked as failed when that would leave video or audio with nothing to play: there is no other CDN to
- * move to, and pruning the last one would turn a network failure into "no supported track". The failure goes to
- * `onExhausted` instead, and the request still rejects. Retries belong below this decorator, so a failure that reaches
- * it has already been retried.
+ * Only a failure that points at the CDN fails over: one that hung, didn't get through, met a 5xx, or found the resource
+ * missing (see `isCdnFailure`). Anything else, such as a refused credential that every CDN would refuse too, goes to
+ * `onUnrecovered`. So does a CDN failure when marking the CDN as failed would leave video or audio with nothing to
+ * play: there is no other CDN to move to, and pruning the last one would turn a network failure into "no supported
+ * track". Either way the request still rejects. Retries belong below this decorator, so a failure that reaches it has
+ * already been retried. An aborted request is neither.
  *
  * The CDN id comes from the selected track's media-playlist URL, never the failed addressable: a segment URL resolves
  * relative to its playlist and, per RFC 3986, drops the playlist's query string (`…/r.m3u8?cdn=fastly` → `…/0.ts`), so
@@ -94,6 +98,9 @@ export function failoverFetch<K extends SelectedTrackKey, Fetch extends Failover
   const trackFailure = (addressable: Resource, error: unknown, options?: FetchOptions) => {
     if (options?.signal?.aborted || !state.failedCdns) return;
 
+    const failureClass = classifyFailure(error);
+    if (failureClass === 'aborted') return;
+
     const presentation = state.presentation.get();
     const trackId = state[config.selectedKey].get();
     const track = presentation && trackId ? findTrackById(presentation, trackId) : undefined;
@@ -102,8 +109,8 @@ export function failoverFetch<K extends SelectedTrackKey, Fetch extends Failover
     const cdn = getCdnId(track.url);
     const failed = state.failedCdns.get() ?? [];
 
-    if (wouldEmptyAPlayableType(presentation, [...failed, cdn], getCdnId)) {
-      config.onExhausted?.({ track, url: addressable.url, error });
+    if (!isCdnFailure(failureClass) || wouldEmptyAPlayableType(presentation, [...failed, cdn], getCdnId)) {
+      config.onUnrecovered?.({ track, url: addressable.url, error });
       return;
     }
 

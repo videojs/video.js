@@ -68,7 +68,7 @@ import { createSourceBufferActor, type SourceBufferActor } from '../../actors/do
 import { failoverFetch } from '../../primitives/failover-fetch';
 import type { MessagePipelines } from '../../primitives/segment-load-pipeline';
 import { AUDIO_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../../primitives/track-types';
-import { reportExhaustedFetch } from '../collect-errors';
+import { reportUnrecoveredFetch } from '../collect-errors';
 
 /** Media track type for MSE buffer setup. Text tracks are excluded as they don't use MSE SourceBuffers. */
 export type MediaTrackType = 'video' | 'audio';
@@ -310,7 +310,7 @@ export const setupVideoBufferActors = defineBehavior({
             config.retry
           ),
           state,
-          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+          { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });
@@ -369,7 +369,7 @@ export const setupAudioBufferActors = defineBehavior({
             config.retry
           ),
           state,
-          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+          { ...typeConfig, onUnrecovered: reportUnrecoveredFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
         ),
       },
     });

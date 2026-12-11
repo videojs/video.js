@@ -24,7 +24,7 @@ import {
 import { fetchResolvableText as defaultFetchResolvableText, type FetchText } from '../../network/fetch';
 import { type RetryConfig, retryFetch } from '../../network/retry';
 import { type RequestTimeoutConfig, timeoutFetch } from '../../network/timeout-fetch';
-import { type ExhaustedFetch, failoverFetch } from '../primitives/failover-fetch';
+import { type UnrecoveredFetch, failoverFetch } from '../primitives/failover-fetch';
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../primitives/track-types';
@@ -33,7 +33,7 @@ import {
   emitError,
   type HaltLoadingConfig,
   hasReported,
-  reportExhaustedFetch,
+  reportUnrecoveredFetch,
 } from './collect-errors';
 
 // ============================================================================
@@ -68,14 +68,14 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
 /**
  * The playlist fetch each `resolve*` behavior installs: the default text fetch carrying the engine's request
  * credentials and request timeout, retried on a transient failure, and failover-decorated over that so only a request
- * whose retries are spent trips the selected track's CDN. `onExhausted` reports a failure that had no CDN left to move
- * to; text passes none, since a subtitle playlist failing never stops playback.
+ * whose retries are spent trips the selected track's CDN. `onUnrecovered` reports a failure failing over can't recover;
+ * text passes none, since a subtitle playlist failing never stops playback.
  */
 function playlistFetch<K extends SelectedTrackKey>(
   state: ResolveTrackStateMap<K> & ErrorEmitterState,
   config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
     RequestTimeoutConfig,
-  onExhausted?: (failure: ExhaustedFetch) => void
+  onUnrecovered?: (failure: UnrecoveredFetch) => void
 ): FetchText {
   return failoverFetch(
     retryFetch(
@@ -83,7 +83,7 @@ function playlistFetch<K extends SelectedTrackKey>(
       config.retry
     ),
     state,
-    { ...config, onExhausted }
+    { ...config, onUnrecovered }
   );
 }
 
@@ -411,11 +411,11 @@ export const resolveVideoTrack = defineBehavior({
     // is then placed AFTER the spread so the failover-decorated fetch wins —
     // unlike segments, playlists expose no overridable per-type fetch.
     const trackConfig = { ...VIDEO_TRACK_RESOLUTION_CONFIG, ...config };
-    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
+    const onUnrecovered = reportUnrecoveredFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onUnrecovered) },
     });
   },
 });
@@ -433,11 +433,11 @@ export const resolveAudioTrack = defineBehavior({
   }) => {
     // Key order is load-bearing — see resolveVideoTrack.
     const trackConfig = { ...AUDIO_TRACK_RESOLUTION_CONFIG, ...config };
-    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
+    const onUnrecovered = reportUnrecoveredFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onUnrecovered) },
     });
   },
 });
