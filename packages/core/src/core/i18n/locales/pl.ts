@@ -24,6 +24,14 @@ export default {
     enter: 'Obraz w obrazie',
     exit: 'Wyjdź z trybu obraz w obrazie',
   },
+  loop: {
+    enable: 'Włącz zapętlenie',
+    disable: 'Wyłącz zapętlenie',
+  },
+  controls: {
+    show: 'Wyświetl elementy sterujące',
+    hide: 'Ukryj elementy sterujące',
+  },
   live: {
     playing: 'Odtwarzanie na żywo',
     seekToEdge: 'Przejdź na transmisję na żywo',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} czasu, który upłynął',
     durationSuffix: '{duration} czasu trwania',
     remainingSuffix: 'Pozostało {duration}',
-    showElapsed: 'Pokaż upływ czasu, {duration}.',
-    showDuration: 'Pokaż czas trwania, {duration}.',
-    showRemaining: 'Pokaż pozostały czas, {duration}.',
-    toggleElapsed: 'Przełącz między czasem, który upłynął, a pozostałym czasem.',
-    toggleDuration: 'Przełącz między czasem trwania a pozostałym czasem.',
+    showElapsed: '{time}, {duration}. Pokaż upływ czasu.',
+    showDuration: '{time}, {duration}. Pokaż czas trwania.',
+    showRemaining: '{time}, {duration}. Pokaż pozostały czas.',
     position: '{current} / {duration}',
     unknown: 'Multimedia nie zostały załadowane, czas jest nieznany.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Napisy',
+    loop: 'Zapętl',
   },
 } as const satisfies Translations;

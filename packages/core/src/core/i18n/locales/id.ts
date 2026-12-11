@@ -24,6 +24,14 @@ export default {
     enter: 'Masuk mode mini',
     exit: 'Keluar dari mode mini',
   },
+  loop: {
+    enable: 'Aktifkan pengulangan',
+    disable: 'Nonaktifkan pengulangan',
+  },
+  controls: {
+    show: 'Tampilkan kendali',
+    hide: 'Sembunyikan kendali',
+  },
   live: {
     playing: 'Sedang diputar langsung',
     seekToEdge: 'Ke siaran langsung',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} berlalu',
     durationSuffix: 'Durasi {duration}',
     remainingSuffix: '{duration} tersisa',
-    showElapsed: 'Tampilkan waktu berlalu, {duration}.',
-    showDuration: 'Tampilkan durasi, {duration}.',
-    showRemaining: 'Tampilkan waktu tersisa, {duration}.',
-    toggleElapsed: 'Beralih antara waktu berlalu dan waktu tersisa.',
-    toggleDuration: 'Beralih antara durasi dan waktu tersisa.',
+    showElapsed: '{time}, {duration}. Tampilkan waktu berlalu.',
+    showDuration: '{time}, {duration}. Tampilkan durasi.',
+    showRemaining: '{time}, {duration}. Tampilkan waktu tersisa.',
     position: '{current} dari {duration}',
     unknown: 'Media belum dimuat, waktu tidak diketahui.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'Otomatis',
     autoWithLabel: 'Otomatis ({label})',
     subtitles: 'Subtitel',
+    loop: 'Ulangi',
   },
 } as const satisfies Translations;

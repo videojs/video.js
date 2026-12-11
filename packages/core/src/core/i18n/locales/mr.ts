@@ -24,6 +24,14 @@ export default {
     enter: 'पिक्चर-इन-पिक्चर सुरू करा',
     exit: 'पिक्चर-इन-पिक्चर बंद करा',
   },
+  loop: {
+    enable: 'लूप सुरू करा',
+    disable: 'लूप बंद करा',
+  },
+  controls: {
+    show: 'कंट्रोल्स दाखवा',
+    hide: 'कंट्रोल्स लपवा',
+  },
   live: {
     playing: 'थेट प्रसारण सुरू आहे',
     seekToEdge: 'थेट प्रसारणाकडे जा',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} गेलेला वेळ',
     durationSuffix: '{duration} कालावधी',
     remainingSuffix: '{duration} उरलेला वेळ',
-    showElapsed: 'गेलेला वेळ दाखवा, {duration}.',
-    showDuration: 'कालावधी दाखवा, {duration}.',
-    showRemaining: 'उरलेला वेळ दाखवा, {duration}.',
-    toggleElapsed: 'गेलेला वेळ आणि उरलेला वेळ यांमध्ये टॉगल करा.',
-    toggleDuration: 'कालावधी आणि उरलेला वेळ यांमध्ये टॉगल करा.',
+    showElapsed: '{time}, {duration}. गेलेला वेळ दाखवा.',
+    showDuration: '{time}, {duration}. कालावधी दाखवा.',
+    showRemaining: '{time}, {duration}. उरलेला वेळ दाखवा.',
     position: '{duration} पैकी {current}',
     unknown: 'मीडिया लोड झालेला नाही, वेळ अज्ञात आहे.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'स्वयंचलित',
     autoWithLabel: 'स्वयंचलित ({label})',
     subtitles: 'उपशीर्षके',
+    loop: 'लूप',
   },
 } as const satisfies Translations;

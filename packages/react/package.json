@@ -1,6 +1,6 @@
 {
   "name": "@videojs/react",
-  "version": "10.7.1",
+  "version": "10.9.0",
   "description": "Video.js 10 for React: player components, skins, and hooks for video and audio",
   "keywords": [
     "audio",
@@ -213,6 +213,7 @@
     "jsdom": "^26.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "rolldown": "~1.2.14",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {

@@ -1,5 +1,42 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.8.0...@videojs/mux-video@10.9.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **spf:** keep the live timeline steady across a mux encoder reconnect ([#9913](https://github.com/videojs/video.js/issues/9913)) ([d4c2b97](https://github.com/videojs/video.js/commit/d4c2b975d438de7d143d849138cf43738c030610))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/hlsjs-video bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/native-hls-video bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.7.1...@videojs/mux-video@10.8.0) (2026-12-05)
+
+
+### Features
+
+* **mux-audio:** fall back to native hls playback on the spf flavor ([#9823](https://github.com/videojs/video.js/issues/9823)) ([cd670f5](https://github.com/videojs/video.js/commit/cd670f52b5de0a12e5a82b234ccb1ec0126c1e00))
+* **mux-video:** fall back to native hls playback on the spf flavor ([#9822](https://github.com/videojs/video.js/issues/9822)) ([9e881fc](https://github.com/videojs/video.js/commit/9e881fc27048c72b411db9ecaec75b668b4686fd))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/hlsjs-video bumped to 10.8.0
+    * @videojs/media bumped to 10.8.0
+    * @videojs/native-hls-video bumped to 10.8.0
+    * @videojs/spf bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.7.0...@videojs/mux-video@10.7.1) (2026-11-30)
 
 

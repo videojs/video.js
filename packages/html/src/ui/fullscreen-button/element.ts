@@ -13,6 +13,7 @@ export class FullscreenButtonElement extends MediaButtonElement<FullscreenButton
   protected readonly core = new FullscreenButtonCore();
   protected readonly stateAttrMap = FullscreenButtonDataAttrs;
   protected readonly mediaState = new PlayerController(this, playerContext, selectFullscreen);
+  protected override readonly checkedState = 'fullscreen' as const;
   protected override readonly hotkeyAction = 'toggleFullscreen';
   readonly #container = new ContextConsumer(this, { context: containerContext, subscribe: true });
 

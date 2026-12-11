@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 import { snapshot } from '../../../core/signals/primitives';
 import { appendSegment } from '../../../media/dom/mse/append-segment';
-import { SVTA_NO_SUPPORTED_VIDEO_TRACK } from '../../../media/errors';
+import {
+  SVTA_NO_SUPPORTED_VIDEO_TRACK,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
+} from '../../../media/errors';
 import type {
   CanPlayTrack,
   PartiallyResolvedAudioTrack,
@@ -435,15 +439,17 @@ describe('createEngine', () => {
   });
 
   it('auto-fails-over when a CDN fetch fails (monitor trips, failedCdns set)', async () => {
-    const engine = createEngine({ failover: { cooldownMs: 60_000 } });
+    const engine = createEngine({ failover: { cooldownMs: 60_000 }, retry: { maxRetries: 2, baseDelayMs: 0 } });
 
     // cdn-a is down (media-playlist fetch rejects); cdn-b serves a valid playlist.
-    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : String((input as Request).url ?? input);
       if (url.includes('cdn-a')) throw new TypeError('cdn-a unreachable');
 
       return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\nseg-1.m4s\n#EXT-X-ENDLIST');
-    }) as typeof fetch;
+    });
+
+    globalThis.fetch = fetchMock as typeof fetch;
 
     const videoTrack = (id: string, host: string): PartiallyResolvedVideoTrack => ({
       type: 'video',
@@ -480,8 +486,150 @@ describe('createEngine', () => {
       expect(engine.state.failedCdns.get()).toEqual(['https://cdn-a.example.com']);
       expect(engine.state.selectedVideoTrackId.get()).toBe('vid-b');
     });
+    // The playlist was retried before its CDN was marked as failed.
+    expect(
+      fetchMock.mock.calls.filter(([input]) => String((input as Request).url ?? input).includes('cdn-a'))
+    ).toHaveLength(3);
+    expect(engine.state.errors.get()).toBeUndefined();
 
     engine.destroy();
+  });
+
+  it('reports a network error instead of failing over when the only CDN fails', async () => {
+    const engine = createEngine({ failover: { cooldownMs: 60_000 }, retry: { maxRetries: 1, baseDelayMs: 0 } });
+
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('cdn-a unreachable');
+    }) as typeof fetch;
+
+    engine.state.presentation.set({
+      id: 'pres-single-cdn',
+      url: 'https://cdn-a.example.com/master.m3u8',
+      startTime: 0,
+      selectionSets: [
+        {
+          id: 'v',
+          type: 'video',
+          switchingSets: [
+            {
+              id: 'vs',
+              type: 'video',
+              tracks: [
+                {
+                  type: 'video',
+                  id: 'vid-a',
+                  codecs: [],
+                  url: 'https://cdn-a.example.com/vid-a.m3u8',
+                  bandwidth: 2_400_000,
+                  mimeType: 'video/mp4',
+                } satisfies PartiallyResolvedVideoTrack,
+              ],
+            },
+          ],
+        },
+      ],
+    } as Presentation);
+
+    await vi.waitFor(() => {
+      expect(engine.state.errors.get()?.map((error) => error.code)).toEqual([SVTA_SECONDARY_MANIFEST_LOAD_ERROR]);
+    });
+    expect(engine.state.errors.get()?.[0]?.data).toMatchObject({
+      url: 'https://cdn-a.example.com/vid-a.m3u8',
+      trackType: 'video',
+    });
+    // The CDN stays usable and the selection stands: no "no supported track" verdict.
+    expect(engine.state.failedCdns.get()).toBeUndefined();
+    expect(engine.state.selectedVideoTrackId.get()).toBe('vid-a');
+
+    engine.destroy();
+  });
+
+  describe('a media playlist that never responds', () => {
+    const videoTrack = (id: string, host: string): PartiallyResolvedVideoTrack => ({
+      type: 'video',
+      id,
+      codecs: [],
+      url: `https://${host}/${id}.m3u8`,
+      bandwidth: 2_400_000,
+      mimeType: 'video/mp4',
+    });
+
+    const presentationOn = (hosts: string[]) =>
+      ({
+        id: 'pres-hung',
+        url: `https://${hosts[0]}/master.m3u8`,
+        startTime: 0,
+        selectionSets: [
+          {
+            id: 'v',
+            type: 'video',
+            switchingSets: [{ id: 'vs', type: 'video', tracks: hosts.map((host, i) => videoTrack(`vid-${i}`, host)) }],
+          },
+        ],
+      }) as Presentation;
+
+    /** Cdn-a accepts every request and never answers; any other host serves a playlist. */
+    function hangCdnA() {
+      const hung: Request[] = [];
+
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+        // SAFETY: the engine fetches through fetchResolvable, which passes a native Request.
+        const request = input as Request;
+
+        if (!request.url.includes('cdn-a')) {
+          return new Response('#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10.0,\nseg-1.m4s\n#EXT-X-ENDLIST');
+        }
+
+        hung.push(request);
+
+        return new Promise<Response>((_resolve, reject) => {
+          request.signal.addEventListener('abort', () => reject(request.signal.reason), { once: true });
+        });
+      }) as typeof fetch;
+
+      return hung;
+    }
+
+    it('times out, retries, then fails over', async () => {
+      const hung = hangCdnA();
+      const engine = createEngine({
+        requestTimeoutMs: 20,
+        retry: { maxRetries: 1, baseDelayMs: 0 },
+        failover: { cooldownMs: 60_000 },
+      });
+
+      engine.state.presentation.set(presentationOn(['cdn-a.example.com', 'cdn-b.example.com']));
+
+      await vi.waitFor(() => {
+        expect(engine.state.failedCdns.get()).toEqual(['https://cdn-a.example.com']);
+        expect(engine.state.selectedVideoTrackId.get()).toBe('vid-1');
+      });
+      // Both attempts were abandoned by the timeout rather than left hanging.
+      expect(hung).toHaveLength(2);
+      expect(hung.every((request) => request.signal.aborted)).toBe(true);
+      expect(engine.state.errors.get()).toBeUndefined();
+
+      engine.destroy();
+    });
+
+    it('reports a playlist load error when it is the only CDN', async () => {
+      hangCdnA();
+      const engine = createEngine({
+        requestTimeoutMs: 20,
+        retry: { maxRetries: 1, baseDelayMs: 0 },
+        failover: { cooldownMs: 60_000 },
+      });
+
+      engine.state.presentation.set(presentationOn(['cdn-a.example.com']));
+
+      await vi.waitFor(() => {
+        expect(engine.state.errors.get()?.map((error) => error.code)).toEqual([SVTA_SECONDARY_MANIFEST_LOAD_ERROR]);
+      });
+      expect(engine.state.errors.get()?.[0]?.data).toMatchObject({ cause: { name: 'TimeoutError' } });
+      expect(engine.state.failedCdns.get()).toBeUndefined();
+
+      engine.destroy();
+    });
   });
 
   it('honors a custom getCdnId across cdnPriority, the trip, and the constraint/scope', async () => {
@@ -489,7 +637,7 @@ describe('createEngine', () => {
     // host, so origin-based identity would see ONE CDN (no redundancy); the
     // custom resolver must be respected at every site for failover to work.
     const getCdnId = (url: string) => new URL(url).searchParams.get('cdn') ?? url;
-    const engine = createEngine({ getCdnId, failover: { cooldownMs: 60_000 } });
+    const engine = createEngine({ getCdnId, failover: { cooldownMs: 60_000 }, retry: { baseDelayMs: 0 } });
 
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : String((input as Request).url ?? input);
@@ -1991,5 +2139,104 @@ http://example.com/video-seg1.m4s
     await engine.destroy();
 
     expect(chaptersTrack()).toBeNull();
+  });
+
+  describe('redundant streams', () => {
+    // Mux's shape: each rendition is listed once per (playlist host × segment CDN) pair. The playlist URL's origin is the
+    // host, its `cdn` param the segment CDN, and segments are absolute URLs on that CDN.
+    const multivariant = (hosts: string[], cdns: string[]) =>
+      [
+        '#EXTM3U',
+        '#EXT-X-VERSION:7',
+        ...hosts.flatMap((host) =>
+          cdns.flatMap((cdn) => [
+            '#EXT-X-STREAM-INF:BANDWIDTH=2000000,CODECS="avc1.640020",RESOLUTION=1280x720',
+            `https://${host}/v720/rendition.m3u8?cdn=${cdn}`,
+          ])
+        ),
+      ].join('\n');
+    const mediaPlaylist = (cdn: string) =>
+      [
+        '#EXTM3U',
+        '#EXT-X-VERSION:7',
+        '#EXT-X-TARGETDURATION:4',
+        `#EXT-X-MAP:URI="https://chunk-${cdn}.example.com/init.mp4"`,
+        ...Array.from({ length: 10 }, (_, i) => [
+          `#EXTINF:4.0,`,
+          `https://chunk-${cdn}.example.com/seg${i}.m4s`,
+        ]).flat(),
+        '#EXT-X-ENDLIST',
+      ].join('\n');
+    // Host and segment CDN together, as the Mux adapters key them.
+    const byHostAndCdn = (url: string) => {
+      const { origin, searchParams } = new URL(url);
+
+      return `${origin} cdn=${searchParams.get('cdn')}`;
+    };
+
+    function playRedundant(hosts: string[], cdns: string[], isDown: (url: string) => boolean) {
+      const segments: string[] = [];
+
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
+        if (isDown(url)) throw new TypeError(`unreachable: ${url}`);
+
+        if (url.endsWith('master.m3u8')) return new Response(multivariant(hosts, cdns));
+
+        if (url.includes('rendition.m3u8')) return new Response(mediaPlaylist(new URL(url).searchParams.get('cdn')!));
+
+        segments.push(url);
+
+        return new Response(new Uint8Array([0]));
+      }) as typeof fetch;
+
+      const engine = createEngine({ getCdnId: byHostAndCdn, retry: { maxRetries: 0 } });
+      const video = document.createElement('video');
+
+      engine.context.mediaElement.set(video);
+      engine.state.presentation.set({ url: 'https://manifest.example.com/master.m3u8' } as Presentation);
+      engine.state.preload.set('auto');
+
+      return { engine, segments };
+    }
+
+    const HOSTS = ['r1.example.com', 'r2.example.com', 'r3.example.com'];
+    const CDNS = ['c1', 'c2', 'c3'];
+
+    it('keeps playing through a segment-CDN outage', async () => {
+      const { engine, segments } = playRedundant(HOSTS, CDNS, (url) => url.includes('://chunk-c1.'));
+
+      await vi.waitFor(() => expect(segments.some((url) => /\/seg\d\.m4s$/.test(url))).toBe(true));
+      expect(segments.every((url) => !url.includes('chunk-c1.'))).toBe(true);
+      expect(engine.state.failedCdns.get()?.every((cdn) => cdn.endsWith('cdn=c1'))).toBe(true);
+      expect(engine.state.errors.get()).toBeUndefined();
+
+      await engine.destroy();
+    });
+
+    it('keeps playing through a playlist-host outage', async () => {
+      const { engine, segments } = playRedundant(HOSTS, CDNS, (url) => url.includes('://r1.'));
+
+      await vi.waitFor(() => expect(segments.some((url) => /\/seg\d\.m4s$/.test(url))).toBe(true));
+      expect(engine.state.failedCdns.get()?.every((cdn) => cdn.startsWith('https://r1.'))).toBe(true);
+      expect(engine.state.errors.get()).toBeUndefined();
+
+      await engine.destroy();
+    });
+
+    it('reports a segment error, and keeps its CDN, when the only CDN fails', async () => {
+      let failed = false;
+      const { engine } = playRedundant(['r1.example.com'], ['c1'], (url) =>
+        !failed && /\/seg\d\.m4s$/.test(url) ? (failed = true) : false
+      );
+
+      await vi.waitFor(() =>
+        expect(engine.state.errors.get()?.map((error) => error.code)).toEqual([SVTA_SEGMENT_LOAD_ERROR])
+      );
+      expect(engine.state.failedCdns.get()).toBeUndefined();
+      expect(engine.state.selectedVideoTrackId.get()).toBeDefined();
+
+      await engine.destroy();
+    });
   });
 });

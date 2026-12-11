@@ -178,6 +178,8 @@ To report your own name instead, set the player software name. It takes preceden
 
 Pass Mux Data [metadata](https://www.mux.com/docs/guides/make-your-data-actionable-with-metadata) to label views with your own titles, viewer IDs, and custom dimensions.
 
+You don't need to repeat the title. When `metadata` has no `video_title`, Mux Data uses the player's content title. That's the title you set on the player (`content-title` in HTML, `title` in React), or else the title the media carries. A `video_title` in `metadata` takes precedence.
+
 <FrameworkCase frameworks={["react"]}>
 `metadata` takes an object on the component:
 

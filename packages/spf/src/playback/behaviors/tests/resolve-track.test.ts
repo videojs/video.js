@@ -4,6 +4,7 @@ import type { StateSignals } from '../../../core/composition/define-behavior';
 import { signal } from '../../../core/signals/primitives';
 import type { TaskLike } from '../../../core/tasks/task';
 import { SVTA_UNSUPPORTED_DRM_SYSTEM, SVTA_UNSUPPORTED_ENCRYPTION_METHOD, type SvtaError } from '../../../media/errors';
+import { parseMediaPlaylist } from '../../../media/hls/parse-media-playlist';
 import type {
   MaybeResolvedPresentation,
   PartiallyResolvedAudioTrack,
@@ -521,6 +522,28 @@ http://example.com/seg0.m4s`;
     reactor.destroy();
   });
 
+  it('stops reloading once a halting code is reported', async () => {
+    const state = {
+      ...makeState({ presentation: liveVideoPresentation(), selectedVideoTrackId: 'track-1' }),
+      errors: signal<SvtaError[] | undefined>(undefined),
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(LIVE_PLAYLIST));
+    // Reload every 10 ms for as long as the runner keeps going.
+    const reschedule = () => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 10));
+    const reactor = resolveVideoTrack.setup({ state, config: { reschedule, haltLoadingOn: new Set([2029]) } });
+
+    await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThanOrEqual(2));
+    state.errors.set([{ code: 2029, message: 'segment load failed' }]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const callsAtHalt = fetchSpy.mock.calls.length;
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(fetchSpy).toHaveBeenCalledTimes(callsAtHalt);
+
+    reactor.destroy();
+  });
+
   it('resolves once and never reloads when no reschedule is configured (VoD/non-live)', async () => {
     const state = makeState({ presentation: liveVideoPresentation(), selectedVideoTrackId: 'track-1' });
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(LIVE_PLAYLIST));
@@ -943,6 +966,138 @@ http://example.com/segment1.m4s
     await flush();
 
     expect(state.errors.get()).toBeUndefined();
+    reactor.destroy();
+  });
+});
+
+describe('resolveVideoTrack — continuous media across discontinuities', () => {
+  const T0 = Date.parse('2026-01-01T00:00:00.000Z') / 1000;
+  // Before and across a reconnect: s1–s2 in range 0, then s3 with its PDT 30 s
+  // ahead of its media position (12 s).
+  const ACROSS_GAP = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:1
+#EXT-X-MAP:URI="http://example.com/audio-init.mp4"
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:04.000Z
+#EXTINF:4,
+http://example.com/a1.m4s
+#EXTINF:4,
+http://example.com/a2.m4s
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+http://example.com/a3.m4s`;
+  // Only post-reconnect segments left.
+  const AFTER_GAP = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:3
+#EXT-X-MAP:URI="http://example.com/init.mp4"
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+http://example.com/v3.m4s
+#EXTINF:4,
+http://example.com/v4.m4s`;
+
+  function presentationWithPlayingAudio(): Presentation {
+    const audioShell: PartiallyResolvedAudioTrack = {
+      type: 'audio',
+      id: 'audio-1',
+      url: 'http://example.com/audio.m3u8',
+      bandwidth: 128_000,
+      mimeType: 'audio/mp4',
+      codecs: [],
+      groupId: 'audio',
+      name: 'English',
+      sampleRate: 48_000,
+      channels: 2,
+    };
+    const audio = parseMediaPlaylist(
+      ACROSS_GAP,
+      { ...audioShell, startDate: T0 },
+      {
+        continuousMediaAcrossDiscontinuities: true,
+      }
+    );
+    const video: PartiallyResolvedVideoTrack = {
+      type: 'video',
+      id: 'video-1',
+      url: 'http://example.com/video.m3u8',
+      bandwidth: 1_000_000,
+      mimeType: 'video/mp4',
+      codecs: [],
+      startDate: T0,
+    };
+
+    return {
+      id: 'pres-1',
+      url: 'http://example.com/playlist.m3u8',
+      selectionSets: [
+        { id: 'video-set', type: 'video', switchingSets: [{ id: 'sw-v', type: 'video', tracks: [video] }] },
+        { id: 'audio-set', type: 'audio', switchingSets: [{ id: 'sw-a', type: 'audio', tracks: [audio] }] },
+      ],
+      startTime: 0,
+    };
+  }
+
+  it('places a track first resolved after a reconnect on the playing tracks’ timeline', async () => {
+    const state = makeState({ presentation: presentationWithPlayingAudio(), selectedVideoTrackId: 'video-1' });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(AFTER_GAP));
+
+    const reactor = resolveVideoTrack.setup({ state, config: { continuousMediaAcrossDiscontinuities: true } });
+
+    await vi.waitFor(() => {
+      expect(isResolvedTrack(findTrackById(state.presentation.get()!, 'video-1')!)).toBe(true);
+    });
+
+    const video = findTrackById(state.presentation.get()!, 'video-1');
+
+    // The audio placed the post-reconnect range at 12 s, not at its PDT (42 s).
+    expect(video.segments.map((segment: { startTime: number }) => segment.startTime)).toEqual([12, 16]);
+    expect(video.startDate).toBe(T0);
+
+    reactor.destroy();
+  });
+
+  it('places a rendition selected again after a full turnover on the playing tracks’ timeline', async () => {
+    const presentation = presentationWithPlayingAudio();
+    const videoSet = presentation.selectionSets[0]!;
+    const shell = videoSet.switchingSets[0]!.tracks[0]! as PartiallyResolvedVideoTrack;
+    // Resolved before the reconnect, then left behind: v0–v1 at 0 and 4 s.
+    const stale = parseMediaPlaylist(
+      `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-MAP:URI="http://example.com/init.mp4"
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z
+#EXTINF:4,
+http://example.com/v0.m4s
+#EXTINF:4,
+http://example.com/v1.m4s`,
+      shell,
+      { continuousMediaAcrossDiscontinuities: true }
+    );
+
+    videoSet.switchingSets[0]!.tracks[0] = stale;
+    const state = makeState({ presentation, selectedVideoTrackId: 'video-1' });
+
+    // Mux declares a target duration above its 4 s segments, so estimating
+    // the turnover would land v3 at 4 + 4 + (3 − 2) × 5 = 13 s.
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(AFTER_GAP.replace('#EXT-X-TARGETDURATION:4', '#EXT-X-TARGETDURATION:5'))
+    );
+
+    const reactor = resolveVideoTrack.setup({ state, config: { continuousMediaAcrossDiscontinuities: true } });
+
+    await vi.waitFor(() => {
+      expect(findTrackById(state.presentation.get()!, 'video-1').segments[0].url).toBe('http://example.com/v3.m4s');
+    });
+
+    const video = findTrackById(state.presentation.get()!, 'video-1');
+
+    expect(video.segments.map((segment: { startTime: number }) => segment.startTime)).toEqual([12, 16]);
+
     reactor.destroy();
   });
 });

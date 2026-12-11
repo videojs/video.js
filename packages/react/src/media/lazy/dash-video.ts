@@ -5,7 +5,7 @@ import type { LazyMediaDefinition } from '../lazy-media';
 /**
  * Plays DASH with `DashVideo`.
  *
- * @internal
+ * @experimental
  */
 export const dashVideo: LazyMediaDefinition = {
   match: matchAdapterType('dash'),

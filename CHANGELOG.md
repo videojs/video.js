@@ -2,7 +2,93 @@
 
 All notable changes to this project will be documented in this file.
 
-## [@videojs/core@10.7.1] - 2026-11-30
+## [@videojs/core@10.9.0] - 2026-12-11
+
+### 🚀 Features
+- *(skins)* Add a settings menu to live video skins ([#9799](https://github.com/videojs/video.js/pull/9799)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(core)* Add media loop state, loop icon and label ([#9914](https://github.com/videojs/video.js/pull/9914)) by [@sampotts](https://github.com/sampotts)
+- Add loop button ([#9945](https://github.com/videojs/video.js/pull/9945)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Add context menu that opens at the pointer ([#9918](https://github.com/videojs/video.js/pull/9918)) by [@sampotts](https://github.com/sampotts)
+- *(html)* Add context menu and version elements, with player buttons and links as menu items ([#9919](https://github.com/videojs/video.js/pull/9919)) by [@sampotts](https://github.com/sampotts)
+- *(react)* Add context menu and VideoJsVersion components, with player buttons and links as menu items ([#9920](https://github.com/videojs/video.js/pull/9920)) by [@sampotts](https://github.com/sampotts)
+- *(skin)* Add context menu to video skins ([#9916](https://github.com/videojs/video.js/pull/9916)) by [@sampotts](https://github.com/sampotts)
+- Let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/pull/9946)) by [@sampotts](https://github.com/sampotts)
+- *(html)* Render dialog popup templates only while the dialog is open ([#9931](https://github.com/videojs/video.js/pull/9931)) by [@R-Delfino95](https://github.com/R-Delfino95)
+- *(react-native)* Add sandbox-app-like functionality for react-native's app ([#9976](https://github.com/videojs/video.js/pull/9976)) by [@daytime-em](https://github.com/daytime-em)
+- *(google-cast)* Send the title and poster to the receiver ([#9882](https://github.com/videojs/video.js/pull/9882)) by [@luwes](https://github.com/luwes)
+- *(mux-data)* Report the player content title as the video title ([#9876](https://github.com/videojs/video.js/pull/9876)) by [@luwes](https://github.com/luwes)
+
+### 🐛 Bug Fixes
+- *(media)* Forward muted writes to an adapter that diverged from the attribute ([#9869](https://github.com/videojs/video.js/pull/9869)) by [@JD-irazoqui-qualabs](https://github.com/JD-irazoqui-qualabs)
+- *(hlsjs-video)* Retry playlist loads for longer by default ([#9963](https://github.com/videojs/video.js/pull/9963)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(react)* Render the time toggle as a native button ([#9960](https://github.com/videojs/video.js/pull/9960)) by [@sampotts](https://github.com/sampotts)
+- *(vimeo-video)* Clear ended when playback restarts ([#9797](https://github.com/videojs/video.js/pull/9797)) by [@farisbasha](https://github.com/farisbasha)
+- *(spf)* Keep the live timeline steady across a mux encoder reconnect ([#9913](https://github.com/videojs/video.js/pull/9913)) by [@luwes](https://github.com/luwes)
+- *(react)* Load no built-in locale packs from createI18n without a loader ([#9959](https://github.com/videojs/video.js/pull/9959)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Position popovers manually when their anchor position is stale ([#9972](https://github.com/videojs/video.js/pull/9972)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Start time toggle names with the time they show ([#9970](https://github.com/videojs/video.js/pull/9970)) by [@sampotts](https://github.com/sampotts)
+- *(sandbox)* Import HTML player markup so Safari keeps painting paused video ([#9973](https://github.com/videojs/video.js/pull/9973)) by [@sampotts](https://github.com/sampotts)
+- *(build)* Bypass registry cdn cache when checking package existence ([#9828](https://github.com/videojs/video.js/pull/9828)) by [@luwes](https://github.com/luwes)
+- *(core)* Derive playback started from pause and source transitions ([#9982](https://github.com/videojs/video.js/pull/9982)) by [@sampotts](https://github.com/sampotts)
+- *(spf)* Disable text track slots before removing them ([#9834](https://github.com/videojs/video.js/pull/9834)) by [@cestercian](https://github.com/cestercian)
+- *(site)* Blog TOC rail spacing and mobile stability ([#9927](https://github.com/videojs/video.js/pull/9927)) by [@decepulis](https://github.com/decepulis)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.8.0 ([#9940](https://github.com/videojs/video.js/pull/9940)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- *(site)* Add context menu reference ([#9915](https://github.com/videojs/video.js/pull/9915)) by [@sampotts](https://github.com/sampotts)
+- *(claude)* Keep issue and change history out of code comments ([#9951](https://github.com/videojs/video.js/pull/9951)) by [@luwes](https://github.com/luwes)
+- *(site)* Note that resolveAdapterType returns playerjs for marked embeds ([#9952](https://github.com/videojs/video.js/pull/9952)) by [@luwes](https://github.com/luwes)
+- *(site)* Describe the react time toggle's implicit button role ([#9969](https://github.com/videojs/video.js/pull/9969)) by [@sampotts](https://github.com/sampotts)
+
+### ⚙️ Miscellaneous Tasks
+- *(react-native)* Add bundler and android-sdk to react-native's mise config ([#9971](https://github.com/videojs/video.js/pull/9971)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Fix mise toolchain setup for RN example app ([#9994](https://github.com/videojs/video.js/pull/9994)) by [@daytime-em](https://github.com/daytime-em)
+
+### New Contributors
+* @cestercian made their first contribution in [#9834](https://github.com/videojs/video.js/pull/9834)
+* @farisbasha made their first contribution in [#9797](https://github.com/videojs/video.js/pull/9797)
+* @JD-irazoqui-qualabs made their first contribution in [#9869](https://github.com/videojs/video.js/pull/9869)
+
+## [@videojs/core@10.8.0] - 2026-12-05
+
+### 🚀 Features
+- *(mux-video)* Fall back to native hls playback on the spf flavor ([#9822](https://github.com/videojs/video.js/pull/9822)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(mux-audio)* Fall back to native hls playback on the spf flavor ([#9823](https://github.com/videojs/video.js/pull/9823)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(react-native)* Basic components + skin for react-native ([#9809](https://github.com/videojs/video.js/pull/9809)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Add `controls` feature for RN ([#9810](https://github.com/videojs/video.js/pull/9810)) by [@daytime-em](https://github.com/daytime-em)
+- *(core)* Read thumbnail frames from cue values ([#9908](https://github.com/videojs/video.js/pull/9908)) by [@mihar-22](https://github.com/mihar-22)
+- *(core)* Add muxStoryboard thumbnail format ([#9909](https://github.com/videojs/video.js/pull/9909)) by [@mihar-22](https://github.com/mihar-22)
+- *(react-native)* Add native version of the default skin ([#9889](https://github.com/videojs/video.js/pull/9889)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Add `VideoRenditionListLike` renditon lists to `ReactNativeMedia` ([#9892](https://github.com/videojs/video.js/pull/9892)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Add `AudioTrackLike`/`AudioTrackListLike` audio track selection ([#9893](https://github.com/videojs/video.js/pull/9893)) by [@daytime-em](https://github.com/daytime-em)
+- *(installation)* Offer Wistia, Dailymotion, SoundCloud, Mixcloud, and HLS audio ([#9938](https://github.com/videojs/video.js/pull/9938)) by [@decepulis](https://github.com/decepulis)
+- *(hyperframes-video)* Add reference page and installation option ([#9934](https://github.com/videojs/video.js/pull/9934)) by [@decepulis](https://github.com/decepulis)
+- *(site)* Add the Video.js Wrapped 2026 blog post ([#9929](https://github.com/videojs/video.js/pull/9929)) by [@decepulis](https://github.com/decepulis)
+
+### 🐛 Bug Fixes
+- *(skin)* Fit the audio error dialog to the player height ([#9641](https://github.com/videojs/video.js/pull/9641)) by [@javierarams](https://github.com/javierarams)
+- *(store)* Keep equal derived values by reference ([#9894](https://github.com/videojs/video.js/pull/9894)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Snap the time slider fill to device pixels ([#9896](https://github.com/videojs/video.js/pull/9896)) by [@sampotts](https://github.com/sampotts)
+- *(core)* Skip DOM writes that leave the value unchanged ([#9897](https://github.com/videojs/video.js/pull/9897)) by [@sampotts](https://github.com/sampotts)
+- *(utils)* Cache formatTime's number format and zero pattern ([#9898](https://github.com/videojs/video.js/pull/9898)) by [@sampotts](https://github.com/sampotts)
+- *(hlsjs)* Show localized error copy instead of raw hls.js messages ([#9855](https://github.com/videojs/video.js/pull/9855)) by [@spuppo-mux](https://github.com/spuppo-mux)
+- *(skin)* Register only media-text in generated HTML skins ([#9923](https://github.com/videojs/video.js/pull/9923)) by [@sampotts](https://github.com/sampotts)
+- *(react-native)* Android should letterbox videos with mismatched aspect ratios ([#9905](https://github.com/videojs/video.js/pull/9905)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Use React Native v0.86's Event/EventTarget polyfills instead of our own ([#9933](https://github.com/videojs/video.js/pull/9933)) by [@daytime-em](https://github.com/daytime-em)
+- *(hyperframes-video)* Pin the HyperFrames runtime to 0.9.20 ([#9935](https://github.com/videojs/video.js/pull/9935)) by [@decepulis](https://github.com/decepulis)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.7.1 ([#9878](https://github.com/videojs/video.js/pull/9878)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- Point Video.js 8 contributors to videojs/videojs-v8 ([#9846](https://github.com/videojs/video.js/pull/9846)) by [@javierarams](https://github.com/javierarams)
+- *(site)* Show how to add a custom component to a skin's controls ([#9805](https://github.com/videojs/video.js/pull/9805)) by [@sampotts](https://github.com/sampotts)
+- *(site)* Close external pull requests ([#9925](https://github.com/videojs/video.js/pull/9925)) by [@decepulis](https://github.com/decepulis)
+- Label experimental media APIs ([#9937](https://github.com/videojs/video.js/pull/9937)) by [@decepulis](https://github.com/decepulis)
+
+### ⚙️ Miscellaneous Tasks
+- *(react-native)* Android native components should have a real package name ([#9890](https://github.com/videojs/video.js/pull/9890)) by [@daytime-em](https://github.com/daytime-em)
+- *(mux-data)* Declare MuxDataSdk and MuxDataOptions locally ([#9936](https://github.com/videojs/video.js/pull/9936)) by [@decepulis](https://github.com/decepulis)
+
+## [@videojs/core@10.7.1] - 2026-12-01
 
 ### 🐛 Bug Fixes
 - *(react)* Stop menu option-state update loop under React 18 StrictMode ([#9845](https://github.com/videojs/video.js/pull/9845)) by [@spuppo-mux](https://github.com/spuppo-mux)
@@ -2602,6 +2688,8 @@ All notable changes to this project will be documented in this file.
 * @decepulis made their first contribution in [#118](https://github.com/videojs/v10/pull/118)
 * @heff made their first contribution
 
+[@videojs/core@10.9.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0
+[@videojs/core@10.8.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0
 [@videojs/core@10.7.1]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1
 [@videojs/core@10.7.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.6.0...@videojs/core@10.7.0
 [@videojs/core@10.6.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.5.0...@videojs/core@10.6.0

@@ -1,5 +1,49 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.8.0...@videojs/skins@10.9.0) (2026-12-11)
+
+
+### Features
+
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+* **skin:** add context menu to video skins ([#9916](https://github.com/videojs/video.js/issues/9916)) ([4b64605](https://github.com/videojs/video.js/commit/4b646057ff035add59f96ae162665f8cf5fe661a))
+* **skins:** add a settings menu to live video skins ([#9799](https://github.com/videojs/video.js/issues/9799)) ([1b25444](https://github.com/videojs/video.js/commit/1b2544446474586f718dabf7939b40ef7942e66d))
+
+
+### Bug Fixes
+
+* **react:** render the time toggle as a native button ([#9960](https://github.com/videojs/video.js/issues/9960)) ([f9d34a8](https://github.com/videojs/video.js/commit/f9d34a83b35b225710df75bb87c59a70ccdcbb7e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/element bumped to 10.9.0
+    * @videojs/icons bumped to 10.9.0
+    * @videojs/installation bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.1...@videojs/skins@10.8.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **skin:** fit the audio error dialog to the player height ([#9641](https://github.com/videojs/video.js/issues/9641)) ([2741a2a](https://github.com/videojs/video.js/commit/2741a2a73679b456c05442224b48db97e6f2bfdb))
+* **skin:** register only media-text in generated HTML skins ([#9923](https://github.com/videojs/video.js/issues/9923)) ([1035191](https://github.com/videojs/video.js/commit/1035191ec32f8b44e8696509941702542a1d147f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/element bumped to 10.8.0
+    * @videojs/icons bumped to 10.8.0
+    * @videojs/installation bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/skins@10.7.0...@videojs/skins@10.7.1) (2026-11-30)
 
 

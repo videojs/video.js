@@ -24,6 +24,14 @@ export default {
     enter: 'Siirry kuva kuvassa -tilaan',
     exit: 'Poistu kuva kuvassa -tilasta',
   },
+  loop: {
+    enable: 'Ota silmukka käyttöön',
+    disable: 'Poista silmukka käytöstä',
+  },
+  controls: {
+    show: 'Näytä säätimet',
+    hide: 'Piilota säätimet',
+  },
   live: {
     playing: 'Toistetaan livenä',
     seekToEdge: 'Siirry liveen',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} kulunutta aikaa',
     durationSuffix: '{duration} kesto',
     remainingSuffix: '{duration} jäljellä',
-    showElapsed: 'Näytä kulunut aika, {duration}.',
-    showDuration: 'Näytä kesto, {duration}.',
-    showRemaining: 'Näytä jäljellä oleva aika, {duration}.',
-    toggleElapsed: 'Vaihda kuluneen ja jäljellä olevan ajan välillä.',
-    toggleDuration: 'Vaihda keston ja jäljellä olevan ajan välillä.',
+    showElapsed: '{time}, {duration}. Näytä kulunut aika.',
+    showDuration: '{time}, {duration}. Näytä kesto.',
+    showRemaining: '{time}, {duration}. Näytä jäljellä oleva aika.',
     position: '{current} / {duration}',
     unknown: 'Mediaa ei ole ladattu, aika ei ole tiedossa.',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'Automaattinen',
     autoWithLabel: 'Automaattinen ({label})',
     subtitles: 'Tekstitykset',
+    loop: 'Silmukka',
   },
 } as const satisfies Translations;

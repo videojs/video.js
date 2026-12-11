@@ -12,6 +12,7 @@ export class PiPButtonElement extends MediaButtonElement<PiPButtonState, MediaPi
   protected readonly core = new PiPButtonCore();
   protected readonly stateAttrMap = PiPButtonDataAttrs;
   protected readonly mediaState = new PlayerController(this, playerContext, selectPiP);
+  protected override readonly checkedState = 'pip' as const;
   protected override readonly hotkeyAction = 'togglePictureInPicture';
 
   protected activate(state: MediaPictureInPictureState): Promise<void> {

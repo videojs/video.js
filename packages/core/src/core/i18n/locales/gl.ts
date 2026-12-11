@@ -24,6 +24,14 @@ export default {
     enter: 'Imaxe en imaxe',
     exit: 'Saír de imaxe en imaxe',
   },
+  loop: {
+    enable: 'Activar bucle',
+    disable: 'Desactivar bucle',
+  },
+  controls: {
+    show: 'Amosar controis',
+    hide: 'Agochar controis',
+  },
   live: {
     playing: 'Reproducindo en directo',
     seekToEdge: 'Ir ao directo',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} de tempo transcorrido',
     durationSuffix: '{duration} de duración',
     remainingSuffix: 'Quedan {duration}',
-    showElapsed: 'Amosar tempo transcorrido, {duration}.',
-    showDuration: 'Amosar duración, {duration}.',
-    showRemaining: 'Amosar tempo restante, {duration}.',
-    toggleElapsed: 'Alternar entre o tempo transcorrido e o tempo restante.',
-    toggleDuration: 'Alternar entre a duración e o tempo restante.',
+    showElapsed: '{time}, {duration}. Amosar tempo transcorrido.',
+    showDuration: '{time}, {duration}. Amosar duración.',
+    showRemaining: '{time}, {duration}. Amosar tempo restante.',
     position: '{current} de {duration}',
     unknown: 'Contido multimedia non cargado, tempo descoñecido.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Automático',
     autoWithLabel: 'Automático ({label})',
     subtitles: 'Subtítulos',
+    loop: 'Bucle',
   },
 } as const satisfies Translations;

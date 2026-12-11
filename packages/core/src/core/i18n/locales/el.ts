@@ -24,6 +24,14 @@ export default {
     enter: 'Εικόνα μέσα σε εικόνα',
     exit: 'Έξοδος από εικόνα μέσα σε εικόνα',
   },
+  loop: {
+    enable: 'Ενεργοποίηση επανάληψης',
+    disable: 'Απενεργοποίηση επανάληψης',
+  },
+  controls: {
+    show: 'Εμφάνιση στοιχείων ελέγχου',
+    hide: 'Απόκρυψη στοιχείων ελέγχου',
+  },
   live: {
     playing: 'Αναπαραγωγή ζωντανά',
     seekToEdge: 'Μετάβαση στη ζωντανή μετάδοση',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: 'Πέρασαν {duration}',
     durationSuffix: 'Διάρκεια {duration}',
     remainingSuffix: 'Απομένουν {duration}',
-    showElapsed: 'Εμφάνιση χρόνου που πέρασε, {duration}.',
-    showDuration: 'Εμφάνιση διάρκειας, {duration}.',
-    showRemaining: 'Εμφάνιση υπολειπόμενου χρόνου, {duration}.',
-    toggleElapsed: 'Εναλλαγή μεταξύ χρόνου που πέρασε και χρόνου που απομένει.',
-    toggleDuration: 'Εναλλαγή μεταξύ διάρκειας και χρόνου που απομένει.',
+    showElapsed: '{time}, {duration}. Εμφάνιση χρόνου που πέρασε.',
+    showDuration: '{time}, {duration}. Εμφάνιση διάρκειας.',
+    showRemaining: '{time}, {duration}. Εμφάνιση υπολειπόμενου χρόνου.',
     position: '{current} από {duration}',
     unknown: 'Το μέσο δεν φορτώθηκε, άγνωστη διάρκεια.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Αυτόματα',
     autoWithLabel: 'Αυτόματα ({label})',
     subtitles: 'Υπότιτλοι',
+    loop: 'Επανάληψη',
   },
 } as const satisfies Translations;

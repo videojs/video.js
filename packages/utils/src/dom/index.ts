@@ -5,6 +5,7 @@ export {
   namedNodeMapToObject,
   restoreAttributes,
   serializeAttributes,
+  setAttributeIfChanged,
   snapshotAttributes,
 } from './attributes';
 export {

@@ -414,6 +414,25 @@ describe('SliderValueElement', () => {
     expect(valueEl.textContent).toBe('34');
   });
 
+  it('keeps its text node when the displayed value is unchanged', async () => {
+    const slider = createElement(SliderElement);
+    const valueEl = createElement(SliderValueElement);
+
+    slider.value = 42;
+    slider.appendChild(valueEl);
+    document.body.appendChild(slider);
+    await slider.updateComplete;
+    await valueEl.updateComplete;
+    const text = valueEl.firstChild;
+
+    slider.value = 42.2;
+    await slider.updateComplete;
+    await valueEl.updateComplete;
+
+    expect(valueEl.firstChild).toBe(text);
+    expect(valueEl.textContent).toBe('42');
+  });
+
   it('sets aria-live="off"', async () => {
     const slider = createElement(SliderElement);
     const valueEl = createElement(SliderValueElement);

@@ -15,7 +15,8 @@ import {
   type InstallationFramework,
   type InstallationTemplate,
 } from './projects';
-import { RENDERERS, type Renderer } from './renderers';
+import { rendererAllowsSkin, RENDERERS, type Renderer } from './renderers';
+import { DAILYMOTION_PLAYER_URL_FORMAT } from './resolve-renderer';
 import {
   installationMethodsForFramework,
   installationTemplatesForMethod,
@@ -75,6 +76,9 @@ export interface InstallationDiscoveryCompatibility {
     stylingsByFramework: Readonly<Partial<InstallationCompatibility['shadcn']['stylingsByFramework']>>;
   };
 }
+
+// Media whose terms forbid covering its player, so it always renders without a skin.
+const SKINLESS_RENDERERS = RENDERERS.filter((renderer) => !rendererAllowsSkin(renderer));
 
 const SHADCN_PRESETS = Object.values(INSTALLATION_PRESETS)
   .map(({ flag }) => flag)
@@ -201,8 +205,7 @@ export function installationDecisionOrderFor(
     },
     {
       title: 'Choose the media',
-      guidance:
-        'Infer the adapter from the source when possible. Mux wins for Mux playback URLs: stream.mux.com/<playback-id>.m3u8 or a bare playback ID uses mux-video, mux-audio, or mux-background-video rather than hls. Mux static renditions such as .mp4 or .m4a files use html5-video or html5-audio. Other .m3u8 URLs use hls.',
+      guidance: `Infer the adapter from the source when possible. Mux wins for Mux playback URLs: stream.mux.com/<playback-id>.m3u8 or a bare playback ID uses mux-video, mux-audio, or mux-background-video rather than hls. Mux static renditions such as .mp4 or .m4a files use html5-video or html5-audio. Other .m3u8 URLs use hls. Dailymotion needs a player embed URL such as ${DAILYMOTION_PLAYER_URL_FORMAT}, and ${SKINLESS_RENDERERS.join(' and ')} always ${SKINLESS_RENDERERS.length === 1 ? 'renders' : 'render'} without a skin, because ${SKINLESS_RENDERERS.length === 1 ? 'its' : 'their'} terms forbid covering the player.`,
     },
     {
       title: 'Choose extensions',
@@ -280,7 +283,7 @@ export function installationOptionDefinitionsFor(
       default: 'default',
       description:
         'The visual skin. Neutral has cleaner surfaces and the same controls as Default. Compat has plain, unbranded surfaces. Scaffold has minimal styling meant to be restyled.',
-      appliesWhen: `${syntax.options(['preset'])} is not background-video`,
+      appliesWhen: `${syntax.options(['preset'])} is not background-video and ${syntax.options(['media'])} is not ${SKINLESS_RENDERERS.join(' or ')}`,
     }),
     optionDefinition('media', {
       values: RENDERERS,

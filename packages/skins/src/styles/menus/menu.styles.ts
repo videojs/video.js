@@ -86,6 +86,18 @@ export default styles({
         'data-custom:italic',
       ],
     },
+    item: {
+      utilities: ['group/menu-item', ...menuItem, ...menuItemOption, ...menuItemHighlight],
+    },
+    checkboxItem: {
+      utilities: ['group/menu-checkbox-item', ...menuItem, ...menuItemOption, ...menuItemHighlight],
+    },
+    checkboxItemIndicator: {
+      utilities: 'ms-auto -me-1 shrink-0 opacity-0 group-aria-checked/menu-checkbox-item:opacity-100',
+    },
+    checkboxItemIcon: {
+      utilities: [...menuIcon, 'size-media-icon', 'group-media-highlighted/menu-checkbox-item:text-inherit'],
+    },
     triggerItem: {
       utilities: ['group/menu-trigger-item', ...menuItem, ...menuItemOption, ...menuItemHighlight],
     },

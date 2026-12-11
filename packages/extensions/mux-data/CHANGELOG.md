@@ -1,5 +1,37 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.8.0...@videojs/mux-data@10.9.0) (2026-12-11)
+
+
+### Features
+
+* **mux-data:** report the player content title as the video title ([#9876](https://github.com/videojs/video.js/issues/9876)) ([4394f1e](https://github.com/videojs/video.js/commit/4394f1e33f0e322f80b5d4fbb8acf71cee4aa9dd))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
+## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.7.1...@videojs/mux-data@10.8.0) (2026-12-05)
+
+
+### Miscellaneous Chores
+
+* **@videojs/mux-data:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.8.0
+    * @videojs/media bumped to 10.8.0
+    * @videojs/utils bumped to 10.8.0
+
 ## [10.7.1](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.7.0...@videojs/mux-data@10.7.1) (2026-11-30)
 
 

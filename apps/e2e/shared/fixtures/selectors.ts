@@ -83,10 +83,11 @@ export const SELECTORS = {
   duration: [
     'media-time[type="duration"]',
     'media-time[type="remaining"]',
-    'time[data-type="duration"]',
-    'time[data-type="remaining"]',
+    ':is(time, button)[data-type="duration"]',
+    ':is(time, button)[data-type="remaining"]',
   ].join(', '),
-  timeToggle: 'media-time[toggle], time[role="button"][data-type]',
+  // React renders a toggle as a native button; only time displays set `data-type`.
+  timeToggle: 'media-time[toggle], button[data-type]',
   poster: 'media-poster, .media-poster',
   bufferingIndicator: 'media-buffering-indicator, .media-buffering-indicator',
   thumbnail: 'media-slider-thumbnail, .media-slider-thumbnail-image, [role="img"]:has(> img[aria-hidden="true"])',
