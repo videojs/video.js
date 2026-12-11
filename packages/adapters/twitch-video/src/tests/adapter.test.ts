@@ -797,6 +797,110 @@ describe('TwitchAdapter source', () => {
     media.detach();
   });
 
+  it('resets playback before the src setter returns, without a pause event', async () => {
+    const media = new TwitchAdapter();
+    const { iframe } = await attachAndLoad(media);
+
+    await media.play();
+    postEmbedEvent(iframe, 'playing');
+    await settle();
+    postPlayerState(iframe, { currentTime: 5, playback: 'Playing' });
+    expect(media.paused).toBe(false);
+    expect(media.readyState).toBeGreaterThan(0);
+
+    const pause = vi.fn();
+
+    media.addEventListener('pause', pause);
+    media.src = 'https://www.twitch.tv/videos/222';
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+
+    await flushDeferredEmbed();
+    await settle();
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('resets playback before the src setter returns while the embed is not ready', async () => {
+    const media = new TwitchAdapter();
+
+    media.src = VOD_SRC;
+    const iframe = createIframe();
+
+    media.attach(iframe);
+    media.currentTime = 30;
+    media.src = 'https://www.twitch.tv/videos/222';
+
+    expect(media.paused).toBe(true);
+    expect(media.currentTime).toBe(0);
+    expect(media.readyState).toBe(0);
+    media.detach();
+  });
+
+  it('rejects a play waiting on the load when a different src replaces it', async () => {
+    const media = new TwitchAdapter();
+
+    media.src = VOD_SRC;
+    const iframe = createIframe();
+
+    media.attach(iframe);
+
+    const pending = media.play();
+
+    media.src = 'https://www.twitch.tv/videos/222';
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+
+    postEmbedEvent(iframe, 'ready');
+    await settle();
+    expect(embedOf(iframe).postMessage).not.toHaveBeenCalledWith(command(COMMAND.PLAY), ORIGIN);
+    expect(media.paused).toBe(true);
+    media.detach();
+  });
+
+  it('keeps playback when the same src is assigned again', async () => {
+    const media = new TwitchAdapter();
+    const { iframe } = await attachAndLoad(media);
+
+    await media.play();
+    postPlayerState(iframe, { currentTime: 5, playback: 'Playing' });
+
+    const pending = media.play();
+
+    media.src = VOD_SRC;
+    media.source = { src: VOD_SRC };
+
+    expect(media.paused).toBe(false);
+    expect(media.currentTime).toBe(5);
+    expect(media.readyState).toBe(1);
+    await expect(pending).resolves.toBeUndefined();
+    media.detach();
+  });
+
+  it('stays paused under autoplay after a src change until the embed reports playback', async () => {
+    const media = new TwitchAdapter();
+
+    media.autoplay = true;
+    const { iframe } = await attachAndLoad(media);
+
+    postPlayerState(iframe, { currentTime: 5, playback: 'Playing' });
+    expect(media.paused).toBe(false);
+
+    media.src = 'https://www.twitch.tv/videos/222';
+    expect(media.paused).toBe(true);
+
+    await flushDeferredEmbed();
+    expect(media.paused).toBe(true);
+
+    postPlayerState(iframe, { currentTime: 0, playback: 'Playing' });
+    expect(media.paused).toBe(false);
+    media.detach();
+  });
+
   it('swaps a new VOD into the running embed instead of rebuilding it', async () => {
     const media = new TwitchAdapter();
     const { iframe, embed } = await attachAndLoad(media);

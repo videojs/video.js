@@ -726,6 +726,72 @@ describe('SoundCloudAdapter', () => {
       expect(media.paused).toBe(true);
     });
 
+    it('pauses and starts over before the setter returns when src changes during playback', async () => {
+      const { media, widget } = await createReadyMedia();
+
+      widget.progress('play', 0, { loadedProgress: 0.5 });
+      widget.progress('playProgress', 30_000, { loadedProgress: 0.5 });
+      widget.clear();
+
+      const events = recordEvents(media, ['pause', 'emptied']);
+
+      media.src = OTHER_TRACK;
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+      expect(media.ended).toBe(false);
+      expect(media.seeking).toBe(false);
+      expect(widget.methods()).toEqual(['pause']);
+      expect(events).toEqual([]);
+
+      await flush();
+
+      expect(events).toEqual(['emptied']);
+    });
+
+    it('changes nothing when the same src is assigned again', async () => {
+      const { media, widget } = await createReadyMedia();
+
+      widget.progress('play', 0, { loadedProgress: 0.5 });
+      widget.progress('playProgress', 30_000, { loadedProgress: 0.5 });
+      widget.clear();
+
+      const events = recordEvents(media, ['pause', 'emptied']);
+
+      media.src = TRACK;
+      await flush();
+
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(4);
+      expect(media.currentTime).toBe(30);
+      expect(widget.methods()).toEqual([]);
+      expect(events).toEqual([]);
+    });
+
+    it('stays paused with autoplay after a src change until the widget plays', async () => {
+      const { media, widget } = await createReadyMedia(TRACK, TRACK_ANSWERS, (media) => {
+        media.autoplay = true;
+      });
+
+      widget.progress('play', 0, { loadedProgress: 0.5 });
+      media.src = OTHER_TRACK;
+
+      expect(media.paused).toBe(true);
+
+      await flush();
+      widget.reload();
+      widget.emit('ready');
+      widget.answer(TRACK_ANSWERS);
+      await flush();
+
+      expect(media.paused).toBe(true);
+
+      widget.progress('play', 0, { loadedProgress: 0.5 });
+
+      expect(media.paused).toBe(false);
+    });
+
     it('keeps reporting a seek it asked for until the widget lands, then reports where', async () => {
       const { media, widget } = await createReadyMedia();
       const events = recordEvents(media, ['seeking', 'seeked']);

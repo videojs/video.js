@@ -417,6 +417,15 @@ export class DailymotionAdapter extends MediaPlayedRangesMixin(EventTarget) impl
     this.#source = source;
     this.#src = src;
 
+    // As the media element load algorithm does, a new `src` drops the old video's state before the setter returns,
+    // though the load itself waits a microtask. The reset announces nothing: a media element fires no `pause`, and the
+    // player's own report of stopping finds the media paused already.
+    if (srcChanged) {
+      if (!this.#paused) tryCall(() => this.#player?.pause());
+
+      this.#resetState();
+    }
+
     if (srcChanged || engineChanged) void this.load();
 
     // Assigning is always a source change, so it is always announced.
