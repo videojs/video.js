@@ -1,6 +1,6 @@
 {
   "name": "@videojs/spf",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "description": "Stream Processing Framework for Video.js 10",
   "keywords": [
     "hls",

@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.9.0...@videojs/mux-data@10.10.0-rc) (2026-12-12)
+
+
+### Bug Fixes
+
+* **mux-data:** report the source url for engines without a mux data integration ([#9840](https://github.com/videojs/video.js/issues/9840)) ([5ce13b4](https://github.com/videojs/video.js/commit/5ce13b46d458962123e8a1cb6abe360abcf6b8e1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0-rc
+    * @videojs/media bumped to 10.10.0-rc
+    * @videojs/utils bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.8.0...@videojs/mux-data@10.9.0) (2026-12-11)
 
 

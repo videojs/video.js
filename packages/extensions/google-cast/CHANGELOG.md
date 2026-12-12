@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/google-cast@10.9.0...@videojs/google-cast@10.10.0-rc) (2026-12-12)
+
+
+### Miscellaneous Chores
+
+* **@videojs/google-cast:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0-rc
+    * @videojs/media bumped to 10.10.0-rc
+    * @videojs/utils bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/google-cast@10.8.0...@videojs/google-cast@10.9.0) (2026-12-11)
 
 

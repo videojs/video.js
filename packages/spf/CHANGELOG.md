@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/spf@10.9.0...@videojs/spf@10.10.0-rc) (2026-12-12)
+
+
+### Bug Fixes
+
+* **spf:** retry, never fail over the last CDN, and key Mux CDNs correctly ([#9979](https://github.com/videojs/video.js/issues/9979)) ([206a90c](https://github.com/videojs/video.js/commit/206a90c06399689b8f14ee35cdc2901f92a2e1dc))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.0-rc
+    * @videojs/utils bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/spf@10.8.0...@videojs/spf@10.9.0) (2026-12-11)
 
 

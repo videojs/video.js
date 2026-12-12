@@ -1,6 +1,6 @@
 {
   "name": "@videojs/mux-video",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "description": "Mux playback adapter for Video.js, over hls.js",
   "keywords": [
     "hls",

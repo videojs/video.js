@@ -1,6 +1,6 @@
 {
   "name": "@videojs/twitch-video",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "description": "Twitch embed playback adapter for Video.js",
   "keywords": [
     "embed",
