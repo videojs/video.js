@@ -6,6 +6,8 @@
     "start": "react-native start",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
+    "build-android": "react-native build-android",
+    "build-ios": "react-native build-ios",
     "pods": "cd ios && bundle exec pod install",
     "bundle:android": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output /dev/null",
     "bundle:ios": "react-native bundle --platform ios --dev false --entry-file index.js --bundle-output /dev/null",

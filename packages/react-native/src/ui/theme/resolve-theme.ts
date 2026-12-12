@@ -16,6 +16,11 @@ export interface PlayerTheme {
   accentTextColor?: string | undefined;
   /** Font family of the player's text. Mirrors `--media-font-family`. */
   fontFamily?: string | undefined;
+  /**
+   * Whether the video skins show their controls before playback starts. Mirrors `--media-controls-before-start`.
+   * Defaults to `hidden`, leaving only the center play button; set `visible` to show the controls from the start.
+   */
+  controlsBeforeStart?: 'hidden' | 'visible' | undefined;
 }
 
 /** Color and font for the player's text and icons, ready to spread into a text style. */
@@ -30,6 +35,8 @@ export interface ThemeTextStyle {
  * @internal Like the web skin's internal CSS variables, these may change without notice.
  */
 export interface ResolvedTheme {
+  /** Whether the skins show their controls before playback starts. */
+  controlsBeforeStart: boolean;
   /** Icons and text at rest. */
   foreground: string;
   /** `foreground` plus the font family, for text at rest. */
@@ -52,11 +59,16 @@ export interface ResolvedTheme {
    */
   surface: string;
   /**
-   * Hairline, drop shadow, and inner highlight of floating control surfaces, as a `boxShadow` value. The web's
-   * `surface-media` plus `surface-media-inset`, strengthened: without a blur the surface's edge needs the contrast of a
-   * darker outline against a brighter inner ring to stand out from the video.
+   * Hairline and drop shadow outside floating control surfaces, as a `boxShadow` value. The web's `surface-media`,
+   * strengthened: the surface's edge needs the contrast of a darker outline against the inner highlight to stand out
+   * from the video.
    */
   surfaceShadow: string;
+  /**
+   * Inner highlight of floating control surfaces, as a `boxShadow` value: the web's `surface-media-inset`. Separate
+   * from `surfaceShadow` so it can be drawn over a blur that sits inside the surface.
+   */
+  surfaceHighlight: string;
   /** Background of a pressed control. */
   accent: string;
   /** Icons and text of a pressed control. */
@@ -87,7 +99,7 @@ export interface ThemeEnvironment {
 }
 
 /** Default icon size, in points. Twice the 18-point icon grid, so strokes stay crisp. */
-export const DEFAULT_ICON_SIZE = 36;
+export const DEFAULT_ICON_SIZE = 24;
 
 const FOREGROUND = 'white';
 const BACKGROUND = 'black';
@@ -104,12 +116,13 @@ const BACKDROP = 'black';
  * @internal
  */
 export function resolveTheme(theme: PlayerTheme, env: ThemeEnvironment): ResolvedTheme {
-  const { accentColor, accentTextColor, fontFamily } = theme;
+  const { accentColor, accentTextColor, fontFamily, controlsBeforeStart } = theme;
   const opaque = env.reduceTransparency;
   const primary = accentColor ?? DEFAULT_PRIMARY;
   const primaryForeground = accentTextColor ?? contrastColor(primary, env, DEFAULT_PRIMARY_FOREGROUND);
 
   return {
+    controlsBeforeStart: controlsBeforeStart === 'visible',
     foreground: FOREGROUND,
     text: isUndefined(fontFamily) ? { color: FOREGROUND } : { color: FOREGROUND, fontFamily },
     iconSize: DEFAULT_ICON_SIZE,
@@ -122,6 +135,8 @@ export function resolveTheme(theme: PlayerTheme, env: ThemeEnvironment): Resolve
       '0 0 0 1px rgba(0, 0, 0, 0.25)',
       '0 2px 8px 0 rgba(0, 0, 0, 0.3)',
       '0 1px 3px 0 rgba(0, 0, 0, 0.3)',
+    ].join(', '),
+    surfaceHighlight: [
       // Reduced transparency strengthens the inner highlight further to make up for the opaque fill, as
       // `preferences.css` does.
       opaque ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.25)' : 'inset 0 1px 0 0 rgba(255, 255, 255, 0.2)',

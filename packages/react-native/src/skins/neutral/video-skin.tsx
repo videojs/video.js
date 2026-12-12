@@ -82,8 +82,8 @@ function SkinControls(): ReactNode {
   const layout = neutralLayout(container.size);
   const { narrow, singleRow, compact } = layout;
   const started = playback?.started ?? false;
-  // Before playback starts, the title and the center play button stand alone.
-  const showBar = started && !narrow;
+  // Before playback starts, the title and the center play button stand alone unless the theme keeps the controls.
+  const showBar = (started || theme.controlsBeforeStart) && !narrow;
   // Once playback starts the bar takes over from the center play button, unless the player is too narrow for one. Either
   // way it clears out while the buffering spinner shows in its place.
   const showCenterPlay = !buffering && (!started || narrow);
