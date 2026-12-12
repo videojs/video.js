@@ -24,6 +24,14 @@ export default {
     enter: 'ภาพซ้อนภาพ',
     exit: 'ออกจากภาพซ้อนภาพ',
   },
+  loop: {
+    enable: 'เปิดเล่นวนซ้ำ',
+    disable: 'ปิดเล่นวนซ้ำ',
+  },
+  controls: {
+    show: 'แสดงปุ่มควบคุม',
+    hide: 'ซ่อนปุ่มควบคุม',
+  },
   live: {
     playing: 'กำลังถ่ายทอดสด',
     seekToEdge: 'ไปยังจุดถ่ายทอดสด',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: 'เวลาที่ผ่านไป {duration}',
     durationSuffix: 'ระยะเวลา {duration}',
     remainingSuffix: 'เหลือ {duration}',
-    showElapsed: 'แสดงเวลาที่ผ่านไป {duration}',
-    showDuration: 'แสดงระยะเวลา {duration}',
-    showRemaining: 'แสดงเวลาที่เหลือ {duration}',
-    toggleElapsed: 'สลับระหว่างเวลาที่ผ่านไปกับเวลาที่เหลือ',
-    toggleDuration: 'สลับระหว่างระยะเวลากับเวลาที่เหลือ',
+    showElapsed: '{time} {duration} แสดงเวลาที่ผ่านไป',
+    showDuration: '{time} {duration} แสดงระยะเวลา',
+    showRemaining: '{time} {duration} แสดงเวลาที่เหลือ',
     position: '{current} จาก {duration}',
     unknown: 'ไม่ได้โหลดสื่อ ไม่ทราบเวลา',
   },
@@ -106,5 +112,6 @@ export default {
     auto: 'อัตโนมัติ',
     autoWithLabel: 'อัตโนมัติ ({label})',
     subtitles: 'คำบรรยาย',
+    loop: 'เล่นวนซ้ำ',
   },
 } as const satisfies Translations;

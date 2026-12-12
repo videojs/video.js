@@ -7,6 +7,8 @@ import { effect } from '../../../core/signals/effect';
 import {
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_UNSUPPORTED_PLAYBACK_FEATURE,
   type SvtaError,
 } from '../../../media/errors';
@@ -68,12 +70,15 @@ export interface HlsAudioAdapterAPI extends HlsAudioAdapterProps {
 }
 
 /**
- * Which reported conditions this composition treats as fatal: a manifest that fails to load, and the audio verdict. An
- * audio-only engine composes no video selection, so `SVTA_NO_SUPPORTED_VIDEO_TRACK` is never reported and surfacing it
- * would describe a track type this media doesn't have.
+ * Which reported conditions this composition treats as fatal: a manifest that fails to load, a media playlist or
+ * segment that failed after its retries with no other CDN to fail over to, and the audio verdict. An audio-only engine
+ * composes no video selection, so `SVTA_NO_SUPPORTED_VIDEO_TRACK` is never reported and surfacing it would describe a
+ * track type this media doesn't have.
  */
 const FATAL_SVTA_CODES: ReadonlySet<number> = new Set<number>([
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
 ]);
 
@@ -510,6 +515,8 @@ export function HlsAudioMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
     #createEngine(): Composition<EngineState, EngineContext> {
       return (this.constructor as typeof HlsAudioImpl).createEngine({
+        // Stop loading once a fatal condition is surfaced, as a media element does. A consumer-supplied set wins.
+        haltLoadingOn: FATAL_SVTA_CODES,
         ...this.#config,
         // A policy, not a value — see the video mixin. A consumer-supplied one wins.
         requestCredentials:

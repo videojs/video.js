@@ -1,0 +1,671 @@
+/*
+ * Styles for the Wrapped composition. It renders inside the HyperFrames frame, which doesn't inherit the page's CSS, so
+ * everything it needs is here, scoped under `.wrapped-composition`. The frame lays out at 1920×1080 and is scaled down
+ * to fit the player, so sizes are large on purpose: they still read at phone width.
+ */
+.wrapped-composition {
+  --wrapped-manila: #f3e7d2;
+  --wrapped-manila-dark: #dcd2bb;
+  --wrapped-orange: #ff6200;
+  --wrapped-gold: #ffa81b;
+  --wrapped-yellow: #ffca18;
+  --wrapped-magenta: #cc3566;
+  --wrapped-magenta-dark: #922e4f;
+  --wrapped-soot: #32302f;
+  --wrapped-black: #1e1d1d;
+  --wrapped-display: "Eurostile LT Pro Extended", "Eurostile LT Pro Extended Fallback", sans-serif;
+  --wrapped-text: var(--wrapped-sans, "Instrument Sans", sans-serif);
+
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--wrapped-black);
+  font-family: var(--wrapped-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrapped-composition *,
+.wrapped-composition *::before,
+.wrapped-composition *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.wrapped-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 56px;
+  padding: 120px 160px;
+  overflow: hidden;
+  color: var(--wrapped-black);
+}
+
+/* Flowing copy sits above decoration; pinned blocks hold their own place on the card. */
+.wrapped-card > :not(.wrapped-decor, .wrapped-pinned) {
+  position: relative;
+  z-index: 1;
+}
+
+.wrapped-decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrapped-pinned {
+  position: absolute;
+  z-index: 1;
+}
+
+.wrapped-eyebrow {
+  font-family: var(--wrapped-display);
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.wrapped-title {
+  font-family: var(--wrapped-display);
+  font-size: 168px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.wrapped-huge {
+  font-family: var(--wrapped-display);
+  font-size: 380px;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A counter and a hidden copy of its final value share one cell, so the number is full width from its first frame. */
+.wrapped-count {
+  display: grid;
+  justify-items: start;
+}
+
+.wrapped-count > * {
+  grid-area: 1 / 1;
+}
+
+.wrapped-count-sizer {
+  visibility: hidden;
+}
+
+.wrapped-unit {
+  font-family: var(--wrapped-display);
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.wrapped-body {
+  max-width: 1400px;
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.wrapped-note {
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.wrapped-shape {
+  border-radius: 50%;
+}
+
+/* Cards laid out in a row start at the left edge, so wide copy never spills off both sides. */
+.wrapped-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Intro: the poster frame. Everything is visible at 0s. */
+.wrapped-card--intro {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  gap: 32px;
+}
+
+.wrapped-card--intro .wrapped-title {
+  font-size: 230px;
+}
+
+.wrapped-card--intro .wrapped-eyebrow {
+  font-family: var(--wrapped-display);
+  font-size: 120px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-intro-ring {
+  width: 900px;
+  height: 900px;
+  right: -440px;
+  top: -460px;
+  border: 120px solid var(--wrapped-orange);
+}
+
+.wrapped-intro-dot {
+  width: 420px;
+  height: 420px;
+  right: 380px;
+  bottom: -140px;
+  background: var(--wrapped-magenta);
+}
+
+.wrapped-intro-sun {
+  width: 260px;
+  height: 260px;
+  right: 120px;
+  bottom: 120px;
+  background: var(--wrapped-yellow);
+}
+
+/* A new number */
+.wrapped-card--version {
+  background: var(--wrapped-gold);
+  gap: 80px;
+}
+
+.wrapped-card--version .wrapped-huge {
+  font-size: 480px;
+}
+
+.wrapped-version-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.wrapped-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 60px;
+  font-weight: 600;
+}
+
+.wrapped-steps li:last-child {
+  margin-top: 12px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--wrapped-manila);
+  background: var(--wrapped-black);
+  padding: 12px 36px;
+  border-radius: 999px;
+  align-self: flex-start;
+}
+
+/* Commits */
+.wrapped-card--commits {
+  background: var(--wrapped-manila);
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+.wrapped-card--commits .wrapped-huge {
+  font-size: 220px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 40px;
+}
+
+.wrapped-bars {
+  left: 160px;
+  right: 160px;
+  bottom: 130px;
+  height: 260px;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+}
+
+.wrapped-bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+
+.wrapped-bar-fill {
+  width: 100%;
+  background: var(--wrapped-black);
+  transform-origin: bottom;
+}
+
+.wrapped-bar--peak .wrapped-bar-fill {
+  background: var(--wrapped-orange);
+}
+
+.wrapped-bar-label {
+  margin-top: 12px;
+  font-size: 48px;
+  font-weight: 600;
+}
+
+.wrapped-bar-peak {
+  position: absolute;
+  top: -84px;
+  font-family: var(--wrapped-display);
+  font-size: 48px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--wrapped-black);
+  text-transform: uppercase;
+}
+
+/* Languages */
+.wrapped-card--languages {
+  justify-content: flex-start;
+  padding-top: 330px;
+  background: var(--wrapped-yellow);
+}
+
+.wrapped-greetings {
+  top: 96px;
+  left: 160px;
+  right: 160px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 48px;
+}
+
+.wrapped-greeting {
+  font-size: 60px;
+  font-weight: 600;
+  /* Not opacity: the entrance animation fills to opacity 1. */
+  color: rgb(30 29 29 / 0.3);
+  white-space: nowrap;
+}
+
+.wrapped-card--languages .wrapped-title {
+  font-size: 150px;
+}
+
+.wrapped-card--languages .wrapped-body {
+  font-size: 64px;
+}
+
+.wrapped-card--languages .wrapped-note {
+  margin-top: -24px;
+}
+
+/* New instruments */
+.wrapped-card--adapters {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  gap: 40px;
+  justify-content: flex-start;
+}
+
+.wrapped-card--adapters .wrapped-huge {
+  font-size: 220px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-chip {
+  padding: 8px 28px;
+  border: 4px solid var(--wrapped-manila);
+  border-radius: 999px;
+  font-size: 46px;
+  font-weight: 600;
+}
+
+.wrapped-chip--highlight {
+  background: var(--wrapped-orange);
+  border-color: var(--wrapped-orange);
+  color: var(--wrapped-black);
+}
+
+.wrapped-chip-note {
+  align-self: center;
+  font-size: 46px;
+  font-style: italic;
+  color: var(--wrapped-orange);
+}
+
+/* Collaborator */
+.wrapped-card--collaborator {
+  background: var(--wrapped-soot);
+  color: var(--wrapped-manila);
+  gap: 80px;
+}
+
+.wrapped-collab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  flex: 1;
+}
+
+.wrapped-card--collaborator .wrapped-title {
+  font-size: 150px;
+  color: var(--wrapped-orange);
+}
+
+.wrapped-dots {
+  display: grid;
+  grid-template-columns: repeat(10, 44px);
+  gap: 16px;
+  flex: none;
+}
+
+.wrapped-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(243 231 210 / 0.2);
+}
+
+.wrapped-dot--lit {
+  background: var(--wrapped-orange);
+}
+
+/* Hacker News */
+.wrapped-card--hacker-news {
+  background: var(--wrapped-orange);
+}
+
+.wrapped-card--hacker-news .wrapped-huge {
+  font-size: 320px;
+}
+
+.wrapped-card--hacker-news .wrapped-unit {
+  font-size: 72px;
+}
+
+.wrapped-hn-badge {
+  right: 160px;
+  top: 120px;
+  width: 260px;
+  height: 260px;
+  display: grid;
+  place-items: center;
+  border: 12px solid var(--wrapped-black);
+  font-family: var(--wrapped-display);
+  font-size: 200px;
+  font-weight: 700;
+}
+
+/* Stars */
+.wrapped-card--stars {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--stars .wrapped-huge {
+  font-size: 280px;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-star {
+  color: var(--wrapped-gold);
+  font-size: 90px;
+  line-height: 1;
+}
+
+/* Downloads */
+.wrapped-card--downloads {
+  gap: 32px;
+  background: var(--wrapped-manila);
+}
+
+.wrapped-card--downloads .wrapped-secondary {
+  margin-top: -16px;
+}
+
+.wrapped-card--downloads .wrapped-huge {
+  font-size: 300px;
+  color: var(--wrapped-magenta);
+}
+
+.wrapped-secondary {
+  font-family: var(--wrapped-display);
+  font-size: 104px;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--wrapped-magenta-dark);
+  text-transform: uppercase;
+}
+
+/* Five players */
+.wrapped-card--five-players {
+  background: var(--wrapped-magenta-dark);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-players {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-player {
+  font-family: var(--wrapped-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.wrapped-player:first-child {
+  color: var(--wrapped-yellow);
+}
+
+/* Documentary */
+.wrapped-card--documentary {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  align-items: center;
+  text-align: center;
+}
+
+.wrapped-card--documentary .wrapped-title {
+  font-size: 128px;
+}
+
+.wrapped-film {
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: repeating-linear-gradient(90deg, var(--wrapped-manila) 0 60px, transparent 60px 120px);
+  opacity: 0.18;
+}
+
+.wrapped-film--top {
+  top: 60px;
+}
+
+.wrapped-film--bottom {
+  bottom: 60px;
+}
+
+/* Outro */
+.wrapped-card--outro {
+  justify-content: flex-start;
+  gap: 36px;
+  background: var(--wrapped-orange);
+}
+
+.wrapped-card--outro .wrapped-title {
+  font-size: 100px;
+}
+
+.wrapped-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 32px 24px;
+  border-radius: 24px;
+  corner-shape: squircle;
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-summary-label {
+  font-family: var(--wrapped-display);
+  font-size: 32px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--wrapped-gold);
+}
+
+.wrapped-summary-value {
+  font-family: var(--wrapped-display);
+  font-size: 60px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.wrapped-signoff {
+  align-self: flex-end;
+  font-family: var(--wrapped-display);
+  font-size: 72px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* Pull requests, channel, meetings: one big number */
+.wrapped-card--pace {
+  background: var(--wrapped-gold);
+}
+
+.wrapped-card--channel {
+  background: var(--wrapped-magenta);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--pace .wrapped-huge,
+.wrapped-card--channel .wrapped-huge {
+  font-size: 260px;
+}
+
+/* The comma's tail hangs below the number's box, so the unit needs extra room to clear it. */
+.wrapped-card--pace .wrapped-head,
+.wrapped-card--channel .wrapped-head,
+.wrapped-card--meetings .wrapped-head {
+  row-gap: 64px;
+}
+
+.wrapped-card--channel .wrapped-eyebrow {
+  color: var(--wrapped-manila);
+}
+
+/* Meetings */
+.wrapped-card--meetings {
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+}
+
+.wrapped-card--meetings .wrapped-huge {
+  font-size: 300px;
+  color: var(--wrapped-gold);
+}
+
+/* Tests: horizontal comparison bars */
+.wrapped-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.wrapped-compare-row {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  align-items: center;
+  gap: 32px;
+  font-size: 52px;
+  font-weight: 600;
+}
+
+.wrapped-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 88px;
+  padding-right: 24px;
+  background: var(--wrapped-black);
+  color: var(--wrapped-manila);
+  transform-origin: left;
+}
+
+.wrapped-compare-row:last-child .wrapped-compare-bar {
+  background: var(--wrapped-orange);
+  color: var(--wrapped-black);
+}
+
+.wrapped-compare-value {
+  font-family: var(--wrapped-display);
+  font-size: 48px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Tests */
+.wrapped-card--tests {
+  background: var(--wrapped-manila);
+  gap: 48px;
+}
+
+.wrapped-card--tests .wrapped-huge {
+  font-size: 240px;
+  color: var(--wrapped-magenta);
+}

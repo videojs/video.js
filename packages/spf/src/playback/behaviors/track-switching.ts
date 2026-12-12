@@ -526,9 +526,10 @@ function playerResolutionCap<S extends SelectionKey, T extends SwitchableTrack>(
  * attempted; the scope then narrows to the next surviving CDN in `cdnPriority`, and snaps back to the primary once it
  * leaves cooldown.
  *
- * Passes everything through when there's no `failedCdns` signal/value. When it prunes _every_ track (all CDNs cooled
- * down), the empty result is preserved (per `applyConstraints`) — "nothing playable," which clears the selection (no
- * pick); a later CDN recovery refills the candidate set and re-picks.
+ * Passes everything through when there's no `failedCdns` signal/value. The fetch sites never fail over the last CDN
+ * video or audio can play from, so failover alone can't empty the set; if a `failedCdns` written from elsewhere does,
+ * the empty result is preserved (per `applyConstraints`) — "nothing playable," which clears the selection (no pick); a
+ * later CDN recovery refills the candidate set and re-picks.
  */
 function excludeFailedCdns<S extends SelectionKey, T extends SwitchableTrack>(
   tracks: readonly T[],
@@ -808,8 +809,8 @@ function setupTrackSwitching<
             //   - The type has no tracks (e.g. a video-only source's absent
             //     audio): legitimate, nothing to pick or clear.
             //   - The type HAS tracks but the hard-constraints pre-pass pruned
-            //     every one (every rendition undecodable, or every CDN in
-            //     failover cooldown): no playable rendition. Clear the selection
+            //     every one (every rendition undecodable, say): no playable
+            //     rendition. Clear the selection
             //     so a pick made earlier — e.g. under the initial mp4 label,
             //     before resolve-track relabeled the type to a non-fMP4
             //     container — can't linger as a now-unplayable selection and
@@ -823,8 +824,7 @@ function setupTrackSwitching<
                 // business, not this behavior's, so no constraint's state is read
                 // here and no cause is distinguished. Whatever the reason, a type
                 // that has renditions but none selectable can't play — a codec
-                // this environment can't decode, or every CDN failed, which is
-                // itself fatal-or-nearly so. Finer causes (container vs codec)
+                // this environment can't decode, for one. Finer causes (container vs codec)
                 // would need `CanPlayTrack` to report a reason; see
                 // `internal/design/spf/features/errors.md`.
                 if (noSupportedTrackCode !== undefined) {

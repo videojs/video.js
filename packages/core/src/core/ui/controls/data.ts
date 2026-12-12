@@ -7,6 +7,6 @@ export const ControlsDataAttrs = {
   visible: 'data-visible',
   /** Present when the user has recently interacted. */
   userActive: 'data-user-active',
-  /** Present when playback has started or the media is trying to autoplay. */
+  /** Present when playback has started. */
   started: 'data-started',
 } as const satisfies StateAttrMap<ControlsState>;

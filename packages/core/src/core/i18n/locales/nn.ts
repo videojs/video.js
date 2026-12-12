@@ -24,6 +24,14 @@ export default {
     enter: 'Bilete-i-bilete',
     exit: 'Avslutt bilete-i-bilete',
   },
+  loop: {
+    enable: 'Slå på gjentaking',
+    disable: 'Slå av gjentaking',
+  },
+  controls: {
+    show: 'Vis kontrollar',
+    hide: 'Gøym kontrollar',
+  },
   live: {
     playing: 'Spelar direkte',
     seekToEdge: 'Gå til direktesendinga',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: '{duration} avspelt tid',
     durationSuffix: '{duration} varigheit',
     remainingSuffix: '{duration} att',
-    showElapsed: 'Vis avspelt tid, {duration}.',
-    showDuration: 'Vis varigheit, {duration}.',
-    showRemaining: 'Vis tid att, {duration}.',
-    toggleElapsed: 'Byt mellom avspelt tid og tid att.',
-    toggleDuration: 'Byt mellom varigheit og tid att.',
+    showElapsed: '{time}, {duration}. Vis avspelt tid.',
+    showDuration: '{time}, {duration}. Vis varigheit.',
+    showRemaining: '{time}, {duration}. Vis tid att.',
     position: '{current} av {duration}',
     unknown: 'Mediet er ikkje lasta inn, ukjend tid.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Auto',
     autoWithLabel: 'Auto ({label})',
     subtitles: 'Undertekstar',
+    loop: 'Gjenta',
   },
 } as const satisfies Translations;

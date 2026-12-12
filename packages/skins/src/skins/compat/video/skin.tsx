@@ -5,6 +5,7 @@ import type { SkinDescription } from '../../../meta';
 import { VideoGestures } from '../../shared/video/behaviors/gestures';
 import { VideoHotkeys } from '../../shared/video/behaviors/hotkeys';
 import containerStyles from '../shared/container.styles';
+import { ContextMenu } from '../shared/context-menu';
 import { ErrorDialog } from '../shared/error-dialog';
 import { Indicators } from '../shared/indicators';
 import { SeekIndicator } from '../shared/seek-indicator';
@@ -40,6 +41,7 @@ export function VideoSkin({ children, className, renderPoster, renderThumbnail, 
       <Indicators>
         <SeekIndicator />
       </Indicators>
+      <ContextMenu />
     </$.Container>
   );
 }

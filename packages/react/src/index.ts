@@ -16,6 +16,10 @@ export type {
   CastButtonState,
   ChapterCueValue,
   ChapterImage,
+  ContextMenuProps,
+  ContextMenuState,
+  ShowControlsButtonMediaState,
+  ShowControlsButtonState,
   ControlsProps,
   ControlsState,
   ControlsVisibility,
@@ -40,6 +44,7 @@ export type {
   InputActionSource,
   InputIndicatorLabels,
   LiveButtonState,
+  LoopButtonState,
   MediaSnapshot,
   MenuInput,
   MenuOptionState,
@@ -93,6 +98,7 @@ export type {
   TextTracksSource,
   ThumbnailCoords,
   ThumbnailCrossOrigin,
+  ThumbnailCueValue,
   ThumbnailFetchPriority,
   ThumbnailImage,
   ThumbnailLoading,
@@ -128,6 +134,7 @@ export {
   getTextTracks,
   hlsMetadataTrack,
   jsonLdChapters,
+  muxStoryboard,
   podcastChapters,
 } from '@videojs/core';
 export type { TextParams, TranslationKey, TranslationOptions } from '@videojs/core/i18n';
@@ -341,6 +348,8 @@ export {
   useCaptionsOptions,
 } from './ui/captions-radio-group';
 export { CastButton, type CastButtonProps } from './ui/cast-button/component';
+export { ContextMenu } from './ui/context-menu';
+export { ShowControlsButton, type ShowControlsButtonProps } from './ui/show-controls-button/component';
 export { Controls } from './ui/controls';
 export type { ControlsContentProps } from './ui/controls/content';
 export type { ControlsGroupProps } from './ui/controls/group';
@@ -357,6 +366,7 @@ export { Hotkey, type HotkeyProps, MediaHotkey, type MediaHotkeyProps } from './
 export { type UseHotkeyOptions, useHotkey } from './ui/hotkey/use-hotkey';
 export { useHotkeyShortcut } from './ui/hotkey/use-hotkey-shortcut';
 export { LiveButton, type LiveButtonProps } from './ui/live-button/component';
+export { LoopButton, type LoopButtonProps } from './ui/loop-button/component';
 export { Menu, type MenuContextValue, useMenuContext, useOptionalMenuContext } from './ui/menu';
 export { MuteButton, type MuteButtonProps } from './ui/mute-button/component';
 export { PiPButton, type PiPButtonProps } from './ui/pip-button/component';
@@ -411,6 +421,7 @@ export type { TimeSliderMarkerState, TimeSliderMarkersProps, TimeSliderMarkersSt
 export { Title } from './ui/title';
 export type { TitleProps } from './ui/title/component';
 export { Tooltip, type TooltipContent, type TooltipContextValue, useTooltipContext } from './ui/tooltip';
+export { VideoJsVersion, type VideoJsVersionProps } from './ui/videojs-version';
 export { VolumeIndicator } from './ui/volume-indicator';
 export type { VolumeIndicatorFillProps } from './ui/volume-indicator/fill';
 export type { VolumeIndicatorRootProps } from './ui/volume-indicator/root';

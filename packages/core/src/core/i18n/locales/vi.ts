@@ -24,6 +24,14 @@ export default {
     enter: 'Hình trong hình',
     exit: 'Thoát chế độ hình trong hình',
   },
+  loop: {
+    enable: 'Bật lặp lại',
+    disable: 'Tắt lặp lại',
+  },
+  controls: {
+    show: 'Hiển thị điều khiển',
+    hide: 'Ẩn điều khiển',
+  },
   live: {
     playing: 'Đang phát trực tiếp',
     seekToEdge: 'Tua đến phần đang phát trực tiếp',
@@ -48,11 +56,9 @@ export default {
     elapsedSuffix: 'Đã phát {duration}',
     durationSuffix: 'Thời lượng {duration}',
     remainingSuffix: 'Còn {duration}',
-    showElapsed: 'Hiển thị thời gian đã phát, {duration}.',
-    showDuration: 'Hiển thị thời lượng, {duration}.',
-    showRemaining: 'Hiển thị thời gian còn lại, {duration}.',
-    toggleElapsed: 'Chuyển đổi giữa thời gian đã phát và thời gian còn lại.',
-    toggleDuration: 'Chuyển đổi giữa thời lượng và thời gian còn lại.',
+    showElapsed: '{time}, {duration}. Hiển thị thời gian đã phát.',
+    showDuration: '{time}, {duration}. Hiển thị thời lượng.',
+    showRemaining: '{time}, {duration}. Hiển thị thời gian còn lại.',
     position: '{current} trên {duration}',
     unknown: 'Phương tiện không tải được, thời gian không xác định.',
   },
@@ -108,5 +114,6 @@ export default {
     auto: 'Tự động',
     autoWithLabel: 'Tự động ({label})',
     subtitles: 'Phụ đề',
+    loop: 'Lặp lại',
   },
 } as const satisfies Translations;

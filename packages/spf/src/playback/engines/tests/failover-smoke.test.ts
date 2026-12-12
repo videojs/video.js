@@ -7,7 +7,7 @@ import { createEngine } from '../hls-video';
 // source. It hits the network (the manifest + the surviving CDN are fetched for
 // real), so it's gated behind VITE_FAILOVER_SMOKE and skipped in the default run.
 //
-//   VITE_FAILOVER_SMOKE=1 pnpm -F @videojs/spf test src/playback/engines/hls/tests/failover-smoke.test.ts
+//   VITE_FAILOVER_SMOKE=1 pnpm -F @videojs/spf test src/playback/engines/tests/failover-smoke.test.ts
 //
 // We can't make a real Mux CDN drop requests, so the failure is "hacked": a
 // fetch wrapper rejects every request to the primary origin while letting the
@@ -16,12 +16,9 @@ const SMOKE = (import.meta as unknown as { env?: Record<string, string | undefin
 
 const REDUNDANT_URL = 'https://stream.mux.com/s41JYeqIpBMBzE4OzxDyGR2yrp2hD1CQ6gJN9SlVGDQ.m3u8?redundant_streams=true';
 
-// This asset duplicates every variant across two origins; edgemv is listed
-// first, so it resolves to cdnPriority[0] and is the one we block.
-const PRIMARY = 'edgemv.mux.com';
-const BACKUP = 'fastly.mux.com';
-
-const hostOf = (url: string): string => new URL(url).host;
+// Mux rotates which playlist hosts a redundant manifest lists, and in what order, so the host to block is read from the
+// engine's own priority list: the first entry is the one it plays from.
+const originOf = (url: string): string => new URL(url).origin;
 
 function selectedVideoTrack(presentation: MaybeResolvedPresentation | undefined, id: string | undefined) {
   if (!presentation || !id) return undefined;
@@ -45,16 +42,18 @@ describe.skipIf(!SMOKE)('multi-CDN failover (live smoke)', () => {
 
   it('fails over to the backup CDN when the primary is unreachable, then recovers', async () => {
     realFetch = globalThis.fetch;
+    const engine = createEngine({ failover: { cooldownMs: 4000 }, retry: { maxRetries: 0 } });
+    // Read at request time: the priority list is published when the manifest resolves, before any media playlist is
+    // requested, and failing a CDN over doesn't reorder it.
+    const primary = () => engine.state.cdnPriority.get()?.[0];
     let blockPrimary = true;
 
     globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url;
-      if (blockPrimary && url.includes(PRIMARY)) return Promise.reject(new TypeError('blocked (smoke)'));
+      if (blockPrimary && new URL(url).origin === primary()) return Promise.reject(new TypeError('blocked (smoke)'));
 
       return realFetch(input as RequestInfo, init);
     }) as typeof fetch;
-
-    const engine = createEngine({ failover: { cooldownMs: 4000 } });
 
     engine.state.presentation.set({ url: REDUNDANT_URL } as MaybeResolvedPresentation);
 
@@ -63,12 +62,12 @@ describe.skipIf(!SMOKE)('multi-CDN failover (live smoke)', () => {
     // track resolves on the backup CDN.
     await vi.waitFor(
       () => {
-        expect(engine.state.cdnPriority.get()?.length).toBe(2);
-        expect(engine.state.failedCdns.get()?.some((cdn) => cdn.includes(PRIMARY))).toBe(true);
+        expect(engine.state.cdnPriority.get()?.length).toBeGreaterThan(1);
+        expect(engine.state.failedCdns.get()).toContain(primary());
         const track = selectedVideoTrack(engine.state.presentation.get(), engine.state.selectedVideoTrackId.get());
 
         expect(track).toBeDefined();
-        expect(hostOf(track!.url)).toContain(BACKUP);
+        expect(originOf(track!.url)).not.toBe(primary());
         expect(isResolvedTrack(track!)).toBe(true);
       },
       { timeout: 20_000, interval: 250 }
@@ -80,11 +79,11 @@ describe.skipIf(!SMOKE)('multi-CDN failover (live smoke)', () => {
     blockPrimary = false;
     await vi.waitFor(
       () => {
-        expect(engine.state.failedCdns.get()?.some((cdn) => cdn.includes(PRIMARY))).toBe(false);
+        expect(engine.state.failedCdns.get() ?? []).not.toContain(primary());
         const track = selectedVideoTrack(engine.state.presentation.get(), engine.state.selectedVideoTrackId.get());
 
         expect(track).toBeDefined();
-        expect(hostOf(track!.url)).toContain(PRIMARY);
+        expect(originOf(track!.url)).toBe(primary());
         expect(isResolvedTrack(track!)).toBe(true);
       },
       { timeout: 20_000, interval: 250 }

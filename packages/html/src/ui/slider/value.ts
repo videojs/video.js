@@ -33,7 +33,10 @@ export class SliderValueElement extends UIElement {
 
     const value = this.type === 'pointer' ? ctx.pointerValue : ctx.state.value;
 
-    this.textContent = ctx.formatValue ? ctx.formatValue(value, this.type) : String(Math.round(value));
+    const text = ctx.formatValue ? ctx.formatValue(value, this.type) : String(Math.round(value));
+
+    // Setting even the same text replaces the text node, which costs a layout on every playback frame.
+    if (this.textContent !== text) this.textContent = text;
 
     applyStateDataAttrs(this, ctx.state, ctx.stateAttrMap);
   }

@@ -15,8 +15,8 @@ here.
 
 Lifecycle is per-source: timers + `failedCdns` are cleared on exit (a new source starts with a clean slate). Policy
 (cooldown) is engine config. This is the minimal `network-resilience` slice — a single failure trips a CDN, since
-transient blips are the retry layer's job (it sits below the fetch sites, so anything that reaches `failedCdns` is
-already terminal).
+transient blips are the retry layer's job (`retryFetch` sits below the fetch sites, so anything that reaches
+`failedCdns` has already been retried). The fetch sites never add the last CDN video or audio can play from.
 
 ```ts
 const reactor = setupFailoverMonitor.setup({ state });

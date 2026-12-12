@@ -30,6 +30,26 @@ class IdleOverrideExtension implements PlayerExtension {
   }
 }
 
+/** A store holding a resolved `title`, like one with the metadata feature. */
+function createTitleStore(title?: string) {
+  const listeners = new Set<() => void>();
+  const store = {
+    state: { title } as { title?: string },
+    subscribe(callback: () => void) {
+      listeners.add(callback);
+
+      return () => listeners.delete(callback);
+    },
+    setTitle(value: string) {
+      store.state = { title: value };
+
+      for (const listener of listeners) listener();
+    },
+  };
+
+  return store;
+}
+
 function createTarget(): PlayerTarget {
   return { media: document.createElement('video'), container: null };
 }
@@ -135,7 +155,7 @@ describe('PlayerExtensionCoordinator', () => {
     vi.setSystemTime(5_000);
     coordinator.register(extension);
 
-    expect(extension.connect).toHaveBeenCalledWith({ initTime: 1_000 });
+    expect(extension.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 1_000 }));
   });
 
   it('keeps extensions connected across media changes', () => {
@@ -276,6 +296,85 @@ describe('PlayerExtensionCoordinator', () => {
     expect(extension.disconnect).toHaveBeenCalledTimes(1);
     expect(extension.destroy).not.toHaveBeenCalled();
     expect(coordinator.size).toBe(0);
+  });
+
+  it('gives extensions the title of the store it follows', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const onChange = vi.fn();
+
+    coordinator.register(extension);
+
+    const player = extension.connect.mock.calls[0]![0];
+
+    player.subscribe(onChange);
+
+    expect(player.title).toBe('');
+
+    coordinator.followStore(createTitleStore('Title A'));
+
+    expect(player.title).toBe('Title A');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies subscribers only when the followed title changes', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const store = createTitleStore('Title A');
+    const onChange = vi.fn();
+
+    coordinator.register(extension);
+    coordinator.followStore(store);
+
+    const player = extension.connect.mock.calls[0]![0];
+
+    player.subscribe(onChange);
+
+    store.setTitle('Title A');
+    expect(onChange).not.toHaveBeenCalled();
+
+    store.setTitle('Title B');
+    expect(player.title).toBe('Title B');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops notifying a subscriber once it unsubscribes', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const store = createTitleStore('Title A');
+    const onChange = vi.fn();
+
+    coordinator.register(extension);
+    coordinator.followStore(store);
+    extension.connect.mock.calls[0]![0].subscribe(onChange)();
+    store.setTitle('Title B');
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('stops following a store once unfollowed', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const store = createTitleStore('Title A');
+
+    coordinator.register(extension);
+    coordinator.followStore(store)();
+    store.setTitle('Title B');
+
+    expect(extension.connect.mock.calls[0]![0].title).toBe('Title A');
+  });
+
+  it('reports an empty title for a store without one', () => {
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const extension = new TrackingExtension();
+    const onChange = vi.fn();
+
+    coordinator.register(extension);
+    extension.connect.mock.calls[0]![0].subscribe(onChange);
+    coordinator.followStore(createTitleStore());
+
+    expect(extension.connect.mock.calls[0]![0].title).toBe('');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('returns the media itself while no extension is registered', () => {

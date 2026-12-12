@@ -8,6 +8,15 @@
   },
   "references": [
     {
+      "path": "../../media"
+    },
+    {
+      "path": "../../media/src/dom"
+    },
+    {
+      "path": "../mux"
+    },
+    {
       "path": "../mux-video"
     },
     {

@@ -196,7 +196,9 @@ export function createHtmlSandbox(options: HtmlSandboxOptions): void {
 
     if (media) applyCaptionTracks(media, state.captions);
 
-    root.replaceChildren(template.content);
+    // Import rather than adopt: Safari stops painting a paused `<video>` adopted from the template's inert document once
+    // it has been under the pointer and is then muted.
+    root.replaceChildren(document.importNode(template.content, true));
     options.attach?.(context);
   }
 

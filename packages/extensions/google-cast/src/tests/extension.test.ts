@@ -464,6 +464,66 @@ describe('GoogleCastExtension', () => {
     });
   });
 
+  describe('title and poster', () => {
+    function setupHost(contentData?: { title?: string; poster?: string }) {
+      const video = document.createElement('video');
+      const host = Object.assign(createHost(video), { contentData });
+      const googleCast = new GoogleCastExtension();
+      const coordinator = new PlayerExtensionCoordinator(() => {});
+
+      coordinator.register(googleCast);
+      coordinator.attach({ media: host as unknown as Media, container: null });
+
+      return { video, googleCast, provider: mocks.FakeProvider.instances.at(-1)! };
+    }
+
+    it('has neither without a media to read them from', () => {
+      const { googleCast } = setupHost();
+
+      expect(googleCast.title).toBeUndefined();
+      expect(googleCast.poster).toBeUndefined();
+    });
+
+    it('falls back to the title and poster the media carries', () => {
+      const { googleCast } = setupHost({ title: 'Mux title', poster: 'https://image.mux.com/abc/thumbnail.webp' });
+
+      expect(googleCast.title).toBe('Mux title');
+      expect(googleCast.poster).toBe('https://image.mux.com/abc/thumbnail.webp');
+    });
+
+    it("prefers the video element's poster over the one the media carries", () => {
+      const { video, googleCast } = setupHost({ poster: 'https://image.mux.com/abc/thumbnail.webp' });
+
+      video.poster = 'https://example.com/poster.jpg';
+
+      expect(googleCast.poster).toBe('https://example.com/poster.jpg');
+    });
+
+    it('prefers an explicit title and poster over the media', () => {
+      const { video, googleCast } = setupHost({
+        title: 'Mux title',
+        poster: 'https://image.mux.com/abc/thumbnail.webp',
+      });
+
+      video.poster = 'https://example.com/poster.jpg';
+      googleCast.title = 'Cast title';
+      googleCast.poster = 'https://example.com/cast.jpg';
+
+      expect(googleCast.title).toBe('Cast title');
+      expect(googleCast.poster).toBe('https://example.com/cast.jpg');
+    });
+
+    it('reloads the receiver when the title or poster changes while connected', () => {
+      const { googleCast, provider } = setupHost();
+
+      connect(provider);
+      googleCast.title = 'Cast title';
+      googleCast.poster = 'https://example.com/cast.jpg';
+
+      expect(provider.load).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('src fallback', () => {
     it('reads the media source when no cast src is set', () => {
       const { video, googleCast } = setup();

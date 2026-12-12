@@ -36,6 +36,9 @@
  * - `SVTA_NO_SUPPORTED_VIDEO_TRACK` (2011) / `SVTA_NO_SUPPORTED_AUDIO_TRACK` (2012) — the _verdict_: a type has nothing
  *   playable, whether every rendition was excluded or the source carried none and the composition said it needs the
  *   type. One code for both, because they are the same answer to a viewer.
+ * - `SVTA_SECONDARY_MANIFEST_LOAD_ERROR` (2017) / `SVTA_SEGMENT_LOAD_ERROR` (2029) — a video or audio media playlist or
+ *   segment request failed after its retries, with no other CDN left to fail over to. `data` carries the URL, the track
+ *   type, and the thrown cause.
  *
  * Content protection — detection first, then the EME license exchange and key statuses:
  *
@@ -78,6 +81,8 @@ export {
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
   SVTA_NO_SUPPORTED_VIDEO_TRACK,
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_UNSUPPORTED_AUDIO_FORMAT,
   SVTA_UNSUPPORTED_DRM_SYSTEM,
   SVTA_UNSUPPORTED_VIDEO_FORMAT,

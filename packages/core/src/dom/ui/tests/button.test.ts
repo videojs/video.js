@@ -18,4 +18,23 @@ describe('createButton', () => {
 
     expect(onActivate).toHaveBeenCalledWith(event, source);
   });
+
+  it('leaves a key that is already handled, such as by a menu', () => {
+    const element = document.createElement('div');
+    const parent = document.createElement('div');
+    const onActivate = vi.fn();
+
+    parent.append(element);
+    applyElementProps(element, createButton({ onActivate, isDisabled: () => false }));
+    parent.addEventListener('keydown', (event) => event.preventDefault(), { capture: true });
+    parent.addEventListener('keyup', (event) => event.preventDefault(), { capture: true });
+    element.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }));
+    element.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, cancelable: true, key: ' ' }));
+
+    expect(onActivate).not.toHaveBeenCalled();
+
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
 });

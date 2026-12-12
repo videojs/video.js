@@ -496,3 +496,18 @@ describe('MenuElement', () => {
     await waitForAssertion(() => expect(provider.releaseControlsLock).toHaveBeenCalledOnce());
   });
 });
+
+describe('MenuItemElement', () => {
+  it('marks itself as an item as soon as it connects, before the menu registers it', () => {
+    const item = document.createElement(MenuItemElement.tagName);
+    const radio = document.createElement(MenuRadioItemElement.tagName);
+
+    document.body.append(item, radio);
+
+    expect(item.hasAttribute('data-item')).toBe(true);
+    expect(radio.hasAttribute('data-item')).toBe(true);
+
+    item.remove();
+    radio.remove();
+  });
+});

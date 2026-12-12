@@ -24,6 +24,7 @@ import {
   installationCommand,
 } from '../plan';
 import { INSTALLATION_FRAMEWORKS } from '../projects';
+import { rendererAllowsSkin } from '../renderers';
 import { installationMethodsForFramework, installationTemplatesForMethod, sourceFrameworkFor } from '../selection';
 import { defaultRegistryStyling } from '../shadcn';
 
@@ -551,7 +552,14 @@ describe('runAgentsInit', () => {
       'shadcn',
       'cdn',
     ]);
-    expect(value.compatibility.mediaByPreset.audio).toEqual(['html5-audio', 'mux-audio', 'spotify']);
+    expect(value.compatibility.mediaByPreset.audio).toEqual([
+      'html5-audio',
+      'hls-audio',
+      'mux-audio',
+      'spotify',
+      'soundcloud',
+      'mixcloud',
+    ]);
   });
 
   it('exposes public option names without internal selection fields in instruction JSON', () => {
@@ -624,7 +632,7 @@ describe('runAgentsInit', () => {
           'existing',
           '--preset',
           preset,
-          ...(preset === 'background-video' ? [] : ['--skin', 'default']),
+          ...(preset === 'background-video' ? [] : ['--skin', rendererAllowsSkin(renderer) ? 'default' : 'none']),
           '--media',
           renderer,
           '--extensions',
@@ -1074,7 +1082,7 @@ describe('runAgentsInit', () => {
     );
 
     expect(media.stderr).toContain('- --media "spotify": Not available for the video preset.');
-    expect(media.stderr).toContain('tiktok, twitch. Use --preset audio for spotify.');
+    expect(media.stderr).toContain('twitch, dailymotion, hyperframes. Use --preset audio for spotify.');
     expect(source.errors).toEqual([
       expect.objectContaining({
         field: '--source-url',

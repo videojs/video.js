@@ -112,6 +112,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: fix
+    attributes:
+      label: Code that fixes it for you (optional)
+      description: |
+        We don't accept pull requests from outside the core team, but code is often the clearest way to describe a problem.
+        If you've fixed this for yourself, link a fork branch, commit, patch (for example from `pnpm patch`), or sandbox.
+        We won't merge it, but it helps us see what you needed.
+  - type: textarea
     id: errors
     attributes:
       label: Errors

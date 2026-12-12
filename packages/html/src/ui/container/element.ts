@@ -75,6 +75,7 @@ export class ContainerElement extends UIElement implements MediaContainer {
       applyStateDataAttrs(this, this.#core.getState(), ContainerDataAttrs);
     } else {
       this.removeAttribute(ContainerDataAttrs.controlsVisible);
+      this.removeAttribute(ContainerDataAttrs.controlsDisabled);
     }
   }
 

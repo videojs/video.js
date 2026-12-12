@@ -7,9 +7,10 @@
  * this plays and what the element and component are called.
  *
  * `MuxAdapterProps` is the same Mux identity both flavors take, re-exported here so consuming this Media costs no
- * second import. The engine ships here too, shaped like `@videojs/spf/engines/hls-audio`'s: the HLS audio engine's
- * features plus the audio-only MPEG-TS transmux.
+ * second import. The Media plays through `@videojs/spf/engines/hls-audio-mpeg-ts`'s engine — the HLS audio engine's
+ * features plus the audio-only MPEG-TS transmux — with Mux's config defaults.
  */
 export type { MuxContentData, MuxSourceBase } from '@videojs/mux-video';
 export type { MuxAdapterAPI, MuxAdapterProps } from '@videojs/mux-video/spf';
-export { MuxAudioAdapter } from './adapter';
+export type { MuxSource } from '@videojs/mux-video/spf';
+export { MuxAudioAdapter, type MuxAudioAdapterProps } from './adapter';

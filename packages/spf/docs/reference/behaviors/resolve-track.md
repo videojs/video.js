@@ -21,12 +21,16 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 
@@ -47,12 +51,16 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 
@@ -73,12 +81,16 @@ The setup declares `config?`: callers may omit it.
 
 | Key | Type | Doc |
 | --- | --- | --- |
+| `continuousMediaAcrossDiscontinuities?` | `boolean` | Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. |
 | `gateFirstParse?` | `GateFirstParse` | First-parse placement gate (see `primitives/gate-first-parse`); absent → parse immediately. |
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See `TrackSwitchingSharedConfig['getCdnId']`. |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 | `reportUnsupportedTrackConditions?` | `ReportUnsupportedTrackConditions` | Playlist-derived condition reporting (see `primitives/report-track-conditions`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
 | `reschedule?` | `Reschedule<ResolvedTrack>` | Live media-playlist re-run policy; absent → resolve once. |
 | `resolveKeyUri?` | `ResolveKeyUri` | `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 
 ### State
 
