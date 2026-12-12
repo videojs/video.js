@@ -39,6 +39,8 @@ export interface TimeSliderProps extends Omit<ViewProps, 'children'> {
    * sets `marginLeft` to minus half of it to stay centered on the value.
    */
   thumbStyle?: StyleProp<ViewStyle> | undefined;
+  /** Style of the thumb while dragged, over `thumbStyle`. Defaults to growing it by 30%. */
+  thumbDraggingStyle?: StyleProp<ViewStyle> | undefined;
 }
 
 const ACCESSIBILITY_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
@@ -64,6 +66,7 @@ export function TimeSlider({
   bufferStyle,
   fillStyle,
   thumbStyle,
+  thumbDraggingStyle,
   style,
   ...props
 }: TimeSliderProps): ReactNode {
@@ -193,9 +196,9 @@ export function TimeSlider({
         pointerEvents="none"
         style={[
           styles.thumb,
-          state.dragging && styles.thumbDragging,
           { backgroundColor: theme.thumb, boxShadow: theme.thumbShadow },
           thumbStyle,
+          state.dragging && (thumbDraggingStyle ?? styles.thumbDragging),
           { left: `${fillPercent}%` },
         ]}
       />
