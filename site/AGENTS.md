@@ -11,6 +11,7 @@ This file contains site-specific gotchas. Read `site/README.md`, `site/package.j
 - Sidebar and route availability: `src/docs.config.ts`
 - Design tokens and variants: `src/styles/globals.css`
 - Guide authoring: `src/content/docs/writing-style/write-guides.mdx`
+- Reference page authoring: `src/content/docs/writing-style/write-references.mdx`
 - API builder contract: `scripts/api-docs-builder/src/tests/e2e.test.ts`
 - Deployment workflow: root `.github/workflows/`
 
@@ -62,6 +63,27 @@ pnpm -F site astro check
 - Shiki highlighting is configured independently from the Markdown processor.
 - React context does not cross Astro islands.
 - Never expose `context.locals.accessToken` to client code. Auth and Mux integration are only for the installation uploader; trace the middleware and server actions before changing that flow.
+
+## React Native (alpha scaffold)
+
+`react-native` is a docs framework in alpha (`FRAMEWORK_STABILITY` in `src/types/docs.ts`). Add or change its pages with "Add a React Native page" in `write-guides.mdx`. Its installation guide is a deliberate exception to how installation works for every other framework, because `@videojs/react-native` is unpublished (`private: true`) and not in `@videojs/installation`, so there is nothing to generate instructions for.
+
+What the exception covers:
+
+- The guide is hand-written (`src/content/docs/guides/installation-react-native.mdx`) and registered in `STATIC_INSTALLATION_ROUTES` (`src/utils/installation/routes.ts`), not in `INSTALLATION_ROUTES`. It shares the `/docs/guides/installation/<route>` URL and the framework cards, and nothing else: no pickers, generated code, query-parameter Markdown, or "AI Quickstart" block.
+- Agents are pointed at the guide instead: a React Native section in `generateInstallationIndex` (`integrations/llms-markdown.ts`), `REACT_NATIVE_QUERY_HINT` on the 400 for `?framework=react-native` (`src/utils/installation/markdown.ts`), and `reactNativeAlphaNote` in the root and React Native `llms` files. `generateDocsIndex` leaves the web package, migration, and CLI notes out of the React Native `llms.txt`.
+- Code that only has data for React and HTML is typed `WebFramework` or guarded by `isWebFramework`. Search for both to find every place React Native is excluded.
+
+`@videojs/cli` does not accept React Native as a framework yet. Supporting it is separate work and a requirement for leaving alpha. Until then `agents init` detects React Native projects (`detectReactNative` in `packages/installation/src/node.ts`) and prints `REACT_NATIVE_INSTALLATION_POINTER` instead of a web install; keep that guard.
+
+To take React Native out of alpha, which ends the exception:
+
+- `@videojs/installation` and the CLI: add it to the frameworks, templates, code generation, and `FRAMEWORK_DEPENDENCIES`, replacing `detectReactNative`, `REACT_NATIVE_INSTALLATION_POINTER`, and the `react-native` hint in `selection.ts`.
+- Installation pages: move its route to `INSTALLATION_ROUTES`, replace the hand-written guide with the picker flow, drop `REACT_NATIVE_QUERY_HINT` and the index section, and point the React Native installation redirects in `netlify.toml` at the new slug.
+- `llms` files: remove `reactNativeAlphaNote`, update the root "Video.js 10 ships as" line and `SITE_DESCRIPTION` ("for React and HTML"), and add the CLI note to the React Native `llms.txt`.
+- Copy: remove "alpha" from the `react-native` `llmsDescription` strings in `src/docs.config.ts`, the `frameworkDescription` in `guides/typescript.mdx`, the guide's description in `routes.ts` and its frontmatter, and the roadmap line in `guides/v10-roadmap.mdx`.
+- Package: remove `private: true` and update the README's alpha note and install steps in `packages/react-native`, then run `pnpm check:workspace`.
+- Last, remove its `FRAMEWORK_STABILITY` entry. That removes the selector and installation-card badges and the page notice in `DocsPage.astro`. `rg -i alpha` across `site/src`, `site/integrations`, and `packages/{installation,react-native}` finds anything left.
 
 ## Analytics
 

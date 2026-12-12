@@ -3,6 +3,8 @@ title: VideoSkin
 frameworkTitle:
   html: video-skin
 description: The video preset's default skin with the modern, frosted look
+frameworkDescription:
+  react-native: "The video preset's skin — the web's default skin for touch, with a settings sheet and a theme"
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
@@ -23,11 +25,25 @@ import basicUsageHtml from '@/components/docs/demos/video-skin/html/css/BasicUsa
 import basicUsageHtmlCss from '@/components/docs/demos/video-skin/html/css/BasicUsage.css?raw';
 import basicUsageHtmlTs from '@/components/docs/demos/video-skin/html/css/BasicUsage.ts?raw';
 
+<FrameworkCase frameworks={["react", "html"]}>
 The default skin of the video preset: the control layout for on-demand video with the modern, frosted look. The preset also provides <DocsLink slug="reference/components/video-neutral-skin">NeutralVideoSkin</DocsLink>, <DocsLink slug="reference/components/video-compat-skin">CompatVideoSkin</DocsLink>, and <DocsLink slug="reference/components/video-scaffold-skin">ScaffoldVideoSkin</DocsLink>. See <DocsLink slug="guides/skins" anchor="choose-a-skin">Skins</DocsLink> to choose between them and <DocsLink slug="guides/presets">Presets</DocsLink> for what the video preset ships.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>: the React Native version of the web's default skin, laid out at the same breakpoints with the controls React Native has so far. It is a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media. The package also ships [`NeutralVideoSkin`](#neutralvideoskin) and [`ScaffoldVideoSkin`](#scaffoldvideoskin).
+</FrameworkCase>
 
 ## Import
 
 <SkinImports preset="video" react="VideoSkin" />
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+import { VideoSkin } from '@videojs/react-native';
+```
+
+The skin styles itself with `StyleSheet`, so there is no stylesheet to import.
+</FrameworkCase>
 
 ## Anatomy
 
@@ -52,6 +68,118 @@ The skin goes between the player and the media component. It renders its control
 </video-player>
 ```
 </FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<VideoPlayer>
+  <VideoSkin>
+    <Video />
+  </VideoSkin>
+</VideoPlayer>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+## Layout
+
+`VideoSkin` renders a `Container` and passes its props to it. Give it a size with `style`. Its children render first and the skin's own layers after them, so they draw over the media. From bottom to top:
+
+- <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, shown until playback starts.
+- <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, a centered spinner.
+- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, holding:
+  - a dark gradient at the top and bottom of the video, so the controls stay legible over bright frames.
+  - a <DocsLink slug="reference/components/title">`Title`</DocsLink> at the top left, drawn only when the player has a title.
+  - a 10-second backward <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, a <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, and a 10-second forward `SeekButton` in the center, each on a round fill in the [accent color](#theme), white with black icons by default.
+  - a rounded bar across the bottom with a second `PlayButton`, the current time, a <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, the remaining time, and a [settings](#settings) button. Tapping the remaining time switches it to the duration and back.
+  - a fullscreen button, in a small rounded group at the top right or, on a wide player, at the end of the bottom bar.
+- <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>, above the controls.
+
+The fullscreen button is a placeholder: the package has no fullscreen support yet, so pressing it does nothing, and it is hidden from assistive technology.
+
+The error ignores touches, so the controls beneath it stay usable. The poster and buffering indicator sit below the controls and ignore touches too.
+
+### Sizes
+
+The skin measures the width of its container and drops parts as the player narrows, at the same widths as the web's default skin:
+
+| Player width | Change |
+| --- | --- |
+| Below 512 points | The fullscreen button moves from the end of the bar to its own group at the top right. |
+| Below 384 points | The remaining time is hidden. |
+| Below 360 points | The center play button gets smaller. |
+| Below 280 points | The center seek buttons and the current time are hidden, and the title gets smaller. |
+| Below 240 points | The title and the settings button are hidden. |
+| Below 200 points | The bottom bar and the top-right group are hidden, leaving the center play button. |
+
+The skin draws no controls until the container's first layout, so it never shows the narrowest layout first.
+
+## Settings
+
+The settings button opens a sheet that slides up from the bottom of the screen over a dimmed backdrop. It lists the settings the media offers, each beside its current value:
+
+- **Quality**: automatic, or one of the source's video renditions. See the <DocsLink slug="reference/api/feature-quality">quality feature</DocsLink>.
+- **Audio**: one of the source's audio tracks. See the <DocsLink slug="reference/api/feature-audio-track">audio track feature</DocsLink>.
+- **Speed**: one of the player's <DocsLink slug="reference/api/feature-playback-rate" anchor="playback-rates">playback rates</DocsLink>.
+
+A row is left out when there is nothing to choose, such as Quality for a source with one rendition or Audio for a source with one audio track. Pressing a row opens a second sheet with its options; choosing one applies it and closes that sheet. A tap outside a sheet, Android's back button, or VoiceOver's escape gesture closes it.
+
+The controls stay visible while the settings sheet is open. The sheets use the app's system colors, light or dark, rather than the player's [theme](#theme), and keep clear of the home indicator and gesture bar with `react-native-safe-area-context`.
+
+## Controls visibility
+
+The controls stay up while the media is paused. During playback they hide after two seconds without a touch, and a tap on the video shows them again. See <DocsLink slug="reference/components/controls" anchor="behavior">`Controls`</DocsLink> for the details.
+
+## Theme
+
+Pass `theme` to change the skin's accent color and font. It takes the same `PlayerTheme` object as <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink>:
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { type PlayerTheme, Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+const theme: PlayerTheme = { accentColor: '#fa50b5', fontFamily: 'Georgia' };
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin theme={theme} style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+`accentColor` fills the center buttons and the played part of the time slider, and highlights a pressed control. Icons and text on it take `accentTextColor`, or black or white, whichever contrasts more. `fontFamily` applies to the player's text: the title, the times, the seek buttons' seconds, and the error message. See <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> for the full list.
+
+When iOS's Reduce Transparency setting is on, the bottom bar, the top-right group, and the error's background are opaque black instead of translucent.
+
+## Customizing
+
+Beyond `theme`, `VideoSkin` has no prop to restyle, reorder, or replace its parts. For a different layout, render a `Container` and compose the same components yourself.
+
+## NeutralVideoSkin
+
+`@videojs/react-native` also exports `NeutralVideoSkin`, the React Native version of the web's Neutral skin: a compact bar of plain controls over a gradient, with the time slider on its own row until the player is wide enough to fit everything on one. It takes the same props as `VideoSkin`:
+
+```tsx
+import { NeutralVideoSkin } from '@videojs/react-native';
+```
+
+## ScaffoldVideoSkin
+
+`ScaffoldVideoSkin` is the React Native version of the web's Scaffold skin: the controls with only the styling they need to stay legible, meant as a starting point for a skin of your own. It takes the same props as `VideoSkin`:
+
+```tsx
+import { ScaffoldVideoSkin } from '@videojs/react-native';
+```
+
+Both draw the same poster, buffering indicator, and error as `VideoSkin`, and change with the player's width at the same breakpoints.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 ## Poster
 
@@ -85,6 +213,8 @@ Before playback starts, the skin shows only the large center play button. The ot
 
 Packaged skins style themselves and expose a small set of public CSS custom properties. Everything else inside the skin is private and may change between releases. <DocsLink slug="guides/customize-skins" anchor="style-a-packaged-skin">Customize skins</DocsLink> documents the properties. For deeper changes, the Video.js registry provides the skin files.
 
+</FrameworkCase>
+
 ## Examples
 
 ### Basic Usage
@@ -112,6 +242,37 @@ Packaged skins style themselves and expose a small set of public CSS custom prop
   </StyleCase>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
+
 ## Own the UI
 
 <OwnTheUI />
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+## API Reference
+
+### Props
+
+Accepts the same props as <DocsLink slug="reference/components/player-container" anchor="props">`Container`</DocsLink>: React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, plus [`theme`](#theme) and `breakpoints`. `NeutralVideoSkin` and `ScaffoldVideoSkin` take the same props.
+
+</FrameworkCase>

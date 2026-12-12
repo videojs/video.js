@@ -1,5 +1,5 @@
 import type { ComponentReference, PartReference } from '@/types/component-reference';
-import type { SupportedFramework } from '@/types/docs';
+import { isWebFramework, SUPPORTED_FRAMEWORKS, type SupportedFramework, WEB_FRAMEWORKS } from '@/types/docs';
 
 export interface ApiReferenceSection {
   key: string;
@@ -13,10 +13,13 @@ export interface ApiReferenceSection {
 export interface PartModel {
   id: string;
   name: string;
-  /** The HTML element's own description when it has one; otherwise both frameworks share the React part's. */
-  descriptionByFramework: { react: string | undefined; html: string | undefined };
+  /**
+   * The HTML element's own description when it has one; otherwise the web frameworks share the React part's. React
+   * Native has only its own, because the React wording describes DOM output.
+   */
+  descriptionByFramework: Record<SupportedFramework, string | undefined>;
   componentName: string;
-  labelByFramework: { react: string; html: string };
+  labelByFramework: Record<SupportedFramework, string>;
   frameworks: SupportedFramework[];
   sections: ApiReferenceSection[];
   data: PartReference;
@@ -57,17 +60,26 @@ interface SubsectionDef {
   title: string;
   singleId: string;
   suffix: string;
+  /** Set for a section only some frameworks have. Data attributes and CSS custom properties exist in the DOM alone. */
+  frameworks?: readonly SupportedFramework[];
 }
 
 const API_REFERENCE_SUBSECTIONS: readonly SubsectionDef[] = Object.freeze([
   { key: 'props', title: 'Props', singleId: 'props', suffix: 'props' },
   { key: 'state', title: 'State', singleId: 'state', suffix: 'state' },
-  { key: 'dataAttributes', title: 'Data attributes', singleId: 'data-attributes', suffix: 'data-attributes' },
+  {
+    key: 'dataAttributes',
+    title: 'Data attributes',
+    singleId: 'data-attributes',
+    suffix: 'data-attributes',
+    frameworks: WEB_FRAMEWORKS,
+  },
   {
     key: 'cssCustomProperties',
     title: 'CSS custom properties',
     singleId: 'css-custom-properties',
     suffix: 'css-custom-properties',
+    frameworks: WEB_FRAMEWORKS,
   },
 ]);
 
@@ -75,6 +87,51 @@ export const API_REFERENCE_SUBSECTION_TITLES = Object.freeze(API_REFERENCE_SUBSE
 
 function hasEntries(value: Record<string, unknown> | undefined): boolean {
   return Object.keys(value ?? {}).length > 0;
+}
+
+/**
+ * Frameworks a component or part is built for: the web ones, plus any other framework the builder recorded a platform
+ * for.
+ */
+function availableFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
+  return SUPPORTED_FRAMEWORKS.filter((framework) => isWebFramework(framework) || Boolean(source.platforms[framework]));
+}
+
+/** Frameworks a props table has rows for. A prop without `frameworks` belongs to every available framework. */
+function propFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
+  const available = availableFrameworks(source);
+  const used = new Set(
+    Object.values(source.props).flatMap((prop) => [
+      ...(prop.frameworks ?? available),
+      // A prop React Native declares with its own type has a row there too.
+      ...(prop.reactNative ? (['react-native'] as const) : []),
+    ])
+  );
+
+  return available.filter((framework) => used.has(framework));
+}
+
+/**
+ * Frameworks a State table applies to. The web frameworks always expose the core state, through render props and data
+ * attributes. A React Native component exposes it only when the builder found `State` in its namespace.
+ */
+function stateFrameworks(source: PartReference | ComponentReference): SupportedFramework[] {
+  const available = availableFrameworks(source);
+
+  return source.platforms['react-native']?.exposesState
+    ? available
+    : available.filter((framework) => framework !== 'react-native');
+}
+
+function sectionFrameworks(
+  definition: SubsectionDef,
+  source: PartReference | ComponentReference
+): readonly SupportedFramework[] | undefined {
+  if (definition.key === 'props') return propFrameworks(source);
+
+  if (definition.key === 'state') return stateFrameworks(source);
+
+  return definition.frameworks;
 }
 
 function createSections(
@@ -86,13 +143,10 @@ function createSections(
       return [];
     }
 
-    const frameworks: SupportedFramework[] | undefined =
-      definition.key === 'props'
-        ? ([
-            ...new Set(Object.values(source.props).flatMap((prop) => prop.frameworks ?? (['html', 'react'] as const))),
-          ] as SupportedFramework[])
-        : undefined;
-    const frameworkRestriction = frameworks?.length === 1 ? { frameworks } : {};
+    const frameworks = sectionFrameworks(definition, source);
+    // A section every available framework has needs no restriction.
+    const restricts = frameworks && frameworks.length < availableFrameworks(source).length;
+    const frameworkRestriction = restricts ? { frameworks: [...frameworks] } : {};
 
     if (options.forPart) {
       return [
@@ -166,16 +220,15 @@ export function createComponentReferenceModel(
       descriptionByFramework: {
         react: part.description,
         html: part.platforms?.html?.description ?? part.description,
+        'react-native': part.platforms?.['react-native']?.description,
       },
       componentName: `${componentName}.${part.name}`,
       labelByFramework: {
         react: part.name,
         html: part.platforms?.html?.tagName ?? part.name,
+        'react-native': part.platforms?.['react-native']?.name ?? part.name,
       },
-      frameworks: [
-        ...(part.platforms?.html ? ['html' as const] : []),
-        ...(part.platforms?.react ? ['react' as const] : []),
-      ],
+      frameworks: SUPPORTED_FRAMEWORKS.filter((framework) => Boolean(part.platforms?.[framework])),
       sections: createSections(part, { forPart: true, partId }),
       data: part,
     }));
@@ -208,37 +261,47 @@ export function createComponentReferenceModel(
   };
 }
 
+/**
+ * Whether a single-part reference has a table to show for a framework. A React Native component that takes only its
+ * host view's props, and hands no state out, has none; its page documents those props in prose instead.
+ */
+export function hasSectionsForFramework(model: SingleModel, framework: SupportedFramework): boolean {
+  // The web frameworks keep their heading whatever the tables hold.
+  if (isWebFramework(framework)) return true;
+
+  return model.sections.some((section) => !section.frameworks || section.frameworks.includes(framework));
+}
+
 export function buildComponentReferenceTocHeadings(apiReferenceModel: ComponentReferenceModel | null): TocHeading[] {
   if (!apiReferenceModel) {
     return [];
   }
+
+  // A framework with no table gets no "API Reference" heading either.
+  const headingFrameworks = apiReferenceModel.hasParts
+    ? SUPPORTED_FRAMEWORKS
+    : SUPPORTED_FRAMEWORKS.filter((framework) => hasSectionsForFramework(apiReferenceModel, framework));
 
   const headings: TocHeading[] = [
     {
       depth: apiReferenceModel.heading.depth,
       text: apiReferenceModel.heading.text,
       slug: apiReferenceModel.heading.id,
+      ...(headingFrameworks.length < SUPPORTED_FRAMEWORKS.length ? { frameworks: [...headingFrameworks] } : {}),
     },
   ];
 
   if (apiReferenceModel.hasParts) {
     for (const part of apiReferenceModel.parts) {
       // Only emit headings for frameworks the part supports
-      if (part.frameworks.includes('react')) {
-        headings.push({
-          depth: 3,
-          text: part.labelByFramework.react,
-          slug: part.id,
-          frameworks: ['react'],
-        });
-      }
+      for (const framework of SUPPORTED_FRAMEWORKS) {
+        if (!part.frameworks.includes(framework)) continue;
 
-      if (part.frameworks.includes('html')) {
         headings.push({
           depth: 3,
-          text: part.labelByFramework.html,
+          text: part.labelByFramework[framework],
           slug: part.id,
-          frameworks: ['html'],
+          frameworks: [framework],
         });
       }
 
@@ -252,7 +315,7 @@ export function buildComponentReferenceTocHeadings(apiReferenceModel: ComponentR
           text: section.title,
           slug: section.id,
           tocKind: section.tocKind,
-          ...(frameworks.length < 2 ? { frameworks } : {}),
+          ...(frameworks.length < SUPPORTED_FRAMEWORKS.length ? { frameworks } : {}),
         });
       }
     }

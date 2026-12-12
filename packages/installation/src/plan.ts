@@ -14,7 +14,12 @@ import {
   resolveInstallationSourceUrl,
   type InstallationOptions,
 } from './codegen';
-import { CDN_MEDIA_SUBPATHS, INSTALLATION_DEMO_SOURCE_URL, INSTALLATION_DEMO_SOURCES } from './defaults';
+import {
+  CDN_MEDIA_SUBPATHS,
+  INSTALLATION_DEMO_SOURCE_URL,
+  INSTALLATION_DEMO_SOURCES,
+  REACT_NATIVE_INSTALLATION_POINTER,
+} from './defaults';
 import {
   installationCompatibilityFor,
   installationDecisionOrderFor,
@@ -160,6 +165,16 @@ export interface InstallationDiscovery {
   planFormat: InstallationPlanFormat;
   examples: readonly string[];
   notice: string;
+  /** Set when the project is one the CLI cannot write instructions for, such as a React Native app. */
+  projectNotice?: string;
+}
+
+export interface InstallationDiscoveryDefaults extends InstallationSelectionDefaults {
+  /**
+   * Where a React Native project was detected. React Native is not an installation framework yet, so the option
+   * reference points to its guide instead of reporting a detected framework default.
+   */
+  reactNative?: { source: string };
 }
 
 /** The package whose `agents init` command prints installation instructions. */
@@ -239,10 +254,15 @@ export const INSTALLATION_PLAN_FORMAT: InstallationPlanFormat = {
   conditions: INSTALLATION_STEP_CONDITIONS,
 };
 
+/** What `agents init` says about a detected React Native project instead of defaulting to a web framework. */
+export function reactNativeProjectNotice(source: string): string {
+  return `React Native project detected (from ${source}). ${REACT_NATIVE_INSTALLATION_POINTER}`;
+}
+
 /** The option reference printed by a bare `agents init`, covering every framework and installation method. */
 export function createInstallationDiscovery(
   packageVersion: string,
-  defaults: InstallationSelectionDefaults = {}
+  defaults: InstallationDiscoveryDefaults = {}
 ): InstallationDiscovery {
   const command = installationCommand(undefined, packageVersion);
   const packageManager = defaults.packageManager?.value ?? 'pnpm';
@@ -250,6 +270,13 @@ export function createInstallationDiscovery(
     methods: INSTALLATION_METHODS,
     frameworks: INSTALLATION_FRAMEWORKS,
   }).map((option) => {
+    if (option.flag === '--framework' && defaults.reactNative) {
+      return {
+        ...option,
+        default: `none, because React Native was detected (from ${defaults.reactNative.source}); pass this flag for a web target in the same project`,
+      };
+    }
+
     const detected =
       option.flag === '--method'
         ? defaults.method
@@ -304,12 +331,17 @@ export function createInstallationDiscovery(
     packageManager,
   };
 
+  const projectNotice = defaults.reactNative
+    ? { projectNotice: reactNativeProjectNotice(defaults.reactNative.source) }
+    : {};
+
   return {
     schemaVersion: 1,
     kind: 'discovery',
     package: INSTALLATION_CLI_PACKAGE,
     packageVersion,
     command,
+    ...projectNotice,
     options,
     compatibility: installationCompatibilityFor(INSTALLATION_FRAMEWORKS),
     decisionOrder: installationDecisionOrderFor({ methods: INSTALLATION_METHODS, frameworks: INSTALLATION_FRAMEWORKS }),

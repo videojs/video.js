@@ -57,10 +57,10 @@ export const playbackRateFeature = definePlayerFeature({
   name: 'playbackRate',
   config: {
     /**
-     * Rates the player's controls offer, in the order they cycle through them, unless a control sets its own `rates`.
-     * HTML takes a space-separated list, such as `default-playback-rates="0.5 1 1.5 2"`. Missing or empty input
-     * restores the defaults. Rates outside the media's range are left out, so YouTube, which plays up to `2`, may offer
-     * fewer.
+     * Rates the player lists in `playbackRates`, in the order a control cycles through them. A control with its own
+     * `rates` uses those instead. Takes an array, or a string of rates separated by spaces, such as `"0.5 1 1.5 2"`.
+     * Missing or empty input restores the defaults. Rates outside the media's range are left out, so a media with a
+     * narrower range, such as an embed that plays up to `2`, may list fewer.
      */
     defaultPlaybackRates: {
       action: SET_DEFAULT_PLAYBACK_RATES,

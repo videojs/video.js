@@ -108,6 +108,27 @@
   to = "/docs/guides/installation/svelte.md"
   status = 301
 
+# React Native's hand-written guide is served only at the installation route, like the generated ones above.
+[[redirects]]
+  from = "/docs/framework/react-native/guides/installation"
+  to = "/docs/guides/installation/react-native"
+  status = 301
+
+[[redirects]]
+  from = "/docs/framework/react-native/guides/installation.md"
+  to = "/docs/guides/installation/react-native.md"
+  status = 301
+
+[[redirects]]
+  from = "/docs/framework/react-native/guides/installation-react-native"
+  to = "/docs/guides/installation/react-native"
+  status = 301
+
+[[redirects]]
+  from = "/docs/framework/react-native/guides/installation-react-native.md"
+  to = "/docs/guides/installation/react-native.md"
+  status = 301
+
 # Redirect the earlier proposed short-form installation routes.
 [[redirects]]
   from = "/docs/installation"

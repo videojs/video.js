@@ -58,8 +58,16 @@ export function extractPartDescription(filePath: string, project: OxcProject, pa
   return description || undefined;
 }
 
-/** Extract project-local custom props from a React sub-part interface. */
-export function extractSubPartProps(filePath: string, project: OxcProject, localName: string): Record<string, PropDef> {
+/**
+ * Extract project-local custom props from a part's `{localName}Props` interface, scoped to the framework that declares
+ * it.
+ */
+export function extractSubPartProps(
+  filePath: string,
+  project: OxcProject,
+  localName: string,
+  framework: 'react' | 'react-native' = 'react'
+): Record<string, PropDef> {
   const declaration = project.resolveName(filePath, `${localName}Props`);
   const name = declaration && 'id' in declaration.declaration ? staticName(declaration.declaration.id) : undefined;
   if (!declaration || !name) return {};
@@ -92,7 +100,7 @@ export function extractSubPartProps(filePath: string, project: OxcProject, local
       resolved.member.optional
     );
     const abbreviated = abbreviateType(name, formatted);
-    const definition: PropDef = { type: abbreviated ?? formatted, frameworks: ['react'] };
+    const definition: PropDef = { type: abbreviated ?? formatted, frameworks: [framework] };
 
     if (abbreviated && formatted !== abbreviated) definition.detailedType = formatted;
 

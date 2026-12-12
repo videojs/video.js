@@ -14,6 +14,7 @@ import {
   generateInstallationIndex,
   generatePageFooter,
   generateRootIndex,
+  reactNativeAlphaNote,
   type SectionFile,
 } from '../llms-markdown';
 import { llmsIndexPaths } from '../llms-sections';
@@ -394,6 +395,18 @@ describe('generateInstallationIndex', () => {
     expect(markdown).not.toContain('`method`:');
     expect(markdown).not.toContain('`install-method`:');
   });
+
+  it('points React Native at its hand-written guide outside the generated flow', () => {
+    const markdown = generateInstallationIndex(SITE_URL);
+
+    expect(markdown).toContain('installation choices for every web framework.');
+    expect(markdown).toContain(
+      '## React Native (alpha)\n\n' +
+        'React Native support is in alpha, and its package is not published to npm yet. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.\n\n' +
+        '- [React Native](https://videojs.org/docs/guides/installation/react-native.md)\n'
+    );
+    expect(markdown).not.toContain('react-native.md?');
+  });
 });
 
 describe('generatePageFooter', () => {
@@ -443,6 +456,28 @@ describe('generateRootIndex', () => {
       '## Optional\n\n- [HTML documentation, complete](https://videojs.org/docs/framework/html/llms-full.txt): Every HTML page in one file (about 243k tokens)'
     );
     expect(index).not.toContain('Html');
+    expect(index).not.toContain('React Native');
+  });
+
+  it('marks React Native as an unpublished alpha', () => {
+    const index = generateRootIndex({
+      frameworks: ['react', 'react-native'],
+      hasBlog: false,
+      hasChangelog: false,
+      otherPages: [],
+      siteUrl: SITE_URL,
+    });
+
+    expect(index).toContain(
+      `Video.js 10 ships as \`@videojs/react\` and \`@videojs/html\`.\n\n${reactNativeAlphaNote(SITE_URL)}\n`
+    );
+    expect(reactNativeAlphaNote(SITE_URL)).toBe(
+      '> React Native support is in alpha: APIs will change, most features are missing, and `@videojs/react-native` is not published to npm yet. To try it, follow the hand-written installation guide: https://videojs.org/docs/guides/installation/react-native.md\n'
+    );
+    expect(index).toContain(
+      '- [React Native documentation](https://videojs.org/docs/framework/react-native/llms.txt): Every React Native guide and reference page, each with a one-line description. In alpha.\n'
+    );
+    expect(index).toContain('Every React guide and reference page, each with a one-line description.\n');
   });
 
   it('lists section-level complete files after the framework ones', () => {
@@ -486,6 +521,14 @@ describe('generateDocsIndex', () => {
     );
   });
 
+  it('introduces React Native as an alpha without the web package notes', () => {
+    const index = generateDocsIndex('react-native', [], SITE_URL);
+
+    expect(index).toContain(reactNativeAlphaNote(SITE_URL));
+    expect(index).not.toContain('npx @videojs/cli');
+    expect(generateDocsIndex('react', [], SITE_URL)).not.toContain('React Native support is in alpha');
+  });
+
   it('points React readers at the Video-React migration guide', () => {
     const index = generateDocsIndex('react', [], SITE_URL);
 
@@ -502,6 +545,14 @@ describe('buildSectionFiles', () => {
 
     expect(api('react')).toContain('menus, gestures');
     expect(api('html')).not.toContain('menus, gestures');
+  });
+
+  it('introduces each complete React Native section file as an alpha', () => {
+    const files = buildSectionFiles('react-native', [], SITE_URL);
+
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) expect(file.full).toContain(`\n\n${reactNativeAlphaNote(SITE_URL)}`);
   });
 
   it('writes an index and a complete file into the directory a section shares', () => {
@@ -581,6 +632,11 @@ describe('generateChronologicalIndex', () => {
 });
 
 describe('generateDocsCorpus', () => {
+  it('introduces the React Native corpus as an alpha', () => {
+    expect(generateDocsCorpus('react-native', [], SITE_URL).content).toContain(`\n\n${reactNativeAlphaNote(SITE_URL)}`);
+    expect(generateDocsCorpus('html', [], SITE_URL).content).not.toContain('alpha');
+  });
+
   it('points same-page anchors back at the heading id on their page and quotes the corpus size', () => {
     const slug = firstSidebarSlug(sidebar);
     const pathname = `/docs/framework/html/${slug}`;

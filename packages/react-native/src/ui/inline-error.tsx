@@ -18,7 +18,8 @@ export interface InlineErrorProps extends Omit<ViewProps, 'children'> {}
  * Shows the playback error over the media: an icon and the error message, without a surface or a dismiss control.
  *
  * Stays until the error clears, such as when a new source loads. `InlineErrorCore` keeps the last message so the
- * fade-out does not empty the text. Announced assertively when it appears.
+ * fade-out does not empty the text. The message is the native player's error text, untranslated. An assertive live
+ * region, which only Android announces: iOS has no `accessibilityLiveRegion`, and nothing here posts an announcement.
  */
 export function InlineError({ style, ...props }: InlineErrorProps): ReactNode {
   const error = usePlayer(selectError);

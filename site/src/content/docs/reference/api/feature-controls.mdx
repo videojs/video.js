@@ -10,6 +10,20 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Tracks user activity for showing and hiding controls, with actions to toggle visibility and keep controls shown.
 
+<FrameworkCase frameworks={["react-native"]}>
+The UI reports activity by calling the feature's actions:
+
+- `toggleControls(true)` for a touch on the controls. It shows them and restarts the idle timer.
+- `toggleControls()` for a tap on the video behind them. It shows hidden controls and hides visible ones.
+- `requestControlsLock()` for a sustained interaction, such as a slider drag. The controls stay visible until you call the function it returns.
+
+The <DocsLink slug="reference/components/controls">`Controls`</DocsLink> component makes the first two calls for you, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink> takes a lock for the length of a touch, and <DocsLink slug="reference/components/video-skin" anchor="settings">`VideoSkin`</DocsLink> takes one while its settings sheet is open.
+
+`userActive` turns `false` after two seconds without activity. `controlsVisible` stays `true` while the user is active, while the media is paused, and while a lock is held.
+
+React Native has its own implementation of this feature, with the same state and actions as the web one. A React Native view has no pointer, keyboard, or focus events to watch from outside, so the actions above take the place of the web feature's event listeners.
+</FrameworkCase>
+
 ## Import
 
 <FeatureImports feature="controls" />
@@ -24,6 +38,33 @@ Pass `selectControls` to <DocsLink slug="reference/api/use-player">`usePlayer`</
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectControls` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to controls state. Returns `undefined` if the controls feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectControls` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to controls state. Returns `undefined` if the controls feature is not configured.
+
+```tsx title="ControlsOverlay.tsx"
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { selectControls, usePlayer } from '@videojs/react-native';
+
+function ControlsOverlay({ children }: { children: ReactNode }) {
+  const controls = usePlayer(selectControls);
+  if (!controls) return null;
+
+  return (
+    <View
+      pointerEvents={controls.controlsVisible ? 'box-none' : 'none'}
+      onTouchStart={() => controls.toggleControls(true)}
+      style={[StyleSheet.absoluteFill, { opacity: controls.controlsVisible ? 1 : 0 }]}
+    >
+      {children}
+    </View>
+  );
+}
+```
+
+`Controls` does this for you, fades between the two states, and adds the tap that toggles them. Reach for the selector when building your own.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

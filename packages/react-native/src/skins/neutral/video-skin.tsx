@@ -39,6 +39,7 @@ const BAR_PADDING = 4;
 const FALLOFF: ScrimFalloff = [0.5, 0.422, 0.25, 0.078, 0];
 
 export interface NeutralVideoSkinProps extends ContainerProps {
+  /** The media surface, rendered beneath the skin's controls. */
   children?: ReactNode | undefined;
 }
 

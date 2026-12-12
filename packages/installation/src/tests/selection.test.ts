@@ -92,6 +92,17 @@ describe('resolveInstallationSelection', () => {
       ok: false,
       errors: [{ field: 'framework', message: 'Expected one of: react, html, vue, svelte' }],
     });
+    expect(resolveInstallationSelection({ framework: 'preact' }, '10.0.0')).not.toHaveProperty('errors.0.hint');
+    expect(resolveInstallationSelection({ framework: 'react-native' }, '10.0.0')).toMatchObject({
+      ok: false,
+      errors: [
+        {
+          field: 'framework',
+          message: 'Expected one of: react, html, vue, svelte',
+          hint: expect.stringContaining('https://videojs.org/docs/guides/installation/react-native.md'),
+        },
+      ],
+    });
     expect(resolveInstallationSelection({ method: 'cdn', framework: 'vue' }, '10.0.0').ok).toBe(false);
     expect(resolveInstallationSelection({ method: 'shadcn', preset: 'background-video' }, '10.0.0').ok).toBe(false);
     expect(resolveInstallationSelection({ preset: 'background-video', skin: 'default' }, '10.0.0')).toMatchObject({

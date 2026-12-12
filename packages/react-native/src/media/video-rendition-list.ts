@@ -13,7 +13,7 @@ class NativeVideoRendition implements VideoRenditionLike {
   readonly codec: string | undefined;
   readonly active: boolean;
   readonly #selected: boolean;
-  readonly #list: NativeVideoRenditionList;
+  readonly #list: VideoRenditionListLike;
   readonly #index: number;
 
   constructor(native: PlayerVideoRendition, list: NativeVideoRenditionList, index: number) {
@@ -52,7 +52,7 @@ class NativeVideoRendition implements VideoRenditionLike {
 export class NativeVideoRenditionList extends EventTarget implements VideoRenditionListLike {
   [index: number]: VideoRenditionLike;
 
-  #renditions: NativeVideoRendition[] = [];
+  #renditions: VideoRenditionLike[] = [];
   readonly #read: () => readonly PlayerVideoRendition[];
   readonly #select: (index: number) => void;
 

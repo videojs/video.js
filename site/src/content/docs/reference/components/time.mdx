@@ -7,6 +7,7 @@ description: Time display components for showing current time, duration, and rem
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -80,6 +81,18 @@ import customNegativeSignHtmlTs from "@/components/docs/demos/time/html/css/Cust
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Time.Group>
+  <Time.Value type="current" />
+  <Time.Separator />
+  <Time.Value type="duration" />
+</Time.Group>
+```
+
+`Time.Value` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-time">time feature</DocsLink>. `Time.Group` and `Time.Separator` read nothing from the player.
+</FrameworkCase>
+
 ## Behavior
 
 Three display types — `current`, `duration`, and `remaining` — in digital format with smart padding:
@@ -92,7 +105,15 @@ Hour display is triggered when either the current value or the duration exceeds 
 
 Use `toggle` to let current displays switch between elapsed and remaining time, or remaining and duration displays switch between those two values. The initial display comes from `type`.
 
+<FrameworkCase frameworks={["react", "html"]}>
 Before the media reports a duration or seekable range — while metadata is still loading, for example — no time value is available. A plain display still renders the formatted zero value but sets `data-unavailable`; a toggleable display is disabled instead: it sets `data-disabled`, leaves the tab order, and ignores activation until a value arrives.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Before the media reports a duration or seekable range — while metadata is still loading, for example — no time value is available. A plain display still renders the formatted zero value; a toggleable display ignores presses until a value arrives.
+
+A toggleable display switches on press. It returns to `type` whenever `type` or `toggle` changes. An `onPress` you pass still runs on every press.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 
@@ -112,7 +133,38 @@ Before the media reports a duration or seekable range — while metadata is stil
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+
+```tsx
+<Time.Value toggle />
+<Time.Value toggle type="remaining" />
+<Time.Value toggle type="duration" />
+```
+</FrameworkCase>
+
 ## Styling
+
+<FrameworkCase frameworks={["react-native"]}>
+`Time.Value` and `Time.Separator` each render a `Text` in white, 13-point type with tabular figures. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `fontFamily`, they use that font. `Time.Group` renders a `View` that lays its children out in a row, centered, with a 4-point gap.
+
+On each part, your `style` applies after the defaults and can override them, and the other `Text` or `View` props pass through:
+
+```tsx
+<Time.Group style={{ gap: 6 }}>
+  <Time.Value type="current" style={{ fontSize: 15 }} />
+  <Time.Separator style={{ opacity: 0.6 }} />
+  <Time.Value type="duration" style={{ fontSize: 15, opacity: 0.6 }} />
+</Time.Group>
+```
+
+To replace the text of a value, pass a function as `children`. It receives the value's [state](#value-state), and its result replaces both the sign and the formatted time:
+
+```tsx
+<Time.Value type="remaining">{(state) => `${state.text} left`}</Time.Value>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 | Attribute | Values | Description |
 |-----------|--------|-------------|
@@ -137,6 +189,8 @@ Dim a display while its value is unavailable:
 }
 ```
 
+</FrameworkCase>
+
 ## Accessibility
 
 <FrameworkCase frameworks={["html"]}>
@@ -151,6 +205,8 @@ Each plain `<Time.Value>` has:
 - `aria-label` for the static role label ("Current time", "Duration", "Remaining")
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 No `aria-live` region is used — time updates too frequently and might overwhelm screen readers. The separator and negative sign are `aria-hidden="true"` because the accessible label already describes the value.
 
 Toggleable time displays have the button role, `tabindex="0"`, and keyboard support for Enter and Space. Their `aria-label` starts with the time shown on screen and its spoken value, then names the action, for example "3:30, 3 minutes, 30 seconds remaining. Show duration." Leading with the visible time lets speech-input users activate the control by saying what they see.
@@ -160,6 +216,22 @@ A toggleable `<Time.Value>` renders a native `<button type="button">` instead of
 </FrameworkCase>
 
 While no time value is available, a toggleable display is disabled: it sets `aria-disabled="true"` and `tabindex="-1"`, keeps its label, and ignores clicks and key presses. A plain display in the same state omits `datetime` and uses "Media not loaded, unknown time." as its label.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+Each `Time.Value` sets an `aria-label`. A native label replaces the text a screen reader would otherwise read, so the label of a plain display joins the role label ("Current time", "Duration", "Remaining") with the value as a spoken phrase, such as "1 minute, 30 seconds". The automatic labels are English only.
+
+Override the label with the `label` prop, which accepts a literal string, a text descriptor, or a function of the value's state returning either. A custom label is spoken as given, without the value.
+
+`Time.Separator` is hidden from assistive technology with `aria-hidden`. `Time.Group` adds no role or label, so each value inside it stays its own accessibility element.
+
+Toggleable time displays receive `role="button"`. Their `aria-label` starts with the action and includes the current value. Their `accessibilityHint` explains which values the control toggles between.
+
+While no time value is available, a toggleable display sets `aria-disabled`, drops the hint, changes its `aria-label` to "Media not loaded, unknown time.", and ignores presses. A plain display in the same state uses that same label.
+
+</FrameworkCase>
 
 ## Examples
 
@@ -188,6 +260,12 @@ While no time value is available, a toggleable display is disabled: it sets `ari
   </StyleCase>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Time.Value type="current" />
+```
+</FrameworkCase>
+
 ### Current / Duration
 
 <FrameworkCase frameworks={["react"]}>
@@ -211,6 +289,34 @@ While no time value is available, a toggleable display is disabled: it sets `ari
       <CurrentDurationDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> shows the current time and, on a wide enough player, the remaining time, which a tap switches to the duration. Render a group inside a `Container` when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, Time, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <Time.Group style={styles.time}>
+          <Time.Value type="current" />
+          <Time.Separator />
+          <Time.Value type="duration" />
+        </Time.Group>
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  time: { position: 'absolute', left: 12, bottom: 12 },
+});
+```
 </FrameworkCase>
 
 ### Remaining
@@ -238,6 +344,12 @@ While no time value is available, a toggleable display is disabled: it sets `ari
   </StyleCase>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Time.Value type="remaining" />
+```
+</FrameworkCase>
+
 ### Custom Separator
 
 <FrameworkCase frameworks={["react"]}>
@@ -263,6 +375,16 @@ While no time value is available, a toggleable display is disabled: it sets `ari
   </StyleCase>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Time.Group>
+  <Time.Value type="current" />
+  <Time.Separator> of </Time.Separator>
+  <Time.Value type="duration" />
+</Time.Group>
+```
+</FrameworkCase>
+
 ### Custom Negative Sign
 
 <FrameworkCase frameworks={["react"]}>
@@ -286,6 +408,12 @@ While no time value is available, a toggleable display is disabled: it sets `ari
       <CustomNegativeSignDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<Time.Value type="remaining" negativeSign="−" />
+```
 </FrameworkCase>
 
 <ComponentReference component="Time" />

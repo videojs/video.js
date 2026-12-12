@@ -1,30 +1,61 @@
 ---
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import H2 from '@/components/typography/H2Markdown.astro';
 import H3 from '@/components/typography/H3Markdown.astro';
 import H4 from '@/components/typography/H4Markdown.astro';
 import MarkdownCode from '@/components/typography/MarkdownCode.astro';
 import P from '@/components/typography/P.astro';
+import { resolveDocsFramework, type SupportedFramework } from '@/types/docs';
 import type { UtilReference } from '@/types/util-reference';
-import { createUtilReferenceModel } from '@/utils/utilReferenceModel';
-import { utilReferenceSlug } from '@/utils/utilReferenceSlug';
+import { createUtilReferenceModel, omitUtilReturnFields } from '@/utils/utilReferenceModel';
+import { utilReferenceApplies, utilReferenceSlugCandidates } from '@/utils/utilReferenceSlug';
 import InlineMarkdown from './InlineMarkdown.astro';
 import UtilParamsTable from './UtilParamsTable.astro';
 import UtilReturnTable from './UtilReturnTable.astro';
 
 interface Props {
   util: string;
+  /** Pins one generated file. Without it, the page's framework picks its own variant of a same-named util. */
   slug?: string;
+  /**
+   * Return fields to leave out of the table, per framework: `omitReturnFields={{ 'react-native': ['destroy'] }}`. For
+   * members a reader should not call. Naming a field the reference does not have fails the build.
+   */
+  omitReturnFields?: Partial<Record<SupportedFramework, string[]>>;
 }
 
-const { util, slug } = Astro.props;
+const { util, slug, omitReturnFields } = Astro.props;
+const framework = resolveDocsFramework(Astro.params.framework);
 
-const entry = await getEntry('utilReference', slug ?? utilReferenceSlug(util));
-const ref: UtilReference | null = entry?.data ?? null;
-if (!ref) return;
+let ref: UtilReference | null = null;
 
-const model = createUtilReferenceModel(util, ref);
+if (slug) {
+  ref = (await getEntry('utilReference', slug))?.data ?? null;
+} else {
+  // `createPlayer` exists in more than one package. Each framework reads the reference generated from its own. Most
+  // utils have no framework variant, and `getEntry` warns for each id it cannot find, so look candidates up in the
+  // collection instead.
+  const references = new Map((await getCollection('utilReference')).map((entry) => [entry.id, entry.data]));
+
+  for (const candidate of utilReferenceSlugCandidates(util, framework)) {
+    const data = references.get(candidate);
+    if (!data || !utilReferenceApplies(data, framework)) continue;
+
+    ref = data;
+    break;
+  }
+}
+
+if (!ref) {
+  // Every web util page predates this check and some render nothing by design. React Native pages are new, and a
+  // missing table there means the builder stopped finding the util.
+  if (framework === 'react-native') throw new Error(`No React Native util reference exists for "${util}".`);
+
+  return;
+}
+
+const model = createUtilReferenceModel(util, omitUtilReturnFields(ref, framework ? omitReturnFields?.[framework] : undefined));
 if (!model) return;
 ---
 

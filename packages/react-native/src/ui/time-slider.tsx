@@ -23,10 +23,11 @@ import { toNativeA11yProps } from './utils/accessibility';
 import { createSliderGesture } from './utils/slider-gesture';
 
 export interface TimeSliderProps extends Omit<ViewProps, 'children'> {
+  /** Whether the slider ignores touches and screen reader adjustments. */
   disabled?: boolean | undefined;
   /** Pause while dragging, resuming on release if it was playing. */
   pauseOnDrag?: boolean | undefined;
-  /** Leading+trailing throttle (ms) for seeks while dragging. Read once, on mount. Defaults to the core's `100`. */
+  /** Leading+trailing throttle (ms) for seeks while dragging. Read once, on mount. */
   changeThrottle?: number | undefined;
   /** Style of the track, over its default height, rounding, and theme color. */
   trackStyle?: StyleProp<ViewStyle> | undefined;
@@ -57,6 +58,9 @@ const EMPTY_BUFFER = { buffered: [], seekable: [] };
  * Touches land on a full-size hit layer and bubble to the root's responder. Android's hit test passes over a view that
  * carries accessibility props (as the root must) when no child can take the touch, so the root cannot be the target
  * itself. The layer fills the root, so responder `locationX` is root-relative; the track and thumb ignore touches.
+ *
+ * View props spread last, so a consumer `onLayout` replaces the one that measures the track, and touches then seek to
+ * the start.
  */
 export function TimeSlider({
   disabled,

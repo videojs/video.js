@@ -12,7 +12,7 @@ import Footer from '@/components/FooterDocs.astro';
 import MarkdownAlternate from '@/components/MarkdownAlternate.astro';
 import NavBarDocs from '@/components/NavBar/NavBarDocs.astro';
 import { FRAMEWORK_LABELS, type SupportedFramework } from '@/types/docs';
-import { getDocTitle } from '@/utils/docs/title';
+import { getDocDescription, getDocTitle } from '@/utils/docs/title';
 import { getInstallationRouteSegment } from '@/utils/installation/routes';
 import Base from './Base.astro';
 
@@ -28,13 +28,13 @@ type Props = {
 
 const {
   doc,
-  description = doc.data.description,
   framework,
   frameworks = [framework],
   slug,
   registryFrameworkSelection = false,
   conciseMetadata = false,
 } = Astro.props;
+const description = Astro.props.description ?? getDocDescription(doc, framework);
 
 // Fetch all docs to get their framework-specific titles
 const allDocs = await getCollection('docs');

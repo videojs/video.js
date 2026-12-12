@@ -3,10 +3,13 @@ title: PlayButton
 frameworkTitle:
   html: media-play-button
 description: Accessible play/pause button with keyboard support and customizable rendering
+frameworkDescription:
+  react-native: 'Accessible play/pause button built on a React Native Pressable'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -40,15 +43,55 @@ import basicUsageHtmlTs from "@/components/docs/demos/play-button/html/css/Basic
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<PlayButton />
+```
+
+`PlayButton` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-playback">playback feature</DocsLink>.
+</FrameworkCase>
+
 ## Behavior
 
+<FrameworkCase frameworks={["react", "html"]}>
 The play button is a three-state button: **play**, **pause**, and **replay**. When media reaches the end (`ended` state), clicking restarts playback from the beginning.
 
 While media with `autoplay` is trying to start, the button shows **pause**, and clicking it cancels the autoplay. If the browser refuses the autoplay, the button returns to **play**.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The play button is a three-state button: **play**, **pause**, and **replay**. It shows a play icon while the media is paused, a pause icon while it plays, and a restart icon once the media reaches the end. Pressing it toggles playback; pressing it after the end restarts playback from the beginning.
+
+A disabled button ignores presses.
+</FrameworkCase>
 
 ## Styling
 
+<FrameworkCase frameworks={["react-native"]}>
+`PlayButton` renders a `Pressable` holding a white icon, 36 points across.
+
+The button has 6 points of padding. While pressed it gets a faint white highlight, and while disabled it dims. It does not position itself, so lay it out like any other view.
+
+Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `accentColor`, the pressed highlight is that color, and the icon switches to the theme's `accentTextColor`, or to black or white, whichever contrasts more.
+
+Pass `style` to change the button. Your styles apply after the defaults, so they override them, including the pressed highlight. `style` takes an object, an array, or `Pressable`'s function of the pressed state:
+
+```tsx
+<PlayButton style={({ pressed }) => ({ backgroundColor: pressed ? '#374151' : '#1f2937', borderRadius: 28 })} />
+```
+
+To replace the icon, pass a function as `children`. It receives the button's [state](#state):
+
+```tsx
+<PlayButton>{(state) => <Text>{state.ended ? 'Replay' : state.paused ? 'Play' : 'Pause'}</Text>}</PlayButton>
+```
+
+Other `Pressable` props pass through, except `onPress`.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 Style with the `[data-paused]` and `[data-ended]` attributes to show/hide play/pause/replay icons based on state. While autoplay is pending, the button omits `data-paused` and adds `data-started`, so the pause icon shows. For example:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -78,7 +121,9 @@ React renders a `<button>` element. Add a `className` to style it:
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 The `data-started` attribute is present while the media tries to autoplay, and from first play until a new source is loaded. Use this to hide the play button when media hasn't started yet:
+</FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
 ```css
@@ -96,7 +141,17 @@ media-play-button:not([data-started]) .play-icon { display: none; }
 
 ## Accessibility
 
+<FrameworkCase frameworks={["react", "html"]}>
 Renders a `<button>` element with an automatic `aria-label` that updates based on state: "Play", "Pause", or "Replay". Override with the `label` prop, which accepts a text descriptor, literal string, or function returning either. A text descriptor contains an opaque translation key and English fallback, for example `{ key: 'buttons.play', text: 'Play video' }`. Keyboard activation: <kbd>Enter</kbd> / <kbd>Space</kbd>.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Sets `role="button"` and an automatic `aria-label` that updates based on state: "Play", "Pause", or "Replay". The automatic label is English only.
+
+Override it with the `label` prop, which accepts a literal string, a text descriptor, or a function of the button state returning either. A text descriptor is the `{ key: string; text: string }` object, written `Text` in the [props](#props) table. React Native has no translator, so the button uses the descriptor's `text` and ignores its `key`. `disabled` is also reported through `aria-disabled`.
+
+The component sets `role`, `aria-label`, and `aria-disabled` after your props, so an `aria-label` you pass does not replace the label. Use `label`.
+</FrameworkCase>
 
 ## Examples
 
@@ -123,6 +178,30 @@ Renders a `<button>` element with an automatic `aria-label` that updates based o
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Place `PlayButton` beside `Video` inside `Container`. This example centers it over the video. `VideoSkin` already includes a play button; use `Container` when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.player}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <PlayButton />
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: 'black' },
+});
+```
 </FrameworkCase>
 
 <ComponentReference component="PlayButton" />

@@ -12,7 +12,7 @@ import Td from '@/components/typography/Td.astro';
 import Th from '@/components/typography/Th.astro';
 import Thead from '@/components/typography/Thead.astro';
 import Tr from '@/components/typography/Tr.astro';
-import { isValidFramework } from '@/types/docs';
+import { isWebFramework } from '@/types/docs';
 import { findGuideBySlug } from '@/utils/docs/sidebar';
 import { createPlayerStoreReferenceModel, type PlayerStoreFeature } from '@/utils/playerStoreReferenceModel';
 import DocsLink from '../DocsLink.astro';
@@ -21,7 +21,11 @@ import ApiTable from './ApiTable.astro';
 import DetailRow from './DetailRow.astro';
 
 const { framework } = Astro.params;
-if (!framework || !isValidFramework(framework)) throw new Error(`Invalid or missing framework param.`);
+
+// The page lists every feature of the web store and links the web `createPlayer` pages. React Native has neither.
+if (!isWebFramework(framework)) {
+  throw new Error(`<PlayerStoreReference> supports React and HTML only; got framework "${framework}".`);
+}
 
 const model = createPlayerStoreReferenceModel(
   (await getCollection('featureReference')).map((entry) => entry.data),

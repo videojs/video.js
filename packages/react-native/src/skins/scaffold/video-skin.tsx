@@ -35,6 +35,7 @@ const BAR_PADDING = 12;
 const BUTTON_HIGHLIGHT = 'rgba(255, 255, 255, 0.2)';
 
 export interface ScaffoldVideoSkinProps extends ContainerProps {
+  /** The media surface, rendered beneath the skin's controls. */
   children?: ReactNode | undefined;
 }
 

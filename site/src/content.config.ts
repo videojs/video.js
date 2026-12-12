@@ -9,6 +9,7 @@ import { DOC_STABILITIES, DOC_TYPES, getDocTypeFromId, SUPPORTED_FRAMEWORKS } fr
 import { FeatureReferenceSchema } from './types/feature-reference';
 import { MediaReferenceSchema } from './types/media-reference';
 import { PresetReferenceSchema } from './types/preset-reference';
+import { ReactNativeMediaReferenceSchema } from './types/react-native-media-reference';
 import { UtilReferenceSchema } from './types/util-reference';
 import { createGitService } from './utils/gitService';
 import { globWithParser } from './utils/globWithParser';
@@ -101,6 +102,7 @@ const docs = defineCollection({
     ogTitle: z.string().optional(),
     stability: z.enum(DOC_STABILITIES).optional(),
     frameworkTitle: z.partialRecord(z.enum(SUPPORTED_FRAMEWORKS as [string, ...string[]]), z.string()).optional(),
+    frameworkDescription: z.partialRecord(z.enum(SUPPORTED_FRAMEWORKS as [string, ...string[]]), z.string()).optional(),
     // Exports a reference page documents that its subject, code headings, and Exports tables don't name: export names,
     // exact `@videojs/...` entry points (every export), or `*` module patterns (each default export). Read by
     // `scripts/check-api-stability.ts`, which fails on entries that match nothing.
@@ -187,6 +189,14 @@ const presetReference = defineCollection({
   schema: PresetReferenceSchema,
 });
 
+const reactNativeMediaReference = defineCollection({
+  loader: glob({
+    pattern: '*.json',
+    base: './src/content/generated-react-native-media-reference',
+  }),
+  schema: ReactNativeMediaReferenceSchema,
+});
+
 export const collections = {
   blog,
   docs,
@@ -197,4 +207,5 @@ export const collections = {
   featureReference,
   mediaReference,
   presetReference,
+  reactNativeMediaReference,
 };

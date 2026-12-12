@@ -66,7 +66,7 @@ export function filterSidebarForLlms(items: Sidebar, framework: SupportedFramewo
     .filter((item) => {
       if (item.devOnly) return false;
 
-      return !item.frameworks || item.frameworks.includes(framework);
+      return item.frameworks.includes(framework);
     })
     .map((item) => {
       if (isSection(item)) {

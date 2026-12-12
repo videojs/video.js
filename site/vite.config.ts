@@ -55,6 +55,7 @@ const config: ViteUserConfig = {
             'src/content/generated-feature-reference/**',
             'src/content/generated-media-reference/**',
             'src/content/generated-preset-reference/**',
+            'src/content/generated-react-native-media-reference/**',
           ],
         },
       },

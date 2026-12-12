@@ -1,21 +1,72 @@
 ---
 title: v10 Roadmap
 description: Where Video.js v10 stands, what comes after 10.0, and the support plan for Video.js 8
+frameworkDescription:
+  react-native: 'Where Video.js v10 stands for React, HTML, and React Native'
 ---
 
 import DocsLink from '@/components/docs/DocsLink.astro';
+import FrameworkCase from '@/components/docs/FrameworkCase.astro';
 
+<FrameworkCase frameworks={["react", "html"]}>
 Video.js v10 is a complete rebuild from the ground up, designed to be more modular, framework-flexible, and aligned with modern web development practices.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Video.js v10 is a complete rebuild from the ground up, designed to be more modular and framework-flexible.
+</FrameworkCase>
 
 ## Current versions
 
 ### Version 10
 
+<FrameworkCase frameworks={["react", "html"]}>
 - Stable and recommended for new projects. Start with the <DocsLink slug="guides/installation">installation guide</DocsLink>
 - Follows semantic versioning: breaking changes wait for a new major version
 - Covers the fundamentals of Video.js 8
 - Migration guides for <DocsLink slug="guides/migrate-from-video-js-8">Video.js 8</DocsLink>, <DocsLink slug="guides/migrate-from-mux-player">Mux Player</DocsLink>, <DocsLink slug="guides/migrate-from-plyr">Plyr</DocsLink>, <DocsLink slug="guides/migrate-from-media-chrome">Media Chrome</DocsLink>, <DocsLink slug="guides/migrate-from-vidstack">Vidstack</DocsLink>, and <DocsLink slug="guides/migrate-from-video-react">Video-React</DocsLink>, each listing its known gaps
+</FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+- Stable for React and HTML
+- In alpha for React Native: `@videojs/react-native` is in early alpha. It has a native version of the Default skin, with a settings sheet for quality, audio track, and speed, but volume, captions, fullscreen, and most other features are still missing. Start with the <DocsLink slug="guides/installation-react-native">installation guide</DocsLink>
+
+There is currently no specific UI for live or audio-only streams, though the player will play them.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+The React Native package is in early alpha, but under active development. Our road to 1.0 for React Native is to reach feature parity with the web packages, while providing a native experience that fits React Native apps. The roadmap below lists the features we plan to add in the next few releases.
+
+#### React-Native beta features
+
+- Native versions of the minimal and chromeless skins
+- Volume control, captions, fullscreen, picture-in-picture, and casting
+- Support for native chrome
+- tvOS and Android TV support
+- Timed metadata and WebVTT subtitle rendering 
+- Audio-only and Live UI presets
+- Non-english UI translations from the web packages
+
+#### React-Native 1.0 features
+
+- Adapters to use with expo-video and react-native-video
+- WebVTT chapter support 
+- Amazon Vega RNV support
+- Windows and macOS support
+- Ejectable skins, so you can customize the skin's layout and design without forking the package
+- Support for nativewind styles
+
+#### Post-1.0 features
+
+- Ads support
+- HLS interstitials and overlays
+- Widevine, FairPlay, and PlayReady DRM support on Android, iOS, and Windows
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 ### Version 8
 
 - Maintained with bug fixes and critical security patches only
@@ -26,7 +77,9 @@ Video.js v10 is a complete rebuild from the ground up, designed to be more modul
 ### Version 9
 
 - Reserved only for urgent API-breaking changes that cannot be avoided
+</FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ## After 10.0
 
 These land in 10.x minor releases as they're ready.
@@ -41,12 +94,15 @@ These land in 10.x minor releases as they're ready.
 
 - Lightweight adaptive streaming
 - MoQ (Media over QUIC) support
+</FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 ## Support plan for Video.js 8
 
 - Documentation stays at [legacy.videojs.org](https://legacy.videojs.org)
 - Hosted CDN copies remain available
 - From 2027, security patches only, and community contributions are de-prioritized
+</FrameworkCase>
 
 ---
 
@@ -54,5 +110,7 @@ These land in 10.x minor releases as they're ready.
 
 ## Related guides
 
-- <DocsLink slug="guides/why-videojs">Why Video.js?</DocsLink>
-- <DocsLink slug="guides/installation">Installation</DocsLink>
+- <DocsLink slug="guides/why-videojs" frameworks="react,html">Why Video.js?</DocsLink>
+- <DocsLink slug="guides/installation" frameworks="react,html">Installation</DocsLink>
+- <DocsLink slug="guides/installation-react-native" frameworks="react-native">Installation</DocsLink>
+- <DocsLink slug="guides/architecture" frameworks="react-native">Architecture</DocsLink>
