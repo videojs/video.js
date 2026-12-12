@@ -1,26 +1,24 @@
-import { translateText } from '@videojs/core/i18n';
-import { settingsText } from '@videojs/core/i18n/text/menu';
-import { FullscreenEnterIcon, GearIcon } from '@videojs/icons/react-native';
-import type { ComponentType, ReactNode } from 'react';
-import { useEffect, useState } from 'react';
-import { Pressable, type PressableStateCallbackType, StyleSheet, View } from 'react-native';
+import { FullscreenEnterIcon } from '@videojs/icons/react-native';
+import type { ReactNode } from 'react';
+import { type PressableStateCallbackType, StyleSheet, View } from 'react-native';
 
-import { Container, type ContainerProps, useContainerQuery } from '../player/container';
-import { usePlayer } from '../player/context';
-import { selectControls } from '../store/selectors';
-import { BufferingIndicator } from '../ui/buffering-indicator';
-import { Controls } from '../ui/controls';
-import { InlineError } from '../ui/inline-error';
-import { PlayButton } from '../ui/play-button';
-import { Poster } from '../ui/poster';
-import { SeekButton } from '../ui/seek-button';
-import { BottomSheet } from '../ui/settings/bottom-sheet';
-import { SettingsSheetContent } from '../ui/settings/settings-sheet-content';
-import { ThemeScope, useTheme } from '../ui/theme/theme';
-import { Time } from '../ui/time';
-import { TimeSlider } from '../ui/time-slider';
-import { Title } from '../ui/title';
+import { Container, type ContainerProps, useContainerSize } from '../../player/container';
+import { usePlayer } from '../../player/context';
+import { selectPlayback } from '../../store/selectors';
+import { BufferingIndicator, useBufferingVisible } from '../../ui/buffering-indicator';
+import { Controls } from '../../ui/controls';
+import { InlineError } from '../../ui/inline-error';
+import { PlayButton } from '../../ui/play-button';
+import { Poster } from '../../ui/poster';
+import { SeekButton } from '../../ui/seek-button';
+import { SettingsButton } from '../../ui/settings/settings-button';
+import { ThemeScope, useTheme } from '../../ui/theme/theme';
+import { Time } from '../../ui/time';
+import { TimeSlider } from '../../ui/time-slider';
+import { Title } from '../../ui/title';
+import { PlaceholderButton } from '../../ui/utils/placeholder-button';
 import { ControlsBackdrop } from './controls-backdrop';
+import { defaultLayout } from './layout';
 
 // The web Default's sizes, in points. Seek: an 18 icon in a 36 control. Play: a 27 icon with 16 padding, shrinking
 // below the 360 breakpoint to an 18 icon with 12 padding. Bar controls: an 18 icon in a 36 control.
@@ -71,22 +69,18 @@ function SkinControls(): ReactNode {
   const fill = ({ pressed }: PressableStateCallbackType) => ({
     backgroundColor: pressed ? theme.primaryPressed : theme.primary,
   });
-  const atLeast = useContainerQuery();
+  const playback = usePlayer(selectPlayback);
+  const buffering = useBufferingVisible();
+  const container = useContainerSize();
   // Wait for the first layout rather than flash the narrowest layout.
-  if (!atLeast) return null;
+  if (!container) return null;
 
-  // The web Default's breakpoint rules for the parts react-native has; the slider and play/pause go last. The rules
-  // for parts it lacks (the top-right button group, captions, the merged desktop bar at lg) have nothing to act on.
-  const narrow = !atLeast('4xs'); // < 200: no slider; the bar shrinks to its content.
-  const showTitle = atLeast('3xs'); // < 240: no title.
-  const showSettings = atLeast('3xs'); // < 240: no settings; the time group ends the bar.
-  const showTopControls = !narrow; // < 200: no top-right group.
-  const merged = atLeast('lg'); // ≥ 512: the top-right group joins the end of the bar.
-  const showSeek = atLeast('2xs'); // < 280: no center seek buttons.
-  const showCurrentTime = narrow || atLeast('2xs'); // 200–280: the slider takes the current time's room.
-  const showRemaining = atLeast('sm'); // < 384: the slider is not starved.
-  const smallPlay = !atLeast('360');
-  const inset = atLeast('2xl') ? 12 : 8;
+  const layout = defaultLayout(container.size);
+  const { narrow, merged, smallPlay, inset } = layout;
+  // Before playback starts, the title and the center play button stand alone.
+  const started = playback?.started ?? false;
+  // A touch affordance once playback is under way.
+  const showSeek = layout.showSeek && started;
 
   const seek = (state: PressableStateCallbackType) => [styles.centerButton, styles.seekButton, fill(state)];
   const play = (state: PressableStateCallbackType) => [
@@ -97,132 +91,63 @@ function SkinControls(): ReactNode {
 
   return (
     <Controls>
-      <ControlsBackdrop />
-      {showTitle && (
+      {started && <ControlsBackdrop />}
+      {layout.showTitle && (
         <Title
           style={[
             styles.title,
-            atLeast('md') ? styles.titleMd : null,
-            atLeast('2xs') ? null : styles.titleSmall,
-            showTopControls && !merged ? styles.titleBesideTopControls : null,
+            layout.roomyTitle ? styles.titleMd : null,
+            layout.smallTitle ? styles.titleSmall : null,
+            started && layout.showTopControls ? styles.titleBesideTopControls : null,
           ]}
         />
       )}
-      <View style={styles.buttonContainer}>
-        <View style={styles.buttons}>
-          <ThemeScope color={theme.primaryForeground} iconSize={SEEK_ICON_SIZE}>
-            {showSeek && <SeekButton seconds={-10} style={seek} />}
-            <ThemeScope iconSize={smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
-              <PlayButton style={play} />
+      {/* Cleared while the buffering spinner shows in its place. */}
+      {!buffering && (
+        <View style={styles.buttonContainer}>
+          <View style={styles.buttons}>
+            <ThemeScope color={theme.primaryForeground} iconSize={SEEK_ICON_SIZE}>
+              {showSeek && <SeekButton seconds={-10} style={seek} />}
+              <ThemeScope iconSize={smallPlay ? PLAY_ICON_SIZE_SMALL : PLAY_ICON_SIZE}>
+                <PlayButton style={play} />
+              </ThemeScope>
+              {showSeek && <SeekButton seconds={10} style={seek} />}
             </ThemeScope>
-            {showSeek && <SeekButton seconds={10} style={seek} />}
-          </ThemeScope>
+          </View>
         </View>
-      </View>
-      {!narrow && (
-        <View
-          pointerEvents="box-none"
-          style={[styles.bottom, surface, { bottom: inset, left: inset }, narrow ? null : { right: inset }]}
-        >
+      )}
+      {started && !narrow && (
+        <View pointerEvents="box-none" style={[styles.bottom, surface, { bottom: inset, left: inset, right: inset }]}>
           <ThemeScope iconSize={BAR_ICON_SIZE}>
             <PlayButton style={styles.barButton} />
             <View
               pointerEvents="box-none"
               style={[
                 styles.timeSliderGroup,
-                narrow && styles.timeSliderGroupNarrow,
-                atLeast('lg') && styles.timeSliderGroupLg,
-                !showSettings && styles.timeSliderGroupEnd,
+                merged && styles.timeSliderGroupLg,
+                !layout.showSettings && styles.timeSliderGroupEnd,
               ]}
             >
-              {showCurrentTime && <Time.Value type="current" />}
-              {!narrow && <TimeSlider style={styles.slider} />}
+              {layout.showCurrentTime && <Time.Value type="current" />}
+              <TimeSlider style={styles.slider} />
               {/* Tapping flips between the remaining time and the duration, as on web. */}
-              {showRemaining && <Time.Value type="remaining" toggle />}
+              {layout.showRemaining && <Time.Value type="remaining" toggle />}
             </View>
-            {showSettings && <SettingsButton />}
-            {merged && <PlaceholderButton Icon={FullscreenEnterIcon} />}
+            {layout.showSettings && <SettingsButton style={styles.barButton} />}
+            {merged && <PlaceholderButton Icon={FullscreenEnterIcon} style={styles.barButton} />}
           </ThemeScope>
         </View>
       )}
 
       {/* Below lg the web Default floats these in a second frosted pill at the top right. */}
-      {showTopControls && !merged && (
+      {started && layout.showTopControls && (
         <View pointerEvents="box-none" style={[styles.topControls, surface]}>
           <ThemeScope iconSize={BAR_ICON_SIZE}>
-            <PlaceholderButton Icon={FullscreenEnterIcon} />
+            <PlaceholderButton Icon={FullscreenEnterIcon} style={styles.barButton} />
           </ThemeScope>
         </View>
       )}
     </Controls>
-  );
-}
-
-/**
- * Opens the settings sheet: the touch counterpart of the web's settings menu trigger. The controls stay up while the
- * sheet is open, so closing it returns to the bar the user left.
- */
-function SettingsButton(): ReactNode {
-  const theme = useTheme();
-  const controls = usePlayer(selectControls);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-
-    return controls?.requestControlsLock();
-  }, [open, controls]);
-
-  return (
-    <>
-      <Pressable
-        role="button"
-        aria-label={translateText(settingsText)}
-        aria-expanded={open}
-        onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.barButton, pressed && { backgroundColor: theme.accent }]}
-      >
-        {({ pressed }) => (
-          <GearIcon
-            color={pressed ? theme.accentForeground : theme.foreground}
-            width={theme.iconSize}
-            height={theme.iconSize}
-          />
-        )}
-      </Pressable>
-      <BottomSheet open={open} onClose={() => setOpen(false)}>
-        <SettingsSheetContent />
-      </BottomSheet>
-    </>
-  );
-}
-
-interface PlaceholderButtonProps {
-  Icon: ComponentType<{ color: string; width: number; height: number }>;
-}
-
-/**
- * Stand-in for a control react-native does not have yet, such as fullscreen, so the bar's layout is right. It does
- * nothing, so it is hidden from assistive technology rather than announced as a button.
- */
-function PlaceholderButton({ Icon }: PlaceholderButtonProps): ReactNode {
-  const theme = useTheme();
-
-  return (
-    <Pressable
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={({ pressed }) => [styles.barButton, pressed && { backgroundColor: theme.accent }]}
-    >
-      {({ pressed }) => (
-        <Icon
-          color={pressed ? theme.accentForeground : theme.foreground}
-          width={theme.iconSize}
-          height={theme.iconSize}
-        />
-      )}
-    </Pressable>
   );
 }
 
@@ -292,10 +217,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 8,
-  },
-  // `media-max-4xs:flex-none`: without the slider, the group sizes to the time.
-  timeSliderGroupNarrow: {
-    flex: 0,
   },
   // `media-lg:px-3`.
   timeSliderGroupLg: {

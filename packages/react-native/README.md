@@ -45,8 +45,8 @@ Its README, linked under [Contributing](#contributing), lists them.
   `nativeVideoFeatures` is the list `VideoPlayer` uses.
 - `Video` renders the native video surface and takes a `src`.
 - `VideoSkin` is the native version of the web's Default skin: the controls, a settings sheet for quality, audio
-  track, and speed, and a `theme` prop (`PlayerTheme`) for the accent color and font. `ProtoVideoSkin` is an earlier,
-  simpler prototype kept as a starting point for custom skins; it may be removed.
+  track, and speed, and a `theme` prop (`PlayerTheme`) for the accent color and font. `NeutralVideoSkin` and
+  `ScaffoldVideoSkin` match the web's Neutral and Scaffold skins; Scaffold is a starting point for custom skins.
 - `Container`, `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`,
   and `InlineError` are the components the skin is built from.
 - `usePlayer` and `useMedia` read player state and reach the media adapter, `ReactNativeMedia`, from your own
@@ -76,6 +76,19 @@ export function Player() {
 }
 ```
 
+### Back gestures
+
+A drag on the time slider can be taken over by the platform's back gesture, which React Native cannot claim a touch
+from. On iOS 26 and later, `native-stack` (and `react-native-screens`) lets a rightward drag anywhere on the screen go
+back, so on screens with a player, turn that off and keep back as an edge swipe:
+
+```tsx
+<Stack.Screen name="Player" component={PlayerScreen} options={{ fullScreenGestureEnabled: false }} />
+```
+
+Skins whose slider spans the player keep its ends 20 points in from the player's sides, clear of the edge swipe when
+the player spans the screen. A player with less room to the screen edge can narrow the swipe area with
+`gestureResponseDistance`, or turn the gesture off with `gestureEnabled: false`.
 ## Contributing
 
 Repository setup and workflow are in the monorepo's

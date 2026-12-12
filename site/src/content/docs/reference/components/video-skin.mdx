@@ -30,7 +30,7 @@ The default skin of the video preset: the control layout for on-demand video wit
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>: the React Native version of the web's default skin, laid out at the same breakpoints with the controls React Native has so far. It is a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media. The package also ships a simpler prototype, [`ProtoVideoSkin`](#protovideoskin).
+The skin of the <DocsLink slug="reference/api/preset-video">video preset</DocsLink>: the React Native version of the web's default skin, laid out at the same breakpoints with the controls React Native has so far. It is a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> that draws a poster, a buffering indicator, a set of controls, and playback errors over the media. The package also ships [`NeutralVideoSkin`](#neutralvideoskin) and [`ScaffoldVideoSkin`](#scaffoldvideoskin).
 </FrameworkCase>
 
 ## Import
@@ -159,15 +159,23 @@ When iOS's Reduce Transparency setting is on, the bottom bar, the top-right grou
 
 Beyond `theme`, `VideoSkin` has no prop to restyle, reorder, or replace its parts. For a different layout, render a `Container` and compose the same components yourself.
 
-## ProtoVideoSkin
+## NeutralVideoSkin
 
-`@videojs/react-native` also exports `ProtoVideoSkin`, a simpler prototype skin meant as a starting point for building your own. It does not match any web skin and may be removed. It takes the same props as `VideoSkin`:
+`@videojs/react-native` also exports `NeutralVideoSkin`, the React Native version of the web's Neutral skin: a compact bar of plain controls over a gradient, with the time slider on its own row until the player is wide enough to fit everything on one. It takes the same props as `VideoSkin`:
 
 ```tsx
-import { ProtoVideoSkin } from '@videojs/react-native';
+import { NeutralVideoSkin } from '@videojs/react-native';
 ```
 
-It draws the same poster, buffering indicator, and error as `VideoSkin`. Its controls are a title bar across the top, the backward seek, play, and forward seek buttons in the center, each on a translucent dark circle, and a bar across the bottom with the current time beside a time slider. It has no settings, does not change with the player's width, and draws no gradient.
+## ScaffoldVideoSkin
+
+`ScaffoldVideoSkin` is the React Native version of the web's Scaffold skin: the controls with only the styling they need to stay legible, meant as a starting point for a skin of your own. It takes the same props as `VideoSkin`:
+
+```tsx
+import { ScaffoldVideoSkin } from '@videojs/react-native';
+```
+
+Both draw the same poster, buffering indicator, and error as `VideoSkin`, and change with the player's width at the same breakpoints.
 
 </FrameworkCase>
 
@@ -265,6 +273,6 @@ export function Player() {
 
 ### Props
 
-Accepts the same props as <DocsLink slug="reference/components/player-container" anchor="props">`Container`</DocsLink>: React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and [`theme`](#theme). `ProtoVideoSkin` takes the same props.
+Accepts the same props as <DocsLink slug="reference/components/player-container" anchor="props">`Container`</DocsLink>: React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, plus [`theme`](#theme) and `breakpoints`. `NeutralVideoSkin` and `ScaffoldVideoSkin` take the same props.
 
 </FrameworkCase>

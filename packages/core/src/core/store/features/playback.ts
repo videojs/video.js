@@ -2,6 +2,7 @@ import type { MediaPlaybackState } from '@videojs/media';
 import {
   isMediaAutoplayCapable,
   isMediaPauseCapable,
+  isMediaPlayedCapable,
   isMediaSeekCapable,
   isMediaSourceCapable,
   MediaReadyState,
@@ -110,13 +111,50 @@ export const playbackFeature = definePlayerFeature({
     // then is proof the browser had future data after all.
     let starvedAt: number | null = null;
 
-    const sync = () => {
+    // `undefined` until the first sync, so attaching counts as a source change.
+    let lastSource: string | undefined;
+
+    // Embeds report an empty `[0, 0]` range before anything plays, so only a range with length counts.
+    const hasPlayed = (): boolean => {
+      if (!isMediaPlayedCapable(media)) return false;
+
+      const { played } = media;
+
+      for (let index = 0; index < played.length; index++) {
+        if (played.end(index) > played.start(index)) return true;
+      }
+
+      return false;
+    };
+
+    // Playback starts with a `play` or `playing` event and stays started until the source changes. Reading `paused`
+    // instead would misfire: an adapter reports a new `src` while its element still plays the old one. Seeks don't
+    // start it, since a start offset seeks too. Media attached after it played, such as on a remount, has played ranges.
+    const resolveStarted = (event?: Event): boolean => {
+      // The source the app set, which adapters keep across their own swaps (AirPlay, for example) while `currentSrc`
+      // follows the underlying element. A `<video>` with `<source>` children has only a `currentSrc`.
+      const source = media.src || media.currentSrc;
+      const attaching = lastSource === undefined;
+      const changed = source !== lastSource;
+
+      lastSource = source;
+
+      if (!source) return false;
+
+      if (attaching) return !media.paused || hasPlayed();
+
+      if (event?.type === 'play' || event?.type === 'playing') return true;
+
+      return !changed && get().started;
+    };
+
+    const sync = (event?: Event) => {
       const starved = media.readyState < MediaReadyState.HAVE_FUTURE_DATA && !media.paused;
 
       if (!starved) starvedAt = null;
       else starvedAt ??= media.currentTime;
 
-      const started = !media.paused || media.currentTime > 0;
+      const started = resolveStarted(event);
 
       set({
         paused: media.paused,
@@ -133,9 +171,9 @@ export const playbackFeature = definePlayerFeature({
 
     // The browser reports running short of data; only an advancing `currentTime`
     // reports recovering from it.
-    const starve = () => {
+    const starve = (event: Event) => {
       starvedAt = media.currentTime;
-      sync();
+      sync(event);
     };
 
     startAutoplay();
@@ -143,6 +181,7 @@ export const playbackFeature = definePlayerFeature({
 
     listen(media, 'emptied', startAutoplay, { signal });
     listen(media, 'loadstart', startAutoplay, { signal });
+    listen(media, 'loadstart', sync, { signal });
     listen(media, 'canplaythrough', checkAutoplay, { signal });
     listen(media, 'pause', refuseAutoplay, { signal });
     listen(media, 'error', refuseAutoplay, { signal });

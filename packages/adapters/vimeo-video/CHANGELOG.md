@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/vimeo-video@10.8.0...@videojs/vimeo-video@10.9.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **vimeo-video:** clear ended when playback restarts ([#9797](https://github.com/videojs/video.js/issues/9797)) ([e46dcae](https://github.com/videojs/video.js/commit/e46dcae586fa28b61b2dca6b2cce4f480a8cf793))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/vimeo-video@10.7.1...@videojs/vimeo-video@10.8.0) (2026-12-05)
 
 

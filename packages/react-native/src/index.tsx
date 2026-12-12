@@ -1,6 +1,7 @@
 export { ReactNativeMedia, type ReactNativeMediaProps } from './media/react-native-media';
-export { Video, type VideoProps } from './media/video';
-export { Container, type ContainerProps } from './player/container';
+export { Video, type VideoProps, type VideoStyle } from './media/video';
+export type { Breakpoint, BreakpointSheet } from './player/breakpoints';
+export { Container, type ContainerProps, defaultBreakpoints } from './player/container';
 export {
   createPlayer,
   type CreatePlayerConfig,
@@ -19,8 +20,9 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './player/video-player';
-export { ProtoVideoSkin, type ProtoVideoSkinProps } from './skins/proto-video-skin';
-export { VideoSkin, type VideoSkinProps } from './skins/video-skin';
+export { VideoSkin, type VideoSkinProps } from './skins/default';
+export { NeutralVideoSkin, type NeutralVideoSkinProps } from './skins/neutral';
+export { ScaffoldVideoSkin, type ScaffoldVideoSkinProps } from './skins/scaffold';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
   selectBuffer,
@@ -43,3 +45,4 @@ export { Time } from './ui/time';
 export type { PlayerTheme } from './ui/theme/resolve-theme';
 export { TimeSlider, type TimeSliderProps } from './ui/time-slider';
 export { Title, type TitleProps } from './ui/title';
+export type { ObjectFit, ResizeMode } from './utils/object-fit';

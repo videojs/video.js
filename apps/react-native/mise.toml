@@ -5,10 +5,11 @@
 [tools]
 # React Native 0.86 targets JDK 17
 java = "temurin-17.0.20+8"
-android-sdk = "latest"
+# post-install hook to accept android sdk licenses and install tools
+android-sdk = { version = "latest", postinstall = 'android --sdk="$MISE_TOOL_INSTALL_PATH" sdk install platform-tools emulator' }
 
-# bundler to run cocoapods from pnpm
-bundler = "latest"
+# bundler to run cocoapods from pnpm. do `bundle install` in this dir when gemfile changes
+bundler = { version = "latest", postinstall = 'cd "$MISE_CONFIG_ROOT" && bundle install' }
 # Keep in sync with the Gemfile. Use to run cocoapods directly
 ruby = "4"
 "gem:cocoapods" = "1.17.0"

@@ -152,7 +152,13 @@ The controls also follow iOS's Reduce Transparency setting, whatever the theme. 
 
 ### Width
 
-`Container` measures its width, which `VideoSkin` uses to choose its layout. An `onLayout` you pass still runs.
+`Container` measures its width, which the skins use to choose their layout. An `onLayout` you pass still runs.
+
+The skins switch layout at the web skins' breakpoints, such as `sm` at 384 points. Pass `breakpoints` to move any of them; the rest keep their defaults, exported as `defaultBreakpoints`:
+
+```tsx
+<VideoSkin breakpoints={{ sm: { minWidth: 400 } }}>
+```
 
 </FrameworkCase>
 
@@ -285,11 +291,12 @@ If you omit `VideoSkin` to build custom UI, render and style `Container` yoursel
 
 ### Props
 
-Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders. It also takes one Video.js prop:
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), including `style` and `children`, and passes them to the `View` it renders. It also takes these Video.js props:
 
 | Prop | Type | Description |
 | --- | --- | --- |
 | `theme` | `PlayerTheme` | Colors and type for the controls inside, such as `accentColor`. See [Theme](#theme). |
+| `breakpoints` | `StyleProp<Partial<BreakpointSheet>>` | The minimum width of each size category, in points. See [Width](#width). |
 
 </FrameworkCase>
 

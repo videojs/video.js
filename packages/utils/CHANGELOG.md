@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.8.0...@videojs/utils@10.9.0) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **@videojs/utils:** Synchronize videojs versions
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.7.1...@videojs/utils@10.8.0) (2026-12-05)
 
 

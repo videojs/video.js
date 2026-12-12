@@ -27,7 +27,7 @@ A skin wraps the media component and provides the player's interface. It combine
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react-native"]}>
-React Native has one skin, `VideoSkin`, the native version of the web's Default skin. It is a container that renders the `Video` you pass it with the player's interface over it:
+React Native has three skins: `VideoSkin`, the native version of the web's Default skin, and [`NeutralVideoSkin` and `ScaffoldVideoSkin`](#neutral-and-scaffold). `VideoSkin` is a container that renders the `Video` you pass it with the player's interface over it:
 
 - The title across the top, when there is one.
 - A play button in the center, between buttons that seek back and forward 10 seconds, each on a solid round fill.
@@ -102,51 +102,104 @@ export function Player() {
 
 The fields mirror the web skin's `--media-accent-color`, `--media-accent-text-color`, and `--media-font-family`. Its type is `PlayerTheme`. The rest of the look is fixed: white icons and text over dark translucent bars. When the iOS Reduce Transparency setting is on, the bars and the error message's background turn opaque black.
 
+## Neutral and Scaffold
+
+`NeutralVideoSkin` and `ScaffoldVideoSkin` are the native versions of the web's Neutral and Scaffold skins. They take the same props as `VideoSkin`, including `theme`, and draw the same poster, spinner, and error message. Before playback starts, each shows only a center play button, with the title above it in Default and Neutral. Swap one in for `VideoSkin`:
+
+```tsx title="Player.tsx"
+<NeutralVideoSkin style={{ width: 320, height: 180 }}>
+  <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+</NeutralVideoSkin>
+```
+
+| | Default (`VideoSkin`) | Neutral | Scaffold |
+|---|---|---|---|
+| Look | Solid round buttons and a floating bar | Plain controls over a gradient | Square controls over a dark backdrop, minimal styling |
+| Center buttons once playing | Play between seek back and forward | None; play moves to the bar | Play |
+| Bottom bar | Play, current time, time slider, remaining time, settings | The time slider above play, the current time, and settings; on one row from 672 points, with the duration | The time slider above play, the time, and settings |
+
+Neutral and Scaffold also leave parts out as the player narrows: the title and the settings button under 240 points, and the bottom bar under 200 points, leaving the center play button. Choose Scaffold as the starting point for a design of your own.
+
 ## Build your own layout
 
-For a different layout, build the interface from the components the skin uses. `Container` is the layout root, a `View` that clips its children, and takes the same `theme` prop. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components take their colors and font from the theme and accept a `style` prop, and you position them with your own views:
+For a different layout, build the interface from the components the skins use. This example follows `ScaffoldVideoSkin`: a center play button, and once playback starts, the title across the top and a bottom bar with the time slider above a play button and the current time and duration.
+
+`Container` is the layout root, a `View` that clips its children, and takes the same `theme` prop. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components take their colors and font from the theme and accept a `style` prop, and you position them with your own views:
 
 ```tsx title="Player.tsx"
 import { StyleSheet, View } from 'react-native';
-import { Container, Controls, PlayButton, Time, TimeSlider, Video, VideoPlayer } from '@videojs/react-native';
+import {
+  BufferingIndicator,
+  Container,
+  Controls,
+  InlineError,
+  PlayButton,
+  Poster,
+  selectPlayback,
+  Time,
+  TimeSlider,
+  Title,
+  usePlayer,
+  Video,
+  VideoPlayer,
+} from '@videojs/react-native';
 
 export function Player() {
   return (
     <VideoPlayer>
       <Container style={styles.container}>
         <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
-        <Controls>
-          <View style={styles.bar}>
-            <PlayButton />
-            <TimeSlider style={styles.slider} />
-            <Time.Value type="remaining" />
-          </View>
-        </Controls>
+        <Poster />
+        <BufferingIndicator />
+        <PlayerControls />
+        <InlineError />
       </Container>
     </VideoPlayer>
   );
 }
 
+function PlayerControls() {
+  const started = usePlayer(selectPlayback)?.started ?? false;
+
+  return (
+    <Controls>
+      <View pointerEvents="box-none" style={styles.center}>
+        <PlayButton style={styles.centerPlay} />
+      </View>
+      {started && <Title style={styles.title} />}
+      {started && (
+        <View style={styles.bottom}>
+          <TimeSlider trackStyle={styles.track} thumbStyle={styles.thumb} />
+          <View style={styles.row}>
+            <PlayButton style={styles.square} />
+            <Time.Group>
+              <Time.Value type="current" />
+              <Time.Separator />
+              <Time.Value type="duration" />
+            </Time.Group>
+          </View>
+        </View>
+      )}
+    </Controls>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { width: 320, height: 180 },
-  bar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-  },
-  slider: { flex: 1 },
+  center: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' },
+  centerPlay: { width: 58, height: 58, borderRadius: 0, backgroundColor: 'rgba(0, 0, 0, 0.4)' },
+  title: { position: 'absolute', top: 12, left: 12, right: 12 },
+  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 12, gap: 8, backgroundColor: 'rgba(0, 0, 0, 0.4)' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  square: { width: 32, height: 32, borderRadius: 0 },
+  track: { height: 6, borderRadius: 0 },
+  thumb: { width: 12, height: 12, marginLeft: -6, borderRadius: 0 },
 });
 ```
 
-Components you place outside `Controls` do not hide with it. The skin keeps <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> there.
+`PlayerControls` renders inside `VideoPlayer`, so it can read playback state with `usePlayer`. Components you place outside `Controls` do not hide with it, which is where the skins keep <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>. `InlineError` comes last so it sits above the controls.
 
-The settings sheet, the gradient, and the width rules are part of `VideoSkin` and are not exported, so a layout of your own does not get them. `ProtoVideoSkin`, also exported, is the package's earlier prototype skin: a title bar, the center buttons, and a bottom bar with the current time and a time slider. Its source marks it as a starting point for custom skins that may be removed.
+The settings sheet, the fullscreen button, the gradient backdrop, and each skin's width rules are not exported, so this layout leaves them out and uses a flat translucent bar instead. `Container` takes a `breakpoints` prop to change the widths a skin's rules switch at.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>

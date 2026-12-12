@@ -1,0 +1,47 @@
+---
+description: "Adds player context menus, loop controls, live-video settings, and more reliable playback."
+date: 2026-12-11
+version: "10.9.0"
+prerelease: false
+breaking: false
+compareUrl: "https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0"
+---
+Video.js 10.9.0 gives viewers more control over the player, while making live and embedded playback more reliable.
+
+## Control the player from its context menu
+
+Video and live-video skins now replace the browser menu with a context menu that opens at the pointer. It includes playback, mute, loop, picture-in-picture, fullscreen, and Video.js version controls, and it lets viewers show or hide the control bar ([#9916](https://github.com/videojs/video.js/pull/9916), [#9946](https://github.com/videojs/video.js/pull/9946)). The menu supports keyboard opening, focus return, accessible button and link items, and a second right-click still opens the browser's menu ([#9918](https://github.com/videojs/video.js/pull/9918)).
+
+HTML and React now provide context-menu and version components, so you can build the same experience in custom players ([#9919](https://github.com/videojs/video.js/pull/9919), [#9920](https://github.com/videojs/video.js/pull/9920)). Players also expose loop state and a [loop button](/docs/reference/components/loop-button) for controls or menus you build yourself ([#9914](https://github.com/videojs/video.js/pull/9914), [#9945](https://github.com/videojs/video.js/pull/9945)). See the [context menu reference](/docs/reference/components/context-menu) for setup and accessibility details ([#9915](https://github.com/videojs/video.js/pull/9915)).
+
+## Improve live-video controls
+
+Live-video skins now have settings menus for quality, audio tracks, and captions. The menu hides options a stream does not support, and omits playback speed at the live edge; see [Live streams](/docs/guides/live-streams/) for the available controls ([#9799](https://github.com/videojs/video.js/pull/9799)).
+
+## Carry more media details
+
+The Google Cast extension now sends the title and poster to the receiver, including values available from media content data. See [Cast to AirPlay and Chromecast](/docs/guides/casting/) for the extension ([#9882](https://github.com/videojs/video.js/pull/9882)). [Mux Data](/docs/guides/mux-data/) and Google Analytics now use the player or media content title when you do not supply a metadata title, so analytics reports need less repeated configuration ([#9876](https://github.com/videojs/video.js/pull/9876)).
+
+HTML dialog popups can now render a direct template child only while open. This starts template media when the dialog opens and cleans it up when it closes ([#9931](https://github.com/videojs/video.js/pull/9931)).
+
+## Strengthen playback and accessibility
+
+hls.js now retries failed live-playlist loads for longer before reporting an error, while still failing immediately for 4xx responses ([#9963](https://github.com/videojs/video.js/pull/9963)). SPF-backed Mux live media keeps its timeline, seekable range, and playhead steady across an encoder reconnect ([#9913](https://github.com/videojs/video.js/pull/9913)), and it clears captions from an old source in Chrome before removing their tracks ([#9834](https://github.com/videojs/video.js/pull/9834)).
+
+Playback state now stays started after you pause and seek back to zero, resets for a new source, and does not mistake a start offset or pending autoplay for playback ([#9982](https://github.com/videojs/video.js/pull/9982)). Vimeo playback also clears its ended state on replay or a seek before the end ([#9797](https://github.com/videojs/video.js/pull/9797)), and mute controls stay in sync when an adapter's state differs from its `muted` attribute ([#9869](https://github.com/videojs/video.js/pull/9869)).
+
+React time toggles now use native buttons, and their accessible names start with the visible time so voice-control users can match what they see ([#9960](https://github.com/videojs/video.js/pull/9960), [#9970](https://github.com/videojs/video.js/pull/9970)). The time reference now explains that native-button behavior ([#9969](https://github.com/videojs/video.js/pull/9969)).
+
+Safari popovers now fall back to manual placement when CSS anchor positioning becomes stale after fullscreen, keeping settings menus, volume popovers, and tooltips on their triggers ([#9972](https://github.com/videojs/video.js/pull/9972)). The HTML sandbox also keeps paused video visible in Safari after a mute action ([#9973](https://github.com/videojs/video.js/pull/9973)).
+
+## Reduce React locale bundles
+
+React's `createI18n()` no longer includes every built-in locale pack unless you provide a loader. Register the locales you need, or pass `loadLocale` when you want Video.js to lazy-load its built-in packs ([#9959](https://github.com/videojs/video.js/pull/9959)). The migration docs also clarify that marked embeds resolve to the `playerjs` adapter type ([#9952](https://github.com/videojs/video.js/pull/9952)).
+
+## In development
+
+`@videojs/react-native` is not published yet. Its example app now offers source, skin, and accent-color selection in a mobile-friendly sandbox-like interface ([#9976](https://github.com/videojs/video.js/pull/9976)).
+
+## New contributors
+
+Thanks to first-time contributors [@cestercian](https://github.com/cestercian), [@farisbasha](https://github.com/farisbasha), and [@JD-irazoqui-qualabs](https://github.com/JD-irazoqui-qualabs).
