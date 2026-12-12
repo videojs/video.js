@@ -321,12 +321,14 @@ export const sidebar: Sidebar = [
         llmsDescription: {
           react: 'API reference for the button components that trigger playback actions.',
           html: 'API reference for the button components that trigger playback actions.',
-          'react-native': 'API reference for PlayButton and SeekButton, the buttons in the alpha React Native package.',
+          'react-native':
+            'API reference for PlayButton, SeekButton, and ContextMenuButton, the buttons in the alpha React Native package.',
         },
         contents: [
           { slug: 'reference/components/play-button', frameworks: ALL },
           { slug: 'reference/components/mute-button', frameworks: WEB },
           { slug: 'reference/components/seek-button', frameworks: ALL },
+          { slug: 'reference/components/context-menu-button', frameworks: ['react-native'] },
           { slug: 'reference/components/fullscreen-button', frameworks: WEB },
           { slug: 'reference/components/pip-button', frameworks: WEB },
           { slug: 'reference/components/captions-button', frameworks: WEB },

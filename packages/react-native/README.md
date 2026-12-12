@@ -47,8 +47,8 @@ Its README, linked under [Contributing](#contributing), lists them.
 - `VideoSkin` is the native version of the web's Default skin: the controls, a settings sheet for quality, audio
   track, and speed, and a `theme` prop (`PlayerTheme`) for the accent color and font. `NeutralVideoSkin` and
   `ScaffoldVideoSkin` match the web's Neutral and Scaffold skins; Scaffold is a starting point for custom skins.
-- `Container`, `Controls`, `PlayButton`, `SeekButton`, `Time`, `TimeSlider`, `Title`, `Poster`, `BufferingIndicator`,
-  and `InlineError` are the components the skin is built from.
+- `Container`, `Controls`, `PlayButton`, `SeekButton`, `ContextMenuButton`, `Time`, `TimeSlider`, `Title`, `Poster`,
+  `BufferingIndicator`, and `InlineError` are the components the skins are built from.
 - `usePlayer` and `useMedia` read player state and reach the media adapter, `ReactNativeMedia`, from your own
   components. `selectPlayback`, `selectTime`, `selectBuffer`, `selectError`, `selectMetadata`, `selectPlaybackRate`,
   `selectQuality`, `selectAudioTrack`, and `selectControls` are selectors for `usePlayer`.

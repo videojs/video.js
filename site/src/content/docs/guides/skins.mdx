@@ -122,7 +122,7 @@ Neutral and Scaffold also leave parts out as the player narrows: the title and t
 
 ## Build your own layout
 
-For a different layout, build the interface from the components the skins use. This example follows `ScaffoldVideoSkin`: a center play button, and once playback starts, the title across the top and a bottom bar with the time slider above a play button and the current time and duration.
+For a different layout, build the interface from the components the skins use. This example follows `ScaffoldVideoSkin`: a center play button, and once playback starts, the title across the top and a bottom bar with the time slider above a play button, the current time and duration, and a settings button.
 
 `Container` is the layout root, a `View` that clips its children, and takes the same `theme` prop. <DocsLink slug="reference/components/controls">`Controls`</DocsLink> fills it and fades its children in and out. The other components take their colors and font from the theme and accept a `style` prop, and you position them with your own views:
 
@@ -131,6 +131,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   BufferingIndicator,
   Container,
+  ContextMenuButton,
   Controls,
   InlineError,
   PlayButton,
@@ -172,11 +173,12 @@ function PlayerControls() {
           <TimeSlider trackStyle={styles.track} thumbStyle={styles.thumb} />
           <View style={styles.row}>
             <PlayButton style={styles.square} />
-            <Time.Group>
+            <Time.Group style={styles.time}>
               <Time.Value type="current" />
               <Time.Separator />
               <Time.Value type="duration" />
             </Time.Group>
+            <ContextMenuButton style={styles.square} />
           </View>
         </View>
       )}
@@ -191,6 +193,7 @@ const styles = StyleSheet.create({
   title: { position: 'absolute', top: 12, left: 12, right: 12 },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 12, gap: 8, backgroundColor: 'rgba(0, 0, 0, 0.4)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  time: { flex: 1 },
   square: { width: 32, height: 32, borderRadius: 0 },
   track: { height: 6, borderRadius: 0 },
   thumb: { width: 12, height: 12, marginLeft: -6, borderRadius: 0 },
@@ -199,7 +202,7 @@ const styles = StyleSheet.create({
 
 `PlayerControls` renders inside `VideoPlayer`, so it can read playback state with `usePlayer`. Components you place outside `Controls` do not hide with it, which is where the skins keep <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink>. `InlineError` comes last so it sits above the controls.
 
-The settings sheet, the fullscreen button, the gradient backdrop, and each skin's width rules are not exported, so this layout leaves them out and uses a flat translucent bar instead. `Container` takes a `breakpoints` prop to change the widths a skin's rules switch at.
+<DocsLink slug="reference/components/context-menu-button">`ContextMenuButton`</DocsLink> opens the same settings sheet as the skins, for quality, audio track, and playback speed. The fullscreen button, the gradient backdrop, and each skin's width rules are not exported, so this layout leaves them out and uses a flat translucent bar instead. `Container` takes a `breakpoints` prop to change the widths a skin's rules switch at.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react", "html"]}>

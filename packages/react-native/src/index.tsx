@@ -41,6 +41,10 @@ export { InlineError, type InlineErrorProps } from './ui/inline-error';
 export { PlayButton, type PlayButtonProps } from './ui/play-button';
 export { Poster, type PosterProps } from './ui/poster';
 export { SeekButton, type SeekButtonProps } from './ui/seek-button';
+export {
+  SettingsButton as ContextMenuButton,
+  type SettingsButtonProps as ContextMenuButtonProps,
+} from './ui/settings/settings-button';
 export { Time } from './ui/time';
 export type { PlayerTheme } from './ui/theme/resolve-theme';
 export { TimeSlider, type TimeSliderProps } from './ui/time-slider';

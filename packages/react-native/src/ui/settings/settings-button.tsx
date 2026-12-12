@@ -23,10 +23,8 @@ export interface SettingsButtonProps {
 }
 
 /**
- * Opens the settings sheet: the touch counterpart of the web's settings menu trigger. The controls stay up while the
- * sheet is open, so closing it returns to the bar the user left.
- *
- * @internal
+ * A gear button that opens the settings sheet for quality, audio track, and playback speed. The controls stay visible
+ * while the sheet is open.
  */
 export function SettingsButton({ style, hitSlop, sheetStyle }: SettingsButtonProps): ReactNode {
   const theme = useTheme();
