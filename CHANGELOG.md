@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [@videojs/core@10.10.0-rc] - 2026-12-12
+
+### 🚀 Features
+- *(react-native)* Include the source feature in the native video features ([#10012](https://github.com/videojs/video.js/pull/10012)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(react-native)* Support <Video> objectFit and resizeMode ([#9995](https://github.com/videojs/video.js/pull/9995)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Add a 'Scaffold' skin and remove ProtoVideoSkin ([#9998](https://github.com/videojs/video.js/pull/9998)) by [@daytime-em](https://github.com/daytime-em)
+- *(react-native)* Add a 'Neutral' Skin ([#10001](https://github.com/videojs/video.js/pull/10001)) by [@daytime-em](https://github.com/daytime-em)
+
+### 🐛 Bug Fixes
+- *(spf)* Retry, never fail over the last CDN, and key Mux CDNs correctly ([#9979](https://github.com/videojs/video.js/pull/9979)) by [@cjpillsbury](https://github.com/cjpillsbury)
+- *(mux-data)* Report the source url for engines without a mux data integration ([#9840](https://github.com/videojs/video.js/pull/9840)) by [@decepulis](https://github.com/decepulis)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.9.0 ([#10005](https://github.com/videojs/video.js/pull/10005)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+- *(site)* Drop direction checks from seek button examples ([#9800](https://github.com/videojs/video.js/pull/9800)) by [@spuppo-mux](https://github.com/spuppo-mux)
+
 ## [@videojs/core@10.9.0] - 2026-12-11
 
 ### 🚀 Features
@@ -2688,6 +2704,7 @@ All notable changes to this project will be documented in this file.
 * @decepulis made their first contribution in [#118](https://github.com/videojs/v10/pull/118)
 * @heff made their first contribution
 
+[@videojs/core@10.10.0-rc]: https://github.com/videojs/video.js/compare/@videojs/core@10.9.0...@videojs/core@10.10.0-rc
 [@videojs/core@10.9.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0
 [@videojs/core@10.8.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0
 [@videojs/core@10.7.1]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.0...@videojs/core@10.7.1
