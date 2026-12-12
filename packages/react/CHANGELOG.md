@@ -1,5 +1,68 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/react@10.9.0...@videojs/react@10.10.0-rc) (2026-12-12)
+
+
+### Miscellaneous Chores
+
+* **@videojs/react:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0-rc
+    * @videojs/media bumped to 10.10.0-rc
+    * @videojs/native-hls-video bumped to 10.10.0-rc
+    * @videojs/spf bumped to 10.10.0-rc
+    * @videojs/store bumped to 10.10.0-rc
+    * @videojs/utils bumped to 10.10.0-rc
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0-rc
+    * @videojs/dailymotion-video bumped to 10.10.0-rc
+    * @videojs/dash-video bumped to 10.10.0-rc
+    * @videojs/google-analytics bumped to 10.10.0-rc
+    * @videojs/google-cast bumped to 10.10.0-rc
+    * @videojs/hlsjs-video bumped to 10.10.0-rc
+    * @videojs/hyperframes-video bumped to 10.10.0-rc
+    * @videojs/icons bumped to 10.10.0-rc
+    * @videojs/mixcloud-audio bumped to 10.10.0-rc
+    * @videojs/mux-audio bumped to 10.10.0-rc
+    * @videojs/mux-data bumped to 10.10.0-rc
+    * @videojs/mux-video bumped to 10.10.0-rc
+    * @videojs/playerjs-video bumped to 10.10.0-rc
+    * @videojs/shaka-video bumped to 10.10.0-rc
+    * @videojs/soundcloud-audio bumped to 10.10.0-rc
+    * @videojs/spf bumped to 10.10.0-rc
+    * @videojs/spotify-audio bumped to 10.10.0-rc
+    * @videojs/tiktok-video bumped to 10.10.0-rc
+    * @videojs/twitch-video bumped to 10.10.0-rc
+    * @videojs/vimeo-video bumped to 10.10.0-rc
+    * @videojs/wistia-video bumped to 10.10.0-rc
+    * @videojs/youtube-video bumped to 10.10.0-rc
+  * peerDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0-rc
+    * @videojs/dailymotion-video bumped to 10.10.0-rc
+    * @videojs/dash-video bumped to 10.10.0-rc
+    * @videojs/google-analytics bumped to 10.10.0-rc
+    * @videojs/google-cast bumped to 10.10.0-rc
+    * @videojs/hlsjs-video bumped to 10.10.0-rc
+    * @videojs/hyperframes-video bumped to 10.10.0-rc
+    * @videojs/mixcloud-audio bumped to 10.10.0-rc
+    * @videojs/mux-audio bumped to 10.10.0-rc
+    * @videojs/mux-data bumped to 10.10.0-rc
+    * @videojs/mux-video bumped to 10.10.0-rc
+    * @videojs/playerjs-video bumped to 10.10.0-rc
+    * @videojs/shaka-video bumped to 10.10.0-rc
+    * @videojs/soundcloud-audio bumped to 10.10.0-rc
+    * @videojs/spotify-audio bumped to 10.10.0-rc
+    * @videojs/tiktok-video bumped to 10.10.0-rc
+    * @videojs/twitch-video bumped to 10.10.0-rc
+    * @videojs/vimeo-video bumped to 10.10.0-rc
+    * @videojs/wistia-video bumped to 10.10.0-rc
+    * @videojs/youtube-video bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/react@10.8.0...@videojs/react@10.9.0) (2026-12-11)
 
 

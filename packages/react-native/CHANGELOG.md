@@ -1,5 +1,26 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/react-native@10.9.0...@videojs/react-native@10.10.0-rc) (2026-12-12)
+
+
+### Features
+
+* **react-native:** Add a 'Neutral' Skin ([#10001](https://github.com/videojs/video.js/issues/10001)) ([b884247](https://github.com/videojs/video.js/commit/b8842474d0e7cc412c4aeab7a2b618eddda13920))
+* **react-native:** Add a 'Scaffold' skin and remove ProtoVideoSkin ([#9998](https://github.com/videojs/video.js/issues/9998)) ([daf66f8](https://github.com/videojs/video.js/commit/daf66f85ed5f9fd354b5660f428a798930bb903e))
+* **react-native:** include the source feature in the native video features ([#10012](https://github.com/videojs/video.js/issues/10012)) ([78f562c](https://github.com/videojs/video.js/commit/78f562ce172323be12a3902b952186ee8b508a41))
+* **react-native:** Support &lt;Video&gt; objectFit and resizeMode ([#9995](https://github.com/videojs/video.js/issues/9995)) ([0f6c6c5](https://github.com/videojs/video.js/commit/0f6c6c5d6234bb455847196d186ca313196c0653))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0-rc
+    * @videojs/icons bumped to 10.10.0-rc
+    * @videojs/media bumped to 10.10.0-rc
+    * @videojs/store bumped to 10.10.0-rc
+    * @videojs/utils bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/react-native@10.8.0...@videojs/react-native@10.9.0) (2026-12-11)
 
 

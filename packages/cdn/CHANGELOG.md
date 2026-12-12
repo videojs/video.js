@@ -1,5 +1,41 @@
 # Changelog
 
+## [10.10.0-rc](https://github.com/videojs/video.js/compare/@videojs/cdn@10.9.0...@videojs/cdn@10.10.0-rc) (2026-12-12)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cdn:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0-rc
+    * @videojs/core bumped to 10.10.0-rc
+    * @videojs/dailymotion-video bumped to 10.10.0-rc
+    * @videojs/dash-video bumped to 10.10.0-rc
+    * @videojs/google-cast bumped to 10.10.0-rc
+    * @videojs/hlsjs-video bumped to 10.10.0-rc
+    * @videojs/html bumped to 10.10.0-rc
+    * @videojs/hyperframes-video bumped to 10.10.0-rc
+    * @videojs/mixcloud-audio bumped to 10.10.0-rc
+    * @videojs/mux-audio bumped to 10.10.0-rc
+    * @videojs/mux-data bumped to 10.10.0-rc
+    * @videojs/mux-video bumped to 10.10.0-rc
+    * @videojs/native-hls-video bumped to 10.10.0-rc
+    * @videojs/playerjs-video bumped to 10.10.0-rc
+    * @videojs/shaka-video bumped to 10.10.0-rc
+    * @videojs/soundcloud-audio bumped to 10.10.0-rc
+    * @videojs/spf bumped to 10.10.0-rc
+    * @videojs/spotify-audio bumped to 10.10.0-rc
+    * @videojs/tiktok-video bumped to 10.10.0-rc
+    * @videojs/twitch-video bumped to 10.10.0-rc
+    * @videojs/vimeo-video bumped to 10.10.0-rc
+    * @videojs/wistia-video bumped to 10.10.0-rc
+    * @videojs/youtube-video bumped to 10.10.0-rc
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/cdn@10.8.0...@videojs/cdn@10.9.0) (2026-12-11)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@videojs/hyperframes-video",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "description": "HyperFrames composition playback adapter for Video.js",
   "keywords": [
     "composition",

@@ -1,6 +1,6 @@
 {
   "name": "@videojs/icons",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "private": true,
   "description": "SVG icon library for Video.js",
   "keywords": [

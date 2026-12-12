@@ -1,6 +1,6 @@
 {
   "name": "@videojs/skins",
-  "version": "10.9.0",
+  "version": "10.10.0-rc",
   "private": true,
   "description": "Canonical VJSC skin sources and delivery generators for Video.js",
   "keywords": [
