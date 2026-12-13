@@ -1,7 +1,7 @@
 import type { AnyPlayerStore, PlayerTarget } from '@videojs/core/dom';
-import { metadataFeature, playbackFeature, setPlayerConfigValue } from '@videojs/core/dom';
+import { metadataFeature, playbackFeature, setPlayerConfigValue, sourceFeature } from '@videojs/core/dom';
 import { ContextProvider } from '@videojs/element/context';
-import { combine, createStore } from '@videojs/store';
+import { combine, createStore, flush } from '@videojs/store';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { playerContext } from '../../../player/context';
@@ -20,7 +20,9 @@ function setUserPoster(store: object, value: string | null): void {
 class TestProviderElement extends UIElement {
   static readonly tagName = 'test-poster-provider';
 
-  readonly store = createStore<PlayerTarget>()(combine(playbackFeature, metadataFeature)) as unknown as AnyPlayerStore;
+  readonly store = createStore<PlayerTarget>()(
+    combine(playbackFeature, sourceFeature, metadataFeature)
+  ) as unknown as AnyPlayerStore;
 
   readonly #provider = new ContextProvider(this, { context: playerContext, initialValue: this.store });
 
@@ -99,6 +101,9 @@ async function mount(options: { authorMarkup?: string } = {}): Promise<Harness> 
     async start() {
       Object.defineProperty(video, 'paused', { value: false, configurable: true });
       video.dispatchEvent(new Event('play'));
+      // `started` resolves a microtask after the store notifies.
+      flush();
+      await Promise.resolve();
       await settle();
     },
   };

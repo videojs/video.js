@@ -18,9 +18,23 @@ describe('sourceFeature', () => {
 
       store.attach({ media: video, container: null });
 
+      expect(store.state.src).toBe('https://example.com/video.mp4');
       expect(store.state.currentSrc).toBe('https://example.com/video.mp4');
 
       expect(store.state.canPlay).toBe(true);
+    });
+
+    it("takes an adapter's new src as it announces the change", () => {
+      const video = createMockVideo({ src: 'https://example.com/video.mp4' });
+
+      const store = createStore<PlayerTarget>()(sourceFeature);
+
+      store.attach({ media: video, container: null });
+
+      video.src = 'https://example.com/next.m3u8';
+      video.dispatchEvent(new Event('sourcechange'));
+
+      expect(store.state.src).toBe('https://example.com/next.m3u8');
     });
 
     it('updates on canplay event', () => {
