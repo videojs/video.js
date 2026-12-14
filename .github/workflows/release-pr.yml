@@ -26,13 +26,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Unstable packages can release without the 10.x group. The root and site
+      # changelogs follow @videojs/core, so leave them alone when core's version
+      # matches main: regenerating them against its existing tag would rewrite
+      # that release's published site changelog.
       - name: Read version from manifest
         id: version
         run: |
-          VERSION=$(jq -r '."packages/core"' .github/release-please/.release-please-manifest.json)
+          MANIFEST=.github/release-please/.release-please-manifest.json
+          VERSION=$(jq -r '."packages/core"' "$MANIFEST")
+          RELEASED=$(git show "origin/main:$MANIFEST" | jq -r '."packages/core"')
           echo "tag=@videojs/core@${VERSION}" >> "$GITHUB_OUTPUT"
 
+          if [ "$VERSION" = "$RELEASED" ]; then
+            echo "Core stays at $VERSION in this release; skipping the changelogs"
+            echo 'releasing=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'releasing=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v5
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
@@ -41,12 +55,14 @@ jobs:
       # (history/v8-tip), and Video.js 8 and earlier from origin/8.x. fetch-depth: 0
       # fetches that branch and the release tags. Runs git-cliff via npx.
       - name: Update root changelog
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: node build/scripts/generate-changelog.mjs --tag "$TAG"
         env:
           TAG: ${{ steps.version.outputs.tag }}
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Extract changelog for site
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: |
           # Find first versioned release heading (skip [Unreleased])
           HEADING=$(grep -n '^## \[@videojs/core@' CHANGELOG.md | head -1) || true
@@ -113,6 +129,7 @@ jobs:
           echo "Wrote $OUTFILE (version=$VERSION, date=$DATE, prerelease=$PRERELEASE, breaking=$BREAKING)"
 
       - name: Commit root changelog
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
