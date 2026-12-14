@@ -12,7 +12,9 @@ import '@videojs/react/video/scaffold-skin.css';
 import '@videojs/react/background/skin.css';
 import '@videojs/react/live-video/skin.css';
 import '@videojs/react/audio/skin.css';
-import './Story.css';
+import './styles/story.css';
+import './styles/breakdown.css';
+import './styles/restyle.css';
 
 interface Props {
   poster: string;
@@ -54,21 +56,48 @@ const steps = [
 ];
 ---
 
-<section data-story class="story relative mb-24 md:mb-32">
-  <div class="story-track mx-auto w-full max-w-360 px-5" data-ph-capture-attribute-location="hero">
+<section data-story class="story relative mb-24 overflow-x-clip md:mb-32">
+  <div
+    class="mx-auto w-full max-w-360 px-5 lg:-mt-21 lg:grid lg:grid-cols-(--track-cols) lg:gap-x-(--track-gap)"
+    data-ph-capture-attribute-location="hero"
+  >
     <Header />
     <StoryLogos />
 
-    <div class="story-sticky">
+    {/* Narrow, the player pins above the steps, unless a landscape phone leaves it no room; wide, it pins beside them. */}
+    <div
+      class="story-sticky @container sticky top-0 z-3 bg-(--story-page) max-lg:landscape:relative lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-svh lg:self-start lg:bg-transparent"
+    >
       <StoryPlayer client:load poster={poster} />
-      <div class="story-veil" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      {/* The steps soften as they scroll under the pinned player: blurs that grow stronger and reach less far down, under the page colour. */}
+      <div
+        class="pointer-events-none absolute inset-x-0 top-full h-28 after:absolute after:inset-0 after:bg-(image:--veil-fade) max-lg:landscape:hidden lg:hidden"
+        aria-hidden="true"
+      >
+        {
+          [
+            ['0.5px', '100%'],
+            ['1px', '70%'],
+            ['2px', '45%'],
+            ['4px', '25%'],
+          ].map(([blur, reach]) => (
+            <span
+              class="absolute inset-0"
+              style={`backdrop-filter: blur(${blur}); mask-image: linear-gradient(to bottom, #000, transparent ${reach})`}
+            />
+          ))
+        }
+      </div>
     </div>
 
-    <ol class="story-steps" data-ph-capture-attribute-location="composition">
+    <ol
+      class="story-steps relative z-2 pt-12 lg:col-start-1 lg:row-start-2 lg:pt-0 lg:pb-(--steps-end)"
+      data-ph-capture-attribute-location="composition"
+    >
       {
         steps.map(({ eyebrow, title, body, link }, index) => (
-          <li class="story-step" data-story-step={index}>
-            <div class="story-step-card">
+          <li class="flex min-h-(--step-height) items-start py-8 lg:items-center" data-story-step={index}>
+            <div class="story-step-card w-full snap-center *:opacity-30 *:transition-opacity *:duration-300 in-data-active:*:opacity-100 noscript:*:opacity-100">
               <p class="mb-3 font-display text-p4 text-muted uppercase">
                 {`${eyebrow} · ${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`}
               </p>
@@ -127,6 +156,14 @@ const steps = [
 
       const textTop = pinnedAbove.matches ? sticky.offsetHeight : 0;
       const readAt = (textTop + innerHeight) / 2;
+
+      // Snapping is mandatory from the hero to the last step, so every stop lands on one, and loose past it.
+      const last = cards.at(-1)!.getBoundingClientRect();
+      const lastRest = last.top + last.height / 2 + scrollY - readAt;
+
+      document.documentElement.style.setProperty('--story-snap-top', `${textTop}px`);
+      document.documentElement.toggleAttribute('data-story-snap', scrollY < lastRest - 1);
+
       // How far each card has come, from its top entering the viewport (0) to sitting centred where the text reads (1).
       // A card already on screen when the page loads starts from where it sits, so nothing runs before a scroll; a
       // tall screen that shows it centred straight away gives it a quarter of the viewport to arrive over.
@@ -160,7 +197,7 @@ const steps = [
       const logosSpan = Math.max(cardTop + scrollY - innerHeight, innerHeight / 4);
 
       section.style.setProperty('--logos', (1 - ramp(scrollY, 0, logosSpan * 0.85)).toFixed(4));
-      // The carousel's drift pauses once the page leaves the top; from there it only moves with the scroll.
+      // The carousel's drift stops once the page leaves the top, so it doesn't pull focus from the story.
       section.toggleAttribute('data-scrolled', scrollY > 0);
 
       for (const [name, value] of Object.entries(phases)) {

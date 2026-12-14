@@ -3,8 +3,13 @@ import DataViz from './DataViz.astro';
 import ValueCards from './ValueCards.astro';
 ---
 
+{/*
+  A snap point after the story, so a fling through its mandatory snapping can carry on past the last step. It lands
+  with the heading that overhangs the top in view, and ignores the story's room for its pinned player.
+*/}
 <section
-  class="relative mb-20 flex flex-col bg-faded-black lg:mb-24 dark:bg-soot"
+  class="relative mb-20 flex snap-start flex-col bg-faded-black lg:mb-24 dark:bg-soot"
+  style="scroll-margin-top: calc(var(--spacing) * 14 - var(--story-snap-top, 0px))"
 >
   <div class="absolute inset-0 z-0 built-bg-gray dark:built-bg-black"></div>
   <header

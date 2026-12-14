@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import HandTapIcon from '@/assets/icons/hand-tap.svg?react';
+import { Callout, type CalloutSide, CalloutTitle, calloutPoint } from '@/components/Callout';
 import { createSharedMediaPlayer } from '@/components/skins/sharedMediaPlayer';
 import { VJS10_DEMO_VIDEO } from '@/consts';
 
@@ -111,12 +112,12 @@ const layers = ['Media', 'Poster', 'Backdrop', 'Controls', 'Popups'];
 
 type Phase = 'tilt' | 'menus' | 'prompt' | 'own';
 
-interface LabelSpec {
-  /** Selector inside the player for the element the label points at; the first match with a box wins. */
+interface CalloutSpec {
+  /** Selector inside the player for the element the callout points at; the first match with a box wins. */
   target: string;
   phase: Phase;
-  /** Where the label sits relative to its target. */
-  side: 'left' | 'right' | 'top' | 'bottom';
+  /** Where the callout sits relative to its target. */
+  side: CalloutSide;
   name?: string;
   tag?: string;
   /** Live content in place of a tag: what a screen reader says about the focused item, or the keys moving focus. */
@@ -127,10 +128,20 @@ interface LabelSpec {
   steps?: { verb: string; path: string }[];
 }
 
+/** The swipe's look names, beside the seam. */
+const PAGE_NAME =
+  'pointer-events-none absolute top-4 z-60 rounded-full bg-faded-black/60 px-2.5 py-1.25 font-display text-p5 tracking-wide whitespace-nowrap text-manila-light uppercase opacity-0 backdrop-blur-md transition-opacity duration-200 in-data-scrolling:opacity-(--shown)';
+
+/** A quoted line in a callout. */
+const READOUT = { fontSize: '0.8125rem', lineHeight: 1.3 } satisfies CSSProperties;
+
+/** Paths and tags in a callout. */
+const CODE = 'font-mono text-p4 leading-tight max-lg:text-p5';
+
 /** The control bar: one box on wide players, the compact layout's bottom row on narrow ones. */
 const BAR = '.story-skin .video-controls-content, .story-skin .video-controls-primary';
 
-const labels: LabelSpec[] = [
+const callouts: CalloutSpec[] = [
   { target: '[data-layer="0"]', phase: 'tilt', side: 'left', name: 'Media', tag: '<HlsJsVideo>' },
   { target: '[data-layer="1"]', phase: 'tilt', side: 'left', name: 'Poster', tag: '<Poster.Root>' },
   { target: '[data-layer="2"]', phase: 'tilt', side: 'left', name: 'Backdrop', tag: '<Controls.Backdrop>' },
@@ -195,7 +206,12 @@ const POPUP_EDGE = 12;
  */
 function PopupCopies({ focus }: { focus: number }) {
   return (
-    <div className="story-popups" aria-hidden="true">
+    <div
+      className="story-popups pointer-events-none absolute inset-0 z-40 rounded-(--story-radius) outline -outline-offset-1 outline-(--bp-line) outline-dashed in-data-own:[corner-shape:squircle]"
+      aria-hidden="true"
+      // On their own layer above the controls; on narrow players the skin raises its corner controls to 30.
+      style={{ transform: 'translateZ(calc(var(--tilt) * var(--layer-gap) * 4))' }}
+    >
       <div
         className="media-popup media-popup-safe-area media-popup-surface media-volume-popover story-volume"
         data-open=""
@@ -284,30 +300,71 @@ function placePopups(root: HTMLElement) {
   }
 }
 
-/** A placeholder music app, drawn as skeleton blocks, for the audio player to sit in. */
+/** A skeleton line of text in the placeholder app: a fixed width, or `grow` to fill its row; titles are taller. */
+function AppLine({
+  width = 'w-3/4',
+  grow = false,
+  title = false,
+}: {
+  width?: string;
+  grow?: boolean;
+  title?: boolean;
+}) {
+  return (
+    <span
+      className={clsx(
+        'block rounded-full',
+        grow ? 'flex-1' : ['flex-none', width],
+        title ? 'h-4 bg-(--app-block-strong)' : 'h-2 bg-(--app-block)'
+      )}
+    />
+  );
+}
+
+/**
+ * A placeholder music app, drawn as solid skeleton blocks over the video, for the audio player to dock in like a
+ * now-playing bar. Narrow players have no room for the sidebar or the track list.
+ */
 function AppSkeleton() {
   return (
-    <div className="story-app" aria-hidden="true">
-      <div className="story-app-sidebar">
-        <span className="story-app-line" data-width="short" />
-        <span className="story-app-line" />
-        <span className="story-app-line" />
-        <span className="story-app-line" data-width="short" />
+    <div
+      className="absolute inset-0 grid grid-cols-(--app-cols) pb-22 @max-[40rem]:grid-cols-1 @max-[40rem]:pb-18"
+      aria-hidden="true"
+      // SAFETY: React's CSSProperties omits CSS custom properties; the classes read them as colours and track sizes.
+      style={
+        {
+          '--app-cols': '22% 1fr',
+          '--app-panel': '#1f1f23',
+          '--app-block': '#2a2a30',
+          '--app-block-strong': '#34343b',
+          gap: '4%',
+          paddingInline: '4%',
+          paddingTop: '4%',
+          borderRadius: 'inherit',
+          background: '#18181b',
+        } as CSSProperties
+      }
+    >
+      <div className="flex flex-col gap-3 rounded-[0.75rem] bg-(--app-panel) p-4 @max-[40rem]:hidden">
+        <AppLine width="w-1/2" />
+        <AppLine />
+        <AppLine />
+        <AppLine width="w-1/2" />
       </div>
-      <div className="story-app-main">
-        <div className="story-app-hero">
-          <span className="story-app-art" />
-          <div className="story-app-titles">
-            <span className="story-app-line" data-size="title" />
-            <span className="story-app-line" data-width="short" />
+      <div className="flex min-w-0 flex-col" style={{ gap: '6%' }}>
+        <div className="flex items-end" style={{ gap: '5%' }}>
+          <span className="aspect-square w-(--art) flex-none rounded-[0.75rem] bg-(--app-block-strong) [--art:28%] @max-[40rem]:[--art:34%]" />
+          <div className="flex flex-1 flex-col gap-3">
+            <AppLine width="w-4/5" title />
+            <AppLine width="w-1/2" />
           </div>
         </div>
-        <div className="story-app-tracks">
+        <div className="flex flex-col gap-2.5 @max-[40rem]:hidden">
           {[0, 1, 2, 3].map((track) => (
-            <div key={track} className="story-app-track">
-              <span className="story-app-thumb" />
-              <span className="story-app-line" />
-              <span className="story-app-line" data-width="tiny" />
+            <div key={track} className="flex items-center gap-3">
+              <span className="size-7 flex-none rounded-[0.375rem] bg-(--app-block)" />
+              <AppLine grow />
+              <AppLine width="w-10" />
             </div>
           ))}
         </div>
@@ -379,7 +436,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   const glide = useRef(0);
   const lookRadii = useRef<number[]>([]);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const calloutRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wasExploded = useRef(false);
 
   /*
@@ -727,7 +784,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
     return () => clearInterval(timer);
   }, [menusOpen, reducedMotion]);
 
-  // Follow the section's scroll phases: hand over to the breakdown, and keep the flat labels on the parts they name.
+  // Follow the section's scroll phases: hand over to the breakdown, and keep the flat callouts on the parts they name.
   useEffect(() => {
     const element = root.current;
     const section = element?.closest<HTMLElement>('[data-story]') ?? null;
@@ -746,16 +803,16 @@ export default function StoryPlayer({ poster }: { poster: string }) {
 
       const origin = element.getBoundingClientRect();
       const amounts = {
-        // The layer labels wait until the layers are mostly apart, so they don't pile up while the stack lifts.
+        // The layer callouts wait until the layers are mostly apart, so they don't pile up while the stack lifts.
         tilt: Math.max(0, phase(section, 'tilt') - 0.6) / 0.4,
         menus: phase(section, 'menus'),
         prompt: phase(section, 'prompt'),
         own: phase(section, 'own'),
       };
 
-      labels.forEach((spec, index) => {
-        const label = labelRefs.current[index];
-        if (!label) return;
+      callouts.forEach((spec, index) => {
+        const callout = calloutRefs.current[index];
+        if (!callout) return;
 
         const amount = amounts[spec.phase];
         const rect = [...element.querySelectorAll(spec.target)]
@@ -763,22 +820,14 @@ export default function StoryPlayer({ poster }: { poster: string }) {
           .find(({ width }) => width > 0);
 
         if (!rect || amount <= 0.01) {
-          label.style.opacity = '0';
+          callout.style.opacity = '0';
           return;
         }
 
-        const middleX = rect.left + rect.width / 2;
-        const middleY = rect.top + rect.height / 2;
-        const anchors = {
-          left: [rect.left, middleY],
-          right: [rect.right, middleY],
-          top: [middleX, rect.top],
-          bottom: [middleX, rect.bottom],
-        } as const;
-        const [x, y] = anchors[spec.side];
+        const [x, y] = calloutPoint(rect, spec.side, origin);
 
-        label.style.opacity = String(amount);
-        label.style.transform = `translate(${x - origin.left}px, ${y - origin.top}px)`;
+        callout.style.opacity = String(amount);
+        callout.style.transform = `translate(${x}px, ${y}px)`;
       });
     };
 
@@ -799,16 +848,23 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   return (
     <div
       ref={root}
-      className="story-player"
+      className="story-player relative mt-3 lg:mt-(--player-top)"
       data-exploded={exploded || undefined}
       data-scrolling={scrolling || undefined}
       data-interacted={interacted || undefined}
     >
-      <div className="story-frame">
-        <div className="story-media">
+      {/* Exploded, the frame lets the skin's layers out and tilts them apart in 3D, until they lie flat again. */}
+      <div
+        className={clsx(
+          'story-frame relative isolate aspect-video overflow-hidden rounded-(--frame-radius) bg-faded-black shadow-(--frame-shadow) in-data-own:[corner-shape:squircle]',
+          'in-data-exploded:isolation-auto in-data-exploded:overflow-visible in-data-exploded:bg-transparent in-data-exploded:transform-(--tilt-transform) in-data-exploded:transition-[border-radius] in-data-exploded:transform-3d in-data-exploded:duration-200 in-data-flat:in-data-exploded:transform-flat'
+        )}
+      >
+        {/* While the layers are lifted, the footage washes out to a grey print. */}
+        <div className="absolute inset-0 overflow-hidden rounded-(--frame-radius) not-in-data-flat:opacity-(--bp-media-opacity) not-in-data-flat:filter-(--bp-media-filter) in-data-exploded:outline in-data-exploded:-outline-offset-1 in-data-exploded:outline-(--bp-line) in-data-exploded:transition-[border-radius] in-data-exploded:duration-200 in-data-own:[corner-shape:squircle]">
           <HlsJsVideo
             ref={setMedia}
-            className="story-video"
+            className="size-full object-cover [:fullscreen_&]:object-contain"
             src={VJS10_DEMO_VIDEO.hls}
             poster={poster}
             playsInline
@@ -825,7 +881,8 @@ export default function StoryPlayer({ poster }: { poster: string }) {
 
         <div
           ref={stage}
-          className="story-looks"
+          // The looks stack over the stage, and `--wipe` clips each to its share; they hide once the breakdown is in.
+          className="story-looks absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom transition-[visibility] duration-0 select-none [--wipe:0] active:cursor-grabbing in-data-exploded:invisible in-data-exploded:delay-300"
           inert={exploded}
           onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
@@ -835,25 +892,60 @@ export default function StoryPlayer({ poster }: { poster: string }) {
           {looks.map(({ name, Skin, app, Player: LookPlayer, SharedMedia: LookMedia }, index) => (
             <div
               key={name}
-              className="story-page"
+              // The look at the wipe's whole number fills the stage; between two, the earlier keeps the left part and the
+              // later the right. The divider at the seam only shows mid-swipe, drawn by the look coming in from the right.
+              className="story-page before:bg-manila-light absolute inset-0 before:pointer-events-none before:absolute before:inset-y-0 before:left-(--clip-left) before:z-60 before:w-0.5 before:opacity-0 before:shadow-(--seam-shadow) before:transition-opacity before:duration-200 in-data-scrolling:before:opacity-(--after-wipe)"
               data-look={name.toLowerCase()}
               inert={index !== current}
               aria-hidden={index !== current || undefined}
               // SAFETY: React's CSSProperties omits CSS custom properties; --index is this page's position.
-              style={{ '--index': index } as CSSProperties}
+              style={
+                {
+                  '--index': index,
+                  '--clip-left': 'clamp(0%, calc((var(--index) - var(--wipe)) * 100%), 100%)',
+                  '--clip-right': 'clamp(0%, calc((var(--wipe) - var(--index)) * 100%), 100%)',
+                  '--after-wipe': 'clamp(0, calc((var(--index) - var(--wipe)) * 1000), 1)',
+                  '--before-wipe': 'clamp(0, calc((var(--wipe) - var(--index)) * 1000), 1)',
+                  clipPath: 'inset(0 var(--clip-right) 0 var(--clip-left))',
+                } as CSSProperties
+              }
             >
-              <div className="story-layer">
+              {/* The app is dark whatever the site's theme, so the audio skin takes its dark colours too. */}
+              <div className={clsx('absolute inset-0', app && 'scheme-dark')}>
                 {app && <AppSkeleton />}
                 <LookPlayer>
                   <LookMedia media={media} lockControls={scrolling} />
                   <Skin className="story-look" />
                 </LookPlayer>
               </div>
-              {/* Named at both edges; only the one beside the seam shows, so each side of a seam carries its own look's name. */}
-              <span className="story-page-label" data-edge="start" aria-hidden="true">
+              {/*
+               * Named at both edges each look would have if it slid with the wipe, so only the name beside the seam shows
+               * and each side of a seam carries its own look's name.
+               */}
+              <span
+                className={PAGE_NAME}
+                aria-hidden="true"
+                // SAFETY: React's CSSProperties omits CSS custom properties; `--shown` is a 0–1 opacity.
+                style={
+                  {
+                    left: 'calc((var(--index) - var(--wipe)) * 100% + 0.875rem)',
+                    '--shown': 'var(--after-wipe)',
+                  } as CSSProperties
+                }
+              >
                 {name}
               </span>
-              <span className="story-page-label" data-edge="end" aria-hidden="true">
+              <span
+                className={PAGE_NAME}
+                aria-hidden="true"
+                // SAFETY: React's CSSProperties omits CSS custom properties; `--shown` is a 0–1 opacity.
+                style={
+                  {
+                    right: 'calc((var(--wipe) - var(--index)) * 100% + 0.875rem)',
+                    '--shown': 'var(--before-wipe)',
+                  } as CSSProperties
+                }
+              >
                 {name}
               </span>
             </div>
@@ -865,12 +957,12 @@ export default function StoryPlayer({ poster }: { poster: string }) {
             <SharedMedia media={media} lockControls />
             <VideoSkin className="story-skin">
               {layers.map((name, index) => (
+                // A point for each layer's callout, lifted with the layer it names.
                 <span
                   key={name}
-                  className="story-anchor"
+                  className="pointer-events-none absolute top-1/2 left-0 size-px"
                   data-layer={index}
-                  // SAFETY: React's CSSProperties omits CSS custom properties; --layer is the layer's depth index.
-                  style={{ '--layer': index } as CSSProperties}
+                  style={{ transform: `translateZ(calc(var(--tilt) * var(--layer-gap) * ${index}))` }}
                 />
               ))}
               <PopupCopies focus={focus.index} />
@@ -879,25 +971,35 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         )}
       </div>
 
-      <div className="story-footer" inert={exploded}>
-        <div className="story-caption" aria-live="polite">
-          <span className="story-kind">{looks[current]!.kind}</span>
-          <span className="story-name">{looks[current]!.name}</span>
-          <span className="story-note">{looks[current]!.note}</span>
+      <div
+        className="mt-4 flex touch-pan-y touch-pinch-zoom flex-wrap items-center justify-between gap-x-6 gap-y-3"
+        // The caption row fades away as the player leaves the hero.
+        style={{ opacity: 'clamp(0, 1 - var(--handover) * 3, 1)' }}
+        inert={exploded}
+      >
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1" aria-live="polite">
+          <span className="font-display text-p5 tracking-wide uppercase opacity-60">{looks[current]!.kind}</span>
+          <span className="font-display text-p3 font-bold uppercase">{looks[current]!.name}</span>
+          <span className="text-p3">{looks[current]!.note}</span>
         </div>
 
-        <div className="story-controls">
-          <p className="story-hint" aria-hidden="true">
+        <div className="flex items-center gap-4">
+          {/* Room on the left for the hand to drag within the hint. */}
+          <p
+            className="inline-flex items-center gap-1.5 pl-5 opacity-70"
+            style={{ fontSize: '0.8125rem' }}
+            aria-hidden="true"
+          >
             {/* A hand that presses, drags sideways, and lifts, until the reader has swiped or picked a look. */}
-            <HandTapIcon className="story-hint-icon h-4.5 w-auto" />
+            <HandTapIcon className="story-hint-icon h-4.5 w-auto flex-none origin-bottom" />
             Swipe to change skin
           </p>
-          <div className="story-pager" role="group" aria-label="Player looks">
+          <div className="flex items-center" role="group" aria-label="Player looks">
             {looks.map(({ name, kind }, index) => (
               <button
                 key={name}
                 type="button"
-                className="story-dot"
+                className="focus-visible:outline-orange grid h-6 w-5 cursor-pointer place-items-center before:size-1.5 before:rounded-full before:bg-current before:opacity-25 before:[transition:width_300ms_cubic-bezier(0.32,0.72,0,1),opacity_200ms_ease] hover:not-aria-pressed:before:opacity-60 focus-visible:rounded-[0.375rem] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:before:w-4 aria-pressed:before:opacity-100"
                 aria-label={`${name} ${kind.toLowerCase()}`}
                 aria-pressed={current === index}
                 data-ph-capture-attribute-cta={`hero-look-${name.toLowerCase()}`}
@@ -908,47 +1010,65 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         </div>
       </div>
 
-      <div className="story-labels" aria-hidden="true">
-        {labels.map((spec, index) => (
-          <div
+      <div className="pointer-events-none absolute inset-0 z-4" aria-hidden="true">
+        {callouts.map((spec, index) => (
+          <Callout
             key={`${spec.phase} ${spec.target}`}
             ref={(element) => {
-              labelRefs.current[index] = element;
+              calloutRefs.current[index] = element;
             }}
-            className="story-label"
-            data-phase={spec.phase}
-            data-side={spec.side}
-            data-live={spec.live}
+            side={spec.side}
+            className={clsx(
+              'opacity-0 will-change-transform',
+              // Narrow screens have no room beside the player, and below 90rem the layer callouts would cover the text.
+              (spec.side === 'left' || spec.side === 'right' || spec.live === 'keys') && 'max-lg:hidden',
+              spec.phase === 'tilt' && 'max-[90rem]:hidden'
+            )}
           >
-            <span className="story-label-line" />
-            <span className="story-label-pill">
-              {spec.name && <span className="story-label-name">{spec.name}</span>}
-              {spec.tag && <code>{spec.tag}</code>}
-              {spec.live === 'readout' && <span className="story-label-readout">“{readout(focus.index)}”</span>}
-              {spec.say && <span className="story-label-readout">“{spec.say}”</span>}
-              {spec.steps && (
-                <span className="story-label-steps">
-                  {spec.steps.map(({ verb, path }, step) => (
-                    <span
-                      key={path}
-                      className="story-label-step"
-                      // SAFETY: React's CSSProperties omits CSS custom properties; the stylesheet reads `--step` as a number.
-                      style={{ '--step': step } as CSSProperties}
-                    >
-                      <span className="story-label-verb">{verb}</span>
-                      <code>{path}</code>
-                    </span>
-                  ))}
-                </span>
-              )}
-              {spec.live === 'keys' && (
-                <span className="story-label-keys">
-                  <kbd data-pressed={focus.key === 'up' || undefined}>↑</kbd>
-                  <kbd data-pressed={focus.key === 'down' || undefined}>↓</kbd>
-                </span>
-              )}
-            </span>
-          </div>
+            {spec.name && <CalloutTitle>{spec.name}</CalloutTitle>}
+            {spec.tag && <code className={CODE}>{spec.tag}</code>}
+            {spec.live === 'readout' && (
+              <span className="story-callout-readout" style={READOUT}>
+                “{readout(focus.index)}”
+              </span>
+            )}
+            {spec.say && <span style={READOUT}>“{spec.say}”</span>}
+            {spec.steps && (
+              <span className="mt-1.5 grid gap-0.75 border-t border-current/18 pt-1.75">
+                {spec.steps.map(({ verb, path }, step) => (
+                  <span
+                    key={path}
+                    className="flex items-baseline gap-2"
+                    // Each step fades in over its own third of `--agent`, the line before the restyle lands.
+                    // SAFETY: React's CSSProperties omits CSS custom properties; `--shown` runs 0–1 as the step arrives.
+                    style={
+                      {
+                        '--shown': `clamp(0, calc((var(--agent) * 3 - ${step}) * 2), 1)`,
+                        opacity: 'var(--shown)',
+                        translate: '0 calc((1 - var(--shown)) * 0.25rem)',
+                      } as CSSProperties
+                    }
+                  >
+                    <span className="font-display text-p5 text-orange min-w-6 tracking-wide uppercase">{verb}</span>
+                    <code className={CODE}>{path}</code>
+                  </span>
+                ))}
+              </span>
+            )}
+            {spec.live === 'keys' && (
+              <span className="story-callout-keys flex gap-1">
+                {(['up', 'down'] as const).map((key) => (
+                  <kbd
+                    key={key}
+                    className="text-p4 data-pressed:bg-orange data-pressed:text-faded-black grid size-6 place-items-center rounded-sm font-mono opacity-55 inset-ring inset-ring-current/35 transition-[background-color,color,opacity] duration-150 data-pressed:opacity-100 data-pressed:inset-ring-0"
+                    data-pressed={focus.key === key || undefined}
+                  >
+                    {key === 'up' ? '↑' : '↓'}
+                  </kbd>
+                ))}
+              </span>
+            )}
+          </Callout>
         ))}
       </div>
     </div>

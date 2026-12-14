@@ -29,12 +29,12 @@ afterEach(() => {
 });
 
 /**
- * Render the player in a story section. The label loop places the breakdown's labels on every frame, which is slow
+ * Render the player in a story section. The callout loop places the breakdown's callouts on every frame, which is slow
  * under jsdom and fake timers; only tests about the breakdown need it, so the rest skip its frames while the wipe's own
  * glide still runs.
  */
-function renderStory({ labels = false } = {}) {
-  if (!labels) {
+function renderStory({ callouts = false } = {}) {
+  if (!callouts) {
     const frame = globalThis.requestAnimationFrame;
 
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
@@ -235,7 +235,7 @@ describe('StoryPlayer', () => {
   });
 
   it('hands over to the breakdown skin past the intro, and resets the looks behind it', () => {
-    const { container, section, stage } = renderStory({ labels: true });
+    const { container, section, stage } = renderStory({ callouts: true });
 
     fireEvent.click(screen.getByRole('button', { name: 'Compat skin' }));
     act(() => vi.advanceTimersByTime(SETTLED_MS));
@@ -253,9 +253,9 @@ describe('StoryPlayer', () => {
   });
 
   it('walks keyboard focus through the speed menu and reads out each item while the menus are open', () => {
-    const { container, section } = renderStory({ labels: true });
-    const readout = () => container.querySelector('.story-label-readout')!.textContent;
-    const pressed = () => container.querySelector('.story-label-keys [data-pressed]')?.textContent;
+    const { container, section } = renderStory({ callouts: true });
+    const readout = () => container.querySelector('.story-callout-readout')!.textContent;
+    const pressed = () => container.querySelector('.story-callout-keys [data-pressed]')?.textContent;
 
     section.style.setProperty('--handover', '1');
     section.style.setProperty('--menus', '1');

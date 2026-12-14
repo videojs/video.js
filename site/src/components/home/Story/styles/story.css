@@ -1,0 +1,175 @@
+/*
+ * The story's tokens. The section's script writes 0–1 phases: `--handover` swaps the swipeable looks for the
+ * breakdown, `--tilt` lifts the layers apart, `--menus` opens the popups, `--agent` shows an agent at work, and `--own`
+ * swaps in a component of your own. The markup reads the rest through Tailwind's `(--var)` utilities.
+ */
+.story {
+  --handover: 0;
+  --tilt: 0;
+  --menus: 0;
+  --own: 0;
+  --agent: 0;
+  --logos: 1;
+  /* The page colour, to cover the steps under the pinned player. */
+  --story-page: var(--color-manila-light);
+
+  /* Wide, the intro and steps share the left column and the player pins in the right. */
+  --track-cols: 34% 60%;
+  --track-gap: 6%;
+  --player-top: calc((100svh - 100cqw * 9 / 16) / 2);
+  /* Tall enough that each step's state holds a while before the next card arrives. */
+  --step-height: 75svh;
+  /* A centred 67svh step stops short of the viewport's bottom; this keeps the player pinned beside the last one. */
+  --steps-end: 16.5svh;
+  --logo-height: 1.5rem;
+
+  /* Below the pinned player the steps fade into the page colour, eased so it has no visible edge. */
+  --veil-fade: linear-gradient(
+    to bottom,
+    var(--story-page),
+    color-mix(in srgb, var(--story-page) 85%, transparent) 15%,
+    color-mix(in srgb, var(--story-page) 55%, transparent) 35%,
+    color-mix(in srgb, var(--story-page) 25%, transparent) 60%,
+    color-mix(in srgb, var(--story-page) 8%, transparent) 82%,
+    transparent
+  );
+
+  /* Narrow, the stack has only the pinned area to lift into, so the layers sit closer and drop further. */
+  --layer-gap: 2rem;
+  --tilt-scale: 0.3;
+  --tilt-drop: 5rem;
+  /* The layers stack upward, so the tilt first moves the whole stack down to keep the top layer in view. */
+  --tilt-transform: translateY(calc(var(--tilt) * var(--tilt-drop))) perspective(2400px)
+    rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -24deg))
+    scale(calc(1 - var(--tilt) * var(--tilt-scale)));
+  --frame-shadow: 0 1px 2px rgb(30 29 29 / 8%), 0 24px 60px -24px rgb(30 29 29 / calc((1 - var(--tilt)) * 45%));
+  --seam-shadow: 0 0 24px rgb(0 0 0 / 40%);
+
+  /*
+   * The breakdown is drawn like a blueprint in `--bp-ink` while the layers are lifted: the footage washes out to a grey
+   * print and the planes get a fine grid. Every value is the player's own at zero tilt.
+   */
+  --bp-ink: var(--color-faded-black);
+  --bp-paper: var(--color-manila-light);
+  --bp-line: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 30%), transparent);
+  --bp-grid: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 9%), transparent);
+  --bp-media-opacity: calc(1 - var(--tilt) * 0.75);
+  --bp-media-filter: grayscale(var(--tilt)) contrast(calc(1 - var(--tilt) * 0.3));
+}
+
+.dark .story {
+  --story-page: var(--color-faded-black);
+  --bp-ink: var(--color-manila-light);
+  --bp-paper: var(--color-faded-black);
+}
+
+@media (width >= 64rem) {
+  .story {
+    --step-height: 67svh;
+    --logo-height: 1.75rem;
+    --layer-gap: 5.5rem;
+    --tilt-scale: 0.2;
+    --tilt-drop: 3rem;
+  }
+}
+
+/*
+ * The hero snaps to the top, and each step's card to where its text reads, which is where its state finishes: the
+ * middle of the viewport, or of the space under the pinned player, which the section's script writes as
+ * `--story-snap-top`. Within the story the script makes snapping mandatory, so every stop lands on the hero or a step;
+ * past the last step it only pulls when the page rests nearby, so the rest of the page scrolls freely.
+ */
+html:has([data-story]) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--story-snap-top, 0px);
+
+  &[data-story-snap] {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+/* The logo row drifts while the page sits at the top, and stops once it scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  .story-logos-track {
+    animation: story-logos-drift 60s linear infinite;
+  }
+
+  .story[data-scrolled] .story-logos-track {
+    animation-play-state: paused;
+  }
+
+  /*
+   * The hand acts out a swipe: it presses, drags left, lifts, and drifts back, then rests. It stops once the reader has
+   * swiped or picked a look.
+   */
+  .story-player:not([data-interacted]) .story-hint-icon {
+    animation: story-hint-swipe 2.8s var(--ease-soft) infinite;
+  }
+}
+
+@keyframes story-logos-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes story-hint-swipe {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  10% {
+    transform: translateX(0) scale(0.86);
+  }
+
+  44% {
+    transform: translateX(-1.25rem) rotate(-12deg) scale(0.86);
+  }
+
+  56% {
+    transform: translateX(-1.25rem) rotate(-12deg);
+  }
+
+  80% {
+    transform: translateX(0);
+  }
+}
+
+/* The skins inside the stage. Their own styles aren't layered, so these overrides stay out of Tailwind. */
+.story-player {
+  /* The frame and the shared video round to the look in view, which script reads from that skin's own radius. */
+  --frame-radius: var(--look-radius, var(--story-radius));
+  /* The hero shows each skin's controls, and the breakdown labels them, so they show before playback starts. */
+  --media-controls-before-start: visible;
+
+  &[data-exploded] {
+    --frame-radius: var(--story-radius);
+  }
+
+  /* With the bar showing from the start, the skins' centre play and seek buttons would only crowd the video. */
+  & .video-controls-center {
+    display: none;
+  }
+}
+
+/* That setting would show the bars through the hidden looks behind the breakdown, so the looks drop it then. */
+.story-player[data-exploded] .story-looks {
+  --media-controls-before-start: hidden;
+}
+
+.story .story-look {
+  --media-object-fit: cover;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+/* The audio skin is a compact bar, so it docks at the foot of its placeholder app. */
+.story .story-page[data-look="audio"] .story-look {
+  inset: auto 0.75rem 0.75rem;
+  width: auto;
+  height: auto;
+}

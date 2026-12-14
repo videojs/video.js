@@ -123,6 +123,7 @@
   --tracking-tighter: -0.02em;
   --tracking-tight: -0.01em;
   --tracking-normal: 0;
+  --tracking-wide: 0.04em;
 
   --text-*: initial;
 
@@ -185,6 +186,11 @@
   --text-p4--line-height: 1.5;
   --text-p4--letter-spacing: var(--tracking-normal);
   --text-p4--font-weight: var(--font-weight-normal);
+
+  --text-p5: 0.625rem; /* 10px */
+  --text-p5--line-height: 1.5;
+  --text-p5--letter-spacing: var(--tracking-normal);
+  --text-p5--font-weight: var(--font-weight-normal);
 
   --text-code: 0.875em; /* 14px */
   --text-code--line-height: inherit;

@@ -1,5 +1,4 @@
 ---
-import type { CSSProperties } from 'react';
 import AdobeLogo from '@/assets/logos/adobe.svg?react';
 import AmazonLogo from '@/assets/logos/amazon.svg?react';
 import AwgeLogo from '@/assets/logos/awge.svg?react';
@@ -34,21 +33,23 @@ const LOGOS = [
 ---
 
 {/* The list runs twice so the loop can wrap seamlessly; the copy is hidden from assistive tech. */}
-<div class="story-logos">
+{/* The section's script fades the row with `--logos` as the page scrolls. */}
+<div
+  class="relative z-1 mb-12 touch-pan-y touch-pinch-zoom overflow-hidden text-manila-75 dark:text-warm-gray lg:col-span-full lg:row-start-1 lg:mb-10 lg:self-end"
+  style="opacity: var(--logos); mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)"
+>
   <p class="sr-only">Video.js runs on millions of sites, including:</p>
-  <div class="story-logos-rail">
-    <div class="story-logos-track">
-      {
-        [false, true].map((copy) => (
-          <ul class="story-logos-list" aria-hidden={copy ? 'true' : undefined}>
-            {LOGOS.map(({ Logo, scale }) => (
-              <li>
-                <Logo style={{ '--logo-scale': scale } as CSSProperties} />
-              </li>
-            ))}
-          </ul>
-        ))
-      }
-    </div>
+  <div class="story-logos-track flex w-max">
+    {
+      [false, true].map((copy) => (
+        <ul class="flex shrink-0 items-center gap-14 pr-14" aria-hidden={copy ? 'true' : undefined}>
+          {LOGOS.map(({ Logo, scale }) => (
+            <li>
+              <Logo className="block w-auto" style={{ height: `calc(var(--logo-height) * ${scale})` }} />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
   </div>
 </div>
