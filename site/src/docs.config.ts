@@ -300,6 +300,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/tiktok-video', frameworks: WEB },
           { slug: 'reference/components/twitch-video', frameworks: WEB },
           { slug: 'reference/components/video', frameworks: ALL },
+          { slug: 'reference/components/vidyard-video', frameworks: WEB },
           { slug: 'reference/components/vimeo-video', frameworks: WEB },
           { slug: 'reference/components/wistia-video', frameworks: WEB },
           { slug: 'reference/components/youtube-video', frameworks: WEB },

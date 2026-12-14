@@ -341,6 +341,48 @@ describe('MuxDataExtension', () => {
     expect(data.playerInitTime).not.toBe(1_000);
   });
 
+  it('reports the time it first attached when no player connected it', async () => {
+    const { sdk, monitor } = createSdk();
+    const now = vi.spyOn(sdk.utils, 'now').mockReturnValue(2_000);
+    const data = new MuxDataExtension({ MuxDataSdk: sdk });
+    const video = document.createElement('video');
+
+    data.attach({ media: video, container: null });
+    now.mockReturnValue(3_000);
+    data.attach({ media: document.createElement('video'), container: null });
+    data.attach({ media: video, container: null });
+
+    await settle();
+
+    expect(data.playerInitTime).toBe(2_000);
+    expect(monitor).toHaveBeenLastCalledWith(
+      video,
+      expect.objectContaining({ data: expect.objectContaining({ player_init_time: 2_000 }) })
+    );
+  });
+
+  it('sends the time it first attached when the SDK is set after attach', async () => {
+    const { sdk, monitor } = createSdk();
+    const now = vi.spyOn(Mux.utils, 'now').mockReturnValue(2_000);
+    const data = new MuxDataExtension({ MuxDataSdk: undefined });
+    const video = document.createElement('video');
+
+    try {
+      data.attach({ media: video, container: null });
+      now.mockReturnValue(3_000);
+      data.MuxDataSdk = sdk;
+
+      await settle();
+
+      expect(monitor).toHaveBeenCalledWith(
+        video,
+        expect.objectContaining({ data: expect.objectContaining({ player_init_time: 2_000 }) })
+      );
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it('monitors a plain video element directly', async () => {
     const { sdk, monitor } = createSdk();
     const data = new MuxDataExtension({ MuxDataSdk: sdk, envKey: 'key' });

@@ -17,6 +17,8 @@ const ADAPTER_TYPE_RENDERERS: Record<AdapterType, readonly Renderer[]> = {
   tiktok: ['tiktok'],
   twitch: ['twitch'],
   dailymotion: ['dailymotion'],
+  // No Vidyard renderer is offered yet.
+  vidyard: [],
   // No player.js renderer is offered yet.
   playerjs: [],
   hls: ['hls', 'hls-audio', 'hls-background-video'],

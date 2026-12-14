@@ -147,6 +147,7 @@ export function createPlayerElement<Store extends PlayerStore>(
     }
 
     override connectedCallback(): void {
+      this.#extensions.start();
       this.#connected = true;
       super.connectedCallback();
       this.#syncInitialConfig();

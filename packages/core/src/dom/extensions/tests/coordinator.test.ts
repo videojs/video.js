@@ -94,16 +94,36 @@ describe('PlayerExtensionCoordinator', () => {
     expect(extension.connect.mock.invocationCallOrder[0]).toBeLessThan(extension.attach.mock.invocationCallOrder[0]!);
   });
 
-  it('gives extensions the time the player was created, not the time they registered', () => {
+  it('gives extensions the time the player started, not the time they registered', () => {
     vi.useFakeTimers({ now: 1_000 });
 
     const coordinator = new PlayerExtensionCoordinator(() => {});
     const extension = new TrackingExtension();
 
+    coordinator.start();
     vi.setSystemTime(5_000);
+    coordinator.start();
     coordinator.register(extension);
 
     expect(extension.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 1_000 }));
+  });
+
+  it('takes the init time on the first register when it was never started', () => {
+    class SecondExtension extends TrackingExtension {}
+
+    vi.useFakeTimers({ now: 1_000 });
+
+    const coordinator = new PlayerExtensionCoordinator(() => {});
+    const first = new TrackingExtension();
+    const second = new SecondExtension();
+
+    vi.setSystemTime(2_000);
+    coordinator.register(first);
+    vi.setSystemTime(3_000);
+    coordinator.register(second);
+
+    expect(first.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 2_000 }));
+    expect(second.connect).toHaveBeenCalledWith(expect.objectContaining({ initTime: 2_000 }));
   });
 
   it('keeps extensions connected across media changes', () => {
