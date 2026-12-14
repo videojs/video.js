@@ -105,7 +105,7 @@ export class MuxDataExtension extends PlayerExtensionElement<MuxDataExtensionBas
     this.extension.playerSoftwareVersion = value ?? undefined;
   }
 
-  /** Epoch milliseconds the player was initialized. Defaults to when the player was created. */
+  /** Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page. */
   get playerInitTime(): number | undefined {
     return this.extension.playerInitTime;
   }
