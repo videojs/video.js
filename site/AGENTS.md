@@ -66,7 +66,7 @@ pnpm -F site astro check
 
 ## React Native (alpha scaffold)
 
-`react-native` is a docs framework in alpha (`FRAMEWORK_STABILITY` in `src/types/docs.ts`). Add or change its pages with "Add a React Native page" in `write-guides.mdx`. Its installation guide is a deliberate exception to how installation works for every other framework, because `@videojs/react-native` is unpublished (`private: true`) and not in `@videojs/installation`, so there is nothing to generate instructions for.
+`react-native` is a docs framework in alpha (`FRAMEWORK_STABILITY` in `src/types/docs.ts`). Add or change its pages with "Add a React Native page" in `write-guides.mdx`. Its installation guide is a deliberate exception to how installation works for every other framework, because `@videojs/react-native` is not in `@videojs/installation`, so there is nothing to generate instructions for.
 
 What the exception covers:
 
@@ -82,7 +82,7 @@ To take React Native out of alpha, which ends the exception:
 - Installation pages: move its route to `INSTALLATION_ROUTES`, replace the hand-written guide with the picker flow, drop `REACT_NATIVE_QUERY_HINT` and the index section, and point the React Native installation redirects in `netlify.toml` at the new slug.
 - `llms` files: remove `reactNativeAlphaNote`, update the root "Video.js 10 ships as" line and `SITE_DESCRIPTION` ("for React and HTML"), and add the CLI note to the React Native `llms.txt`.
 - Copy: remove "alpha" from the `react-native` `llmsDescription` strings in `src/docs.config.ts`, the `frameworkDescription` in `guides/typescript.mdx`, the guide's description in `routes.ts` and its frontmatter, and the roadmap line in `guides/v10-roadmap.mdx`.
-- Package: remove `private: true` and update the README's alpha note and install steps in `packages/react-native`, then run `pnpm check:workspace`.
+- Package: update the README's alpha note in `packages/react-native`.
 - Last, remove its `FRAMEWORK_STABILITY` entry. That removes the selector and installation-card badges and the page notice in `DocsPage.astro`. `rg -i alpha` across `site/src`, `site/integrations`, and `packages/{installation,react-native}` finds anything left.
 
 ## Analytics

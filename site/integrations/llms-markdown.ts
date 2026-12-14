@@ -334,7 +334,7 @@ ${guides}
 
 ## React Native (alpha)
 
-React Native support is in alpha, and its package is not published to npm yet. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.
+React Native support is in alpha. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.
 
 - [React Native](${reactNativeGuide})
 
@@ -777,11 +777,11 @@ export interface RootIndexOptions {
 }
 
 /**
- * React Native's docs are an alpha for a package that is not on npm, so every file that introduces them says so. Remove
- * this with the rest of the alpha exception listed in `site/AGENTS.md`.
+ * React Native's docs are an alpha, so every file that introduces them says so. Remove this with the rest of the alpha
+ * exception listed in `site/AGENTS.md`.
  */
 export function reactNativeAlphaNote(siteUrl: string): string {
-  return `> React Native support is in alpha: APIs will change, most features are missing, and \`@videojs/react-native\` is not published to npm yet. To try it, follow the hand-written installation guide: ${siteUrl}${getInstallationRoutePath('react-native')}.md\n`;
+  return `> React Native support is in alpha: APIs will change, and most features are missing. To try it, follow the hand-written installation guide: ${siteUrl}${getInstallationRoutePath('react-native')}.md\n`;
 }
 
 export function generateRootIndex({

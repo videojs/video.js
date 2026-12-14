@@ -402,7 +402,7 @@ describe('generateInstallationIndex', () => {
     expect(markdown).toContain('installation choices for every web framework.');
     expect(markdown).toContain(
       '## React Native (alpha)\n\n' +
-        'React Native support is in alpha, and its package is not published to npm yet. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.\n\n' +
+        'React Native support is in alpha. Its installation guide is written by hand: the CLI, the query parameters, and the compatibility rules on this page do not apply to it.\n\n' +
         '- [React Native](https://videojs.org/docs/guides/installation/react-native.md)\n'
     );
     expect(markdown).not.toContain('react-native.md?');
@@ -459,7 +459,7 @@ describe('generateRootIndex', () => {
     expect(index).not.toContain('React Native');
   });
 
-  it('marks React Native as an unpublished alpha', () => {
+  it('marks React Native as an alpha', () => {
     const index = generateRootIndex({
       frameworks: ['react', 'react-native'],
       hasBlog: false,
@@ -472,7 +472,7 @@ describe('generateRootIndex', () => {
       `Video.js 10 ships as \`@videojs/react\` and \`@videojs/html\`.\n\n${reactNativeAlphaNote(SITE_URL)}\n`
     );
     expect(reactNativeAlphaNote(SITE_URL)).toBe(
-      '> React Native support is in alpha: APIs will change, most features are missing, and `@videojs/react-native` is not published to npm yet. To try it, follow the hand-written installation guide: https://videojs.org/docs/guides/installation/react-native.md\n'
+      '> React Native support is in alpha: APIs will change, and most features are missing. To try it, follow the hand-written installation guide: https://videojs.org/docs/guides/installation/react-native.md\n'
     );
     expect(index).toContain(
       '- [React Native documentation](https://videojs.org/docs/framework/react-native/llms.txt): Every React Native guide and reference page, each with a one-line description. In alpha.\n'

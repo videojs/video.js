@@ -3,7 +3,8 @@
 Video.js for React Native. It renders video through a native player view on iOS and Android and connects it to the
 same player store the web packages use.
 
-> **Alpha.** This package is not published to npm yet, and its API can change.
+> **Alpha.** Its API can change between releases, and most features are still missing. To add it to your app, follow
+> the [installation guide](https://videojs.org/docs/guides/installation/react-native).
 
 ## Try it
 
