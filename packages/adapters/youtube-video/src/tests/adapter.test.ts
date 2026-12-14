@@ -697,6 +697,21 @@ describe('YouTubeAdapter', () => {
     }
   });
 
+  it('does not report playback for the previous video while a new one cues', async () => {
+    const media = new YouTubeAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.getPlayerState.mockReturnValue(STATE.PLAYING);
+    player.emit('onStateChange', STATE.PLAYING);
+    media.src = 'dQw4w9WgXcQ';
+
+    // The embed still reports the old video's state until the cue lands.
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    expect(media.paused).toBe(true);
+    media.detach();
+  });
+
   it('defers the load when src changes before the player is ready', async () => {
     const media = new YouTubeAdapter();
 
@@ -1166,6 +1181,38 @@ describe('YouTubeAdapter preload', () => {
 
     expect(player.playVideo).toHaveBeenCalled();
     expect(MockPlayer.instances.length).toBe(1);
+    media.detach();
+  });
+
+  it('reports playback an autoplaying embed started before it reported state changes', async () => {
+    const media = new YouTubeAdapter();
+    const events: string[] = [];
+
+    for (const type of ['play', 'playing'] as const) {
+      media.addEventListener(type, () => events.push(type));
+    }
+
+    media.preload = 'none';
+    media.src = 'aqz-KE-bpKQ';
+    media.attach(createIframe());
+
+    const pending = media.play();
+    const player = await waitForEngine(media);
+
+    // The embed reached PLAYING before `onStateChange` was registered, so no transition arrives.
+    player.getPlayerState.mockReturnValue(STATE.PLAYING);
+    player.ready();
+    await pending;
+
+    await vi.waitFor(() => {
+      if (media.paused) throw new Error('playback not reconciled yet');
+    });
+
+    expect(events).toEqual(['play', 'playing']);
+
+    // A transition YouTube sends later does not repeat `play`.
+    player.emit('onStateChange', STATE.PLAYING);
+    expect(events).toEqual(['play', 'playing', 'playing']);
     media.detach();
   });
 
