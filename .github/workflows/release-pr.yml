@@ -173,3 +173,53 @@ jobs:
             -f context='npm trusted publishing' \
             -f description="$description" \
             -f target_url="$RUN_URL"
+
+  # Unstable packages (release-please packages outside the linked 10.x group) can
+  # release without the group. Their workspace dependencies publish as the last
+  # released versions, so flag the release PR when one of those has unreleased
+  # changes that no releasable commit put in this release.
+  unstable-release:
+    needs: changelog
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+      statuses: write
+
+    steps:
+      # Same as trusted-publishing: check the branch tip the changelog job pushed
+      # and report on it with a commit status. Fetch history and tags to diff each
+      # dependency against its last release tag.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+
+      - name: Check unstable packages depend only on released code
+        id: check
+        run: node build/scripts/check-unstable-release.mjs --base origin/main
+
+      - name: Report status on the release PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$OUTCOME" = 'success' ]; then
+            state=success
+            description='Unstable packages depend only on released code'
+          else
+            state=failure
+            description='An unstable package depends on unreleased changes; see details'
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+            -f state="$state" \
+            -f context='unstable package dependencies' \
+            -f description="$description" \
+            -f target_url="$RUN_URL"

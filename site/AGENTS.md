@@ -82,7 +82,7 @@ To take React Native out of alpha, which ends the exception:
 - Installation pages: move its route to `INSTALLATION_ROUTES`, replace the hand-written guide with the picker flow, drop `REACT_NATIVE_QUERY_HINT` and the index section, and point the React Native installation redirects in `netlify.toml` at the new slug.
 - `llms` files: remove `reactNativeAlphaNote`, update the root "Video.js 10 ships as" line and `SITE_DESCRIPTION` ("for React and HTML"), and add the CLI note to the React Native `llms.txt`.
 - Copy: remove "alpha" from the `react-native` `llmsDescription` strings in `src/docs.config.ts`, the `frameworkDescription` in `guides/typescript.mdx`, the guide's description in `routes.ts` and its frontmatter, and the roadmap line in `guides/v10-roadmap.mdx`.
-- Package: update the README's alpha note in `packages/react-native`.
+- Package: update the README's alpha note in `packages/react-native`, and move it off the unstable release line: add it to the release-please `linked-versions` group, drop its prerelease settings, and remove it from `UNSTABLE_PACKAGES` in `build/scripts/check-workspace.mjs`. See "Unstable packages" in `CONTRIBUTING.md`.
 - Last, remove its `FRAMEWORK_STABILITY` entry. That removes the selector and installation-card badges and the page notice in `DocsPage.astro`. `rg -i alpha` across `site/src`, `site/integrations`, and `packages/{installation,react-native}` finds anything left.
 
 ## Analytics

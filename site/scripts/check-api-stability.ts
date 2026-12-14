@@ -27,7 +27,7 @@ const ACCEPTED_TAGS = {
 const COMPANION_SUFFIXES = ['Props', 'State', 'Element', 'Options', 'Result', 'Config'];
 
 /** `@videojs/cdn` repackages `@videojs/html` as script-tag bundles, so html owns those declarations. */
-const EXCLUDED_PACKAGES = new Set(['@videojs/cdn']);
+const EXCLUDED_PACKAGES = new Set(['@videojs/cdn', ...readUnstablePackages()]);
 
 /** Packages whose declarations this check leaves alone. SPF is documented for media authors by its own maintainers. */
 const UNCHECKED_PACKAGE_DIRECTORIES = ['packages/spf/'];
@@ -1603,3 +1603,19 @@ function main(): void {
 const isEntrypoint = process.argv[1] && resolve(process.argv[1]) === resolve(scriptPath);
 
 if (isEntrypoint) main();
+
+/**
+ * Unstable packages are the release-please packages outside the linked 10.x group. They're versioned on their own
+ * prerelease line while their API takes shape, so this stability rule doesn't apply to them yet.
+ */
+function readUnstablePackages(): string[] {
+  const config: {
+    packages: Record<string, { component: string }>;
+    plugins: { type: string; components?: string[] }[];
+  } = JSON.parse(readFileSync(join(monorepoRoot, '.github/release-please/release-please-config.json'), 'utf8'));
+  const linked = new Set(config.plugins.find((plugin) => plugin.type === 'linked-versions')?.components ?? []);
+
+  return Object.values(config.packages)
+    .map(({ component }) => component)
+    .filter((component) => !linked.has(component));
+}
