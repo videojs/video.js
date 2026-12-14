@@ -77,6 +77,8 @@ video.source = {
 
 Without `controls`, the component also turns off Vidyard's calls to action (`disable_ctas`) and its share button (`viral_sharing` and `embed_button`), which a skin covers. Set them in `engine.vidyard` to turn them back on.
 
+The play button on Vidyard's thumbnail follows the video's **Play button in Thumbnail** [design setting](https://knowledge.vidyard.com/hc/en-us/articles/360009991513-Customize-your-video-design-settings) in Vidyard, and no player parameter turns it off. Vidyard shows the thumbnail and its play button again at the end of the video unless **End of Video** is set to **Final frame**.
+
 ## Playlists
 
 A player UUID can hold a playlist of several videos, which the player plays through. `duration`, `currentTime`, and `textTracks` follow the video on screen, and `ended` waits for the end of the last video. To start at another video, set `video` under `engine.vidyard`, counting from `1`.
