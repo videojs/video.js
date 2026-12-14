@@ -52,12 +52,12 @@ const formats = [
 ];
 // The player's own buttons for the features that have one, so the card shows what lands in the control bar.
 const extensionButtons = [
-  { Icon: CastEnterIcon, size: 'size-6', name: 'Google Cast', href: docs('guides/casting') },
-  { Icon: AirPlayEnterIcon, size: 'size-6', name: 'AirPlay', href: docs('guides/casting') },
-  { Icon: PipEnterIcon, size: 'size-6', name: 'Picture-in-picture', href: docs('guides/picture-in-picture') },
-  { Icon: CaptionsOnIcon, size: 'size-6', name: 'Captions', href: docs('guides/captions') },
+  { Icon: CastEnterIcon, name: 'Google Cast', href: docs('guides/casting') },
+  { Icon: AirPlayEnterIcon, name: 'AirPlay', href: docs('guides/casting') },
+  { Icon: PipEnterIcon, name: 'Picture-in-picture', href: docs('guides/picture-in-picture') },
+  { Icon: CaptionsOnIcon, name: 'Captions', href: docs('guides/captions') },
   // A wordmark rather than a square glyph, so it is sized by width.
-  { Icon: MuxSmallLogo, size: 'h-auto w-8', name: 'Mux Data', href: docs('guides/mux-data') },
+  { Icon: MuxSmallLogo, wordmark: true, name: 'Mux Data', href: docs('guides/mux-data') },
 ];
 const extensions = [
   { name: 'Hotkeys', href: docs('guides/keyboard-shortcuts') },
@@ -155,7 +155,7 @@ const chip =
   <div slot="visual" class="flex flex-col gap-5">
     <div class="flex flex-wrap gap-2 sm:gap-3">
       {
-        extensionButtons.map(({ Icon, size, name, href }) => (
+        extensionButtons.map(({ Icon, wordmark, name, href }) => (
           <a
             href={href}
             data-ph-capture-attribute-cta={cta('extension', name)}
@@ -163,7 +163,7 @@ const chip =
             class="flex size-12 items-center justify-center rounded-full bg-soot transition-colors intent:bg-warm-gray sm:size-14"
             title={name}
           >
-            <Icon className={size} aria-label={name} role="img" />
+            <Icon className={wordmark ? 'h-auto w-8' : 'size-6'} aria-label={name} role="img" />
           </a>
         ))
       }

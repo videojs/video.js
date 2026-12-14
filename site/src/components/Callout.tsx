@@ -8,29 +8,13 @@ export interface CalloutProps extends ComponentProps<'div'> {
   side: CalloutSide;
 }
 
-/*
- * The dot is 6px with a 2px ring, so the line starts 5px (1.25) from the point and runs to the bubble 1.5rem (6) out.
- * The 1px line is pulled back half its width so it centres on the dot.
- */
-const LINE = {
-  top: 'bottom-1.25 left-0 h-4.75 w-px -translate-x-1/2',
-  right: 'top-0 left-1.25 h-px w-4.75 -translate-y-1/2',
-  bottom: 'top-1.25 left-0 h-4.75 w-px -translate-x-1/2',
-  left: 'top-0 right-1.25 h-px w-4.75 -translate-y-1/2',
-} satisfies Record<CalloutSide, string>;
-
-const BUBBLE = {
-  top: 'bottom-6 left-0 -translate-x-1/2',
-  right: 'top-0 left-6 -translate-y-1/2',
-  bottom: 'top-6 left-0 -translate-x-1/2',
-  left: 'top-0 right-6 -translate-y-1/2 justify-items-end',
-} satisfies Record<CalloutSide, string>;
-
 /**
  * A dot on a point, a leader line, and a bubble of text, as in an annotated drawing. The callout's own position is the
  * point: place it with `top`/`left` or a `transform`, usually from {@link calloutPoint}.
  */
 export function Callout({ side, className, children, ...props }: CalloutProps) {
+  const vertical = side === 'top' || side === 'bottom';
+
   return (
     <div
       className={clsx(
@@ -41,11 +25,32 @@ export function Callout({ side, className, children, ...props }: CalloutProps) {
       data-side={side}
       {...props}
     >
-      <span className={clsx('absolute bg-faded-black dark:bg-manila-light', LINE[side])} />
+      {/*
+       * The dot is 6px with a 2px ring, so the line starts 5px (1.25) from the point and runs to the bubble 1.5rem (6)
+       * out. The 1px line is pulled back half its width so it centres on the dot.
+       */}
+      <span
+        className={clsx(
+          'absolute bg-faded-black dark:bg-manila-light',
+          vertical ? 'left-0 h-4.75 w-px -translate-x-1/2' : 'top-0 h-px w-4.75 -translate-y-1/2',
+          {
+            'bottom-1.25': side === 'top',
+            'left-1.25': side === 'right',
+            'top-1.25': side === 'bottom',
+            'right-1.25': side === 'left',
+          }
+        )}
+      />
       <span
         className={clsx(
           'absolute grid gap-0.5 rounded-sm bg-faded-black px-2 py-1.25 whitespace-nowrap text-manila-light shadow-lg dark:bg-manila-light dark:text-faded-black',
-          BUBBLE[side]
+          vertical ? 'left-0 -translate-x-1/2' : 'top-0 -translate-y-1/2',
+          {
+            'bottom-6': side === 'top',
+            'left-6': side === 'right',
+            'top-6': side === 'bottom',
+            'right-6 justify-items-end': side === 'left',
+          }
         )}
       >
         {children}
