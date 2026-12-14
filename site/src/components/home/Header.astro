@@ -1,10 +1,20 @@
 ---
+import { getCollection } from 'astro:content';
 import ArrowRight from '@/assets/icons/arrow-right.svg?react';
 import MuxLogoSmall from '@/assets/logos/mux-small.svg?react';
 import GitHub from '@/assets/logos/github.svg?react';
 import GetStartedLink from '@/components/NavBar/GetStartedLink';
 import { GITHUB_REPO_URL, MUX_URL } from '@/consts';
 import { withMuxAttribution } from '@/utils/mux/attribution';
+
+/** How long the hero's post counts as new; after that the pill files it under the blog. */
+const NEW_FOR_DAYS = 30;
+
+// The pill links the newest post marked `hero: true`.
+const [post] = (await getCollection('blog'))
+  .filter(({ data }) => data.hero && (!data.devOnly || import.meta.env.DEV))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const isNew = post && Date.now() - post.data.pubDate.getTime() < NEW_FOR_DAYS * 24 * 60 * 60 * 1000;
 ---
 
 <header
@@ -14,18 +24,22 @@ import { withMuxAttribution } from '@/utils/mux/attribution';
 >
   <div class="w-full">
   <div class="mx-auto flex max-w-200 flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
-    <a
-      href="/blog/videojs-10"
-      data-hero-step
-      data-ph-capture-attribute-cta="release-post"
-      class="group mb-7 inline-flex items-center gap-2 rounded-full border border-manila-dark bg-manila-light py-1 pr-3 pl-1 text-p3 transition-colors intent:border-faded-black dark:border-soot dark:bg-faded-black dark:intent:border-manila-light"
-    >
-      <span class="rounded-full bg-faded-black px-2 py-0.5 font-display text-(length:--pill-text) text-manila-light uppercase dark:bg-manila-light dark:text-faded-black" style="--pill-text: 0.625rem">
-        New
-      </span>
-      Video.js 10 is here
-      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-    </a>
+    {
+      post && (
+        <a
+          href={`/blog/${post.id}`}
+          data-hero-step
+          data-ph-capture-attribute-cta="hero-post"
+          class="group mb-7 inline-flex max-w-full items-center gap-2 rounded-full border border-manila-dark bg-manila-light py-1 pr-3 pl-1 text-p3 transition-colors intent:border-faded-black dark:border-soot dark:bg-faded-black dark:intent:border-manila-light"
+        >
+          <span class="flex-none rounded-full bg-faded-black px-2 py-0.5 font-display text-p5 text-manila-light uppercase dark:bg-manila-light dark:text-faded-black">
+            {isNew ? 'New' : 'Blog'}
+          </span>
+          <span class="min-w-0 truncate">{post.data.title}</span>
+          <ArrowRight className="size-3.5 flex-none transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </a>
+      )
+    }
 
     {/* Beside the player, the headline scales with its 34% column so each half stays on one line (about 10em wide). */}
     <h1
