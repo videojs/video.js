@@ -109,23 +109,26 @@ const RESET_MS = 300;
 /** Layers lifted apart while the player tilts, from the back of the stack to the front. */
 const layers = ['Media', 'Poster', 'Backdrop', 'Controls', 'Popups'];
 
-type Phase = 'tilt' | 'spread' | 'menus' | 'prompt' | 'own';
+type Phase = 'tilt' | 'menus' | 'prompt' | 'own';
 
 interface LabelSpec {
-  /** Selector inside the player for the element the label points at. */
+  /** Selector inside the player for the element the label points at; the first match with a box wins. */
   target: string;
   phase: Phase;
   /** Where the label sits relative to its target. */
   side: 'left' | 'right' | 'top' | 'bottom';
-  /** For a top or bottom label, `end` grows the pill leftward from its line, clear of a crowded neighbour or edge. */
-  align?: 'end';
   name?: string;
   tag?: string;
   /** Live content in place of a tag: what a screen reader says about the focused item, or the keys moving focus. */
   live?: 'readout' | 'keys';
   /** A quoted line in place of a tag, such as what the reader asks their agent. */
   say?: string;
+  /** What the agent does about it, revealed one line at a time as the story section's `--agent` runs from 0 to 1. */
+  steps?: { verb: string; path: string }[];
 }
+
+/** The control bar: one box on wide players, the compact layout's bottom row on narrow ones. */
+const BAR = '.story-skin .video-controls-content, .story-skin .video-controls-primary';
 
 const labels: LabelSpec[] = [
   { target: '[data-layer="0"]', phase: 'tilt', side: 'left', name: 'Media', tag: '<HlsJsVideo>' },
@@ -133,55 +136,22 @@ const labels: LabelSpec[] = [
   { target: '[data-layer="2"]', phase: 'tilt', side: 'left', name: 'Backdrop', tag: '<Controls.Backdrop>' },
   { target: '[data-layer="3"]', phase: 'tilt', side: 'left', name: 'Controls', tag: '<Controls.Root>' },
   { target: '[data-layer="4"]', phase: 'tilt', side: 'left', name: 'Popups', tag: '<Menu.Popup>' },
-  {
-    target: '.story-skin .video-controls-content .media-play-button',
-    phase: 'spread',
-    side: 'bottom',
-    align: 'end',
-    tag: '<PlayButton>',
-  },
-  {
-    target: '.story-skin .video-controls-content .media-mute-button',
-    phase: 'spread',
-    side: 'top',
-    tag: '<MuteButton>',
-  },
-  {
-    target: '.story-skin .video-controls-content .media-time-value',
-    phase: 'spread',
-    side: 'bottom',
-    tag: '<Time.Value>',
-  },
-  {
-    target: '.story-skin .video-controls-content .media-time-slider',
-    phase: 'spread',
-    side: 'top',
-    tag: '<TimeSlider.Root>',
-  },
-  {
-    target: '.story-skin .video-controls-content .media-settings-menu-trigger',
-    phase: 'spread',
-    side: 'top',
-    tag: '<Menu.Trigger>',
-  },
-  {
-    target: '.story-skin .video-controls-content .media-fullscreen-button',
-    phase: 'spread',
-    side: 'bottom',
-    align: 'end',
-    tag: '<FullscreenButton>',
-  },
   { target: '.story-menu', phase: 'menus', side: 'top', name: 'Keyboard', live: 'keys' },
   { target: '.story-menu .story-focus', phase: 'menus', side: 'left', name: 'Screen reader', live: 'readout' },
   {
-    target: '.story-skin .video-controls-content',
+    target: BAR,
     phase: 'prompt',
     side: 'top',
     name: 'Your agent',
     say: 'Restyle the controls to match our design system',
+    steps: [
+      { verb: 'Read', path: '.agents/skills/videojs/SKILL.md' },
+      { verb: 'Read', path: '@videojs/react/docs/llms.txt' },
+      { verb: 'Edit', path: 'components/videojs/video/skin.tsx' },
+    ],
   },
   {
-    target: '.story-skin .video-controls-content',
+    target: BAR,
     phase: 'own',
     side: 'bottom',
     name: 'Your source',
@@ -679,8 +649,12 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         const velocity = stale ? 0 : -drag.velocity / element.clientWidth;
 
         release(velocity, velocity * DRAG_COAST_MS);
-        // The click that ends a mouse drag must not also play or pause the video under it.
+        // The click that ends a mouse drag must not also play or pause the video under it. That click follows this
+        // pointerup in the same task; released elsewhere there is none, so the flag must not wait for a later one.
         suppressClick = event.pointerType === 'mouse';
+        setTimeout(() => {
+          suppressClick = false;
+        });
       }
 
       drag = null;
@@ -774,7 +748,6 @@ export default function StoryPlayer({ poster }: { poster: string }) {
       const amounts = {
         // The layer labels wait until the layers are mostly apart, so they don't pile up while the stack lifts.
         tilt: Math.max(0, phase(section, 'tilt') - 0.6) / 0.4,
-        spread: phase(section, 'spread') * (1 - phase(section, 'dock')),
         menus: phase(section, 'menus'),
         prompt: phase(section, 'prompt'),
         own: phase(section, 'own'),
@@ -785,9 +758,11 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         if (!label) return;
 
         const amount = amounts[spec.phase];
-        const rect = element.querySelector(spec.target)?.getBoundingClientRect();
+        const rect = [...element.querySelectorAll(spec.target)]
+          .map((target) => target.getBoundingClientRect())
+          .find(({ width }) => width > 0);
 
-        if (!rect || rect.width === 0 || amount <= 0.01) {
+        if (!rect || amount <= 0.01) {
           label.style.opacity = '0';
           return;
         }
@@ -941,9 +916,9 @@ export default function StoryPlayer({ poster }: { poster: string }) {
               labelRefs.current[index] = element;
             }}
             className="story-label"
+            data-phase={spec.phase}
             data-side={spec.side}
             data-live={spec.live}
-            data-align={spec.align}
           >
             <span className="story-label-line" />
             <span className="story-label-pill">
@@ -951,6 +926,21 @@ export default function StoryPlayer({ poster }: { poster: string }) {
               {spec.tag && <code>{spec.tag}</code>}
               {spec.live === 'readout' && <span className="story-label-readout">“{readout(focus.index)}”</span>}
               {spec.say && <span className="story-label-readout">“{spec.say}”</span>}
+              {spec.steps && (
+                <span className="story-label-steps">
+                  {spec.steps.map(({ verb, path }, step) => (
+                    <span
+                      key={path}
+                      className="story-label-step"
+                      // SAFETY: React's CSSProperties omits CSS custom properties; the stylesheet reads `--step` as a number.
+                      style={{ '--step': step } as CSSProperties}
+                    >
+                      <span className="story-label-verb">{verb}</span>
+                      <code>{path}</code>
+                    </span>
+                  ))}
+                </span>
+              )}
               {spec.live === 'keys' && (
                 <span className="story-label-keys">
                   <kbd data-pressed={focus.key === 'up' || undefined}>↑</kbd>

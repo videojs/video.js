@@ -61,6 +61,7 @@ const steps = [
 
     <div class="story-sticky">
       <StoryPlayer client:load poster={poster} />
+      <div class="story-veil" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </div>
 
     <ol class="story-steps" data-ph-capture-attribute-location="composition">
@@ -94,67 +95,68 @@ const steps = [
 
 <script>
   /*
-   * Drive the story from scroll position. `--handover` swaps the looks for the breakdown as the intro leaves; the
-   * breakdown phases then follow the steps. Reduced motion jumps between the finished state of each stage instead.
+   * Drive the story from scroll position. Each step's card runs its own changes as it arrives, from the moment its top
+   * enters the viewport to the moment it sits centred where the text reads, so what the player shows always matches the
+   * text beside or below it. Reduced motion jumps between the finished state of each step instead.
    */
   const section = document.querySelector<HTMLElement>('[data-story]');
-  const intro = document.querySelector<HTMLElement>('[data-hero]');
+  const sticky = document.querySelector<HTMLElement>('.story-sticky');
   const steps = [...document.querySelectorAll<HTMLElement>('[data-story-step]')];
-  const firstCard = steps[0]?.querySelector<HTMLElement>('.story-step-card');
+  const cards = steps.map((step) => step.querySelector<HTMLElement>('.story-step-card') ?? step);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  // Progress values that show each step's finished state: the controls spread, the menus open, the restyled bar.
-  const stepProgress = [0.35, 0.62, 1];
-  // How much scrolling, as a share of the viewport, the handover to the breakdown takes.
-  const HANDOVER_SPAN = 0.6;
-  // Beside the player, the intro starts to hand over as soon as it leaves; above it, once it has gone and the player pins.
-  const besideIntro = matchMedia('(width >= 64rem)');
+  // Pinned above the steps, the player leaves the text the space below it; beside the player, or scrolling with the
+  // page on a landscape phone where pinned it would fill the screen, the text reads in the middle of the viewport.
+  const pinnedAbove = matchMedia('(width < 64rem) and (orientation: portrait)');
 
-  /** 0 before `start`, 1 after `end`, eased in between. */
+  /** 0 before `start`, 1 after `end`, linear in between. */
+  const progress = (value: number, start: number, end: number) =>
+    Math.min(1, Math.max(0, (value - start) / (end - start)));
+
+  /** `progress`, eased. */
   const ramp = (value: number, start: number, end: number) => {
-    const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+    const t = progress(value, start, end);
 
     return t * t * (3 - 2 * t);
   };
 
-  if (section && intro && steps.length) {
+  if (section && sticky && steps.length) {
     let frame = 0;
 
     const update = () => {
       frame = 0;
 
-      const middle = innerHeight / 2;
-      let active = -1;
+      const textTop = pinnedAbove.matches ? sticky.offsetHeight : 0;
+      const readAt = (textTop + innerHeight) / 2;
+      // How far each card has come, from its top entering the viewport (0) to sitting centred where the text reads (1).
+      // A card already on screen when the page loads starts from where it sits, so nothing runs before a scroll; a
+      // tall screen that shows it centred straight away gives it a quarter of the viewport to arrive over.
+      const arrived = cards.map((card) => {
+        const { top, height } = card.getBoundingClientRect();
+        const start = Math.min(innerHeight, top + scrollY);
+        const travel = Math.max(start - (readAt - height / 2), innerHeight / 4);
 
-      steps.forEach((step, index) => {
-        if (step.getBoundingClientRect().top < middle) active = index;
+        return progress(start - top, 0, travel);
       });
+      const active = arrived.filter((value) => value >= 0.5).length - 1;
+
       steps.forEach((step, index) => step.toggleAttribute('data-active', index === Math.max(0, active)));
 
-      const introLeft = (besideIntro.matches ? innerHeight : 0) - intro.getBoundingClientRect().bottom;
-      const handoverSpans = introLeft / (innerHeight * HANDOVER_SPAN);
-      const handedOver = Math.min(1, Math.max(0, handoverSpans));
-      const first = steps[0]!.getBoundingClientRect();
-      const last = steps.at(-1)!.getBoundingClientRect();
-      const scrolled = Math.min(1, Math.max(0, (middle - first.top) / (last.bottom - first.top)));
-      const motion = !reducedMotion.matches;
-      const p = motion ? scrolled : active < 0 ? 0 : stepProgress[active]!;
+      const [a = 0, b = 0, c = 0] = reducedMotion.matches ? arrived.map((_, index) => (index <= active ? 1 : 0)) : arrived;
       const phases = {
-        handover: motion ? ramp(handedOver, 0, 1) : Math.round(handedOver),
-        // The layers start lifting before the handover ends and keep going well past it, so the split reads slowly.
-        // The first step then lays them flat and pulls the controls out.
-        tilt: (motion ? ramp(handoverSpans, 0.5, 1.2) : 0) * (1 - ramp(p, 0.16, 0.24)),
-        spread: ramp(p, 0.2, 0.32),
-        // The second step opens the menus over the video; the bar docks back as they open, and stays docked.
-        menus: ramp(p, 0.5, 0.58) * (1 - ramp(p, 0.72, 0.78)),
-        dock: ramp(p, 0.5, 0.58),
-        // The third step asks an agent for a restyle, then shows it.
-        prompt: ramp(p, 0.76, 0.82),
-        own: ramp(p, 0.84, 0.92),
+        // The first step takes the skin apart: the looks hand over to the breakdown and its layers lift apart.
+        handover: ramp(a, 0, 0.4),
+        tilt: ramp(a, 0.2, 1) * (1 - ramp(b, 0, 0.5)),
+        // The second step lays the layers flat again and opens the menus over the video.
+        menus: ramp(b, 0.5, 1) * (1 - ramp(c, 0, 0.3)),
+        // The third step asks an agent for a restyle, shows it reading the skill and editing the skin, then the result.
+        prompt: ramp(c, 0.1, 0.3),
+        agent: progress(c, 0.3, 0.7),
+        own: ramp(c, 0.7, 1),
       };
 
       // The logos fade out over most of the scroll it takes the first step's text to reach the viewport's bottom edge,
       // so they are gone before it shows. A short screen that already shows it gets a quarter of the viewport instead.
-      const cardTop = firstCard?.getBoundingClientRect().top ?? innerHeight;
+      const cardTop = cards[0]!.getBoundingClientRect().top;
       const logosSpan = Math.max(cardTop + scrollY - innerHeight, innerHeight / 4);
 
       section.style.setProperty('--logos', (1 - ramp(scrollY, 0, logosSpan * 0.85)).toFixed(4));

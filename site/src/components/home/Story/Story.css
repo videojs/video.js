@@ -1,34 +1,39 @@
 /*
  * One player from the hero through the breakdown. The section's script writes 0–1 phases: `--handover` swaps the
- * swipeable looks for the breakdown as the intro scrolls away, `--tilt` lifts the layers apart, `--spread` lays the
- * player flat and pulls its controls out, `--menus` opens the popups, and `--own` swaps in a component of your own.
+ * swipeable looks for the breakdown as the intro scrolls away, `--tilt` lifts the layers apart, `--menus` opens the
+ * popups, `--agent` shows an agent at work, and `--own` swaps in a component of your own.
  */
 .story {
   --handover: 0;
   --tilt: 0;
-  --spread: 0;
   --menus: 0;
   --own: 0;
-  --dock: 0;
+  --agent: 0;
   --logos: 1;
-  /*
-   * The bar detaches for the controls, then docks again so the menus open over the video as they do in the player,
-   * and stays docked for the restyle.
-   */
-  --detach: calc(var(--spread) * (1 - var(--dock)));
+  /* The page colour, to cover the steps under the pinned player. */
+  --story-page: var(--color-manila-light);
+  /* The breakdown is drawn like a blueprint in this ink, and fades back to the player as the layers flatten. */
+  --bp-ink: var(--color-faded-black);
+  --bp-paper: var(--color-manila-light);
+  --bp-line: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 30%), transparent);
+  --bp-grid: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 9%), transparent);
   /*
    * The breakdown's Default skin keeps its own 28px radius until the last step restyles it. The restyled frame stays
    * concentric with the bar inside it: the bar's 18px radius plus the 12px it sits in from the frame's edge.
    */
   --story-radius: calc(28px + var(--own) * 2px);
-  --layer-gap: 3rem;
+  /* Narrow, the stack has only the pinned area to lift into, so the layers sit closer and drop further. */
+  --layer-gap: 2rem;
   --tilt-scale: 0.3;
-  --tilt-drop: 4rem;
-  --bar-drop: 4.5rem;
-  /* Room above the detached bar; the pinned player on narrow screens has none to give. */
-  --lift: 0rem;
+  --tilt-drop: 5rem;
   /* Labels and the tilted stack can reach past the page's edges; never let them widen it. */
   overflow-x: clip;
+}
+
+.dark .story {
+  --story-page: var(--color-faded-black);
+  --bp-ink: var(--color-manila-light);
+  --bp-paper: var(--color-faded-black);
 }
 
 @media (width >= 64rem) {
@@ -36,8 +41,6 @@
     --layer-gap: 5.5rem;
     --tilt-scale: 0.2;
     --tilt-drop: 3rem;
-    --bar-drop: 5rem;
-    --lift: -2.5rem;
   }
 }
 
@@ -52,6 +55,75 @@
   top: 0;
   z-index: 3;
   container-type: inline-size;
+  /* Pinned above the steps on narrow screens, it covers them in the page colour as they scroll under it. */
+  background: var(--story-page);
+}
+
+/*
+ * Below the pinned player, the steps soften as they scroll up under it: the page colour fades in over a band that
+ * hangs from the player, and four backdrop blurs, each stronger and reaching less far down, blur them progressively.
+ */
+.story-veil {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 7rem;
+  pointer-events: none;
+}
+
+/* The colour sits over the blurs, so it starts as solid as the player's backing. Eased, so it has no visible edge. */
+.story-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--story-page),
+    color-mix(in srgb, var(--story-page) 85%, transparent) 15%,
+    color-mix(in srgb, var(--story-page) 55%, transparent) 35%,
+    color-mix(in srgb, var(--story-page) 25%, transparent) 60%,
+    color-mix(in srgb, var(--story-page) 8%, transparent) 82%,
+    transparent
+  );
+}
+
+.story-veil > span {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(var(--veil-blur));
+  mask-image: linear-gradient(to bottom, #000, transparent var(--veil-reach));
+}
+
+.story-veil > :nth-child(1) {
+  --veil-blur: 0.5px;
+  --veil-reach: 100%;
+}
+
+.story-veil > :nth-child(2) {
+  --veil-blur: 1px;
+  --veil-reach: 70%;
+}
+
+.story-veil > :nth-child(3) {
+  --veil-blur: 2px;
+  --veil-reach: 45%;
+}
+
+.story-veil > :nth-child(4) {
+  --veil-blur: 4px;
+  --veil-reach: 25%;
+}
+
+/* On a landscape phone the player is taller than the screen, so it scrolls with the page instead of pinning. */
+@media (width < 64rem) and (orientation: landscape) {
+  .story-sticky {
+    position: relative;
+  }
+
+  .story-veil {
+    display: none;
+  }
 }
 
 .story-player {
@@ -69,8 +141,8 @@
 .story-steps {
   position: relative;
   z-index: 2;
-  /* Enough lead-in on narrow screens for the handover to finish before the first step is centred. */
-  padding-top: 45svh;
+  /* Clear of the veil under the player, which would otherwise soften the first card before the player pins. */
+  padding-top: 3rem;
 }
 
 @media (width >= 64rem) {
@@ -94,6 +166,11 @@
     grid-area: 1 / 2 / span 2;
     align-self: start;
     height: 100svh;
+    background: none;
+  }
+
+  .story-veil {
+    display: none;
   }
 
   .story-player {
@@ -193,25 +270,17 @@
 
 .story-step {
   display: flex;
-  align-items: center;
-  min-height: 50svh;
+  /* Narrow, each card leads its step, so the first follows the player closely and the room for each state is below. */
+  align-items: start;
+  /* Tall enough that each step's state holds a while before the next card starts to arrive. */
+  min-height: 75svh;
   padding-block: 2rem;
 }
 
 @media (width >= 64rem) {
   .story-step {
+    align-items: center;
     min-height: 67svh;
-  }
-}
-
-/* The first step carries two beats, the layers lifting apart and then the controls spreading out, so it runs longer. */
-.story-step:first-child {
-  min-height: 75svh;
-}
-
-@media (width >= 64rem) {
-  .story-step:first-child {
-    min-height: 100svh;
   }
 }
 
@@ -299,6 +368,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Fullscreen, the frame takes the screen's shape, so the video letterboxes instead of cropping. */
+:fullscreen .story-video {
+  object-fit: contain;
 }
 
 /*
@@ -684,8 +758,7 @@
   transform-style: preserve-3d;
   /* The lifted layers stack upward, so the tilt first moves the whole stack down to keep the top layer in view. */
   transform: translateY(calc(var(--tilt) * var(--tilt-drop))) perspective(2400px) rotateX(calc(var(--tilt) * 56deg))
-    rotateZ(calc(var(--tilt) * -24deg)) scale(calc(1 - var(--tilt) * var(--tilt-scale)))
-    translateY(calc(var(--detach) * var(--lift)));
+    rotateZ(calc(var(--tilt) * -24deg)) scale(calc(1 - var(--tilt) * var(--tilt-scale)));
 }
 
 .story-looks {
@@ -720,8 +793,70 @@
 
 .story-player[data-exploded] .story-media,
 .story .story-skin > :is(.media-poster, .video-controls-backdrop, .video-controls-content) {
-  outline: 1px solid rgb(243 231 210 / calc(var(--tilt) * 60%));
+  outline: 1px solid var(--bp-line);
   outline-offset: -1px;
+}
+
+/*
+ * The blueprint, only while the layers are lifted; every value here is the player's own at zero tilt, so dropping it
+ * once they lie flat changes nothing, and the last step's restyle never meets it. The footage washes out to a grey
+ * print, the planes get a fine grid, and the Default skin's white-on-video colours turn to ink on clear surfaces.
+ */
+.story:not([data-flat]) .story-media {
+  opacity: calc(1 - var(--tilt) * 0.75);
+  filter: grayscale(var(--tilt)) contrast(calc(1 - var(--tilt) * 0.3));
+}
+
+.story:not([data-flat]) .story-skin > :is(.media-poster, .video-controls-backdrop) {
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  background-position: -1px -1px;
+}
+
+.story:not([data-flat]) .story-skin > .media-poster {
+  opacity: calc(1 - var(--tilt) * 0.6);
+}
+
+.story:not([data-flat]) .story-skin > .video-controls-backdrop {
+  background-color: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 4%), transparent);
+}
+
+/* The compact layout's shade behind its top controls would be a dark slab in the drawing. */
+.story:not([data-flat]) .story-skin > .video-controls-backdrop::before {
+  opacity: calc(1 - var(--tilt));
+}
+
+.story:not([data-flat]) .story-skin > .video-controls-content {
+  background-color: color-mix(in srgb, transparent calc(var(--tilt) * 100%), var(--media-popover));
+}
+
+.story:not([data-flat]) .story-skin {
+  --bp-mix: calc(var(--tilt) * 100%);
+  --media-foreground: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+  --media-primary: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+  --media-primary-foreground: color-mix(in srgb, var(--bp-paper) var(--bp-mix), rgb(0 0 0));
+  --media-popover: color-mix(in srgb, transparent var(--bp-mix), rgb(255 255 255 / 0.1));
+  --media-accent: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 10%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.1)
+  );
+  --media-muted: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 20%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.15)
+  );
+  --media-muted-foreground: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 65%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.65)
+  );
+  --media-ring: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+}
+
+.story:not([data-flat]) .story-skin :is(.media-popup, .video-controls-content) {
+  box-shadow: 0 0 0 1px var(--bp-line);
 }
 
 .story .story-skin {
@@ -741,18 +876,14 @@
 }
 
 .story .story-skin > .video-controls-backdrop {
-  background-color: rgb(255 98 0 / calc(var(--tilt) * 12%));
+  /* The skin clips its backdrop's square gradient to the player's corners; this one stays unclipped for the 3D split. */
+  overflow: clip;
   transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 2));
 }
 
 .story .story-skin > .video-controls-content {
-  transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 3)) translateY(calc(var(--detach) * var(--bar-drop)));
-  /* Off the video the translucent bar would sit on the page colour; darken it as it detaches. */
-  background-color: color-mix(
-    in srgb,
-    var(--own-surface) var(--own-mix),
-    color-mix(in srgb, var(--color-faded-black) calc(var(--detach) * 100%), var(--media-popover))
-  );
+  transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 3));
+  background-color: color-mix(in srgb, var(--own-surface) var(--own-mix), var(--media-popover));
 }
 
 /* Points the labels measure for each layer, lifted with the layer they name. */
@@ -1051,7 +1182,7 @@
   z-index: 40;
   inset: 0;
   border-radius: var(--story-radius);
-  outline: 1px dashed rgb(243 231 210 / calc(var(--tilt) * 60%));
+  outline: 1px dashed var(--bp-line);
   outline-offset: -1px;
   transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 4));
   pointer-events: none;
@@ -1149,13 +1280,13 @@
 .story-label[data-side="left"] .story-label-line {
   top: 0;
   right: 0;
-  width: 2rem;
+  width: 1.25rem;
   height: 1px;
 }
 
 .story-label[data-side="left"] .story-label-pill {
   top: 0;
-  right: 2.25rem;
+  right: 1.5rem;
   transform: translateY(-50%);
   justify-items: end;
 }
@@ -1199,15 +1330,36 @@
   transform: translateX(-50%);
 }
 
-.story-label[data-align="end"] .story-label-pill {
-  right: -1rem;
-  left: auto;
-  transform: none;
-}
-
 .story-label-readout {
   font-size: 0.8125rem;
   line-height: 1.3;
+}
+
+.story-label-steps {
+  display: grid;
+  gap: 0.1875rem;
+  margin-top: 0.375rem;
+  padding-top: 0.4375rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+/* Each of the agent's steps fades in over its own third of `--agent`, the line before the restyle lands. */
+.story-label-step {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  --shown: clamp(0, calc((var(--agent) * 3 - var(--step)) * 2), 1);
+  opacity: var(--shown);
+  translate: 0 calc((1 - var(--shown)) * 0.25rem);
+}
+
+.story-label-verb {
+  min-width: 2.25em;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-orange);
 }
 
 .story-label-keys {
@@ -1246,5 +1398,12 @@
 
   .story-label-pill code {
     font-size: 0.625rem;
+  }
+}
+
+/* The layer labels reach left of the tilted stack into the text column; below this width they would cover it. */
+@media (width < 90rem) {
+  .story-label[data-phase="tilt"] {
+    display: none;
   }
 }

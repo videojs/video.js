@@ -205,6 +205,22 @@ describe('StoryPlayer', () => {
     expect(wipe(stage)).toBe(3);
   });
 
+  it('lets the next click through after a mouse drag that ends off the player', () => {
+    const { stage } = renderStory();
+    const mouse = { pointerId: 1, isPrimary: true, button: 0, pointerType: 'mouse', clientY: 100 };
+
+    fireEvent.pointerDown(stage, { ...mouse, clientX: 500 });
+    fireEvent.pointerMove(window, { ...mouse, clientX: 300 });
+    // Released over the page, so no click ends the drag.
+    fireEvent.pointerUp(window, { ...mouse, clientX: 300 });
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Neutral skin' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+
+    expect(wipe(stage)).toBe(3);
+  });
+
   it('advances to the next look on its own until the reader swipes', () => {
     const { stage } = renderStory();
 

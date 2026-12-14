@@ -14,6 +14,7 @@ import VueLogo from '@/assets/logos/brands/vue.svg?react';
 import YouTubeLogo from '@/assets/logos/brands/youtube.svg?react';
 import MuxSmallLogo from '@/assets/logos/mux-small.svg?react';
 import { resolveDocsHref } from '@/utils/docs/routing';
+import { AirPlayEnterIcon, CaptionsOnIcon, CastEnterIcon, PipEnterIcon } from '@videojs/react/icons';
 import ValueCard from './ValueCard.astro';
 
 const docs = (slug: string, framework: 'react' | 'html' | null = null) => resolveDocsHref({ slug, framework });
@@ -49,13 +50,20 @@ const formats = [
   { name: 'Wistia', href: component('wistia-video') },
   { name: 'SoundCloud', href: component('soundcloud-audio') },
 ];
+// The player's own buttons for the features that have one, so the card shows what lands in the control bar.
+const extensionButtons = [
+  { Icon: CastEnterIcon, size: 'size-6', name: 'Google Cast', href: docs('guides/casting') },
+  { Icon: AirPlayEnterIcon, size: 'size-6', name: 'AirPlay', href: docs('guides/casting') },
+  { Icon: PipEnterIcon, size: 'size-6', name: 'Picture-in-picture', href: docs('guides/picture-in-picture') },
+  { Icon: CaptionsOnIcon, size: 'size-6', name: 'Captions', href: docs('guides/captions') },
+  // A wordmark rather than a square glyph, so it is sized by width.
+  { Icon: MuxSmallLogo, size: 'h-auto w-8', name: 'Mux Data', href: docs('guides/mux-data') },
+];
 const extensions = [
-  { name: 'Google Cast', href: docs('guides/casting') },
-  { name: 'AirPlay', href: docs('guides/casting') },
-  { name: 'Picture-in-picture', href: docs('guides/picture-in-picture') },
-  { name: 'Mux Data', href: docs('guides/mux-data') },
-  { name: 'Captions', href: docs('guides/captions') },
   { name: 'Hotkeys', href: docs('guides/keyboard-shortcuts') },
+  { name: 'Quality', href: docs('guides/quality') },
+  { name: 'Thumbnails', href: docs('guides/thumbnails') },
+  { name: 'Google Analytics', href: docs('guides/google-analytics') },
 ];
 
 /** Analytics name for a linked chip or tile, such as `built-media-youtube`. */
@@ -73,7 +81,7 @@ const chip =
   React components and HTML custom elements, each written the way that platform expects, so the player works with
   your framework instead of around it.
   <div slot="visual" class="flex flex-col gap-5">
-    <div class="flex flex-wrap gap-3">
+    <div class="flex flex-wrap gap-2 sm:gap-3">
       {
         frameworks.map(({ Logo, name, href }) => (
           <a
@@ -144,13 +152,30 @@ const chip =
 >
   Casting, analytics, and platform features plug in as extensions and features. Leave one out and it stays out of your
   bundle.
-  <div slot="visual" class="flex flex-wrap gap-2">
-    {
-      extensions.map(({ name, href }) => (
-        <a href={href} data-ph-capture-attribute-cta={cta('extension', name)} data-ph-capture-attribute-destination="docs" class={chip}>
-          {name}
-        </a>
-      ))
-    }
+  <div slot="visual" class="flex flex-col gap-5">
+    <div class="flex flex-wrap gap-2 sm:gap-3">
+      {
+        extensionButtons.map(({ Icon, size, name, href }) => (
+          <a
+            href={href}
+            data-ph-capture-attribute-cta={cta('extension', name)}
+            data-ph-capture-attribute-destination="docs"
+            class="flex size-12 items-center justify-center rounded-full bg-soot transition-colors intent:bg-warm-gray sm:size-14"
+            title={name}
+          >
+            <Icon className={size} aria-label={name} role="img" />
+          </a>
+        ))
+      }
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {
+        extensions.map(({ name, href }) => (
+          <a href={href} data-ph-capture-attribute-cta={cta('extension', name)} data-ph-capture-attribute-destination="docs" class={chip}>
+            {name}
+          </a>
+        ))
+      }
+    </div>
   </div>
 </ValueCard>
