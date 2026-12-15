@@ -90,7 +90,7 @@ describe('useCreateTextTrack', () => {
     expect(result.current).toBe(first);
   });
 
-  it('replaces the track when its src or format changes', () => {
+  it('replaces the track when its src changes, but not when only its format changes', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => {}))
@@ -110,7 +110,36 @@ describe('useCreateTextTrack', () => {
     rerender({ src: '/two.json', format: second });
     ids.push(result.current?.id);
 
-    expect(new Set(ids).size).toBe(3);
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[1]);
+    expect(appLabels(store)).toEqual(['chapters']);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps one track and one fetch for an inline format across renders', () => {
+    const fetch = vi.fn(() => new Promise<Response>(() => {}));
+
+    vi.stubGlobal('fetch', fetch);
+
+    const { store, wrapper } = setup();
+    let renders = 0;
+    const { result, rerender } = renderHook(
+      () => {
+        // Throwing ends a re-add loop, so the test fails instead of hanging.
+        if (++renders > 20) throw new Error('useCreateTextTrack re-rendered in a loop');
+
+        return useCreateTextTrack({ kind: 'chapters', label: 'chapters', src: '/one.json', format: () => [] });
+      },
+      { wrapper }
+    );
+    const id = result.current?.id;
+
+    rerender();
+    rerender();
+
+    expect(result.current?.id).toBe(id);
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(appLabels(store)).toEqual(['chapters']);
 
     vi.unstubAllGlobals();

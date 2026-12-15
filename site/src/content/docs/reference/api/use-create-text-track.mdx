@@ -36,7 +36,7 @@ The hook returns a handle to the track, or `null` before the track is added. The
 
 ## Behavior
 
-The hook removes the track when the component unmounts, and replaces it when the track's `kind`, `label`, `language`, `cues`, `src`, or `format` changes. Keep `cues` the same array and `format` the same function across renders, such as by memoizing them or defining them outside the component; a new one replaces the track and drops cues added through the old handle.
+The hook removes the track when the component unmounts, and replaces it when the track's `kind`, `label`, `language`, `cues`, or `src` changes. Keep `cues` the same array across renders, such as by memoizing it or defining it outside the component; a new one replaces the track and drops cues added through the old handle. `format` can be an inline function: changing it doesn't replace the track, and the latest one is used the next time the track loads.
 
 The track stays through source changes, so give the component a `key` per video to swap tracks with the video. Calling the handle's `remove()` removes the track until the component remounts or the track is replaced.
 
