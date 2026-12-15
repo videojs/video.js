@@ -143,22 +143,27 @@ const NativeEngineStore = {
     for (const [i, track] of player.audioTracks.entries()) {
       track.enabled = i === index;
     }
+
     return true;
   },
   selectVideoRendition(handle: number, index: number) {
     const player = snapshot(handle);
     if (!player) return false;
+
     if (index === -1) {
       for (const rendition of player.videoRenditions) {
         rendition.selected = false;
       }
+
       return true;
     }
+
     if (index < 0 || index >= player.videoRenditions.length) return false;
 
     for (const [i, rendition] of player.videoRenditions.entries()) {
       rendition.selected = i === index;
     }
+
     return true;
   },
   getCurrentTime(handle: number) {
