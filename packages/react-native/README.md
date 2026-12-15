@@ -33,7 +33,7 @@ Its README, linked under [Contributing](#contributing), lists them.
 - React Native 0.86 or later with the New Architecture enabled: the player view is a Fabric component and the engine is
   a TurboModule, both generated from `codegenConfig`, and the media adapter builds on the `Event` and `EventTarget`
   globals React Native sets up from 0.86.
-- React 18 or 19.
+- React 19.
 - `react-native-svg` ^15.16.0. The icons in the controls render through it.
 - `react-native-safe-area-context` ^5.11.1. The settings sheet keeps clear of the home indicator with its
   `SafeAreaView`, which measures its own insets, so no `SafeAreaProvider` is needed.
@@ -93,9 +93,9 @@ the player spans the screen. A player with less room to the screen edge can narr
 ## Contributing
 
 Repository setup and workflow are in the monorepo's
-[`CONTRIBUTING.md`](https://github.com/videojs/v10/blob/main/CONTRIBUTING.md). The native toolchain
+[`CONTRIBUTING.md`](https://github.com/videojs/video.js/blob/main/CONTRIBUTING.md). The native toolchain
 this package needs, and the example app that exercises it, are documented in
-[`apps/react-native/README.md`](https://github.com/videojs/v10/blob/main/apps/react-native/README.md).
+[`apps/react-native/README.md`](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md).
 
 ## License
 
