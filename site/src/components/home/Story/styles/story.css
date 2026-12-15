@@ -66,9 +66,10 @@
   --story-page: var(--color-faded-black);
   /* Keep the bright edge, then shade the light under the caption. */
   --light-wash: linear-gradient(
-    transparent 4%,
-    rgb(30 29 29 / 65%) calc(1cqw + 1.5rem),
-    rgb(30 29 29 / 55%) 35%,
+    transparent,
+    rgb(30 29 29 / 45%) 1.25rem,
+    rgb(30 29 29 / 60%) 2.5rem,
+    rgb(30 29 29 / 55%) max(3rem, 35%),
     transparent 70%
   );
   --bp-ink: var(--color-manila-light);
@@ -154,10 +155,6 @@ html:has([data-story]) {
   --frame-radius: var(--look-radius, var(--story-radius));
   /* The hero shows each skin's controls, and the breakdown labels them, so they show before playback starts. */
   --media-controls-before-start: visible;
-
-  &:not([data-exploded]) {
-    --frame-shadow: 0 1px 2px rgb(30 29 29 / 8%), 0 6px 36px -14px rgb(30 29 29 / 35%);
-  }
 
   &[data-exploded] {
     --frame-radius: var(--story-radius);

@@ -911,7 +911,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         )}
         style={{
           transform: 'perspective(58cqw) rotateX(40deg)',
-          maskImage: 'linear-gradient(transparent, #000e 4%, #000b 24%, #0008 45%, #0003 70%, transparent)',
+          maskImage: 'linear-gradient(#0009 0.25rem, black 0.5rem, #000b 24%, #0008 45%, #0003 70%, transparent)',
         }}
       >
         {/* Blur down the reflection more than across it so the colours stay aligned with the video. */}
@@ -937,8 +937,8 @@ export default function StoryPlayer({ poster }: { poster: string }) {
       {/* Exploded, the frame lets the skin's layers out and tilts them apart in 3D, until they lie flat again. */}
       <div
         className={clsx(
-          'story-frame relative isolate aspect-video overflow-hidden rounded-(--frame-radius) bg-faded-black shadow-(--frame-shadow) in-data-own:[corner-shape:squircle]',
-          'in-data-exploded:isolation-auto in-data-exploded:overflow-visible in-data-exploded:bg-transparent in-data-exploded:transform-(--tilt-transform) in-data-exploded:transition-[border-radius] in-data-exploded:transform-3d in-data-exploded:duration-200 in-data-flat:in-data-exploded:transform-flat'
+          'story-frame relative isolate aspect-video overflow-hidden rounded-(--frame-radius) bg-faded-black in-data-own:[corner-shape:squircle]',
+          'in-data-exploded:isolation-auto in-data-exploded:overflow-visible in-data-exploded:bg-transparent in-data-exploded:shadow-(--frame-shadow) in-data-exploded:transform-(--tilt-transform) in-data-exploded:transition-[border-radius] in-data-exploded:transform-3d in-data-exploded:duration-200 in-data-flat:in-data-exploded:transform-flat'
         )}
       >
         {/* While the layers are lifted, the footage washes out to a grey print. */}
