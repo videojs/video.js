@@ -999,7 +999,8 @@ export default function StoryPlayer({ poster }: { poster: string }) {
                 {app && <AppSkeleton />}
                 <LookPlayer>
                   <LookMedia media={media} lockControls={scrolling} />
-                  <Skin className="story-look" />
+                  {/* The shared video supplies the poster. Empty skin images can draw a broken-image border. */}
+                  <Skin className="story-look [&_.media-poster-image:not([src],[srcset])]:invisible" />
                 </LookPlayer>
               </div>
               <span className={clsx(PAGE_NAME, 'left-3.5 in-data-scrolling:opacity-(--after-wipe)')} aria-hidden="true">
