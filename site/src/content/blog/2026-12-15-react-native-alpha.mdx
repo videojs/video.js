@@ -1,0 +1,64 @@
+---
+title: 'Video.js for React Native: now in alpha'
+description: 'Video.js now runs in React Native apps on iOS and Android, with the same player store and media APIs as the web.'
+authors: [emily-dixon]
+---
+
+import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from '@/consts';
+import A from '@/components/typography/A.astro';
+
+Video.js runs on React Native now. Today we're releasing the first alpha of `@videojs/react-native`.
+
+Adding Video.js's rich API and extension ecosystem to a React Native app has historically been a lot of work. There are React Native players out there, but they have different APIs than the web, don't always have consistent chrome elements across platforms or lack support for an important platform for your app.
+
+We wanted using Video.js on React Native to feel like using Video.js on the web: the same player store, the same media APIs and the same skins. The alpha release is a first step toward that goal.
+
+## How we got here
+
+v10 was built from the start with state, UI and media as separate pieces that talk through API contracts. That was mostly about bundle size and customization on the web, but it also meant that, in theory, those pieces could run even without a DOM.
+
+Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM, and built a bridge to the native players: AVPlayer on iOS and Media3 ExoPlayer on Android. The result is a native video surface behind the same W3C-style media API that the web player and `HTMLMediaElement` use. `play()`, `currentTime` and track lists all work the way you'd expect, and the same player store sits on top.
+
+```tsx
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: '100%', aspectRatio: 16 / 9 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+If you've used v10 on the web, that should be very familiar.
+
+## What's in the alpha
+
+- **Playback.** HLS and MP4 on both platforms, plus DASH, MKV and WebM on Android. Support comes straight from the native player underneath.
+- **Quality, audio track and speed selection,** from a settings sheet in the skin.
+- **Three skins** to choose from, matching the web's Default, Neutral and Scaffold skins.
+- **The building blocks.** `createPlayer`, `usePlayer` and the UI components the skins are made from, so you can lay out your own.
+
+## Skins, but for phones
+
+The skins match their web versions, with some changes for phone screens. So far the biggest one is the settings menu: on a phone it opens as a sheet from the bottom of the screen instead of a popup menu, because that's where your thumb is.
+
+This is a start, but we have a lot more to do. We're looking at different responsiveness rules for small screens, better gesture handling and native glass and blur effects to bring over Sam's excellent designs from the web's default skin.
+
+## What's next
+
+This is a very early alpha, and some things you'd expect aren't here yet: volume, captions, fullscreen, picture-in-picture and casting are all still on the way, as is support for desktop platforms, tvOS and Android TV.
+
+We're also looking at use cases that aren't as common on the web, like on-disk caching and offline access, fine-grained audio focus control, background playback and more.
+
+## Try it out
+
+Expect rough edges. The APIs may change before a stable release, and we've only tested a small set of devices and React Native versions. But we wanted to get it out into the world, and we'd much rather build the rest with your feedback than without it.
+
+If you want to check it out, start with the [React Native installation guide](/docs/guides/installation/react-native/). Then tell us how it goes: join us on <A href={DISCORD_INVITE_URL}>Discord</A> or <A href={`${GITHUB_REPO_URL}issues/new/choose`}>open an issue</A>.
+
+Cheers!
