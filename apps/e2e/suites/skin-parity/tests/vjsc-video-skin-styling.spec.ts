@@ -14,12 +14,13 @@ import {
   openSourceComparison,
   presetVolume,
   releaseSliderState,
+  settleFonts,
   type SkinCase,
   skinCases,
   type SkinComparison,
   type SkinPanel,
   type SourceComparison,
-  settleFonts,
+  startPlayback,
 } from './vjsc-skin-parity';
 
 const CASES = skinCases('video').filter((variant) => /^(default|neutral)-/.test(variant.skin));
@@ -1486,7 +1487,9 @@ async function keyboardFeedbackContract(panel: SkinPanel) {
     captions: await triggerIndicator(root, 'c', '[data-status="captions-on"], [data-status="captions-off"]'),
     // The centre seek buttons share `data-direction`; the indicator has no role.
     seek: await triggerIndicator(root, 'ArrowRight', '[data-direction="forward"]:not([role])'),
-    playback: await triggerIndicator(root, 'k', '[data-status="play"], [data-status="pause"]'),
+    playback: await startPlayback(panel).then(() =>
+      triggerIndicator(root, 'k', '[data-status="play"], [data-status="pause"]')
+    ),
   };
 }
 

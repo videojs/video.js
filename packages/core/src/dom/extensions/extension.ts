@@ -9,7 +9,7 @@ import type { MediaOverrideSource } from './media';
  * @internal
  */
 export interface ExtensionPlayer {
-  /** Epoch milliseconds at which the player was created, before any extension or media existed. */
+  /** Epoch milliseconds at which the player was connected to the page (in React, when it mounted). */
   readonly initTime: number;
   /**
    * The player's resolved content title: the author-set title, else the one the media carries. Empty when there is

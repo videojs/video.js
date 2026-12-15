@@ -788,58 +788,64 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     this.#loadComplete.resolve();
   }
 
+  #onStateChange(player: YouTubePlayerApi, state: number) {
+    const emit = (type: string) => this.dispatchEvent(new Event(type));
+
+    // Later loads never re-fire `onReady`, so a post-load transition completes them. With no src there
+    // is no load to complete, and completing on the transition `stopVideo()` reports would undo the reset.
+    if (this.#src && !this.#loaded && state !== STATE_UNSTARTED) this.#onLoaded();
+
+    if (state === STATE_PLAYING || state === STATE_BUFFERING) {
+      if (!this.#playFired) {
+        this.#playFired = true;
+        this.#paused = false;
+        this.#ended = false;
+        emit('play');
+      }
+
+      this.#syncTextTracks(player);
+    }
+
+    if (state === STATE_BUFFERING) {
+      emit('waiting');
+    } else if (state === STATE_PLAYING) {
+      if (this.#seeking && this.#seekTarget === null) {
+        this.#seeking = false;
+        emit('seeked');
+      }
+
+      this.#readyState = READY_STATE_HAVE_FUTURE_DATA;
+      this.#paused = false;
+      emit('playing');
+    } else if (state === STATE_PAUSED) {
+      const diff = Math.abs(player.getCurrentTime() - this.#currentTime);
+
+      if (!this.#seeking && diff > 0.1) {
+        this.#seeking = true;
+        emit('seeking');
+      }
+
+      this.#playFired = false;
+      this.#paused = true;
+      emit('pause');
+    } else if (state === STATE_ENDED) {
+      this.#playFired = false;
+      this.#paused = true;
+      emit('pause');
+      this.#ended = true;
+      emit('ended');
+
+      if (this.#loop) void this.play();
+    }
+  }
+
   #bindPlayerEvents(player: YouTubePlayerApi, attachId: number) {
     const emit = (type: string) => this.dispatchEvent(new Event(type));
 
     player.addEventListener('onStateChange', ({ data: state }) => {
       if (this.#isStale(attachId)) return;
 
-      // Later loads never re-fire `onReady`, so a post-load transition completes them. With no src there
-      // is no load to complete, and completing on the transition `stopVideo()` reports would undo the reset.
-      if (this.#src && !this.#loaded && state !== STATE_UNSTARTED) this.#onLoaded();
-
-      if (state === STATE_PLAYING || state === STATE_BUFFERING) {
-        if (!this.#playFired) {
-          this.#playFired = true;
-          this.#paused = false;
-          this.#ended = false;
-          emit('play');
-        }
-
-        this.#syncTextTracks(player);
-      }
-
-      if (state === STATE_BUFFERING) {
-        emit('waiting');
-      } else if (state === STATE_PLAYING) {
-        if (this.#seeking && this.#seekTarget === null) {
-          this.#seeking = false;
-          emit('seeked');
-        }
-
-        this.#readyState = READY_STATE_HAVE_FUTURE_DATA;
-        this.#paused = false;
-        emit('playing');
-      } else if (state === STATE_PAUSED) {
-        const diff = Math.abs(player.getCurrentTime() - this.#currentTime);
-
-        if (!this.#seeking && diff > 0.1) {
-          this.#seeking = true;
-          emit('seeking');
-        }
-
-        this.#playFired = false;
-        this.#paused = true;
-        emit('pause');
-      } else if (state === STATE_ENDED) {
-        this.#playFired = false;
-        this.#paused = true;
-        emit('pause');
-        this.#ended = true;
-        emit('ended');
-
-        if (this.#loop) void this.play();
-      }
+      this.#onStateChange(player, state);
     });
 
     player.addEventListener('onPlaybackRateChange', () => {
@@ -894,13 +900,20 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
     const player = this.#player;
     if (!player) return;
 
+    const state = player.getPlayerState();
+
+    // YouTube does not send `onStateChange` for transitions made before the iframe API registers it, and an embed whose
+    // URL autoplays can start playing in that gap. Its reported state still says so. Until a load completes, the
+    // reported state can still belong to the previous video.
+    if (state === STATE_PLAYING && this.#loaded && !this.#playFired) this.#onStateChange(player, state);
+
     const time = player.getCurrentTime();
     const duration = player.getDuration();
     const bufferedEnd = player.getVideoLoadedFraction() * duration;
     const wasSeeking = this.#seeking;
     const appliedSeek = this.#hasAppliedSeek(time);
 
-    if (!wasSeeking && player.getPlayerState() !== STATE_PLAYING && Math.abs(time - this.#currentTime) > 0.1) {
+    if (!wasSeeking && state !== STATE_PLAYING && Math.abs(time - this.#currentTime) > 0.1) {
       this.#seeking = true;
       this.dispatchEvent(new Event('seeking'));
     }

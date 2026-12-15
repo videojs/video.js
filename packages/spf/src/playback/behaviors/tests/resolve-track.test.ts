@@ -522,6 +522,28 @@ http://example.com/seg0.m4s`;
     reactor.destroy();
   });
 
+  it('stops reloading once a halting code is reported', async () => {
+    const state = {
+      ...makeState({ presentation: liveVideoPresentation(), selectedVideoTrackId: 'track-1' }),
+      errors: signal<SvtaError[] | undefined>(undefined),
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(LIVE_PLAYLIST));
+    // Reload every 10 ms for as long as the runner keeps going.
+    const reschedule = () => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 10));
+    const reactor = resolveVideoTrack.setup({ state, config: { reschedule, haltLoadingOn: new Set([2029]) } });
+
+    await vi.waitFor(() => expect(fetchSpy.mock.calls.length).toBeGreaterThanOrEqual(2));
+    state.errors.set([{ code: 2029, message: 'segment load failed' }]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const callsAtHalt = fetchSpy.mock.calls.length;
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(fetchSpy).toHaveBeenCalledTimes(callsAtHalt);
+
+    reactor.destroy();
+  });
+
   it('resolves once and never reloads when no reschedule is configured (VoD/non-live)', async () => {
     const state = makeState({ presentation: liveVideoPresentation(), selectedVideoTrackId: 'track-1' });
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(LIVE_PLAYLIST));

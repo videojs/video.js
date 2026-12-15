@@ -10,6 +10,7 @@ import type {
   MediaContentDataCapability,
   MediaErrorCapability,
   MediaLiveCapability,
+  MediaPlayedCapability,
   MediaPauseCapability,
   MediaPictureInPictureCapability,
   MediaPlaybackRateCapability,
@@ -140,6 +141,15 @@ export function isMediaBufferCapable(value: unknown): value is MediaBufferCapabi
   const media = value as Record<string, unknown>;
 
   return !isUndefined(media.buffered) && !isUndefined(media.seekable);
+}
+
+/** @internal */
+export function isMediaPlayedCapable(value: unknown): value is MediaPlayedCapability {
+  if (!isObject(value)) return false;
+
+  const media = value as Record<string, unknown>;
+
+  return !isUndefined(media.played);
 }
 
 export function isMediaErrorCapable(value: unknown): value is MediaErrorCapability {

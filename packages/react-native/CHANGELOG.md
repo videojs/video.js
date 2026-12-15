@@ -1,5 +1,28 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/react-native@10.8.0...@videojs/react-native@10.9.0) (2026-12-11)
+
+
+### Features
+
+* **react-native:** Add sandbox-app-like functionality for react-native's app ([#9976](https://github.com/videojs/video.js/issues/9976)) ([12db294](https://github.com/videojs/video.js/commit/12db2941bb402a87ca15e2517769124deb5a27ec))
+
+
+### Bug Fixes
+
+* **core:** start time toggle names with the time they show ([#9970](https://github.com/videojs/video.js/issues/9970)) ([46d90ae](https://github.com/videojs/video.js/commit/46d90ae8e6e935cc971a384e8bced576a0fe30ab))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.9.0
+    * @videojs/icons bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/store bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/react-native@10.7.1...@videojs/react-native@10.8.0) (2026-12-05)
 
 

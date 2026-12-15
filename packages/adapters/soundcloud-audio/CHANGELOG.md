@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/soundcloud-audio@10.8.0...@videojs/soundcloud-audio@10.9.0) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **@videojs/soundcloud-audio:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/soundcloud-audio@10.7.1...@videojs/soundcloud-audio@10.8.0) (2026-12-05)
 
 

@@ -126,3 +126,5 @@ export const VJS10_DEMO_TIKTOK = INSTALLATION_DEMO_SOURCES.tiktok;
 // is live, so it would show an offline banner most of the time.
 export const VJS10_DEMO_TWITCH = INSTALLATION_DEMO_SOURCES.twitch;
 export const VJS10_DEMO_DAILYMOTION = INSTALLATION_DEMO_SOURCES.dailymotion;
+// A customer story Vidyard shares publicly from its own account.
+export const VJS10_DEMO_VIDYARD = 'https://share.vidyard.com/watch/YBvcF2BEfvKdowmfrRwk57';
