@@ -83,6 +83,7 @@ describe('generated icon modules', () => {
     expect(source).toContain('from "react-native-svg"');
     expect(source).toContain('forwardRef');
     expect(source).not.toContain('xmlns');
+    expect(source).toContain('"aria-hidden": true');
     expect(spinner).not.toMatch(/className|--media-spinner|style/);
     expect(types).toContain(`import type { Svg, SvgProps } from 'react-native-svg';`);
     expect(types).toContain(
