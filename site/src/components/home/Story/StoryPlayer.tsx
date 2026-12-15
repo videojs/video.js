@@ -130,7 +130,7 @@ interface CalloutSpec {
 
 /** The swipe's look names, beside the seam. */
 const PAGE_NAME =
-  'pointer-events-none absolute top-4 z-60 rounded-full bg-faded-black/60 px-2.5 py-1.25 font-display text-p5 tracking-wide whitespace-nowrap text-manila-light uppercase opacity-0 backdrop-blur-md transition-opacity duration-200 in-data-scrolling:opacity-(--shown)';
+  'pointer-events-none absolute top-4 z-60 rounded-full bg-faded-black/60 px-2.5 py-1.25 font-display text-p5 tracking-wide whitespace-nowrap text-manila-light uppercase opacity-0 backdrop-blur-md transition-opacity duration-200';
 
 /** A quoted line in a callout. */
 const READOUT = { fontSize: '0.8125rem', lineHeight: 1.3 } satisfies CSSProperties;
@@ -455,6 +455,11 @@ export default function StoryPlayer({ poster }: { poster: string }) {
     position.current = value;
     element.style.setProperty('--wipe', value.toFixed(4));
     root.current?.style.setProperty('--look-radius', `${radius.toFixed(2)}px`);
+
+    // Keep visibility in the same frame as the wipe, even when a glide crosses several looks.
+    for (let index = 0; index < element.children.length; index++) {
+      element.children[index]!.toggleAttribute('hidden', Math.abs(index - value) >= 1);
+    }
   }
 
   /** Paint the wipe as it moves, keeping the look in view and the mid-swipe chrome in step with it. */
@@ -501,7 +506,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
 
       const t = Math.min(1, (now - start) / duration);
 
-      draw(from + distance * (1 - (1 - t) ** power));
+      draw(t === 1 ? target : from + distance * (1 - (1 - t) ** power));
 
       if (t < 1) glide.current = requestAnimationFrame(step);
     };
@@ -881,8 +886,7 @@ export default function StoryPlayer({ poster }: { poster: string }) {
 
         <div
           ref={stage}
-          // The looks stack over the stage, and `--wipe` clips each to its share; they hide once the breakdown is in.
-          className="story-looks absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom transition-[visibility] duration-0 select-none [--wipe:0] active:cursor-grabbing in-data-exploded:invisible in-data-exploded:delay-300"
+          className="story-looks absolute inset-0 cursor-grab touch-pan-y touch-pinch-zoom overflow-clip transition-[visibility] duration-0 select-none [--wipe:0] active:cursor-grabbing in-data-exploded:invisible in-data-exploded:delay-300"
           inert={exploded}
           onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
@@ -892,59 +896,42 @@ export default function StoryPlayer({ poster }: { poster: string }) {
           {looks.map(({ name, Skin, app, Player: LookPlayer, SharedMedia: LookMedia }, index) => (
             <div
               key={name}
-              // The look at the wipe's whole number fills the stage; between two, the earlier keeps the left part and the
-              // later the right. The divider at the seam only shows mid-swipe, drawn by the look coming in from the right.
-              className="story-page before:bg-manila-light absolute inset-0 before:pointer-events-none before:absolute before:inset-y-0 before:left-(--clip-left) before:z-60 before:w-0.5 before:opacity-0 before:shadow-(--seam-shadow) before:transition-opacity before:duration-200 in-data-scrolling:before:opacity-(--after-wipe)"
+              // Move the window and offset the skin to keep it over the video. Clipping with overflow
+              // lets the controls blur the shared video behind the window.
+              className="story-page before:bg-manila-light absolute inset-0 overflow-clip before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-60 before:w-0.5 before:opacity-0 before:shadow-(--seam-shadow) before:transition-opacity before:duration-200 in-data-scrolling:before:opacity-(--after-wipe)"
               data-look={name.toLowerCase()}
+              // Only Default is visible before hydration. From then on paint() owns the wipe.
+              hidden={index !== 0}
               inert={index !== current}
               aria-hidden={index !== current || undefined}
               // SAFETY: React's CSSProperties omits CSS custom properties; --index is this page's position.
               style={
                 {
                   '--index': index,
-                  '--clip-left': 'clamp(0%, calc((var(--index) - var(--wipe)) * 100%), 100%)',
-                  '--clip-right': 'clamp(0%, calc((var(--wipe) - var(--index)) * 100%), 100%)',
+                  '--page-x': 'calc((var(--index) - var(--wipe)) * 100%)',
+                  transform: 'translateX(var(--page-x))',
                   '--after-wipe': 'clamp(0, calc((var(--index) - var(--wipe)) * 1000), 1)',
                   '--before-wipe': 'clamp(0, calc((var(--wipe) - var(--index)) * 1000), 1)',
-                  clipPath: 'inset(0 var(--clip-right) 0 var(--clip-left))',
                 } as CSSProperties
               }
             >
               {/* The app is dark whatever the site's theme, so the audio skin takes its dark colours too. */}
-              <div className={clsx('absolute inset-0', app && 'scheme-dark')}>
+              <div
+                className={clsx('absolute inset-0', app && 'scheme-dark')}
+                style={{ transform: 'translateX(calc(-1 * var(--page-x)))' }}
+              >
                 {app && <AppSkeleton />}
                 <LookPlayer>
                   <LookMedia media={media} lockControls={scrolling} />
                   <Skin className="story-look" />
                 </LookPlayer>
               </div>
-              {/*
-               * Named at both edges each look would have if it slid with the wipe, so only the name beside the seam shows
-               * and each side of a seam carries its own look's name.
-               */}
-              <span
-                className={PAGE_NAME}
-                aria-hidden="true"
-                // SAFETY: React's CSSProperties omits CSS custom properties; `--shown` is a 0–1 opacity.
-                style={
-                  {
-                    left: 'calc((var(--index) - var(--wipe)) * 100% + 0.875rem)',
-                    '--shown': 'var(--after-wipe)',
-                  } as CSSProperties
-                }
-              >
+              <span className={clsx(PAGE_NAME, 'left-3.5 in-data-scrolling:opacity-(--after-wipe)')} aria-hidden="true">
                 {name}
               </span>
               <span
-                className={PAGE_NAME}
+                className={clsx(PAGE_NAME, 'right-3.5 in-data-scrolling:opacity-(--before-wipe)')}
                 aria-hidden="true"
-                // SAFETY: React's CSSProperties omits CSS custom properties; `--shown` is a 0–1 opacity.
-                style={
-                  {
-                    right: 'calc((var(--wipe) - var(--index)) * 100% + 0.875rem)',
-                    '--shown': 'var(--before-wipe)',
-                  } as CSSProperties
-                }
               >
                 {name}
               </span>

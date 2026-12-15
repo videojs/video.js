@@ -77,6 +77,23 @@ describe('StoryPlayer', () => {
     expect(container.querySelectorAll('.story-page')).toHaveLength(7);
   });
 
+  it('shows only the selected look and its neighbour while wiping', () => {
+    const { stage } = renderStory();
+    const visible = () =>
+      [...stage.querySelectorAll<HTMLElement>('.story-page:not([hidden])')].map((page) => page.dataset.look);
+
+    expect(visible()).toEqual(['default']);
+
+    swipe(stage, [250]);
+    expect(visible()).toEqual(['default', 'audio']);
+
+    swipe(stage, [1500]);
+    expect(visible()).toEqual(['audio', 'background']);
+
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+    expect(visible()).toEqual(['background']);
+  });
+
   it('leaves only the look in view available to assistive technology', () => {
     const { container } = renderStory();
     const pages = () => [...container.querySelectorAll<HTMLElement>('.story-page')];
