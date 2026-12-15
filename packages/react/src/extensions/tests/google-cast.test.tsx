@@ -40,6 +40,17 @@ describe('GoogleCast', () => {
     expect(extension.streamType).toBe('live');
   });
 
+  it('syncs title and poster to the extension', () => {
+    const { extensions, Wrapper } = createPlayerWrapper();
+
+    render(<GoogleCast title="Big Buck Bunny" poster="https://example.com/poster.jpg" />, { wrapper: Wrapper });
+
+    const extension = extensions.get(GoogleCastExtension)!;
+
+    expect(extension.title).toBe('Big Buck Bunny');
+    expect(extension.poster).toBe('https://example.com/poster.jpg');
+  });
+
   it('resets a removed prop to its default', () => {
     const { extensions, Wrapper } = createPlayerWrapper();
 

@@ -622,6 +622,36 @@ describe('GoogleCastProvider', () => {
       expect(provider.loadedSrc).toBe('https://example.com/second.mp4');
     });
 
+    it('sends the title and poster to the receiver', async () => {
+      const config: GoogleCastExtensionProps = {};
+      const { provider, session } = await createCastingProvider(config);
+
+      Object.assign(config, {
+        src: 'https://example.com/video.mp4',
+        title: 'Big Buck Bunny',
+        poster: 'https://example.com/poster.jpg',
+      });
+      await provider.load();
+
+      const [request] = session.loadMedia.mock.calls.at(-1) as unknown as [chrome.cast.media.LoadRequest];
+
+      expect(request.media.metadata.title).toBe('Big Buck Bunny');
+      expect(request.media.metadata.images).toEqual([{ url: 'https://example.com/poster.jpg' }]);
+    });
+
+    it('sends no title or image when there are none', async () => {
+      const config: GoogleCastExtensionProps = {};
+      const { provider, session } = await createCastingProvider(config);
+
+      config.src = 'https://example.com/video.mp4';
+      await provider.load();
+
+      const [request] = session.loadMedia.mock.calls.at(-1) as unknown as [chrome.cast.media.LoadRequest];
+
+      expect(request.media.metadata.title).toBeUndefined();
+      expect(request.media.metadata.images).toBeUndefined();
+    });
+
     it.each([
       ['fMP4', { videoFormat: 'm4s', audioFormat: 'm4s' }, 'fmp4', 'fmp4'],
       ['TS', { videoFormat: 'ts', audioFormat: 'ts' }, 'ts', 'mpeg2_ts'],

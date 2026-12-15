@@ -41,7 +41,7 @@ Adds the [Mux Data](https://data.mux.com) <DocsLink slug="guides/architecture">e
 | `metadata` | `object` | Mux Data metadata for the view |
 | `playerSoftwareName` | `string` | Player name reported to Mux Data. Defaults to `videojs-react-<engine>`; see [Player software name](#player-software-name) |
 | `playerSoftwareVersion` | `string` | Player version reported to Mux Data. Defaults to the Video.js version |
-| `playerInitTime` | `number` | Epoch milliseconds the player was initialized. Defaults to when the player was created |
+| `playerInitTime` | `number` | Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page (in React, when it mounted) |
 | `beaconCollectionDomain` | `string` | Custom domain the beacons are sent to |
 | `disableCookies` | `boolean` | Stops the SDK from setting cookies |
 | `debug` | `boolean` | Turns on SDK debug logging |
@@ -56,7 +56,7 @@ Adds the [Mux Data](https://data.mux.com) <DocsLink slug="guides/architecture">e
 | — | `metadata` | Mux Data metadata for the view. Overrides `metadata-*` attributes with the same key |
 | `player-software-name` | `playerSoftwareName` | Player name reported to Mux Data. Defaults to `videojs-html-<engine>`; see [Player software name](#player-software-name) |
 | `player-software-version` | `playerSoftwareVersion` | Player version reported to Mux Data. Defaults to the Video.js version |
-| `player-init-time` | `playerInitTime` | Epoch milliseconds the player was initialized. Defaults to when the player was created |
+| `player-init-time` | `playerInitTime` | Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page (in React, when it mounted) |
 | `beacon-collection-domain` | `beaconCollectionDomain` | Custom domain the beacons are sent to |
 | `disable-cookies` | `disableCookies` | Stops the SDK from setting cookies |
 | `debug` | `debug` | Turns on SDK debug logging |

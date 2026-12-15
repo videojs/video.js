@@ -138,6 +138,7 @@ export class GoogleAnalyticsExtension implements PlayerExtension, GoogleAnalytic
   onEvent: ((event: GoogleAnalyticsEventName, params: GoogleAnalyticsEventParams) => void) | undefined =
     GoogleAnalyticsExtension.defaultProps.onEvent;
 
+  #player: ExtensionPlayer | null = null;
   #media: Media | null = null;
   #container: MediaContainer | null = null;
   #unlisten: (() => void) | null = null;
@@ -154,11 +155,14 @@ export class GoogleAnalyticsExtension implements PlayerExtension, GoogleAnalytic
   }
 
   /** @internal Player lifecycle; called when connected to a player. */
-  connect(_player: ExtensionPlayer): void {}
+  connect(player: ExtensionPlayer): void {
+    this.#player = player;
+  }
 
   /** @internal Player lifecycle; called when disconnected from a player. */
   disconnect(): void {
     this.detach();
+    this.#player = null;
   }
 
   /** @internal Player lifecycle; called when media attaches or changes. */
@@ -411,11 +415,15 @@ export class GoogleAnalyticsExtension implements PlayerExtension, GoogleAnalytic
     return isMediaStreamTypeCapable(media) && media.streamType === 'live' ? 'live' : 'on-demand';
   }
 
+  /**
+   * The metadata title, else the player's content title (the author-set title, else the media's), else the media's own
+   * content title when no player has connected, else the URL.
+   */
   #resolveTitle(videoTitle = this.metadata?.video_title): string {
     if (videoTitle) return videoTitle;
 
     const media = this.#media;
-    const title = isMediaContentDataCapable(media) ? media.contentData?.title : null;
+    const title = this.#player?.title || (isMediaContentDataCapable(media) ? media.contentData?.title : null);
 
     return title || this.#resolveUrl() || 'Untitled Video';
   }

@@ -1,5 +1,5 @@
 import type { MediaOverride, PlayerTarget } from '@videojs/core/dom';
-import type { MediaStreamType } from '@videojs/media';
+import { isMediaContentDataCapable, type MediaStreamType } from '@videojs/media';
 import { getMediaElement, type HTMLMediaTargetLike } from '@videojs/media/dom';
 import { isNil, isPlainObject, isUndefined } from '@videojs/utils/predicate';
 
@@ -20,6 +20,10 @@ export interface GoogleCastExtensionProps {
   receiver?: string | undefined;
   /** Custom data sent to the Cast receiver with the load request. */
   customData?: Record<string, unknown> | null | undefined;
+  /** Title shown on the Cast receiver. Falls back to the title the media carries, such as a Mux `video_title`. */
+  title?: string | undefined;
+  /** Poster image shown on the Cast receiver. Falls back to the media's `poster`, then to the poster the media carries. */
+  poster?: string | undefined;
 }
 
 /**
@@ -37,6 +41,8 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
     streamType: undefined,
     receiver: undefined,
     customData: undefined,
+    title: undefined,
+    poster: undefined,
   };
 
   #src: string | undefined;
@@ -44,6 +50,8 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
   #streamType: MediaStreamType | undefined;
   #receiver: string | undefined;
   #customData: Record<string, unknown> | null | undefined;
+  #title: string | undefined;
+  #poster: string | undefined;
   #media: HTMLMediaTargetLike | null = null;
   #provider: GoogleCastProvider | null = null;
   #override: MediaOverride | null = null;
@@ -253,11 +261,56 @@ export class GoogleCastExtension implements GoogleCastExtensionProps {
     this.#load();
   }
 
+  /**
+   * Title shown on the Cast receiver. Falls back to the title the media carries in its `contentData`, such as a Mux
+   * source's `video_title` metadata. Without one, the load request carries no title.
+   */
+  get title(): string | undefined {
+    if (!isUndefined(this.#title)) return this.#title;
+
+    return getContentData(this.#media)?.title || undefined;
+  }
+
+  set title(value: string | undefined) {
+    if (this.#title === value) return;
+
+    this.#title = value;
+    this.#load();
+  }
+
+  /**
+   * Poster image shown on the Cast receiver. Falls back to the `poster` of the video element behind the media, then to
+   * the poster the media carries in its `contentData`, such as a Mux source's thumbnail. Without one, the load request
+   * carries no image.
+   */
+  get poster(): string | undefined {
+    if (!isUndefined(this.#poster)) return this.#poster;
+
+    const media = this.#media;
+    if (!media) return undefined;
+
+    // SAFETY: optional chaining reads `poster`; an audio element has none and gives `undefined`.
+    const element = getMediaElement(media) as HTMLVideoElement | null;
+
+    return element?.poster || getContentData(media)?.poster || undefined;
+  }
+
+  set poster(value: string | undefined) {
+    if (this.#poster === value) return;
+
+    this.#poster = value;
+    this.#load();
+  }
+
   #load() {
     if (this.#provider?.remote.state === 'connected') {
       void this.#provider.load();
     }
   }
+}
+
+function getContentData(media: HTMLMediaTargetLike | null) {
+  return isMediaContentDataCapable(media) ? media.contentData : undefined;
 }
 
 /** The parts of a media's `source` that carry DRM config, across the adapters that expose one. */

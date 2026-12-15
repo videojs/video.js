@@ -236,7 +236,6 @@ export class GoogleCastProvider {
 
     mediaInfo.customData = this.#googleCast.customData ?? null;
 
-    const { target } = this;
     const subtitles = this.#getSidecarTracks();
 
     const { Track, TrackType, TextTrackType } = chrome.cast.media;
@@ -266,8 +265,15 @@ export class GoogleCastProvider {
         ? chrome.cast.media.StreamType.LIVE
         : chrome.cast.media.StreamType.BUFFERED;
 
-    mediaInfo.metadata = new chrome.cast.media.GenericMediaMetadata();
-    mediaInfo.metadata.images = [new chrome.cast.Image((target as HTMLVideoElement | null)?.poster ?? '')];
+    const { title, poster } = this.#googleCast;
+    const metadata = new chrome.cast.media.GenericMediaMetadata();
+
+    if (title) metadata.title = title;
+
+    // An image with an empty URL leaves the receiver with a broken poster, so send none.
+    if (poster) metadata.images = [new chrome.cast.Image(poster)];
+
+    mediaInfo.metadata = metadata;
 
     if (await isHls(src)) {
       mediaInfo.contentType ||= 'application/x-mpegURL';

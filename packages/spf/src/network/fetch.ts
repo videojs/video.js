@@ -29,6 +29,20 @@ export interface Resource {
 }
 
 /**
+ * A response that arrived with a non-OK status. Carries the status so a caller can tell a transient server failure
+ * (5xx) from one retrying can't fix (4xx) without parsing the message.
+ */
+export class HttpStatusError extends Error {
+  readonly status: number;
+
+  constructor(source: string, response: Pick<Response, 'status' | 'statusText'>, url: string) {
+    super(`${source}: ${response.status} ${response.statusText} for ${url}`);
+    this.name = 'HttpStatusError';
+    this.status = response.status;
+  }
+}
+
+/**
  * Fetch resolvable from a Resource.
  *
  * Handles byte range requests if byteRange is present. Returns native fetch Response for composability (can extract
@@ -93,10 +107,7 @@ export type FetchText = (addressable: Resource, options?: RequestInit) => Promis
 /** Default {@link FetchText}: fetch the resource, reject on non-OK, return text. */
 export const fetchResolvableText: FetchText = async (addressable, options) => {
   const response = await fetchResolvable(addressable, options);
-
-  if (!response.ok) {
-    throw new Error(`fetchResolvableText: ${response.status} ${response.statusText} for ${addressable.url}`);
-  }
+  if (!response.ok) throw new HttpStatusError('fetchResolvableText', response, addressable.url);
 
   return getResponseText(response);
 };
@@ -116,7 +127,7 @@ export type FetchBytes = (addressable: Resource, options?: FetchOptions) => Prom
 export async function fetchStream(addressable: Resource, options?: FetchOptions): Promise<AsyncIterable<Uint8Array>> {
   const { minChunkSize, ...fetchOptions } = options ?? {};
   const response = await fetchResolvable(addressable, fetchOptions);
-  if (!response.ok) throw new Error(`fetchStream: ${response.status} ${response.statusText} for ${addressable.url}`);
+  if (!response.ok) throw new HttpStatusError('fetchStream', response, addressable.url);
 
   if (!response.body) throw new Error('Response has no body');
 

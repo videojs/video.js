@@ -42,6 +42,8 @@ Adds the <DocsLink slug="guides/architecture">Google Cast extension</DocsLink> t
 | `contentType` | `string` | MIME type of the Cast source. When unset, the receiver infers it from the URL |
 | `streamType` | `'on-demand' \| 'live'` | Stream type reported to the receiver. Falls back to the player's stream type |
 | `customData` | `object` | Custom data sent to the receiver with each load request |
+| `title` | `string` | Title the receiver shows. Falls back to the title the media carries, such as a Mux source's `video_title` |
+| `poster` | `string` | Poster image the receiver shows. Falls back to the media's `poster`, then to the poster the media carries, such as a Mux thumbnail |
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
@@ -52,6 +54,10 @@ Adds the <DocsLink slug="guides/architecture">Google Cast extension</DocsLink> t
 | `content-type` | `contentType` | MIME type of the Cast source. When unset, the receiver infers it from the URL |
 | `stream-type` | `streamType` | Stream type reported to the receiver. Falls back to the player's stream type |
 | — | `customData` | Custom data sent to the receiver with each load request |
+| `content-title` | `contentTitle` | Title the receiver shows. Falls back to the title the media carries, such as a Mux source's `video_title` |
+| `poster` | `poster` | Poster image the receiver shows. Falls back to the media's `poster`, then to the poster the media carries, such as a Mux thumbnail |
+
+The title attribute is `content-title`, because `title` already sets an element's tooltip.
 
 `customData` takes an object, so it's a property only, with no matching attribute. Set it on the element, typed as the `GoogleCastExtension` class that `@videojs/html/extensions/google-cast` exports.
 </FrameworkCase>

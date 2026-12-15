@@ -7,7 +7,9 @@ Source: [src/playback/features/multi-cdn.ts](../../../src/playback/features/mult
 ## multiCdnFeature
 
 Plays sources served from several CDNs (redundant streams): keeps every track type on one CDN, and fails over to the
-next when a CDN fails, returning to it once its cooldown lapses. Single-CDN sources pass through unchanged.
+next when a CDN fails, returning to it once its cooldown lapses. A request fails a CDN over only once its retries are
+spent, and never the last CDN that can play video or audio: that failure is reported as a playlist or segment load
+error instead. A single-CDN source has nowhere to fail over to, so every failure it has takes that path.
 
 ### Behaviors
 

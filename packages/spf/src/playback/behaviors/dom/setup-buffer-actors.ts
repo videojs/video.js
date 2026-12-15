@@ -48,6 +48,7 @@ import type { Reactor } from '../../../core/reactors/create-machine-reactor';
 import { createMachineReactor } from '../../../core/reactors/create-machine-reactor';
 import { computed, type ReadonlySignal, type Signal } from '../../../core/signals/primitives';
 import { createSourceBuffer } from '../../../media/dom/mse/mediasource-setup';
+import { SVTA_SEGMENT_LOAD_ERROR } from '../../../media/errors';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack } from '../../../media/types';
 import type { GetCdnId } from '../../../media/utils/cdn';
 import { getSelectedTrack, type TrackSelectionState } from '../../../media/utils/track-selection';
@@ -56,6 +57,8 @@ import { hasCodecs } from '../../../media/utils/tracks';
 import type { BandwidthState } from '../../../network/bandwidth-estimator';
 import { credentialsFetch, type RequestCredentialsConfig } from '../../../network/credentials-fetch';
 import { createTrackedFetch, type FetchBytes, fetchStream } from '../../../network/fetch';
+import { type RetryConfig, retryFetch } from '../../../network/retry';
+import { type RequestTimeoutConfig, timeoutFetch } from '../../../network/timeout-fetch';
 import {
   createSegmentLoaderActor,
   type SegmentLoaderActor,
@@ -65,6 +68,7 @@ import { createSourceBufferActor, type SourceBufferActor } from '../../actors/do
 import { failoverFetch } from '../../primitives/failover-fetch';
 import type { MessagePipelines } from '../../primitives/segment-load-pipeline';
 import { AUDIO_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../../primitives/track-types';
+import { reportExhaustedFetch } from '../collect-errors';
 
 /** Media track type for MSE buffer setup. Text tracks are excluded as they don't use MSE SourceBuffers. */
 export type MediaTrackType = 'video' | 'audio';
@@ -258,7 +262,9 @@ export const setupVideoBufferActors = defineBehavior({
     };
     context: BufferActorsContextMap<'videoBufferActor', 'videoSegmentLoaderActor'>;
     config?: SegmentLoaderActorConfig &
-      RequestCredentialsConfig & {
+      RequestCredentialsConfig &
+      RetryConfig &
+      RequestTimeoutConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -286,8 +292,10 @@ export const setupVideoBufferActors = defineBehavior({
       (next) => state.bandwidthState.set(next)
     );
     // Engine `config` layers over the per-type defaults; `failoverFetch` reads
-    // its `selectedKey` + `getCdnId` from the merged result. Credentials wrap
-    // innermost so a failed credentialed request still trips the CDN.
+    // its `selectedKey` + `getCdnId` from the merged result. Credentials and
+    // the request timeout wrap innermost so every retry carries them;
+    // retries sit below the failover check, so a CDN is only marked as failed
+    // once they are spent.
     const typeConfig = { ...VIDEO_TYPE_CONFIG, ...config };
 
     return setupBufferActors({
@@ -296,7 +304,14 @@ export const setupVideoBufferActors = defineBehavior({
       config: {
         ...typeConfig,
         messagePipelines: config[VIDEO_TYPE_CONFIG.messagePipelinesKey],
-        fetch: failoverFetch(credentialsFetch(trackedFetch, config.requestCredentials), state, typeConfig),
+        fetch: failoverFetch(
+          retryFetch(
+            timeoutFetch(credentialsFetch(trackedFetch, config.requestCredentials), config.requestTimeoutMs),
+            config.retry
+          ),
+          state,
+          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+        ),
       },
     });
   },
@@ -325,7 +340,9 @@ export const setupAudioBufferActors = defineBehavior({
     state: BufferActorsStateMap<'selectedAudioTrackId'>;
     context: BufferActorsContextMap<'audioBufferActor', 'audioSegmentLoaderActor'>;
     config?: SegmentLoaderActorConfig &
-      RequestCredentialsConfig & {
+      RequestCredentialsConfig &
+      RetryConfig &
+      RequestTimeoutConfig & {
         /** CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. */
         getCdnId?: GetCdnId;
         /**
@@ -346,7 +363,14 @@ export const setupAudioBufferActors = defineBehavior({
       config: {
         ...typeConfig,
         messagePipelines: config[AUDIO_TYPE_CONFIG.messagePipelinesKey],
-        fetch: failoverFetch(credentialsFetch(fetchStream, config.requestCredentials), state, typeConfig),
+        fetch: failoverFetch(
+          retryFetch(
+            timeoutFetch(credentialsFetch(fetchStream, config.requestCredentials), config.requestTimeoutMs),
+            config.retry
+          ),
+          state,
+          { ...typeConfig, onExhausted: reportExhaustedFetch(state, SVTA_SEGMENT_LOAD_ERROR) }
+        ),
       },
     });
   },

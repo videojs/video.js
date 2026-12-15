@@ -493,6 +493,21 @@ export async function presetVolume({ section }: SkinPanel, level = 0.5) {
   );
 }
 
+/**
+ * Starts playback and pauses it again, so a play/pause toggle shows its feedback; the first toggle starts playback and
+ * shows none. The `play` event is what starts playback, so this holds even when the media can't decode.
+ */
+export async function startPlayback({ section, root }: SkinPanel) {
+  await section
+    .locator('video, audio')
+    .first()
+    .evaluate((element: HTMLMediaElement) => {
+      element.play().catch(() => {});
+      element.pause();
+    });
+  await expect(root.locator('[data-started]').first()).toBeAttached();
+}
+
 /** Triggers keyboard feedback and verifies its rendered-presence lifecycle. */
 export async function feedbackContract({ frame, root }: SkinPanel, key: string, selector: string) {
   const page = root.page();

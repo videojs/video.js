@@ -46,7 +46,9 @@ The setup declares `config?`: callers may omit it. It has no keys.
 | Name | Kind | Description | Source |
 | --- | --- | --- | --- |
 | `emitError` | function | Append `error` to the engine's error sequence. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
+| `hasReported` | function | Whether `errors` holds a code from `codes`. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 | `reportAbsentTrackType` | function | A "constraint" that reports a type the source carries **no** renditions of, for a composition that can't play without it. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
+| `reportExhaustedFetch` | function | A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN left to move to. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 
 ## Types
 
@@ -54,3 +56,4 @@ The setup declares `config?`: callers may omit it. It has no keys.
 | --- | --- | --- | --- |
 | `CollectErrorsState` | interface | State of [collectErrors](collect-errors.md#collecterrors). | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
 | `ErrorEmitterState` | interface | State an error reporter writes into. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
+| `HaltLoadingConfig` | interface | Config of [loadVideoSegments](dom/load-segments.md#loadvideosegments), [loadAudioSegments](dom/load-segments.md#loadaudiosegments), [loadTextTrackSegments](dom/load-segments.md#loadtexttracksegments). The config key every loading behavior reads, declared once so it carries one meaning. | [src/playback/behaviors/collect-errors.ts](../../../src/playback/behaviors/collect-errors.ts) |
