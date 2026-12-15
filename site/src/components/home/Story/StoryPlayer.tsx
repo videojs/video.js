@@ -5,7 +5,7 @@ import { LiveVideoSkin, liveVideoFeatures } from '@videojs/react/live-video';
 import { HlsJsVideo } from '@videojs/react/media/hlsjs-video';
 import { CompatVideoSkin, NeutralVideoSkin, ScaffoldVideoSkin, VideoSkin } from '@videojs/react/video';
 import clsx from 'clsx';
-import { type ComponentType, type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type ComponentType, type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 
 import HandTapIcon from '@/assets/icons/hand-tap.svg?react';
 import { Callout, type CalloutSide, CalloutTitle, calloutPoint } from '@/components/Callout';
@@ -73,6 +73,8 @@ const looks: Look[] = [
 
 /** How long each look rests before the next one scrolls in, until the reader takes over. */
 const DWELL_MS = 5000;
+/** The diffuse reflection only needs a new frame about twelve times a second. */
+const LIGHT_INTERVAL_MS = 80;
 /** How long controls stay up after a swipe settles. */
 const SETTLE_MS = 700;
 /*
@@ -431,6 +433,8 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   const [focus, setFocus] = useState<MenuFocus>({ index: rates.indexOf(currentRate) });
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const reflection = useRef<HTMLCanvasElement>(null);
+  const lightId = useId();
   /** Where the wipe stands, in looks: 0 shows the first, 1.5 is halfway from the second to the third. */
   const position = useRef(0);
   const glide = useRef(0);
@@ -438,6 +442,9 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const calloutRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wasExploded = useRef(false);
+
+  const look = looks[current]!;
+  const showLight = !exploded && !look.app;
 
   /*
    * Draw the wipe at a position. The looks never move; one custom property clips each to its share of the stage, so
@@ -544,6 +551,44 @@ export default function StoryPlayer({ poster }: { poster: string }) {
       media.removeEventListener('pause', update);
     };
   }, [media]);
+
+  // The poster shows through the canvas until the first play or seek. Copying a tiny frame preserves the
+  // colours across the width of the player without reading pixels back.
+  useEffect(() => {
+    const canvas = reflection.current;
+    if (!canvas || !media || !showLight || !onScreen || reducedMotion) return;
+
+    const draw = () => {
+      if (media.readyState < media.HAVE_CURRENT_DATA || (playing && document.fullscreenElement)) return;
+
+      canvas.getContext('2d')?.drawImage(media, 0, 0, canvas.width, canvas.height);
+    };
+
+    if (media.currentTime || media.played.length) draw();
+
+    // Seeking can replace the poster before the first play.
+    if (!playing || !media.requestVideoFrameCallback) {
+      const event = playing ? 'timeupdate' : 'seeked';
+
+      media.addEventListener(event, draw);
+      return () => media.removeEventListener(event, draw);
+    }
+
+    let last = 0;
+
+    const update = (now: number) => {
+      if (now - last >= LIGHT_INTERVAL_MS) {
+        draw();
+        last = now;
+      }
+
+      frame = media.requestVideoFrameCallback(update);
+    };
+
+    let frame = media.requestVideoFrameCallback(update);
+
+    return () => media.cancelVideoFrameCallback(frame);
+  }, [media, playing, showLight, onScreen, reducedMotion]);
 
   // Each look's own corner radius, which the frame blends between as the wipe moves.
   useEffect(() => {
@@ -853,11 +898,42 @@ export default function StoryPlayer({ poster }: { poster: string }) {
   return (
     <div
       ref={root}
-      className="story-player relative mt-3 lg:mt-(--player-top)"
+      className="story-player relative mt-3 max-lg:z-1 lg:mt-(--player-top)"
       data-exploded={exploded || undefined}
       data-scrolling={scrolling || undefined}
       data-interacted={interacted || undefined}
     >
+      <div
+        aria-hidden="true"
+        className={clsx(
+          'pointer-events-none absolute inset-x-0 top-(--player-height) -z-1 -mt-1 h-26 origin-top transition-opacity duration-300 after:absolute after:inset-0 after:bg-(image:--light-wash) motion-reduce:transition-none lg:h-(--light-height)',
+          !showLight && 'opacity-0'
+        )}
+        style={{
+          transform: 'perspective(58cqw) rotateX(40deg)',
+          maskImage: 'linear-gradient(transparent, #000e 4%, #000b 24%, #0008 45%, #0003 70%, transparent)',
+        }}
+      >
+        {/* Blur down the reflection more than across it so the colours stay aligned with the video. */}
+        <svg className="absolute size-0" aria-hidden="true">
+          <filter id={lightId} primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="0.03 0.28" />
+          </filter>
+        </svg>
+        <canvas
+          ref={reflection}
+          width={48}
+          height={24}
+          className="size-full -scale-y-100"
+          style={{
+            backgroundImage: `url("${poster}")`,
+            backgroundSize: '100% 100%',
+            filter: `url(#${lightId}) saturate(3) brightness(1.65)`,
+            maskImage: 'linear-gradient(to right, transparent, #0008 14%, black 30% 70%, #0008 86%, transparent)',
+          }}
+        />
+      </div>
+
       {/* Exploded, the frame lets the skin's layers out and tilts them apart in 3D, until they lie flat again. */}
       <div
         className={clsx(
@@ -965,15 +1041,15 @@ export default function StoryPlayer({ poster }: { poster: string }) {
         inert={exploded}
       >
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1" aria-live="polite">
-          <span className="font-display text-p5 tracking-wide uppercase opacity-60">{looks[current]!.kind}</span>
-          <span className="font-display text-p3 font-bold uppercase">{looks[current]!.name}</span>
-          <span className="text-p3">{looks[current]!.note}</span>
+          <span className="font-display text-p5 tracking-wide uppercase opacity-75">{look.kind}</span>
+          <span className="font-display text-p3 font-bold uppercase">{look.name}</span>
+          <span className="text-p3">{look.note}</span>
         </div>
 
         <div className="flex items-center gap-4">
           {/* Room on the left for the hand to drag within the hint. */}
           <p
-            className="inline-flex items-center gap-1.5 pl-5 opacity-70"
+            className="inline-flex items-center gap-1.5 pl-5 opacity-90"
             style={{ fontSize: '0.8125rem' }}
             aria-hidden="true"
           >

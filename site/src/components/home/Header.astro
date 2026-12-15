@@ -20,7 +20,7 @@ const isNew = post && Date.now() - post.data.pubDate.getTime() < NEW_FOR_DAYS * 
 <header
   data-hero
   data-ph-capture-attribute-location="hero"
-  class="mb-12 snap-start touch-pan-y touch-pinch-zoom pt-8 md:mb-16 md:pt-14 lg:col-start-1 lg:row-start-1 lg:mb-0 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
+  class="mb-6 snap-start touch-pan-y touch-pinch-zoom pt-5 xs:mb-12 xs:pt-8 md:mb-16 md:pt-14 lg:col-start-1 lg:row-start-1 lg:mb-0 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
 >
   <div class="w-full">
   <div class="mx-auto flex max-w-200 flex-col items-center text-center lg:mx-0 lg:items-start lg:text-left">
@@ -55,11 +55,11 @@ const isNew = post && Date.now() - post.data.pubDate.getTime() < NEW_FOR_DAYS * 
       of Video.js, rebuilt from the ground up.
     </p>
 
-    <div data-hero-step class="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+    <div data-hero-step class="flex flex-wrap items-center justify-center gap-2 xs:gap-3 lg:justify-start">
       <GetStartedLink
         client:idle
         data-ph-capture-attribute-cta="get-started"
-        className="group inline-flex h-12 items-center gap-3 rounded-full bg-orange pr-5 pl-6 font-display text-h4 text-faded-black uppercase transition-colors intent:bg-faded-black intent:text-manila-light dark:intent:bg-manila-light dark:intent:text-faded-black"
+        className="group inline-flex h-12 items-center gap-2 rounded-full bg-orange pr-3 pl-4 font-display text-h4 text-faded-black uppercase transition-colors xs:gap-3 xs:pr-5 xs:pl-6 intent:bg-faded-black intent:text-manila-light dark:intent:bg-manila-light dark:intent:text-faded-black"
       >
         Get started
         <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -69,7 +69,7 @@ const isNew = post && Date.now() - post.data.pubDate.getTime() < NEW_FOR_DAYS * 
         target="_blank"
         rel="noopener noreferrer"
         data-ph-capture-attribute-destination="github"
-        class="inline-flex h-12 items-center gap-2.5 rounded-full border border-faded-black/20 bg-manila-light px-5 font-display text-h4 uppercase transition-colors intent:border-faded-black dark:border-manila-light/25 dark:bg-faded-black dark:intent:border-manila-light"
+        class="inline-flex h-12 items-center gap-2 rounded-full border border-faded-black/20 bg-manila-light px-3 font-display text-h4 uppercase transition-colors xs:gap-2.5 xs:px-5 intent:border-faded-black dark:border-manila-light/25 dark:bg-faded-black dark:intent:border-manila-light"
       >
         <GitHub className="size-4.5" aria-hidden="true" />
         GitHub

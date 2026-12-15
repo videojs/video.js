@@ -16,12 +16,17 @@
   /* Wide, the intro and steps share the left column and the player pins in the right. */
   --track-cols: 34% 60%;
   --track-gap: 6%;
-  --player-top: calc((100svh - 100cqw * 9 / 16) / 2);
+  --player-height: calc(100cqw * 9 / 16);
+  --player-top: calc((100svh - var(--player-height)) / 2);
   /* Tall enough that each step's state holds a while before the next card arrives. */
   --step-height: 75svh;
   /* A centred 67svh step stops short of the viewport's bottom; this keeps the player pinned beside the last one. */
   --steps-end: 16.5svh;
   --logo-height: 1.5rem;
+
+  /* The light fans out below the frame, fading as it reaches the logos. */
+  --light-height: clamp(12cqw, var(--player-top) - 1rem, 36cqw);
+  --light-wash: radial-gradient(ellipse 48% 100% at 50% 16%, white, #fffd 38%, #fff3 80%, transparent);
 
   /* Below the pinned player the steps fade into the page colour, eased so it has no visible edge. */
   --veil-fade: linear-gradient(
@@ -59,6 +64,13 @@
 
 .dark .story {
   --story-page: var(--color-faded-black);
+  /* Keep the bright edge, then shade the light under the caption. */
+  --light-wash: linear-gradient(
+    transparent 4%,
+    rgb(30 29 29 / 65%) calc(1cqw + 1.5rem),
+    rgb(30 29 29 / 55%) 35%,
+    transparent 70%
+  );
   --bp-ink: var(--color-manila-light);
   --bp-paper: var(--color-faded-black);
 }
@@ -142,6 +154,10 @@ html:has([data-story]) {
   --frame-radius: var(--look-radius, var(--story-radius));
   /* The hero shows each skin's controls, and the breakdown labels them, so they show before playback starts. */
   --media-controls-before-start: visible;
+
+  &:not([data-exploded]) {
+    --frame-shadow: 0 1px 2px rgb(30 29 29 / 8%), 0 6px 36px -14px rgb(30 29 29 / 35%);
+  }
 
   &[data-exploded] {
     --frame-radius: var(--story-radius);

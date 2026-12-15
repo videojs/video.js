@@ -94,6 +94,44 @@ describe('StoryPlayer', () => {
     expect(visible()).toEqual(['background']);
   });
 
+  it('applies the SVG blur to the decorative reflection', () => {
+    const { container } = renderStory();
+    const canvas = container.querySelector('canvas')!;
+    const filter = container.querySelector('filter[id]')!;
+
+    expect(canvas.style.filter).toContain(`#${filter.id}`);
+    expect(canvas.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('reflects a seek before playback and catches up when the video returns from the audio preset', () => {
+    const { container } = renderStory();
+    const video = container.querySelector('video')!;
+    const canvas = container.querySelector('canvas')!;
+    const frames: number[] = [];
+    const drawImage = (source: HTMLVideoElement) => frames.push(source.currentTime);
+
+    Object.defineProperty(canvas, 'getContext', { value: () => ({ drawImage }) });
+    Object.defineProperty(video, 'readyState', { value: video.HAVE_CURRENT_DATA });
+
+    fireEvent.loadedData(video);
+    expect(frames).toEqual([]);
+
+    video.currentTime = 5;
+    fireEvent.seeked(video);
+    expect(frames).toEqual([5]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Audio preset' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+
+    video.currentTime = 10;
+    fireEvent.seeked(video);
+    expect(frames).toEqual([5]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Default skin' }));
+    act(() => vi.advanceTimersByTime(SETTLED_MS));
+    expect(frames).toEqual([5, 10]);
+  });
+
   it('leaves only the look in view available to assistive technology', () => {
     const { container } = renderStory();
     const pages = () => [...container.querySelectorAll<HTMLElement>('.story-page')];
