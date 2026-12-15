@@ -13,6 +13,5 @@
       "@videojs/react-native": ["./src/index"]
     }
   },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist", "coverage", "types", "src/**/*.test.ts", "src/**/*.test.tsx"]
+  "include": ["src"]
 }

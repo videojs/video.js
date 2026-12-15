@@ -10,11 +10,11 @@ import { combine, createStore } from '@videojs/store';
 import { useStore } from '@videojs/store/react';
 import { pick } from '@videojs/utils/object';
 import { isNull } from '@videojs/utils/predicate';
-import { type FC, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { type FC, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ReactNativeMedia } from '../media/react-native-media';
 import type { NativePlayerTarget } from '../store/native-player-target';
-import { useInstance } from '../utils/use-instance';
+import { useDestroy } from '../utils/use-destroy';
 import { NativePlayerContextProvider, useMedia, useNativePlayerContext } from './context';
 
 /** A feature that can compose into a react-native player store, along with the config inputs it declares. */
@@ -115,11 +115,13 @@ export function createPlayer(config: CreatePlayerConfig<AnyNativeFeature[]>): Cr
 
     // Both created during render, not in an effect, so `media.handle` is already non-null on the
     // first render and the surface never has a null pass to render around. The store starts from
-    // this render's config so features never run on defaults the props override. An `<Activity>`
-    // hide can destroy them while component state survives; `useInstance` replaces them on show.
-    const media = useInstance(() => new ReactNativeMedia());
-    const store = useInstance(() => createConfiguredStore(configValues));
+    // this render's config so features never run on defaults the props override.
+    const [media, setMedia] = useState(() => new ReactNativeMedia());
+    const [store, setStore] = useState(() => createConfiguredStore(configValues));
     const syncedValues = useRef({ store, values: configValues });
+
+    useDestroy(store);
+    useDestroy(media);
 
     // Forwards committed config changes, and only the inputs that changed, as web's Player does.
     useLayoutEffect(() => {
@@ -141,8 +143,17 @@ export function createPlayer(config: CreatePlayerConfig<AnyNativeFeature[]>): Cr
     });
 
     useEffect(() => {
-      // Shown again after an <Activity> hide destroyed the store or media; useInstance is replacing them.
-      if (store.destroyed || isNull(media.handle)) return;
+      // The store or media may have been destroyed while an `<Activity>` was hidden; useState
+      // initializers do not re-run when it is shown again.
+      if (store.destroyed) {
+        setStore(createConfiguredStore(syncedValues.current.values));
+        return;
+      }
+
+      if (isNull(media.handle)) {
+        setMedia(new ReactNativeMedia());
+        return;
+      }
 
       store.attach({ media, container: null });
     }, [store, media]);
