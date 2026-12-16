@@ -17,15 +17,15 @@ import defaultSkin from '../../assets/blog/2026-12-15-react-native-alpha/default
 import neutralSkin from '../../assets/blog/2026-12-15-react-native-alpha/neutral-skin.png';
 import scaffoldSkin from '../../assets/blog/2026-12-15-react-native-alpha/scaffold-skin.png';
 
-Video.js runs on React Native now. Today we're releasing the first alpha of `@videojs/react-native`.
+I'm still looking for stocking stuffers, even at the end of December. This year I think I found something you'll really like. We got you a toy to play with over the holiday break. Today we're releasing the first alpha of `@videojs/react-native`.
 
-Adding Video.js's rich API and extension ecosystem to a React Native app has historically been a lot of work. There are React Native players out there, but they have different APIs than the web, don't always have consistent chrome elements across platforms or lack support for an important platform for your app.
+Adding Video.js's rich API and extension ecosystem to a React Native app has historically been a lot of work. There are great React Native players out there, but they have different APIs than the web, don't always have consistent chrome elements across platforms, or lack support for an important platform for your app.
 
-We wanted using Video.js on React Native to feel like using Video.js on the web: the same player store, the same media APIs and the same skins. The alpha release is a first step toward that goal.
+We wanted using Video.js on React Native to feel like using Video.js on the web: the same player store, the same media APIs, and the same skins. The alpha release is a first step toward that goal.
 
 ## How we got here
 
-v10 was built from the start with state, UI, and media as separate pieces that talk through API contracts. That was mostly about bundle size and customization on the web, but it also meant that, in theory, those pieces could run even without a DOM.
+v10 was built from the start with state, UI, and media as separate pieces that talk through API contracts. You already know that granular design makes it possible for web developers to compose the exact player they need and avoid bundling the rest. In theory, you could even compose a video.js player that doesn't assume a DOM or browser at all.
 
 Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM. A native `<Video>` component wraps AVPlayer on iOS and Media3 ExoPlayer on Android. Because that video component has the same API and events as the web's `<video>` component does -- `play()`, `pause()`, track lists, and more -- it integrates seamlessly with our existing player store.
 
@@ -48,10 +48,10 @@ If you've used v10 on the web, that should be very familiar.
 
 ## What's in the alpha
 
-- **Playback.** HLS and MP4 on both platforms, plus DASH, MKV and WebM on Android. Support comes straight from the native player underneath.
-- **Quality, audio track and speed selection,** from a settings sheet in the skin.
-- **Three skins** to choose from; [Default](/docs/framework/react-native/reference/components/video-skin/), [Neutral](/docs/framework/react-native/reference/components/video-skin/#neutralvideoskin) and [Scaffold](/docs/framework/react-native/reference/components/video-skin/#scaffoldvideoskin) skins.
-- **The building blocks.** [`createPlayer`](/docs/framework/react-native/reference/api/create-player/), [`usePlayer`](/docs/framework/react-native/reference/api/use-player/) and the UI components the skins are made from, so you can lay out your own.
+- **Playback.** HLS and MP4 on both platforms, plus DASH, MKV, and WebM on Android. Support comes straight from the native player underneath.
+- **Quality, audio track, and speed selection,** from a settings sheet in the skin.
+- **Three skins** to choose from; [Default](/docs/framework/react-native/reference/components/video-skin/), [Neutral](/docs/framework/react-native/reference/components/video-skin/#neutralvideoskin), and [Scaffold](/docs/framework/react-native/reference/components/video-skin/#scaffoldvideoskin) skins.
+- **The building blocks.** [`createPlayer`](/docs/framework/react-native/reference/api/create-player/), [`usePlayer`](/docs/framework/react-native/reference/api/use-player/), and the UI components the skins are made from, so you can lay out your own.
 
 ## Skins for phones
 
@@ -78,9 +78,9 @@ This is a start, but we have a lot more to do. We're looking at different respon
 
 ## What's next
 
-This is a very early alpha, and some things you'd expect aren't here yet: volume, captions, fullscreen, picture-in-picture and casting are all still on the way, as is support for desktop platforms, tvOS and Android TV.
+This is a very early alpha, and some things you'd expect aren't here yet: volume, captions, fullscreen, picture-in-picture, and casting are all still on the way, as is support for desktop platforms, tvOS, and Android TV.
 
-We're also looking at use cases that aren't as common on the web, like on-disk caching and offline access, fine-grained audio focus control, background playback and more.
+We're also looking at use cases that aren't as common on the web, like on-disk caching and offline access, fine-grained audio focus control, background playback, and more.
 
 ## Try it out
 
@@ -88,4 +88,4 @@ Expect rough edges. The APIs may change before a stable release, and we've only 
 
 If you want to check it out, start with the [React Native installation guide](/docs/guides/installation/react-native/). Then tell us how it goes: join us on <A href={DISCORD_INVITE_URL}>Discord</A> or <A href={`${GITHUB_REPO_URL}issues/new/choose`}>open an issue</A>.
 
-Cheers!
+Cheers and happy holidays!
