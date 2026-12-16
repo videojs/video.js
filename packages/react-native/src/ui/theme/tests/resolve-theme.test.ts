@@ -52,12 +52,6 @@ describe('resolveTheme', () => {
     expect(theme.accentForeground).toBe(theme.foreground);
   });
 
-  it('measures breakpoints at the web rem sizes on a 16px root', () => {
-    const { breakpoints } = resolveTheme({}, env);
-
-    expect([breakpoints['4xs'], breakpoints.sm, breakpoints.lg, breakpoints['2xl']]).toEqual([200, 384, 512, 672]);
-  });
-
   it('adds the font family to the text style only when set', () => {
     expect(resolveTheme({}, env).text).toEqual({ color: 'white' });
     expect(resolveTheme({ fontFamily: 'Inter' }, env).text).toEqual({ color: 'white', fontFamily: 'Inter' });

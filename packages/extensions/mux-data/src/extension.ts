@@ -71,6 +71,11 @@ function srcOf(media: Media): string {
   return media.currentSrc.startsWith('blob:') ? '' : media.currentSrc;
 }
 
+/** Whether the SDK's reading of the element names no real resource: no source yet, or a MediaSource handle. */
+function isOpaqueSourceUrl(url: string | undefined): boolean {
+  return !url || /^(?:blob|data):/i.test(url);
+}
+
 /**
  * Player extension that monitors the player's media with the Mux Data SDK.
  *
@@ -107,11 +112,11 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   #playerInitTime: number | undefined = MuxDataExtension.defaultProps.playerInitTime;
   #framework: MuxDataFramework | undefined;
   // Mux measures Player Startup Time from `player_init_time`, so it comes from the player rather than from when this
-  // extension happened to load. The construction time only stands in when no player has connected this extension.
+  // extension happened to load. Not read on construction: the React player constructs extensions during render.
   #playerCreatedAt: number | undefined;
+  #attachedAt: number | undefined;
   #player: ExtensionPlayer | null = null;
   #unsubscribePlayer: (() => void) | null = null;
-  readonly #constructedAt: number | undefined = this.#generatePlayerInitTime();
   #media: Media | null = null;
   #stopListening: (() => void) | null = null;
   #target: HTMLVideoElement | null = null;
@@ -151,6 +156,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     if (this.#media === media) return;
 
     this.detach();
+    this.#attachedAt ??= this.#generatePlayerInitTime();
     this.#media = media;
     this.#stopListening = listen(media, 'loadstart', this.#syncMonitor);
 
@@ -274,9 +280,9 @@ export class MuxDataExtension implements MuxDataExtensionProps {
     this.#target?.mux?.updateData(value ? { player_software_version: value } : {});
   }
 
-  /** Epoch milliseconds the player was initialized. Defaults to when the player was created. */
+  /** Epoch milliseconds the player was initialized. Defaults to when the player was connected to the page. */
   get playerInitTime() {
-    return this.#playerInitTime ?? this.#playerCreatedAt ?? this.#constructedAt;
+    return this.#playerInitTime ?? this.#playerCreatedAt ?? this.#attachedAt;
   }
 
   set playerInitTime(value) {
@@ -496,6 +502,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       ...(beaconCollectionDomain ? { beaconCollectionDomain } : {}),
       ...(disableCookies ? { disableCookies } : {}),
       ...engineOptions,
+      stateDataTranslator: this.#translateStateData,
       data: {
         ...MUX_PLUGIN_DATA,
         ...(env_key ? { env_key } : {}),
@@ -509,6 +516,21 @@ export class MuxDataExtension implements MuxDataExtensionProps {
       },
     });
   }
+
+  /**
+   * The SDK re-reads the element on nearly every event and reports its `currentSrc` as `video_source_url`. Under MSE
+   * that is a `blob:` (sent as `MSE style URL`), and without an envKey Mux has nothing left to attribute the view by.
+   * The hls.js and dash.js integrations report their manifest URL in its place; for any other engine, report the
+   * media's own source. A caller-supplied `video_source_url` wins, as metadata does for `video_id`.
+   */
+  #translateStateData: NonNullable<MuxDataOptions['stateDataTranslator']> = (stateData) => {
+    const media = this.#media;
+    const metadataUrl = this.#monitoredMetadata?.video_source_url;
+    const video_source_url =
+      metadataUrl || (media && isOpaqueSourceUrl(stateData?.video_source_url) ? srcOf(media) : '');
+
+    return video_source_url ? { ...stateData, video_source_url } : stateData;
+  };
 
   /**
    * The video-scoped beacon data: the session id, the derived `video_id`, and the view metadata (see
@@ -530,9 +552,7 @@ export class MuxDataExtension implements MuxDataExtensionProps {
   }
 
   #generatePlayerInitTime() {
-    if (!this.MuxDataSdk) return undefined;
-
-    return this.MuxDataSdk.utils.now();
+    return (this.MuxDataSdk ?? Mux).utils.now();
   }
 }
 

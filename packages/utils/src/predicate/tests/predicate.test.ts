@@ -11,6 +11,7 @@ import {
   isObject,
   isPlainObject,
   isPromise,
+  isQuerySelectorAllCapable,
   isString,
   isUndefined,
 } from '../predicate';
@@ -241,6 +242,28 @@ describe('predicate', () => {
       expect(hasMethods('play', ['play'])).toBe(false);
       // A function can carry methods, but callers here are matching object shapes.
       expect(hasMethods(() => {}, [])).toBe(false);
+    });
+  });
+
+  describe('isQuerySelectorAllCapable', () => {
+    it('returns true when querySelectorAll is callable', () => {
+      class Adapter extends EventTarget {
+        querySelectorAll() {
+          return [];
+        }
+      }
+      expect(isQuerySelectorAllCapable(new Adapter())).toBe(true);
+      expect(isQuerySelectorAllCapable({ querySelectorAll: () => [] })).toBe(true);
+    });
+
+    it('returns false when querySelectorAll is missing or not callable', () => {
+      expect(isQuerySelectorAllCapable(new EventTarget())).toBe(false);
+      expect(isQuerySelectorAllCapable({ querySelectorAll: 'track' })).toBe(false);
+    });
+
+    it('returns false for non-objects', () => {
+      expect(isQuerySelectorAllCapable(null)).toBe(false);
+      expect(isQuerySelectorAllCapable(undefined)).toBe(false);
     });
   });
 

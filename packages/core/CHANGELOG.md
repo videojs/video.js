@@ -1,5 +1,35 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0) (2026-12-11)
+
+
+### Features
+
+* add loop button ([#9945](https://github.com/videojs/video.js/issues/9945)) ([a50dfe1](https://github.com/videojs/video.js/commit/a50dfe1d04527b7e5d48c6027f53e12a55f77eeb))
+* **core:** add context menu that opens at the pointer ([#9918](https://github.com/videojs/video.js/issues/9918)) ([1c801c9](https://github.com/videojs/video.js/commit/1c801c93dc51d9153123500018bc0c5e5b7f7546))
+* **core:** add media loop state, loop icon and label ([#9914](https://github.com/videojs/video.js/issues/9914)) ([f5ac31e](https://github.com/videojs/video.js/commit/f5ac31ec6452629097820f4ab8726bd1fd7a5657))
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+* **mux-data:** report the player content title as the video title ([#9876](https://github.com/videojs/video.js/issues/9876)) ([4394f1e](https://github.com/videojs/video.js/commit/4394f1e33f0e322f80b5d4fbb8acf71cee4aa9dd))
+* **skin:** add context menu to video skins ([#9916](https://github.com/videojs/video.js/issues/9916)) ([4b64605](https://github.com/videojs/video.js/commit/4b646057ff035add59f96ae162665f8cf5fe661a))
+
+
+### Bug Fixes
+
+* **core:** derive playback started from pause and source transitions ([#9982](https://github.com/videojs/video.js/issues/9982)) ([6365c0a](https://github.com/videojs/video.js/commit/6365c0a13efc9be47ec4d8589bb44ed6e79b0b77))
+* **core:** position popovers manually when their anchor position is stale ([#9972](https://github.com/videojs/video.js/issues/9972)) ([e0b1e55](https://github.com/videojs/video.js/commit/e0b1e556cb6c80dd4f5e3eb7827b1898872cca4c))
+* **core:** start time toggle names with the time they show ([#9970](https://github.com/videojs/video.js/issues/9970)) ([46d90ae](https://github.com/videojs/video.js/commit/46d90ae8e6e935cc971a384e8bced576a0fe30ab))
+* **react:** load no built-in locale packs from createI18n without a loader ([#9959](https://github.com/videojs/video.js/issues/9959)) ([f1d8324](https://github.com/videojs/video.js/commit/f1d8324b8d5af3614d60e91f99ce6898977f6181))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.9.0
+    * @videojs/store bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+    * video.js bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0) (2026-12-05)
 
 

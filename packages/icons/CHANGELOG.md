@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.8.0...@videojs/icons@10.9.0) (2026-12-11)
+
+
+### Features
+
+* **core:** add media loop state, loop icon and label ([#9914](https://github.com/videojs/video.js/issues/9914)) ([f5ac31e](https://github.com/videojs/video.js/commit/f5ac31ec6452629097820f4ab8726bd1fd7a5657))
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.7.1...@videojs/icons@10.8.0) (2026-12-05)
 
 

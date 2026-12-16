@@ -23,9 +23,9 @@ per-type `findResolvedTrack` resolver.
 Four states encode the load-gating policy directly:
 
 - `'preconditions-unmet'` — no loader actor in context, or the selected track hasn't resolved.
-- `'dormant'` — loading disabled by policy: an observed `loadingSuspended` or `segmentLoadingBlocked` (highest
-  precedence) or `preload === 'none' && !loadActivated`. Nothing fires; already-queued loader work drains.
-  Auto-resumes into the derived state when the policy lifts.
+- `'dormant'` — loading disabled by policy: an observed `loadingSuspended` or `segmentLoadingBlocked`, or a reported
+  `haltLoadingOn` code (highest precedence), or `preload === 'none' && !loadActivated`. Nothing fires; already-queued
+  loader work drains. Auto-resumes into the derived state when the policy lifts.
 - `'metadata-only'` — `!loadActivated && preload !== 'auto' && preload !== 'none'`. Fires one `load` message **once on
   entry**, for what surfaces metadata: the init segment alone, or, for a track that carries its init in its media
   segments (`carriesInitInSegments`), the one segment at `currentTime`. Text's actor no-ops on the rangeless
@@ -47,12 +47,14 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `createLoadStart?` | `CreateLoadStart` | Builds a signal that starts a full-range load earlier than the playhead, re-sending the load when it changes. The video and audio features supply `coveringSegmentLoadStart`, which starts from the previous segment when the segment at the playhead begins after it. Omit to load from the playhead. |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 
 ### State
 
 | Key | Access | Declared | Type | Owner | Doc |
 | --- | --- | --- | --- | --- | --- |
 | `currentTime` | reads | yes | `number \| undefined` | `SegmentLoadingState` | Current playback position in seconds. Defaults to 0 when undefined. |
+| `errors` | reads | reads if present | `SvtaError[] \| undefined` | `CollectErrorsState` ([behaviors/collect-errors](../collect-errors.md)) | Conditions reported during playback, in the order encountered — appended by whichever behavior detects one (`emitError`), owned and cleared per source by `collectErrors`. Carries no severity: which of these is fatal is decided above the engine, at the adapter. See `internal/design/spf/features/errors.md`. |
 | `loadActivated` | reads | yes | `boolean \| undefined` | `SegmentLoadingState` | True once a preload-overriding event has fired for the current source. |
 | `loadingSuspended` | reads | reads if present | `boolean \| undefined` | `SegmentLoadingState` | Intent-level policy input: initiate no new loading work while `true`. Read here by the `loadXSegments` dispatchers (park in `'dormant'`, highest precedence) and by `setupMediaSource` (a pending MediaSource rebuild waits — attach runs the element's load algorithm). **Observed, never declared**: no reader lists this key in `stateKeys`, so the signal exists only in compositions where a feature behavior declares and writes it (e.g. `setupAirPlay`, while a remote-playback session owns presentation). An absent signal means never suspended. |
 | `preload` | reads | yes | `string \| undefined` | `SegmentLoadingState` | The preload hint the engine honors. `syncPreload` keeps it in step with the element's authored `preload` attribute (both ways) and backfills its `defaultPreload` when nothing supplied one; `resolvePresentation` holds manifest resolution while it is `'none'` unless `loadActivated`, and the `loadXSegments` dispatchers choose their load mode from it. (documented on [syncPreload](../sync-preload.md#syncpreload)) |
@@ -80,12 +82,14 @@ The setup declares `config?`: callers may omit it.
 | Key | Type | Doc |
 | --- | --- | --- |
 | `createLoadStart?` | `CreateLoadStart` | Builds a signal that starts a full-range load earlier than the playhead, re-sending the load when it changes. The video and audio features supply `coveringSegmentLoadStart`, which starts from the previous segment when the segment at the playhead begins after it. Omit to load from the playhead. |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 
 ### State
 
 | Key | Access | Declared | Type | Owner | Doc |
 | --- | --- | --- | --- | --- | --- |
 | `currentTime` | reads | yes | `number \| undefined` | `SegmentLoadingState` | Current playback position in seconds. Defaults to 0 when undefined. |
+| `errors` | reads | reads if present | `SvtaError[] \| undefined` | `CollectErrorsState` ([behaviors/collect-errors](../collect-errors.md)) | Conditions reported during playback, in the order encountered — appended by whichever behavior detects one (`emitError`), owned and cleared per source by `collectErrors`. Carries no severity: which of these is fatal is decided above the engine, at the adapter. See `internal/design/spf/features/errors.md`. |
 | `loadActivated` | reads | yes | `boolean \| undefined` | `SegmentLoadingState` | True once a preload-overriding event has fired for the current source. |
 | `loadingSuspended` | reads | reads if present | `boolean \| undefined` | `SegmentLoadingState` | Intent-level policy input: initiate no new loading work while `true`. Read here by the `loadXSegments` dispatchers (park in `'dormant'`, highest precedence) and by `setupMediaSource` (a pending MediaSource rebuild waits — attach runs the element's load algorithm). **Observed, never declared**: no reader lists this key in `stateKeys`, so the signal exists only in compositions where a feature behavior declares and writes it (e.g. `setupAirPlay`, while a remote-playback session owns presentation). An absent signal means never suspended. |
 | `preload` | reads | yes | `string \| undefined` | `SegmentLoadingState` | The preload hint the engine honors. `syncPreload` keeps it in step with the element's authored `preload` attribute (both ways) and backfills its `defaultPreload` when nothing supplied one; `resolvePresentation` holds manifest resolution while it is `'none'` unless `loadActivated`, and the `loadXSegments` dispatchers choose their load mode from it. (documented on [syncPreload](../sync-preload.md#syncpreload)) |
@@ -109,13 +113,18 @@ Source: [src/playback/behaviors/dom/load-segments.ts](../../../../src/playback/b
 
 ### Config
 
-The setup declares `config?`: callers may omit it. It has no keys.
+The setup declares `config?`: callers may omit it.
+
+| Key | Type | Doc |
+| --- | --- | --- |
+| `haltLoadingOn?` | `ReadonlySet<number>` | Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts. |
 
 ### State
 
 | Key | Access | Declared | Type | Owner | Doc |
 | --- | --- | --- | --- | --- | --- |
 | `currentTime` | reads | yes | `number \| undefined` | `SegmentLoadingState` | Current playback position in seconds. Defaults to 0 when undefined. |
+| `errors` | reads | reads if present | `SvtaError[] \| undefined` | `CollectErrorsState` ([behaviors/collect-errors](../collect-errors.md)) | Conditions reported during playback, in the order encountered — appended by whichever behavior detects one (`emitError`), owned and cleared per source by `collectErrors`. Carries no severity: which of these is fatal is decided above the engine, at the adapter. See `internal/design/spf/features/errors.md`. |
 | `loadActivated` | reads | yes | `boolean \| undefined` | `SegmentLoadingState` | True once a preload-overriding event has fired for the current source. |
 | `loadingSuspended` | reads | reads if present | `boolean \| undefined` | `SegmentLoadingState` | Intent-level policy input: initiate no new loading work while `true`. Read here by the `loadXSegments` dispatchers (park in `'dormant'`, highest precedence) and by `setupMediaSource` (a pending MediaSource rebuild waits — attach runs the element's load algorithm). **Observed, never declared**: no reader lists this key in `stateKeys`, so the signal exists only in compositions where a feature behavior declares and writes it (e.g. `setupAirPlay`, while a remote-playback session owns presentation). An absent signal means never suspended. |
 | `preload` | reads | yes | `string \| undefined` | `SegmentLoadingState` | The preload hint the engine honors. `syncPreload` keeps it in step with the element's authored `preload` attribute (both ways) and backfills its `defaultPreload` when nothing supplied one; `resolvePresentation` holds manifest resolution while it is `'none'` unless `loadActivated`, and the `loadXSegments` dispatchers choose their load mode from it. (documented on [syncPreload](../sync-preload.md#syncpreload)) |

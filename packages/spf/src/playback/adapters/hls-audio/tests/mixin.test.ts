@@ -10,6 +10,8 @@ import {
   SVTA_NO_SUPPORTED_AUDIO_TRACK,
   SVTA_NO_SUPPORTED_VIDEO_TRACK,
   SVTA_PRIMARY_MANIFEST_LOAD_ERROR,
+  SVTA_SECONDARY_MANIFEST_LOAD_ERROR,
+  SVTA_SEGMENT_LOAD_ERROR,
   SVTA_UNSUPPORTED_AUDIO_FORMAT,
   SVTA_UNSUPPORTED_DRM_SYSTEM,
   SVTA_UNSUPPORTED_PLAYBACK_FEATURE,
@@ -592,6 +594,23 @@ describe('HlsAudioAdapterCore', () => {
       expect(media.error?.code).toBe(SVTA_PRIMARY_MANIFEST_LOAD_ERROR);
       media.destroy();
     });
+
+    it.each([SVTA_SECONDARY_MANIFEST_LOAD_ERROR, SVTA_SEGMENT_LOAD_ERROR])(
+      'surfaces a request with no CDN left to fail over to as fatal (%i)',
+      async (code) => {
+        const media = new TestAdapter();
+        const fired: Event[] = [];
+
+        media.addEventListener('error', (event) => fired.push(event));
+
+        media.engine.state.errors.set([{ code, data: { url: 'https://cdn-a.example.com/0.m4s', trackType: 'video' } }]);
+        await flush();
+
+        expect(fired).toHaveLength(1);
+        expect(media.error?.code).toBe(code);
+        media.destroy();
+      }
+    );
 
     it('surfaces the audio verdict as an ErrorLike and fires error', async () => {
       const media = new TestAdapter();

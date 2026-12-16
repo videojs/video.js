@@ -160,6 +160,17 @@ media-poster img {
 }
 ```
 
+These selectors reach a `<media-poster>` in your own markup. A packaged skin such as `<video-skin>` keeps its `<media-poster>` inside its shadow root, where page styles don't reach. To style the poster image in a skin, [slot your own image](#supply-your-own-image) and style it directly, for example to put a background behind a transparent poster:
+
+```html
+<video-player poster="poster.png">
+  <video-skin>
+    <video src="video.mp4" playsinline></video>
+    <img slot="poster" alt="" style="background: black" />
+  </video-skin>
+</video-player>
+```
+
 From inside a skin's shadow root, an image slotted from outside needs `::slotted(img)` as well.
 </FrameworkCase>
 

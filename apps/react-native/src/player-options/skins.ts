@@ -1,4 +1,4 @@
-import { ProtoVideoSkin, VideoSkin, type VideoSkinProps } from '@videojs/react-native';
+import { NeutralVideoSkin, ScaffoldVideoSkin, VideoSkin, type VideoSkinProps } from '@videojs/react-native';
 import type { ComponentType } from 'react';
 
 export interface SkinOption {
@@ -16,10 +16,16 @@ export const SKINS: readonly SkinOption[] = [
     Component: VideoSkin,
   },
   {
-    id: 'proto',
-    label: 'Prototype',
-    description: 'A starting point for custom skins, close to the web Minimal skin.',
-    Component: ProtoVideoSkin,
+    id: 'neutral',
+    label: 'Neutral',
+    description: "A compact bar of plain controls over a gradient. Matches the web's Neutral skin.",
+    Component: NeutralVideoSkin,
+  },
+  {
+    id: 'scaffold',
+    label: 'Scaffold',
+    description: 'A starting point for custom skins, styled only enough to stay legible.',
+    Component: ScaffoldVideoSkin,
   },
 ];
 
