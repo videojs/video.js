@@ -1,0 +1,219 @@
+import clsx from 'clsx';
+import { useId, useState } from 'react';
+
+import X from '@/assets/icons/x.svg?react';
+import SegmentedControl from '@/components/SegmentedControl';
+import {
+  detailRows,
+  readFeedbackLink,
+  removeDetail,
+  type FeedbackCategory,
+  type FeedbackDetails,
+  type FeedbackLink,
+} from '@/utils/feedback';
+
+const MAX_MESSAGE_LENGTH = 5000;
+
+const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
+  { value: 'problem', label: 'Problem' },
+  { value: 'suggestion', label: 'Suggestion' },
+  { value: 'other', label: 'Other' },
+];
+
+type Status = { state: 'idle' } | { state: 'sending' } | { state: 'sent' } | { state: 'failed'; message: string };
+
+interface Row {
+  key: string;
+  label: string;
+  value: string;
+  remove: () => void;
+}
+
+interface FeedbackFormProps {
+  /** The feedback service's submission URL. */
+  endpoint: string;
+}
+
+export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
+  const messageId = useId();
+  const noticeId = useId();
+  // The form renders only in the browser (`client:only`), so the link can be read on the first render.
+  const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.location.search, window.location.origin));
+  const [details, setDetails] = useState<FeedbackDetails>(link.details);
+  const [pageUrl, setPageUrl] = useState(link.pageUrl);
+  const [category, setCategory] = useState<FeedbackCategory>(link.source === 'player' ? 'problem' : 'other');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
+  const [status, setStatus] = useState<Status>({ state: 'idle' });
+
+  const rows: Row[] =
+    link.source === 'player'
+      ? detailRows(details).map((row) => ({
+          ...row,
+          remove: () => setDetails((current) => removeDetail(current, row.key)),
+        }))
+      : pageUrl
+        ? [{ key: 'page', label: 'Page', value: new URL(pageUrl).pathname, remove: () => setPageUrl(undefined) }]
+        : [];
+
+  async function submit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (status.state === 'sending') return;
+
+    setStatus({ state: 'sending' });
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          category,
+          source: link.source,
+          diagnostics: link.source === 'player' ? details : { pageUrl },
+          website: website || undefined,
+        }),
+      });
+
+      setStatus(response.ok ? { state: 'sent' } : { state: 'failed', message: failureMessage(response) });
+    } catch {
+      setStatus({
+        state: 'failed',
+        message: "We couldn't reach the feedback service. Check your connection and try again.",
+      });
+    }
+  }
+
+  if (status.state === 'sent') {
+    return (
+      <div className="corner-squircle border-line rounded-lg border p-6" role="status">
+        <h2 className="font-display text-h3 mb-2 uppercase">Thanks for your feedback</h2>
+        <p className="mb-5">It's on its way to the Video.js maintainers.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setMessage('');
+            setStatus({ state: 'idle' });
+          }}
+          className={BUTTON_CLASS}
+        >
+          Send more feedback
+        </button>
+      </div>
+    );
+  }
+
+  const sending = status.state === 'sending';
+
+  return (
+    <form
+      onSubmit={submit}
+      className="grid gap-6"
+      aria-describedby={noticeId}
+      data-ph-capture-attribute-location="feedback-form"
+    >
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 font-semibold">What kind of feedback is it?</legend>
+        <SegmentedControl value={category} onChange={setCategory} options={CATEGORIES} aria-label="Feedback type" />
+      </fieldset>
+
+      <div className="grid gap-2">
+        <label htmlFor={messageId} className="font-semibold">
+          {link.source === 'player' ? 'What happened?' : 'Your feedback'}
+        </label>
+        <textarea
+          id={messageId}
+          required
+          rows={6}
+          maxLength={MAX_MESSAGE_LENGTH}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          // One line of text plus the vertical padding and border, so resizing can't hide the text entirely.
+          style={{ minHeight: 'calc(1lh + 1rem + 2px)' }}
+          className="corner-squircle border-line bg-surface text-p2 placeholder:text-muted intent:border-line-strong focus-visible:border-line-strong w-full resize-y rounded-lg border px-3 py-2 shadow-xs"
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <h2 className="font-semibold">Sent with your feedback</h2>
+        <p className="text-p3">
+          {link.source === 'player'
+            ? "Details from the player you came from, to help us find the problem. Remove any you'd rather not send."
+            : "Remove any details you'd rather not send."}{' '}
+          Your browser always sends its name and version.
+        </p>
+        <ul className="corner-squircle border-line divide-line divide-y rounded-lg border">
+          {rows.map((row) => (
+            <li key={row.key} className="text-p3 flex items-center gap-3 px-3 py-2">
+              <span className="w-32 shrink-0 font-semibold">{row.label}</span>
+              <span className="min-w-0 flex-1 break-words">{row.value}</span>
+              <button
+                type="button"
+                onClick={row.remove}
+                aria-label={`Remove ${row.label.toLowerCase()}`}
+                className="corner-squircle text-muted intent:bg-hover intent:text-current flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+          {/* The browser sends this with every request, so it can't be removed. */}
+          <li className="text-p3 flex items-center gap-3 px-3 py-2">
+            <span className="w-32 shrink-0 font-semibold">Browser</span>
+            <span className="min-w-0 flex-1 break-words">{navigator.userAgent}</span>
+          </li>
+        </ul>
+      </div>
+
+      {/* Hidden from people; a bot that fills it is dropped by the service. */}
+      <div aria-hidden="true" className="absolute" style={{ left: '-9999px' }}>
+        <label>
+          Website
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
+        </label>
+      </div>
+
+      <p id={noticeId} className="text-p3">
+        Your feedback goes to the Video.js maintainers, not the website you were on. Please don't include personal
+        information. See our{' '}
+        <a href="/privacy" className="intent:decoration-gold underline">
+          privacy notice
+        </a>
+        .
+      </p>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={sending} className={clsx(BUTTON_CLASS, sending && 'cursor-progress')}>
+          {sending ? 'Sending…' : 'Send feedback'}
+        </button>
+        <p role="alert" className="text-p3">
+          {status.state === 'failed' ? status.message : null}
+        </p>
+      </div>
+    </form>
+  );
+}
+
+// The site's primary button, as in the Mux uploader: dark, turning to the reader's accent colour on hover and focus.
+const BUTTON_CLASS =
+  'bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none disabled:cursor-not-allowed disabled:opacity-60';
+
+function failureMessage(response: Response): string {
+  if (response.status === 429) {
+    const minutes = Math.ceil(Number(response.headers.get('retry-after') || 60) / 60);
+
+    return `You've sent a lot of feedback recently. Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
+  }
+
+  if (response.status === 400 || response.status === 413)
+    return 'Something in the form wasn’t accepted. Check your message and try again.';
+
+  return "We couldn't send your feedback. Try again in a minute.";
+}

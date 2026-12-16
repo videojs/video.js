@@ -71,9 +71,16 @@ const PRIVATE_PARAMETER_PATTERN = new RegExp(
   'g'
 );
 
-/** Replace the value of every private installation query parameter in `text`, wherever a URL appears in it. */
+// The feedback form's link carries details about the reader's player and the site they came from. Analytics needs none
+// of it, so the whole query string is dropped, up to a hash or the quote that ends an attribute.
+const FEEDBACK_QUERY_PATTERN = /(\/feedback\/?)\?[^#\s"'<>]*/g;
+
+/**
+ * Replace the value of every private installation query parameter in `text`, and drop the feedback form's query string,
+ * wherever a URL appears in it.
+ */
 export function maskPrivateParameters(text: string): string {
-  return text.replace(PRIVATE_PARAMETER_PATTERN, `$1${MASKED}`);
+  return text.replace(PRIVATE_PARAMETER_PATTERN, `$1${MASKED}`).replace(FEEDBACK_QUERY_PATTERN, '$1');
 }
 
 // Shorter values could match ordinary page text.

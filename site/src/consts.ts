@@ -128,3 +128,9 @@ export const VJS10_DEMO_TWITCH = INSTALLATION_DEMO_SOURCES.twitch;
 export const VJS10_DEMO_DAILYMOTION = INSTALLATION_DEMO_SOURCES.dailymotion;
 // A customer story Vidyard shares publicly from its own account.
 export const VJS10_DEMO_VIDYARD = 'https://share.vidyard.com/watch/YBvcF2BEfvKdowmfrRwk57';
+
+/**
+ * Where the feedback form at /feedback submits. Becomes https://feedback.videojs.org/v1/feedback once that domain is
+ * live.
+ */
+export const FEEDBACK_ENDPOINT = 'https://videojs-feedback.vercel.app/v1/feedback';

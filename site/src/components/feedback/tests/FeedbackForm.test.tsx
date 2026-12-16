@@ -1,0 +1,113 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import FeedbackForm from '../FeedbackForm';
+
+const ENDPOINT = 'https://feedback.example/v1/feedback';
+
+function openWith(search: string) {
+  window.history.replaceState(null, '', `/feedback${search}`);
+}
+
+function mockFetch(response: Response) {
+  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+}
+
+function sentBody(fetch: ReturnType<typeof mockFetch>) {
+  return JSON.parse(String(fetch.mock.calls[0]?.[1]?.body));
+}
+
+describe('FeedbackForm', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('sends the message with the player details the reader kept', async () => {
+    openWith('?source=player&version=10.2.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example');
+    const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    expect(screen.getByText('https://publisher.example')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Remove media' }));
+    await user.type(screen.getByLabelText('What happened?'), 'Captions drift');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await screen.findByText('Thanks for your feedback');
+    expect(fetch.mock.calls[0]?.[0]).toBe(ENDPOINT);
+    expect(sentBody(fetch)).toEqual({
+      message: 'Captions drift',
+      category: 'problem',
+      source: 'player',
+      diagnostics: { playerVersion: '10.2.0', error: { code: 4 }, site: 'https://publisher.example' },
+    });
+  });
+
+  it('sends docs feedback with the page it came from', async () => {
+    openWith('?page=%2Fdocs%2Fguides%2Fskins');
+    const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    expect(screen.getByText('/docs/guides/skins')).toBeTruthy();
+    expect(screen.getByText(navigator.userAgent)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Suggestion' }));
+    await user.type(screen.getByLabelText('Your feedback'), 'More examples please');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(sentBody(fetch)).toEqual({
+      message: 'More examples please',
+      category: 'suggestion',
+      source: 'docs',
+      diagnostics: { pageUrl: `${window.location.origin}/docs/guides/skins` },
+    });
+  });
+
+  it('leaves the page out when the reader removes it', async () => {
+    openWith('?page=%2Fdocs%2Fguides%2Fskins');
+    const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.click(screen.getByRole('button', { name: 'Remove page' }));
+    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(sentBody(fetch).diagnostics).toEqual({});
+  });
+
+  it('tells the reader when to try again after a rate limit', async () => {
+    openWith('');
+    mockFetch(Response.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': '300' } }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Try again in 5 minutes');
+  });
+
+  it('keeps the message when sending fails', async () => {
+    openWith('');
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain("couldn't reach");
+    // SAFETY: the label belongs to the form's only textarea.
+    expect((screen.getByLabelText('Your feedback') as HTMLTextAreaElement).value).toBe('Hello');
+  });
+});

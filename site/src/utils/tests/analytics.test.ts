@@ -33,6 +33,16 @@ describe('maskPrivateParameters', () => {
     ).toBe('https://videojs.org/docs/guides/installation/html?source-url=<masked>&skin=minimal');
   });
 
+  it("drops the feedback form's query string, which carries the reader's player details", () => {
+    expect(
+      maskPrivateParameters(
+        'https://videojs.org/feedback?source=player&site=https%3A%2F%2Fpublisher.example&error=4#form'
+      )
+    ).toBe('https://videojs.org/feedback#form');
+    expect(maskPrivateParameters('a:href="/feedback?page=%2Fdocs"')).toBe('a:href="/feedback"');
+    expect(maskPrivateParameters('/docs/feedback-guide?skin=video')).toBe('/docs/feedback-guide?skin=video');
+  });
+
   it('masks the source URL when it is the last parameter or precedes a hash', () => {
     expect(maskPrivateParameters(`/install?skin=video&source-url=${SOURCE}`)).toBe(
       '/install?skin=video&source-url=<masked>'
