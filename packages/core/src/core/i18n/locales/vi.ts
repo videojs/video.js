@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Tự động ({label})',
     subtitles: 'Phụ đề',
     loop: 'Lặp lại',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

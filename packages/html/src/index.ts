@@ -372,6 +372,7 @@ export { DialogElement } from './ui/dialog/element';
 export { DialogPopupElement } from './ui/dialog/popup';
 export { DialogTitleElement } from './ui/dialog/title';
 export { ErrorDialogElement } from './ui/error-dialog/element';
+export { FeedbackParamsElement } from './ui/feedback-params/element';
 export { FullscreenButtonElement } from './ui/fullscreen-button/element';
 export { GestureElement } from './ui/gesture/element';
 export { AriaKeyShortcutsController } from './ui/hotkey/aria-key-shortcuts-controller';

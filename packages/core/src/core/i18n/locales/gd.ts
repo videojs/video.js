@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Fèin-obrachail ({label})',
     subtitles: 'Fo-thiotalan',
     loop: 'Lùb',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

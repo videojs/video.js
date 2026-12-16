@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'स्वतः ({label})',
     subtitles: 'उपशीर्षक',
     loop: 'लुप',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

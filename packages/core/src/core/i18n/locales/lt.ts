@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Automatinė ({label})',
     subtitles: 'Subtitrai',
     loop: 'Kartoti',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

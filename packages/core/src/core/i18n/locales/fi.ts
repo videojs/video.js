@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Automaattinen ({label})',
     subtitles: 'Tekstitykset',
     loop: 'Silmukka',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

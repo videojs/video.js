@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Automatikus ({label})',
     subtitles: 'Feliratok',
     loop: 'Ismétlés',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

@@ -114,5 +114,6 @@ export default {
     autoWithLabel: 'Automatisk ({label})',
     subtitles: 'Undertekster',
     loop: 'Gentag',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

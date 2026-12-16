@@ -65,7 +65,7 @@ export default styles({
     pauseLabel: {
       utilities: 'group-data-paused/menu-item:hidden',
     },
-    about: {
+    link: {
       utilities: 'text-media-sm text-inherit no-underline',
     },
     version: {

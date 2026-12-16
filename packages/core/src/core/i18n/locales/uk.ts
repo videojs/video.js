@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Авто ({label})',
     subtitles: 'Субтитри',
     loop: 'Повтор',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

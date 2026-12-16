@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'स्वयंचलित ({label})',
     subtitles: 'उपशीर्षके',
     loop: 'लूप',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

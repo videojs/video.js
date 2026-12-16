@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Automaticky ({label})',
     subtitles: 'Titulky',
     loop: 'Opakovat',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;
