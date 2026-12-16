@@ -9,6 +9,7 @@ import '@/styles/globals.css';
 import BannerInit from '@/components/BannerInit.astro';
 import { PreferenceSync } from '@/components/docs/PreferenceSync';
 import ResolveDocsLinks from '@/components/docs/ResolveDocsLinks.astro';
+import LocalFeedbackLinks from '@/components/feedback/LocalFeedbackLinks.astro';
 import FooterEasterEgg from '@/components/FooterEasterEgg.astro';
 import PlatformInit from '@/components/PlatformInit.astro';
 import Posthog from '@/components/Posthog.astro';
@@ -200,6 +201,7 @@ const fullTitle = buildPageTitle(title, suffix);
       </a>
       <PreferenceSync client:idle />
       <ResolveDocsLinks />
+      <LocalFeedbackLinks />
 
       <div
         data-banner-container

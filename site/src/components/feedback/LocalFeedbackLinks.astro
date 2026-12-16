@@ -1,0 +1,13 @@
+---
+/**
+ * Players link to the feedback form on videojs.org. Off videojs.org, such as on
+ * previews and in local development, this sends those links to the site's own
+ * form instead, so the whole flow can be tried before the form is deployed.
+ */
+---
+
+<script>
+  import { initializeFeedbackLinks } from '@/utils/feedback-links';
+
+  initializeFeedbackLinks();
+</script>
