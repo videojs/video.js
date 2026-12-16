@@ -337,7 +337,7 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
     if (this.#currentTime === value) return;
 
     this.#currentTime = value;
-    this.#afterLoad((p) => p.setCurrentTime(value));
+    this.#afterLoad((p) => p.setCurrentTime(value).catch(() => this.#settleRejectedSeek(p)));
   }
 
   get duration() {
@@ -575,6 +575,13 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
 
     this.#beginLoad();
     this.#createPlayer();
+  }
+
+  /** A rejected seek leaves the embed where it was and sends no `seeked`, so settle it at the embed's time. */
+  async #settleRejectedSeek(player: VimeoPlayer) {
+    this.#currentTime = await player.getCurrentTime().catch(() => this.#currentTime);
+    this.#seeking = false;
+    this.dispatchEvent(new Event('seeked'));
   }
 
   // Defer a player call until the load settles, swallowing rejections.

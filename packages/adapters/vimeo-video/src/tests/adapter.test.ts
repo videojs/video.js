@@ -127,6 +127,7 @@ interface MockPlayerLike {
   setVolume: ReturnType<typeof vi.fn>;
   setMuted: ReturnType<typeof vi.fn>;
   setCurrentTime: ReturnType<typeof vi.fn>;
+  getCurrentTime: ReturnType<typeof vi.fn>;
   setPlaybackRate: ReturnType<typeof vi.fn>;
   setLoop: ReturnType<typeof vi.fn>;
   loadVideo: ReturnType<typeof vi.fn>;
@@ -872,6 +873,21 @@ describe('VimeoAdapter', () => {
 
     expect(error).toHaveBeenCalledOnce();
     expect(media.error).not.toBeNull();
+  });
+
+  it('settles a rejected seek at the time the embed reports', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const seeked = vi.fn();
+
+    player.setCurrentTime.mockRejectedValueOnce(new RangeError('Seconds out of range.'));
+    player.getCurrentTime.mockResolvedValueOnce(12);
+    media.addEventListener('seeked', seeked);
+    media.currentTime = 70;
+    await vi.waitFor(() => expect(seeked).toHaveBeenCalledOnce());
+
+    expect(media.currentTime).toBe(12);
+    expect(media.seeking).toBe(false);
   });
 
   it('calls loadVideo when src changes after attach', async () => {
