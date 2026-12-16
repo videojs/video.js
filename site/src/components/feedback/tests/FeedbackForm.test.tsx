@@ -33,7 +33,7 @@ describe('FeedbackForm', () => {
 
     expect(screen.getByText('https://publisher.example')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Remove media' }));
-    await user.type(screen.getByLabelText('What were you doing when the error happened?'), 'Captions drift');
+    await user.type(screen.getByLabelText('Your message'), 'Captions drift');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     await screen.findByText('Thanks for your feedback');
@@ -56,7 +56,7 @@ describe('FeedbackForm', () => {
     expect(screen.getByText('/docs/guides/skins')).toBeTruthy();
     expect(screen.getByText(navigator.userAgent)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Suggestion' }));
-    await user.type(screen.getByLabelText('Your feedback'), 'More examples please');
+    await user.type(screen.getByLabelText('Your message'), 'More examples please');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());
@@ -76,7 +76,7 @@ describe('FeedbackForm', () => {
     render(<FeedbackForm endpoint={ENDPOINT} />);
 
     await user.click(screen.getByRole('button', { name: 'Remove page' }));
-    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     await waitFor(() => expect(fetch).toHaveBeenCalled());
@@ -90,7 +90,7 @@ describe('FeedbackForm', () => {
 
     render(<FeedbackForm endpoint={ENDPOINT} />);
 
-    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('Try again in 5 minutes');
@@ -103,11 +103,11 @@ describe('FeedbackForm', () => {
 
     render(<FeedbackForm endpoint={ENDPOINT} />);
 
-    await user.type(screen.getByLabelText('Your feedback'), 'Hello');
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain("couldn't reach");
     // SAFETY: the label belongs to the form's only textarea.
-    expect((screen.getByLabelText('Your feedback') as HTMLTextAreaElement).value).toBe('Hello');
+    expect((screen.getByLabelText('Your message') as HTMLTextAreaElement).value).toBe('Hello');
   });
 });

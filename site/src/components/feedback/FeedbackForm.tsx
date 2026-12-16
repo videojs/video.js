@@ -120,8 +120,9 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       </fieldset>
 
       <div className="grid gap-2">
-        <label htmlFor={messageId} className="font-semibold">
-          {messageLabel(link.source, Boolean(details.error))}
+        {/* The placeholder does the prompting; the label is for screen readers. */}
+        <label htmlFor={messageId} className="sr-only">
+          Your message
         </label>
         <textarea
           id={messageId}
@@ -206,12 +207,6 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
 // The site's primary button, as in the Mux uploader: dark, turning to the reader's accent colour on hover and focus.
 const BUTTON_CLASS =
   'bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none disabled:cursor-not-allowed disabled:opacity-60';
-
-function messageLabel(source: FeedbackSource, hasError: boolean): string {
-  if (source === 'docs') return 'Your feedback';
-
-  return hasError ? 'What were you doing when the error happened?' : 'What happened?';
-}
 
 /** An example of useful feedback for the kind the reader picked, since a blank box gets "it's broken". */
 function messagePlaceholder(source: FeedbackSource, category: FeedbackCategory, hasError: boolean): string {
