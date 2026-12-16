@@ -15,7 +15,7 @@ We wanted using Video.js on React Native to feel like using Video.js on the web:
 
 ## How we got here
 
-v10 was built from the start with state, UI and media as separate pieces that talk through API contracts. That was mostly about bundle size and customization on the web, but it also meant that, in theory, those pieces could run even without a DOM.
+v10 was built from the start with state, UI, and media as separate pieces that talk through API contracts. That was mostly about bundle size and customization on the web, but it also meant that, in theory, those pieces could run even without a DOM.
 
 Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM, and built a bridge to the native players: AVPlayer on iOS and Media3 ExoPlayer on Android. The result is a native video surface behind the same W3C-style media API that the web player and `HTMLMediaElement` use. `play()`, `currentTime` and track lists all work the way you'd expect, and the same player store sits on top.
 
