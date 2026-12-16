@@ -24,9 +24,10 @@ export function addRendition(track: VideoTrack, rendition: VideoRendition) {
     });
   }
 
-  queueMicrotask(() => {
-    if (!renditionList || !track.selected) return;
+  // Membership is decided now: renditions of an unselected track enter the list through `selectedTrackChanged`.
+  if (!renditionList || !track.selected) return;
 
+  queueMicrotask(() => {
     renditionList.dispatchEvent(new RenditionEvent('addrendition', { rendition }));
   });
 }
@@ -38,38 +39,45 @@ export function removeRendition(rendition: VideoRendition) {
 
   renditionSet.delete(rendition);
 
-  queueMicrotask(() => {
-    if (!renditionList || !track.selected) return;
+  if (!renditionList || !track.selected) return;
 
+  queueMicrotask(() => {
     renditionList.dispatchEvent(new RenditionEvent('removerendition', { rendition }));
   });
 }
 
 export function selectedChanged(rendition: VideoRendition) {
   const renditionList = getPrivate(rendition).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
-  const track = getPrivate(rendition).track as VideoTrack;
-  if (!renditionList || !track.selected) return;
-
-  queueChange(renditionList);
-}
-
-/** The list exposes the selected track's renditions, so selecting, deselecting, or removing that track replaces them. */
-export function selectedTrackChanged(track: VideoTrack) {
-  const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
-  if (!renditionList) return;
-
-  queueChange(renditionList);
-}
-
-function queueChange(renditionList: VideoRenditionList) {
   // Prevent firing a rendition list `change` event multiple times per tick.
-  if (getPrivate(renditionList).changeRequested) return;
+  if (!renditionList || getPrivate(renditionList).changeRequested) return;
 
   getPrivate(renditionList).changeRequested = true;
 
   queueMicrotask(() => {
     delete getPrivate(renditionList).changeRequested;
+
+    const track = getPrivate(rendition).track as VideoTrack;
+    if (!track.selected) return;
+
     renditionList.dispatchEvent(new Event('change'));
+  });
+}
+
+/**
+ * The list holds only the selected track's renditions, so selecting, deselecting, or removing a track adds or removes
+ * them.
+ */
+export function selectedTrackChanged(track: VideoTrack) {
+  const media = getPrivate(track).media?.deref() as HTMLMediaElement | undefined;
+  if (!media) return;
+
+  const renditionList = media.videoRenditions as VideoRenditionList;
+  const trackSet = getPrivate(media.videoTracks).trackSet as Set<VideoTrack>;
+  const type = track.selected && trackSet.has(track) ? 'addrendition' : 'removerendition';
+  const renditions = [...(getPrivate(track).renditionSet as Set<VideoRendition>)];
+
+  queueMicrotask(() => {
+    for (const rendition of renditions) renditionList.dispatchEvent(new RenditionEvent(type, { rendition }));
   });
 }
 

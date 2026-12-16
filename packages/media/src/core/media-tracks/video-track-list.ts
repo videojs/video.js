@@ -41,6 +41,7 @@ export function removeVideoTrack(track: VideoTrack) {
   const trackSet = getPrivate(trackList).trackSet as Set<VideoTrack>;
   if (!trackSet.delete(track)) return;
 
+  // Removal leaves `selected` unchanged, so the setter never reports the selected track's renditions leaving the list.
   if (track.selected) selectedTrackChanged(track);
 
   queueMicrotask(() => {
