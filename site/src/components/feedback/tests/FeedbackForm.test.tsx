@@ -75,7 +75,13 @@ describe('FeedbackForm', () => {
 
     render(<FeedbackForm endpoint={ENDPOINT} />);
 
+    expect(screen.getByText(/Remove any details/)).toBeTruthy();
+
     await user.click(screen.getByRole('button', { name: 'Remove page' }));
+
+    // Only the browser row is left, which can't be removed, so the form stops offering to remove details.
+    expect(screen.queryByText(/Remove any/)).toBeNull();
+
     await user.type(screen.getByLabelText('Your message'), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 

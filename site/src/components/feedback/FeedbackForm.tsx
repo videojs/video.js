@@ -141,9 +141,10 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       <div className="grid gap-2">
         <h2 className="font-semibold">Diagnostics</h2>
         <p className="text-p3">
-          {link.source === 'player'
-            ? "Details from the player you came from, to help us find the problem. Remove any you'd rather not send."
-            : "Remove any details you'd rather not send."}{' '}
+          {rows.length > 0 &&
+            (link.source === 'player'
+              ? "Details from the player you came from, to help us find the problem. Remove any you'd rather not send. "
+              : "Remove any details you'd rather not send. ")}
           Your browser always sends its name and version.
         </p>
         <ul className="corner-squircle border-line divide-line divide-y rounded-lg border">
