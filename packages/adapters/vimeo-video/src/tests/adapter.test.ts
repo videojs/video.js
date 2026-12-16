@@ -863,6 +863,20 @@ describe('VimeoAdapter', () => {
     expect(warn).toHaveBeenCalledOnce();
   });
 
+  it('reports an error when a source change fails to load', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    media.src = '22439234';
+    player.emit('error', { name: 'PrivacyError', message: 'The video is private.', method: 'loadVideo' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+    await media.play();
+  });
+
   it('reports a playback error', async () => {
     const media = new VimeoAdapter();
     const { player } = await attachAndLoad(media);

@@ -741,8 +741,9 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       emit('leavepictureinpicture');
     });
     on('error', ({ method, name, message }) => {
-      // A rejected method call also arrives here; its promise already carries the failure.
-      if (method) {
+      // A rejected method call also arrives here; its promise already carries the failure. A failed `loadVideo` is
+      // the exception: `load()` relies on this event to report it and settle the load.
+      if (method && method !== 'loadVideo') {
         if (__DEV__) console.warn(`[vjs-vimeo] The Vimeo embed rejected ${method}(): ${name}: ${message}`);
 
         return;
