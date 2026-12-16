@@ -44,6 +44,9 @@ export function removeVideoTrack(track: VideoTrack) {
   // Removal leaves `selected` unchanged, so the setter never reports the selected track's renditions leaving the list.
   if (track.selected) selectedTrackChanged(track);
 
+  // Without its media, a removed track and its renditions no longer reach the lists.
+  delete getPrivate(track).media;
+
   queueMicrotask(() => {
     trackList.dispatchEvent(new TrackEvent('removetrack', { track }));
   });

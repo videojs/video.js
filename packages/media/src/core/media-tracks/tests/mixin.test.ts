@@ -197,4 +197,65 @@ describe('MediaTracksMixin', () => {
     expect(onRemoveRendition).toHaveBeenCalledOnce();
     expect(onRemoveRendition).toHaveBeenCalledWith(expect.objectContaining({ rendition }));
   });
+  it('dispatches removerendition once when a removed video track is deselected', async () => {
+    const media = new TestMediaWithTracks();
+    const onRemoveRendition = vi.fn();
+
+    const track = media.addVideoTrack('main');
+
+    track.selected = true;
+    track.addRendition('main.m3u8', 1920, 1080);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('removerendition', onRemoveRendition);
+    media.removeVideoTrack(track);
+    track.selected = false;
+    await Promise.resolve();
+
+    expect(onRemoveRendition).toHaveBeenCalledOnce();
+  });
+
+  it('ignores selecting a removed video track', async () => {
+    const media = new TestMediaWithTracks();
+    const onRemoveRendition = vi.fn();
+
+    const removed = media.addVideoTrack('main');
+    const kept = media.addVideoTrack('alternative');
+
+    removed.addRendition('removed.m3u8', 1920, 1080);
+    kept.selected = true;
+    media.removeVideoTrack(removed);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('removerendition', onRemoveRendition);
+    removed.selected = true;
+    await Promise.resolve();
+
+    expect(kept.selected).toBe(true);
+    expect(onRemoveRendition).not.toHaveBeenCalled();
+  });
+
+  it('ignores rendition changes on a removed video track', async () => {
+    const media = new TestMediaWithTracks();
+    const onChange = vi.fn();
+    const onActiveChange = vi.fn();
+
+    const track = media.addVideoTrack('main');
+
+    track.selected = true;
+
+    const rendition = track.addRendition('main.m3u8', 1920, 1080);
+
+    media.removeVideoTrack(track);
+    await Promise.resolve();
+
+    media.videoRenditions.addEventListener('change', onChange);
+    media.videoRenditions.addEventListener('activechange', onActiveChange);
+    rendition.selected = true;
+    rendition.active = true;
+    await Promise.resolve();
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onActiveChange).not.toHaveBeenCalled();
+  });
 });

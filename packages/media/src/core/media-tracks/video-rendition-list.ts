@@ -8,7 +8,6 @@ import type { VideoTrack } from './video-track';
 export function addRendition(track: VideoTrack, rendition: VideoRendition) {
   const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
 
-  getPrivate(rendition).media = getPrivate(track).media;
   getPrivate(rendition).track = track;
 
   const renditionSet = getPrivate(track).renditionSet as Set<VideoRendition>;
@@ -33,8 +32,8 @@ export function addRendition(track: VideoTrack, rendition: VideoRendition) {
 }
 
 export function removeRendition(rendition: VideoRendition) {
-  const renditionList = getPrivate(rendition).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
   const track = getPrivate(rendition).track as VideoTrack;
+  const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
   const renditionSet = getPrivate(track).renditionSet as Set<VideoRendition>;
 
   renditionSet.delete(rendition);
@@ -47,7 +46,8 @@ export function removeRendition(rendition: VideoRendition) {
 }
 
 export function selectedChanged(rendition: VideoRendition) {
-  const renditionList = getPrivate(rendition).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
+  const track = getPrivate(rendition).track as VideoTrack;
+  const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
   // Prevent firing a rendition list `change` event multiple times per tick.
   if (!renditionList || getPrivate(renditionList).changeRequested) return;
 
@@ -56,7 +56,6 @@ export function selectedChanged(rendition: VideoRendition) {
   queueMicrotask(() => {
     delete getPrivate(renditionList).changeRequested;
 
-    const track = getPrivate(rendition).track as VideoTrack;
     if (!track.selected) return;
 
     renditionList.dispatchEvent(new Event('change'));
@@ -82,7 +81,8 @@ export function selectedTrackChanged(track: VideoTrack) {
 }
 
 export function activeChanged(rendition: VideoRendition) {
-  const renditionList = getPrivate(rendition).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
+  const track = getPrivate(rendition).track as VideoTrack;
+  const renditionList = getPrivate(track).media?.deref()?.videoRenditions as VideoRenditionList | undefined;
   if (!renditionList || getPrivate(renditionList).activeChangeRequested) return;
 
   getPrivate(renditionList).activeChangeRequested = true;
@@ -90,7 +90,6 @@ export function activeChanged(rendition: VideoRendition) {
   queueMicrotask(() => {
     delete getPrivate(renditionList).activeChangeRequested;
 
-    const track = getPrivate(rendition).track as VideoTrack;
     if (!track.selected) return;
 
     renditionList.dispatchEvent(new Event('activechange'));
