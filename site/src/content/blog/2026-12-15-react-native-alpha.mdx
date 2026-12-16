@@ -6,6 +6,16 @@ authors: [emily-dixon]
 
 import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from '@/consts';
 import A from '@/components/typography/A.astro';
+import Img from '@/components/typography/Img.astro';
+import Table from '@/components/typography/Table.astro';
+import Tbody from '@/components/typography/Tbody.astro';
+import Td from '@/components/typography/Td.astro';
+import Th from '@/components/typography/Th.astro';
+import Thead from '@/components/typography/Thead.astro';
+import Tr from '@/components/typography/Tr.astro';
+import defaultSkin from '../../assets/blog/2026-12-15-react-native-alpha/default-skin.png';
+import neutralSkin from '../../assets/blog/2026-12-15-react-native-alpha/neutral-skin.png';
+import scaffoldSkin from '../../assets/blog/2026-12-15-react-native-alpha/scaffold-skin.png';
 
 Video.js runs on React Native now. Today we're releasing the first alpha of `@videojs/react-native`.
 
@@ -47,7 +57,24 @@ If you've used v10 on the web, that should be very familiar.
 
 The skins are intended to be close to their web versions, with some changes to follow mobile UX idioms. So far the biggest one is the settings menu: on a phone it opens as a sheet from the bottom of the screen instead of a popup menu, closer to your thumb.
 
-This is a start, but we have a lot more to do. We're looking at different responsiveness rules for small screens, better gesture handling and native glass and blur effects to bring over [Sam's excellent designs from the web's default skin](/blog/videojs-v10-skin-design).
+<Table class="table-fixed">
+  <Thead>
+    <Tr>
+      <Th>Default</Th>
+      <Th>Neutral</Th>
+      <Th>Scaffold</Th>
+    </Tr>
+  </Thead>
+  <Tbody>
+    <Tr>
+      <Td><Img src={defaultSkin} alt="The Default skin on Android: a title, a large play button between seek buttons, and a rounded bar with play, time, a scrubber, time remaining, and settings" class="my-0" /></Td>
+      <Td><Img src={neutralSkin} alt="The Neutral skin on Android: a title, a thin scrubber, and a row with play, time, settings, and fullscreen" class="my-0" /></Td>
+      <Td><Img src={scaffoldSkin} alt="The Scaffold skin on Android: a title, a small play button, a scrubber, and a row with play, elapsed and total time, and settings" class="my-0" /></Td>
+    </Tr>
+  </Tbody>
+</Table>
+
+This is a start, but we have a lot more to do. We're looking at different responsiveness rules for small screens, better gesture handling, and native glass and blur effects to bring over [Sam's excellent designs from the web's default skin](/blog/videojs-v10-skin-design).
 
 ## What's next
 
