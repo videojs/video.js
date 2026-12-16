@@ -733,7 +733,14 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       this.#isPictureInPicture = false;
       emit('leavepictureinpicture');
     });
-    on('error', () => {
+    on('error', ({ method, name, message }) => {
+      // A rejected method call also arrives here; its promise already carries the failure.
+      if (method) {
+        if (__DEV__) console.warn(`[vjs-vimeo] The Vimeo embed rejected ${method}(): ${name}: ${message}`);
+
+        return;
+      }
+
       this.#error = { code: 1, message: 'Vimeo playback error' };
       emit('error');
       // Unblock callers awaiting load so play()/fullscreen/PiP don't hang.

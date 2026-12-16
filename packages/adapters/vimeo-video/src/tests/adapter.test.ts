@@ -848,6 +848,32 @@ describe('VimeoAdapter', () => {
     expect(media.duration).toBe(61.853);
   });
 
+  it('reports no error when a method call is rejected', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'RangeError', message: 'Seconds out of range.', method: 'setCurrentTime' });
+
+    expect(error).not.toHaveBeenCalled();
+    expect(media.error).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('reports a playback error', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'Error', message: 'Playback failed.' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+  });
+
   it('calls loadVideo when src changes after attach', async () => {
     const media = new VimeoAdapter();
     const { player } = await attachAndLoad(media);
