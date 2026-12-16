@@ -34,6 +34,9 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
     #videoTracksKey = '';
     #audioTracksKey = '';
     #isAbrOff = false;
+    // What Shaka last reported at the playhead, kept so a rebuilt list marks the
+    // same rendition again.
+    #renderedQuality: shaka.extern.MediaQualityInfo | null = null;
 
     constructor(...args: any[]) {
       super(...args);
@@ -43,8 +46,7 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
 
       engine.addEventListener('trackschanged', this.#onTracksChanged);
       engine.addEventListener('audiotrackschanged', this.#onAudioTracksChanged);
-      engine.addEventListener('variantchanged', this.#onVariantChanged);
-      engine.addEventListener('adaptation', this.#onVariantChanged);
+      engine.addEventListener('mediaqualitychanged', this.#onMediaQualityChanged);
       engine.addEventListener('audiotrackchanged', this.#onAudioTrackChanged);
 
       this.addEventListener('sourcechange', this.#onSourceChange);
@@ -57,8 +59,7 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
 
       engine?.removeEventListener('trackschanged', this.#onTracksChanged);
       engine?.removeEventListener('audiotrackschanged', this.#onAudioTracksChanged);
-      engine?.removeEventListener('variantchanged', this.#onVariantChanged);
-      engine?.removeEventListener('adaptation', this.#onVariantChanged);
+      engine?.removeEventListener('mediaqualitychanged', this.#onMediaQualityChanged);
       engine?.removeEventListener('audiotrackchanged', this.#onAudioTrackChanged);
 
       this.removeEventListener('sourcechange', this.#onSourceChange);
@@ -132,6 +133,7 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       }
 
       this.#setActiveRendition(videoTracks);
+
       // Audio tracks arrive with the asset, and Shaka announces them separately
       // only when they change after that.
       this.#onAudioTracksChanged();
@@ -180,10 +182,16 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       }
     };
 
-    #onVariantChanged = () => {
+    // `variantchanged` and `adaptation` report the track Shaka is downloading,
+    // which can be a whole buffer ahead of the picture; `mediaqualitychanged`
+    // reports the one at the playhead.
+    #onMediaQualityChanged = (event: Event) => {
       const { engine } = this;
+      const quality = (event as Event & { mediaQuality?: shaka.extern.MediaQualityInfo }).mediaQuality;
+      if (!engine || quality?.contentType !== 'video') return;
 
-      if (engine) this.#setActiveRendition(engine.getVideoTracks());
+      this.#renderedQuality = quality;
+      this.#setActiveRendition(engine.getVideoTracks());
     };
 
     #onAudioTrackChanged = () => {
@@ -267,8 +275,10 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       return this.engine?.getConfiguration().abr?.enabled !== false;
     }
 
+    // Until Shaka reports a quality, no rendition is marked, so the player
+    // matches one from the video's dimensions.
     #setActiveRendition(videoTracks: shaka.extern.VideoTrack[]) {
-      const activeIndex = videoTracks.findIndex((track) => track.active);
+      const activeIndex = this.#renderedQuality ? findRenderedTrack(videoTracks, this.#renderedQuality) : -1;
 
       for (const rendition of this.videoRenditions) {
         rendition.active = activeIndex >= 0 && rendition.id === `${activeIndex}`;
@@ -281,6 +291,7 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       this.#restoreAbr();
       this.#videoTracksKey = '';
       this.#audioTracksKey = '';
+      this.#renderedQuality = null;
     }
 
     // Only ever undoes what a selection turned off, so a Shaka configuration
@@ -306,6 +317,21 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
   }
 
   return ShakaMediaTracks as unknown as Base;
+}
+
+/**
+ * Index of the video track a quality report describes, or -1 when none or several match. A quality report carries no
+ * track id, and its bandwidth is 0 when the manifest gives none per stream, so bandwidth only breaks ties.
+ */
+function findRenderedTrack(tracks: shaka.extern.VideoTrack[], quality: shaka.extern.MediaQualityInfo) {
+  const matches = tracks
+    .map((track, index) => ({ track, index }))
+    .filter(
+      ({ track }) => track.width === quality.width && track.height === quality.height && track.codecs === quality.codecs
+    );
+  const narrowed = matches.length > 1 ? matches.filter(({ track }) => track.bandwidth === quality.bandwidth) : matches;
+
+  return narrowed.length === 1 ? narrowed[0]!.index : -1;
 }
 
 function videoTracksKey(tracks: shaka.extern.VideoTrack[]) {

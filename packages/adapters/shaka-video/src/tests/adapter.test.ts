@@ -142,7 +142,7 @@ async function flush() {
 }
 
 /** What the element itself configures on a fresh or reset engine. */
-const ELEMENT_DEFAULTS = { abr: { restrictToElementSize: true } };
+const ELEMENT_DEFAULTS = { abr: { restrictToElementSize: true }, streaming: { observeQualityChanges: true } };
 
 const MANIFEST = 'https://example.com/manifest.mpd';
 const OTHER_MANIFEST = 'https://example.com/other.m3u8';
@@ -162,6 +162,17 @@ function loadTracks(engine: MockEngine, videoTracks = VIDEO_TRACKS, audioTracks 
   engine.videoTracks = videoTracks.map((track) => ({ ...track }));
   engine.audioTracks = audioTracks.map((track) => ({ ...track }));
   engine.emit('trackschanged');
+}
+
+/** What Shaka reports through `mediaqualitychanged` for a video track at the playhead. */
+function mediaQuality(track: MockVideoTrack) {
+  return {
+    contentType: 'video',
+    width: track.width,
+    height: track.height,
+    codecs: track.codecs,
+    bandwidth: track.bandwidth,
+  };
 }
 
 function shakaError(overrides: Record<string, unknown> = {}) {
@@ -241,7 +252,10 @@ describe('ShakaAdapter', () => {
       media.source = { src: MANIFEST, engine: { shaka: { streaming: { bufferingGoal: 30 } } } };
       await flush();
 
-      expect(engine.config).toEqual({ ...ELEMENT_DEFAULTS, streaming: { bufferingGoal: 30 } });
+      expect(engine.config).toEqual({
+        ...ELEMENT_DEFAULTS,
+        streaming: { ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 30 },
+      });
     });
 
     it('derives src and loads the manifest', async () => {
@@ -299,7 +313,10 @@ describe('ShakaAdapter', () => {
       await flush();
 
       expect(engine.load).not.toHaveBeenCalled();
-      expect(engine.config).toEqual({ ...ELEMENT_DEFAULTS, streaming: { bufferingGoal: 60 } });
+      expect(engine.config).toEqual({
+        ...ELEMENT_DEFAULTS,
+        streaming: { ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 60 },
+      });
     });
 
     it('resets configuration instead of merging when a shaka option is dropped', async () => {
@@ -315,7 +332,10 @@ describe('ShakaAdapter', () => {
       await flush();
 
       expect(engine.resetConfiguration).toHaveBeenCalled();
-      expect(engine.config).toEqual({ ...ELEMENT_DEFAULTS, streaming: { bufferingGoal: 30 } });
+      expect(engine.config).toEqual({
+        ...ELEMENT_DEFAULTS,
+        streaming: { ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 30 },
+      });
     });
 
     it('hands a new source to shaka without waiting for the load in flight', async () => {
@@ -429,11 +449,11 @@ describe('ShakaAdapter', () => {
       await flush();
 
       expect(engine.load).toHaveBeenCalledWith(MANIFEST, undefined, undefined);
-      expect(engine.config.streaming).toEqual({ bufferingGoal: 1, rebufferingGoal: 1 });
+      expect(engine.config.streaming).toEqual({ ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 1, rebufferingGoal: 1 });
 
       video.dispatchEvent(new Event('play'));
 
-      expect(engine.config.streaming).toEqual({ bufferingGoal: 10, rebufferingGoal: 2 });
+      expect(engine.config.streaming).toEqual({ ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 10, rebufferingGoal: 2 });
     });
 
     it('keeps a metadata clamp across a configuration re-apply', async () => {
@@ -444,7 +464,7 @@ describe('ShakaAdapter', () => {
       media.source = { src: MANIFEST, engine: { shaka: { streaming: { bufferingGoal: 60 } } } };
       await flush();
 
-      expect(engine.config.streaming).toEqual({ bufferingGoal: 1, rebufferingGoal: 1 });
+      expect(engine.config.streaming).toEqual({ ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 1, rebufferingGoal: 1 });
     });
 
     it('restores the real goals when a source replaces a clamped one', async () => {
@@ -457,7 +477,7 @@ describe('ShakaAdapter', () => {
 
       video.dispatchEvent(new Event('play'));
 
-      expect(engine.config.streaming).toEqual({ bufferingGoal: 10, rebufferingGoal: 2 });
+      expect(engine.config.streaming).toEqual({ ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 10, rebufferingGoal: 2 });
     });
 
     it('lifts the clamp when a replacing load starts with play intent', async () => {
@@ -470,7 +490,7 @@ describe('ShakaAdapter', () => {
       media.source = { src: OTHER_MANIFEST };
       await flush();
 
-      expect(engine.config.streaming).toEqual({ bufferingGoal: 10, rebufferingGoal: 2 });
+      expect(engine.config.streaming).toEqual({ ...ELEMENT_DEFAULTS.streaming, bufferingGoal: 10, rebufferingGoal: 2 });
     });
 
     it('holds the load for none until the first play', async () => {
@@ -556,21 +576,65 @@ describe('ShakaAdapter', () => {
       expect([...media.videoRenditions].map((rendition) => rendition.bitrate)).toEqual([6_000_000, 3_000_000]);
     });
 
-    it('marks the video track shaka is playing active', async () => {
+    it('marks the video track shaka reports at the playhead active', async () => {
       const { media, engine } = setup();
 
       loadTracks(engine);
       await flush();
 
-      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([true, false]);
+      // Shaka's `active` track is the one it downloads, which can be a buffer ahead of the picture.
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, false]);
 
-      engine.videoTracks = [
-        { ...VIDEO_TRACKS[0]!, active: false },
-        { ...VIDEO_TRACKS[1]!, active: true },
-      ];
-      engine.emit('adaptation');
+      engine.emit('mediaqualitychanged', { mediaQuality: mediaQuality(VIDEO_TRACKS[1]!) });
 
       expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true]);
+    });
+
+    it('ignores audio quality changes', async () => {
+      const { media, engine } = setup();
+
+      loadTracks(engine);
+      await flush();
+
+      engine.emit('mediaqualitychanged', { mediaQuality: mediaQuality(VIDEO_TRACKS[1]!) });
+      engine.emit('mediaqualitychanged', {
+        mediaQuality: { ...mediaQuality(VIDEO_TRACKS[0]!), contentType: 'audio' },
+      });
+
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true]);
+    });
+
+    it('marks none when a quality report matches several tracks', async () => {
+      const { media, engine } = setup();
+      const tracks = [
+        { ...VIDEO_TRACKS[1]!, bandwidth: 3_000_000 },
+        { ...VIDEO_TRACKS[1]!, bandwidth: 2_000_000 },
+      ];
+
+      loadTracks(engine, tracks);
+      await flush();
+
+      // HLS gives no bandwidth per stream, so Shaka reports 0.
+      engine.emit('mediaqualitychanged', { mediaQuality: { ...mediaQuality(tracks[0]!), bandwidth: 0 } });
+
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, false]);
+
+      engine.emit('mediaqualitychanged', { mediaQuality: mediaQuality(tracks[1]!) });
+
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true]);
+    });
+
+    it('marks the reported track again when the list is rebuilt', async () => {
+      const { media, engine } = setup();
+
+      loadTracks(engine);
+      await flush();
+
+      engine.emit('mediaqualitychanged', { mediaQuality: mediaQuality(VIDEO_TRACKS[1]!) });
+      loadTracks(engine, [...VIDEO_TRACKS, { active: false, bandwidth: 1_000_000, width: 640, height: 360 }]);
+      await flush();
+
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true, false]);
     });
 
     it('leaves the list alone when the same tracks are announced again', async () => {
