@@ -27,7 +27,7 @@ We wanted using Video.js on React Native to feel like using Video.js on the web:
 
 v10 was built from the start with state, UI, and media as separate pieces that talk through API contracts. You already know that granular design makes it possible for web developers to compose the exact player they need and avoid bundling the rest. In theory, you could even compose a video.js player that doesn't assume a DOM or browser at all.
 
-Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM. A native `<Video>` component wraps AVPlayer on iOS and Media3 ExoPlayer on Android. Because that video component has the same API and events as the web's `<video>` component does -- `play()`, `pause()`, track lists, and more -- it integrates seamlessly with our existing player store.
+Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM. A native `<Video>` component wraps AVPlayer on iOS and Media3 ExoPlayer on Android. Because that video component has the same `HTMLMediaElement`-like API and events as the web's `<video>` component does, it integrates seamlessly with our existing player store.
 
 ```tsx
 import { StyleSheet } from 'react-native';
