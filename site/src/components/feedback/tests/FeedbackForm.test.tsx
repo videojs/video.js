@@ -33,7 +33,7 @@ describe('FeedbackForm', () => {
 
     expect(screen.getByText('https://publisher.example')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Remove media' }));
-    await user.type(screen.getByLabelText('What happened?'), 'Captions drift');
+    await user.type(screen.getByLabelText('What were you doing when the error happened?'), 'Captions drift');
     await user.click(screen.getByRole('button', { name: 'Send feedback' }));
 
     await screen.findByText('Thanks for your feedback');

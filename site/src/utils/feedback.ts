@@ -4,6 +4,8 @@
  * (github.com/muxinc/videojs-feedback, `src/payload.ts`), so anything read here is accepted there.
  */
 
+import { z } from 'zod/mini';
+
 export type FeedbackSource = 'player' | 'docs';
 export type FeedbackCategory = 'problem' | 'suggestion' | 'other';
 
@@ -35,36 +37,83 @@ export interface FeedbackDetailRow {
   value: string;
 }
 
+/**
+ * Each parameter is checked on its own, and one that fails is dropped rather than failing the whole link, so a player
+ * with one odd value still pre-fills the rest.
+ */
+function optional<T extends z.ZodMiniType>(schema: T) {
+  return z.catch(z.optional(schema), undefined);
+}
+
+function text(max: number) {
+  return z.string().check(z.trim(), z.minLength(1), z.maxLength(max));
+}
+
+const seconds = z.pipe(z.string().check(z.regex(/^\d+(\.\d+)?$/)), z.transform(Number));
+
+/** Only the site's origin is kept, even if a player sends more. */
+const site = z.pipe(
+  z.url({ protocol: /^https?$/ }),
+  z.transform((value) => new URL(value).origin)
+);
+
+const errorCode = z.pipe(
+  text(64),
+  z.transform((value) => (/^\d+$/.test(value) ? Number(value) : value))
+);
+
+const playerLink = z.object({
+  version: optional(text(64)),
+  platform: optional(z.enum(['html', 'react'])),
+  media: optional(text(64)),
+  type: optional(text(128)),
+  state: optional(text(32)),
+  time: optional(seconds),
+  duration: optional(seconds),
+  error: optional(errorCode),
+  errorMessage: optional(text(500)),
+  locale: optional(text(35)),
+  site: optional(site),
+});
+
+/** Only paths on this site, so the link can't make the form record somewhere else. */
+function pageOn(origin: string) {
+  const resolved = z.pipe(
+    z.string().check(z.regex(/^\/(?!\/)/)),
+    z.transform((value) => new URL(value, origin))
+  );
+  // A path like `/\evil.example` still resolves to another host, so the origin is checked after resolving.
+  const sameOrigin = z.pipe(
+    resolved,
+    z.custom<URL>((url) => url instanceof URL && url.origin === origin)
+  );
+
+  return z.pipe(
+    sameOrigin,
+    z.transform((url) => `${url.origin}${url.pathname}`)
+  );
+}
+
 export function readFeedbackLink(search: string, origin: string): FeedbackLink {
-  const params = new URLSearchParams(search);
-  const text = (name: string, max: number) => {
-    const value = params.get(name)?.trim();
+  const params = Object.fromEntries(new URLSearchParams(search));
 
-    return value ? value.slice(0, max) : undefined;
-  };
-
-  if (params.get('source') !== 'player') {
-    return { source: 'docs', details: {}, pageUrl: readPage(params.get('page'), origin) };
+  if (params.source !== 'player') {
+    return { source: 'docs', details: {}, pageUrl: optional(pageOn(origin)).parse(params.page) };
   }
 
-  const platform = params.get('platform');
-  const errorCode = text('error', 64);
-  const errorMessage = text('errorMessage', 500);
+  const link = playerLink.parse(params);
 
   const details: FeedbackDetails = {
-    playerVersion: text('version', 64),
-    platform: platform === 'html' || platform === 'react' ? platform : undefined,
-    media: text('media', 64),
-    sourceType: text('type', 128),
-    playbackState: text('state', 32),
-    currentTime: readSeconds(params.get('time')),
-    duration: readSeconds(params.get('duration')),
-    error:
-      errorCode || errorMessage
-        ? { code: errorCode && /^\d+$/.test(errorCode) ? Number(errorCode) : errorCode, message: errorMessage }
-        : undefined,
-    locale: text('locale', 35),
-    site: readSite(params.get('site')),
+    playerVersion: link.version,
+    platform: link.platform,
+    media: link.media,
+    sourceType: link.type,
+    playbackState: link.state,
+    currentTime: link.time,
+    duration: link.duration,
+    error: { code: link.error, message: link.errorMessage },
+    locale: link.locale,
+    site: link.site,
   };
 
   return { source: 'player', details: withoutEmpty(details) };
@@ -114,40 +163,6 @@ function formatTime(seconds: number): string {
   const secs = String(whole % 60).padStart(2, '0');
 
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${secs}` : `${minutes}:${secs}`;
-}
-
-function readSeconds(value: string | null): number | undefined {
-  if (value === null || value.trim() === '') return undefined;
-
-  const number = Number(value);
-
-  return Number.isFinite(number) && number >= 0 ? number : undefined;
-}
-
-/** Only the site's origin is kept, even if a player sends more. */
-function readSite(value: string | null): string | undefined {
-  if (!value) return undefined;
-
-  try {
-    const url = new URL(value);
-
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/** Only paths on this site, so the link can't make the form record somewhere else. */
-function readPage(value: string | null, origin: string): string | undefined {
-  if (!value?.startsWith('/') || value.startsWith('//')) return undefined;
-
-  try {
-    const url = new URL(value, origin);
-
-    return url.origin === origin ? `${url.origin}${url.pathname}` : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 function withoutEmpty(details: FeedbackDetails): FeedbackDetails {

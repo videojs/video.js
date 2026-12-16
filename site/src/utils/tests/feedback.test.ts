@@ -49,11 +49,11 @@ describe('readFeedbackLink', () => {
 
   it('drops values the feedback service would reject', () => {
     const { details } = readFeedbackLink(
-      `?source=player&platform=vue&time=-1&duration=abc&site=javascript:alert(1)&version=${'1'.repeat(100)}`,
+      `?source=player&platform=vue&time=-1&duration=abc&site=javascript:alert(1)&version=${'1'.repeat(65)}&media=hls`,
       ORIGIN
     );
 
-    expect(details).toEqual({ playerVersion: '1'.repeat(64) });
+    expect(details).toEqual({ media: 'hls' });
   });
 
   it('keeps a non-numeric error code as text', () => {
@@ -72,6 +72,7 @@ describe('readFeedbackLink', () => {
   it('ignores pages on other sites', () => {
     expect(readFeedbackLink('?page=https%3A%2F%2Fevil.example%2F', ORIGIN).pageUrl).toBeUndefined();
     expect(readFeedbackLink('?page=%2F%2Fevil.example%2F', ORIGIN).pageUrl).toBeUndefined();
+    expect(readFeedbackLink('?page=%2F%5Cevil.example%2F', ORIGIN).pageUrl).toBeUndefined();
   });
 });
 

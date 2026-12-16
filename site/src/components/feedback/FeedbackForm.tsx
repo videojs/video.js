@@ -10,6 +10,7 @@ import {
   type FeedbackCategory,
   type FeedbackDetails,
   type FeedbackLink,
+  type FeedbackSource,
 } from '@/utils/feedback';
 
 const MAX_MESSAGE_LENGTH = 5000;
@@ -120,23 +121,24 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
 
       <div className="grid gap-2">
         <label htmlFor={messageId} className="font-semibold">
-          {link.source === 'player' ? 'What happened?' : 'Your feedback'}
+          {messageLabel(link.source, Boolean(details.error))}
         </label>
         <textarea
           id={messageId}
           required
           rows={6}
           maxLength={MAX_MESSAGE_LENGTH}
+          placeholder={messagePlaceholder(link.source, category, Boolean(details.error))}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           // One line of text plus the vertical padding and border, so resizing can't hide the text entirely.
           style={{ minHeight: 'calc(1lh + 1rem + 2px)' }}
-          className="corner-squircle border-line bg-surface text-p2 placeholder:text-muted intent:border-line-strong focus-visible:border-line-strong w-full resize-y rounded-lg border px-3 py-2 shadow-xs"
+          className="corner-squircle border-line bg-surface text-p3 placeholder:text-muted intent:border-line-strong focus-visible:border-line-strong w-full resize-y rounded-lg border px-3 py-2 shadow-xs"
         />
       </div>
 
       <div className="grid gap-2">
-        <h2 className="font-semibold">Sent with your feedback</h2>
+        <h2 className="font-semibold">Diagnostics</h2>
         <p className="text-p3">
           {link.source === 'player'
             ? "Details from the player you came from, to help us find the problem. Remove any you'd rather not send."
@@ -204,6 +206,33 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
 // The site's primary button, as in the Mux uploader: dark, turning to the reader's accent colour on hover and focus.
 const BUTTON_CLASS =
   'bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none disabled:cursor-not-allowed disabled:opacity-60';
+
+function messageLabel(source: FeedbackSource, hasError: boolean): string {
+  if (source === 'docs') return 'Your feedback';
+
+  return hasError ? 'What were you doing when the error happened?' : 'What happened?';
+}
+
+/** An example of useful feedback for the kind the reader picked, since a blank box gets "it's broken". */
+function messagePlaceholder(source: FeedbackSource, category: FeedbackCategory, hasError: boolean): string {
+  if (category === 'suggestion') {
+    return source === 'docs'
+      ? 'For example: an example of using captions with React would help.'
+      : 'For example: I’d like a way to change the playback speed from the keyboard.';
+  }
+
+  if (category === 'problem') {
+    if (source === 'docs') return 'For example: the install command on this page fails with a 404.';
+
+    return hasError
+      ? 'For example: I switched to the 1080p version, and the video stopped with this error.'
+      : 'For example: after I skipped ahead, the video froze but the sound kept playing.';
+  }
+
+  return source === 'docs'
+    ? 'What were you looking for, and was anything missing or unclear?'
+    : 'Tell us what’s on your mind.';
+}
 
 function failureMessage(response: Response): string {
   if (response.status === 429) {
