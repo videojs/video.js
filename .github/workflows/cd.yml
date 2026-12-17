@@ -226,3 +226,33 @@ jobs:
       - name: Update site/v10 branch
         if: ${{ steps.target.outputs.released == 'true' }}
         run: git push origin HEAD:refs/heads/site/v10 --force
+
+      # The hosted shadcn registry pins the workspace package versions, so it goes
+      # live only after those versions are on npm. The smoke test builds the
+      # registry, installs its skins with the stock shadcn CLI against the
+      # just-published packages, and type-checks the result. npm can take a moment
+      # to serve a new version, so it retries before failing the release.
+      - name: Verify shadcn registry against published packages
+        if: ${{ steps.target.outputs.released == 'true' }}
+        run: |
+          for attempt in 1 2 3; do
+            .github/scripts/run-logged.sh verify-shadcn-registry pnpm test:e2e:registry:published && exit 0
+            echo "::warning::Published registry check failed (attempt $attempt of 3)"
+            sleep 60
+          done
+          exit 1
+
+      # Git pushes never deploy the registry to production; see packages/skins/netlify.toml.
+      - name: Deploy shadcn registry
+        if: ${{ steps.target.outputs.released == 'true' }}
+        run: |
+          pnpm dlx netlify-cli@27 deploy \
+            --prod \
+            --no-build \
+            --dir packages/skins/dist/shadcn \
+            --site "$NETLIFY_SITE_ID" \
+            --message "$RELEASE_TAG"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.SHADCN_NETLIFY_SITE_ID }}
+          RELEASE_TAG: ${{ steps.target.outputs.tag }}
