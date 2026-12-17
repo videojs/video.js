@@ -3,10 +3,6 @@
 // player layout. It covers every element the packaged skins use, plus building
 // blocks such as menu groups that no skin uses yet.
 
-import '../../internal/skins/compat-live-video/register';
-import '../../internal/skins/default-live-video/register';
-import '../../internal/skins/neutral-live-video/register';
-import '../../internal/skins/scaffold-live-video/register';
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
@@ -20,6 +16,7 @@ import {
   defineTooltip,
 } from '../../registration/ui-compounds';
 import { AirPlayButtonElement } from '../../ui/airplay-button/element';
+import { AudioTrackRadioGroupElement } from '../../ui/audio-track-radio-group/element';
 import { BufferingIndicatorElement } from '../../ui/buffering-indicator/element';
 import { CaptionsButtonElement } from '../../ui/captions-button/element';
 import { CaptionsRadioGroupElement } from '../../ui/captions-radio-group/element';
@@ -35,9 +32,13 @@ import { PiPButtonElement } from '../../ui/pip-button/element';
 import { PlayButtonElement } from '../../ui/play-button/element';
 import { PopoverElement } from '../../ui/popover/element';
 import { PosterElement } from '../../ui/poster/element';
+import { QualityRadioGroupElement } from '../../ui/quality-radio-group/element';
 import { ShowControlsButtonElement } from '../../ui/show-controls-button/element';
 import { TextElement } from '../../ui/text/element';
+import { TitleElement } from '../../ui/title/element';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
+import { VolumePopoverElement } from '../../ui/volume-popover/element';
+
 // ── Registration (providers / parents first) ────────────────────────────
 
 safeDefine(ContainerElement);
@@ -72,3 +73,7 @@ safeDefine(TextElement);
 safeDefine(ShowControlsButtonElement);
 safeDefine(LoopButtonElement);
 safeDefine(VideoJsVersionElement);
+safeDefine(AudioTrackRadioGroupElement);
+safeDefine(QualityRadioGroupElement);
+safeDefine(TitleElement);
+safeDefine(VolumePopoverElement);

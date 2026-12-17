@@ -1,29 +1,42 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
+
+const registered = new Set<string>();
+
+// Record registrations instead of making them: the custom element registry is shared by every entry loaded here, so it
+// cannot tell which entry registered a tag.
+vi.mock('../../registration/safe-define', () => ({
+  safeDefine: (element: { tagName: string }, tagName = element.tagName) => registered.add(tagName),
+}));
 
 const defineDir = resolve(import.meta.dirname, '..');
-const skinsDir = resolve(import.meta.dirname, '../../internal/skins');
 const presets = readdirSync(defineDir).filter((name) => existsSync(resolve(defineDir, name, 'ui.ts')));
-const skins = readdirSync(skinsDir).filter((name) => existsSync(resolve(skinsDir, name, 'register.ts')));
+const cases = presets.flatMap((preset) =>
+  readdirSync(resolve(defineDir, preset))
+    .filter((file) => /^(.+-)?skin\.ts$/.test(file))
+    .map((file) => ({ ui: `${preset}/ui`, skin: `${preset}/${file.replace('.ts', '')}` }))
+);
+
+async function registrations(entry: string): Promise<string[]> {
+  vi.resetModules();
+  registered.clear();
+  await import(/* @vite-ignore */ resolve(defineDir, `${entry}.ts`));
+
+  return [...registered];
+}
 
 describe('<preset>/ui', () => {
-  it.each(presets)('%s/ui registers every skin of its preset', (preset) => {
-    const source = readFileSync(resolve(defineDir, preset, 'ui.ts'), 'utf8');
-    const presetSkins = skins.filter((skin) => skin.replace(/^(compat|default|neutral|scaffold)-/, '') === preset);
-
-    expect(presetSkins).toHaveLength(4);
-
-    for (const skin of presetSkins) {
-      expect(source).toContain(`import '../../internal/skins/${skin}/register';`);
-    }
+  it('finds the four skins of each of the four presets', () => {
+    expect(cases).toHaveLength(16);
   });
 
-  it('registers elements that only the default skin uses', async () => {
-    await import('../video/ui');
+  it.each(cases)('$ui registers every element $skin uses', async ({ ui, skin }) => {
+    const skinTags = (await registrations(skin)).filter((tag) => !tag.endsWith('-skin'));
+    const uiTags = await registrations(ui);
 
-    expect(customElements.get('media-title')).toBeDefined();
-    expect(customElements.get('media-volume-popover')).toBeDefined();
+    expect(skinTags).toContain('media-container');
+    expect(skinTags.filter((tag) => !uiTags.includes(tag))).toEqual([]);
   });
 });

@@ -3,10 +3,6 @@
 // player layout. It covers every element the packaged skins use, plus building
 // blocks such as menu groups that no skin uses yet.
 
-import '../../internal/skins/compat-video/register';
-import '../../internal/skins/default-video/register';
-import '../../internal/skins/neutral-video/register';
-import '../../internal/skins/scaffold-video/register';
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
@@ -44,7 +40,9 @@ import { ShowControlsButtonElement } from '../../ui/show-controls-button/element
 import { TextElement } from '../../ui/text/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { TitleElement } from '../../ui/title/element';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
+import { VolumePopoverElement } from '../../ui/volume-popover/element';
 
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -87,3 +85,5 @@ safeDefine(TextElement);
 safeDefine(ShowControlsButtonElement);
 safeDefine(LoopButtonElement);
 safeDefine(VideoJsVersionElement);
+safeDefine(TitleElement);
+safeDefine(VolumePopoverElement);

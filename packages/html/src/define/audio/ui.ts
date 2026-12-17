@@ -3,13 +3,10 @@
 // player layout. It covers every element the packaged skins use, plus building
 // blocks such as menu groups that no skin uses yet.
 
-import '../../internal/skins/compat-audio/register';
-import '../../internal/skins/default-audio/register';
-import '../../internal/skins/neutral-audio/register';
-import '../../internal/skins/scaffold-audio/register';
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
+  defineControls,
   defineErrorDialog,
   defineMenu,
   defineSliders,
@@ -27,15 +24,23 @@ import { PlaybackRateButtonElement } from '../../ui/playback-rate-button/element
 import { PlaybackRateRadioGroupElement } from '../../ui/playback-rate-radio-group/element';
 import { PopoverElement } from '../../ui/popover/element';
 import { SeekButtonElement } from '../../ui/seek-button/element';
+import { StatusAnnouncerElement } from '../../ui/status-announcer/element';
 import { TextElement } from '../../ui/text/element';
+import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
+import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { VolumePopoverElement } from '../../ui/volume-popover/element';
+
 // ── Registration (providers / parents first) ────────────────────────────
 
 safeDefine(ContainerElement);
 safeDefine(I18nProviderElement);
 
 // Compound groups.
+defineControls();
 defineErrorDialog();
 defineSliders();
+safeDefine(TimeSliderChaptersElement);
+safeDefine(TimeSliderChapterTitleElement);
 defineTime();
 defineMenu();
 defineTooltip();
@@ -52,3 +57,5 @@ safeDefine(PlaybackRateRadioGroupElement);
 safeDefine(PopoverElement);
 safeDefine(SeekButtonElement);
 safeDefine(TextElement);
+safeDefine(StatusAnnouncerElement);
+safeDefine(VolumePopoverElement);
