@@ -29,6 +29,6 @@
     "target": "ESNext",
     "verbatimModuleSyntax": true
   },
-  // The Vite config is tooling, and tests import Vitest; neither belongs in the published declarations.
-  "exclude": ["lib", "types", "vite.config.ts", "src/**/tests"]
+  // The Vite config and build scripts are tooling, and tests import Vitest; none belong in the published declarations.
+  "exclude": ["lib", "types", "scripts", "vite.config.ts", "src/**/tests"]
 }

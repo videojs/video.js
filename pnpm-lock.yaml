@@ -1450,9 +1450,6 @@ importers:
       '@videojs/core':
         specifier: workspace:*
         version: link:../core
-      '@videojs/icons':
-        specifier: workspace:*
-        version: link:../icons
       '@videojs/media':
         specifier: workspace:*
         version: link:../media
@@ -1484,6 +1481,9 @@ importers:
       '@types/react':
         specifier: ^19.2.0
         version: 19.3.0
+      '@videojs/icons':
+        specifier: workspace:*
+        version: link:../icons
       react:
         specifier: 19.2.8
         version: 19.2.8
@@ -1493,6 +1493,9 @@ importers:
       react-native-builder-bob:
         specifier: ^0.43.0
         version: 0.43.2(supports-color@8.1.1)
+      tsx:
+        specifier: ^4.23.1
+        version: 4.23.1
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
