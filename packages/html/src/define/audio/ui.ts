@@ -1,6 +1,12 @@
-// Registers the container and all audio UI custom elements
-// without creating a skin element. Use this entry when building an ejected
-// (light DOM) player layout.
+// Registers the container and every audio UI custom element, without
+// creating a skin element. Use this entry when building your own (light DOM)
+// player layout. It covers every element the packaged skins use, plus building
+// blocks such as menu groups that no skin uses yet.
+
+import '../../internal/skins/compat-audio/register';
+import '../../internal/skins/default-audio/register';
+import '../../internal/skins/neutral-audio/register';
+import '../../internal/skins/scaffold-audio/register';
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {

@@ -1,7 +1,12 @@
-// Registers the container and all live video UI custom
-// elements without creating a skin element. Use this entry when building an
-// ejected (light DOM) player layout for live HLS / DASH streams.
+// Registers the container and every live video UI custom element, without
+// creating a skin element. Use this entry when building your own (light DOM)
+// player layout. It covers every element the packaged skins use, plus building
+// blocks such as menu groups that no skin uses yet.
 
+import '../../internal/skins/compat-live-video/register';
+import '../../internal/skins/default-live-video/register';
+import '../../internal/skins/neutral-live-video/register';
+import '../../internal/skins/scaffold-live-video/register';
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
 import {
