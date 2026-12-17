@@ -741,10 +741,17 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       emit('leavepictureinpicture');
     });
     on('error', ({ method, name, message }) => {
-      // A rejected method call also arrives here; its promise already carries the failure. A failed `loadVideo` is
-      // the exception: `load()` relies on this event to report it and settle the load.
-      if (method && method !== 'loadVideo') {
+      // A rejected method call also arrives here; its promise already carries the failure. Two are fatal: a failed
+      // `loadVideo`, which `load()` relies on this event to report, and a `play()` refused for privacy, which no retry
+      // can get past. A password-protected video is not: the embed asks for the password itself.
+      const fatal =
+        (method === 'loadVideo' && name !== 'PasswordError') || (method === 'play' && name === 'PrivacyError');
+
+      if (method && !fatal) {
         if (__DEV__) console.warn(`[vjs-vimeo] The Vimeo embed rejected ${method}(): ${name}: ${message}`);
+
+        // Settle the load all the same, so a `play()` waiting on it gets the embed's own rejection.
+        if (method === 'loadVideo') this.#loadComplete.resolve();
 
         return;
       }

@@ -877,6 +877,33 @@ describe('VimeoAdapter', () => {
     await media.play();
   });
 
+  it('reports no error when a source change loads a password-protected video', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    media.addEventListener('error', error);
+    media.src = '22439234';
+    player.emit('error', { name: 'PasswordError', message: 'The video is password-protected.', method: 'loadVideo' });
+
+    expect(error).not.toHaveBeenCalled();
+    expect(media.error).toBeNull();
+    await media.play();
+  });
+
+  it('reports an error when Vimeo refuses to play a private video', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'PrivacyError', message: 'The video is private.', method: 'play' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+  });
+
   it('reports a playback error', async () => {
     const media = new VimeoAdapter();
     const { player } = await attachAndLoad(media);
