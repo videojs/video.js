@@ -6,6 +6,9 @@ const FEEDBACK_PATH = '/feedback';
  * Players link to the feedback form on videojs.org. Returns the same link on `origin` instead, keeping the details the
  * player added, so previews and local development open their own copy of the form. Returns `undefined` for any other
  * link, or when `origin` is videojs.org already.
+ *
+ * The sandbox does the same in `apps/sandbox/app/shared/feedback-links.ts`, pointing at the docs site instead of
+ * itself. Change both together.
  */
 export function localFeedbackHref(href: string, origin: string): string | undefined {
   if (origin === PRODUCTION_URL.origin) return undefined;

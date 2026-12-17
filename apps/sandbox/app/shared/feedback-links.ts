@@ -2,6 +2,8 @@
  * Players link to the feedback form on videojs.org. In the sandbox, those links go to the docs site that matches where
  * the sandbox runs instead, so the whole flow can be tried before it ships: the local docs site in development, and the
  * same pull request's docs site preview on a Vercel preview. Anywhere else, the links are left alone.
+ *
+ * The docs site does the same for its own pages in `site/src/utils/feedback-links.ts`. Change both together.
  */
 
 const PRODUCTION_FORM = new URL('https://videojs.org/feedback');
