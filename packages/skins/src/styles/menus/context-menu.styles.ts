@@ -65,7 +65,11 @@ export default styles({
     pauseLabel: {
       utilities: 'group-data-paused/menu-item:hidden',
     },
-    link: {
+    // The feedback item is a link that reads like the other items.
+    linkItem: {
+      utilities: 'text-inherit no-underline',
+    },
+    about: {
       utilities: 'text-media-sm text-inherit no-underline',
     },
     version: {

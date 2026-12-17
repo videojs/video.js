@@ -7,6 +7,7 @@ import * as $ from '@videojs/core/vjsc';
 import {
   CheckIcon,
   ControlsIcon,
+  FeedbackIcon,
   FullscreenEnterIcon,
   LoopIcon,
   MinusIcon,
@@ -92,23 +93,24 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
           {children}
-          <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link
             href={FEEDBACK_URL}
             target="_blank"
             rel="noopener"
             role="menuitem"
-            className={[menuStyles.item, styles.item, styles.link]}
+            className={[menuStyles.item, styles.item, styles.linkItem]}
           >
+            <FeedbackIcon className={styles.icon} />
             <Text token={feedbackText.key}>{feedbackText.text}</Text>
             <$.FeedbackParams />
           </Link>
+          <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link
             href={ABOUT_URL}
             target="_blank"
             rel="noopener"
             role="menuitem"
-            className={[menuStyles.item, styles.item, styles.link]}
+            className={[menuStyles.item, styles.item, styles.about]}
           >
             <Text>Video.js</Text>
             <$.VideoJsVersion className={styles.version} />
