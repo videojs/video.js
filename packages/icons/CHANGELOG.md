@@ -1,5 +1,19 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.9.0...@videojs/icons@10.10.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **react-native:** package icons in RN build output ([#10024](https://github.com/videojs/video.js/issues/10024)) ([d0a8252](https://github.com/videojs/video.js/commit/d0a8252675653620423826d6dd33750d26a0e505))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/icons@10.8.0...@videojs/icons@10.9.0) (2026-12-11)
 
 

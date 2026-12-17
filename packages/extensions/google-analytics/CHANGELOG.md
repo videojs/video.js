@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/google-analytics@10.9.0...@videojs/google-analytics@10.10.0) (2026-12-17)
+
+
+### Miscellaneous Chores
+
+* **@videojs/google-analytics:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0
+    * @videojs/media bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/google-analytics@10.8.0...@videojs/google-analytics@10.9.0) (2026-12-11)
 
 

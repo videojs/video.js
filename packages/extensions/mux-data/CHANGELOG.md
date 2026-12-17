@@ -1,5 +1,22 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.9.0...@videojs/mux-data@10.10.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **mux-data:** report the source url for engines without a mux data integration ([#9840](https://github.com/videojs/video.js/issues/9840)) ([5ce13b4](https://github.com/videojs/video.js/commit/5ce13b46d458962123e8a1cb6abe360abcf6b8e1))
+* **react:** don't read the clock or randomness while the player renders ([#9953](https://github.com/videojs/video.js/issues/9953)) ([457ae72](https://github.com/videojs/video.js/commit/457ae728e4e517cff9d9b5c958c4af082f2da468))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0
+    * @videojs/media bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.8.0...@videojs/mux-data@10.9.0) (2026-12-11)
 
 

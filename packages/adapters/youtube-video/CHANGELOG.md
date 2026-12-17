@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/youtube-video@10.9.0...@videojs/youtube-video@10.10.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **youtube-video:** report playback an autoplaying embed starts before onStateChange is registered ([#10023](https://github.com/videojs/video.js/issues/10023)) ([2d771f5](https://github.com/videojs/video.js/commit/2d771f52835212ced5fb4d4f61430e28f90e2d69))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/youtube-video@10.8.0...@videojs/youtube-video@10.9.0) (2026-12-11)
 
 
