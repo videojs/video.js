@@ -57,6 +57,49 @@ describe('SkinElement', () => {
     expect(control.destroyed).toBe(false);
   });
 
+  describe('feedback', () => {
+    const template = () =>
+      createTemplate(
+        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params>Send feedback</a><a href="https://videojs.org/" role="menuitem">About</a></div>'
+      );
+    const feedbackItem = (skin: SkinElement) => skin.shadowRoot!.querySelector('a[href$="/feedback"]');
+
+    it('keeps the feedback item by default', async () => {
+      const skin = createSkin(template());
+
+      document.body.append(skin);
+      await skin.updateComplete;
+
+      expect(feedbackItem(skin)).not.toBeNull();
+    });
+
+    it('removes the feedback item when feedback="false"', async () => {
+      const skin = createSkin(template());
+
+      skin.setAttribute('feedback', 'false');
+      document.body.append(skin);
+      await skin.updateComplete;
+
+      expect(feedbackItem(skin)).toBeNull();
+      expect(skin.shadowRoot!.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
+    });
+
+    it('puts the feedback item back in place when feedback is no longer "false"', async () => {
+      const skin = createSkin(template());
+
+      skin.setAttribute('feedback', 'false');
+      document.body.append(skin);
+      await skin.updateComplete;
+
+      skin.removeAttribute('feedback');
+      await skin.updateComplete;
+
+      const items = [...skin.shadowRoot!.querySelectorAll('[role="menuitem"]')];
+
+      expect(items.map((item) => item.textContent)).toEqual(['Send feedback', 'About']);
+    });
+  });
+
   it('destroys the controls in its shadow root on destroy()', () => {
     const skin = createSkin(createTemplate(`<${controlTag}></${controlTag}>`));
     const control = skin.shadowRoot!.querySelector(controlTag) as UIElement;
