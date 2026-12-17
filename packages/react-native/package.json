@@ -70,6 +70,7 @@
     "@types/react": "^19.2.0",
     "@videojs/icons": "workspace:*",
     "react": "19.2.8",
+    "react-dom": "19.2.8",
     "react-native": "0.86.2",
     "react-native-builder-bob": "^0.43.0",
     "tsx": "^4.23.1",

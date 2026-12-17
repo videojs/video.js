@@ -21,6 +21,7 @@ interface Destroyable {
  */
 export function useDestroy(instance: Destroyable, setup?: () => void, teardown?: () => void): void {
   const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const destroyedRef = useRef<Destroyable | null>(null);
   const setupRef = useLatestRef(setup);
   const teardownRef = useLatestRef(teardown);
 
@@ -33,7 +34,12 @@ export function useDestroy(instance: Destroyable, setup?: () => void, teardown?:
     }
 
     return () => {
+      // Already destroyed while hidden; the instance is being replaced, not unmounted again.
+      if (destroyedRef.current === instance) return;
+
       pendingRef.current = setTimeout(() => {
+        pendingRef.current = null;
+        destroyedRef.current = instance;
         teardownRef.current?.();
         instance.destroy();
       }, 0);

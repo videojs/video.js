@@ -10,6 +10,7 @@ import type { InferStoreState, Store, UnionSliceState } from '@videojs/store';
 import { combine, createStore } from '@videojs/store';
 import { useStore } from '@videojs/store/react';
 import { pick } from '@videojs/utils/object';
+import { isNull } from '@videojs/utils/predicate';
 import { type FC, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ReactNativeMedia } from '../media/react-native-media';
@@ -121,9 +122,9 @@ export function createPlayer(config: CreatePlayerConfig<AnyNativeFeature[]>): Cr
     // Both created during render, not in an effect, so `media.handle` is already non-null on the
     // first render and the surface never has a null pass to render around. The store starts from
     // this render's config so features never run on defaults the props override.
-    const [media] = useState(() => new ReactNativeMedia());
-    const [store] = useState(() => createConfiguredStore(configValues));
-    const syncedValues = useRef(configValues);
+    const [media, setMedia] = useState(() => new ReactNativeMedia());
+    const [store, setStore] = useState(() => createConfiguredStore(configValues));
+    const syncedValues = useRef({ store, values: configValues });
 
     useDestroy(store);
     useDestroy(media);
@@ -132,16 +133,36 @@ export function createPlayer(config: CreatePlayerConfig<AnyNativeFeature[]>): Cr
     useLayoutEffect(() => {
       const previous = syncedValues.current;
 
+      // Replacement stores are seeded from this render's props during creation.
+      if (previous.store !== store) {
+        syncedValues.current = { store, values: configValues };
+        return;
+      }
+
       for (const key of configKeys) {
-        if (Object.is(previous[key], configValues[key])) continue;
+        if (Object.is(previous.values[key], configValues[key])) continue;
 
         setPlayerConfigValue(store, featureConfig[key]!, configValues[key]);
       }
 
-      syncedValues.current = configValues;
+      syncedValues.current = { store, values: configValues };
     });
 
-    useEffect(() => store.attach({ media, container: null }), [store, media]);
+    useEffect(() => {
+      // The store or media may have been destroyed while an `<Activity>` was hidden; useState
+      // initializers do not re-run when it is shown again.
+      if (store.destroyed) {
+        setStore(createConfiguredStore(syncedValues.current.values));
+        return;
+      }
+
+      if (isNull(media.handle)) {
+        setMedia(new ReactNativeMedia());
+        return;
+      }
+
+      store.attach({ media, container: null });
+    }, [store, media]);
 
     const value = useMemo(() => ({ store, media }), [store, media]);
 
