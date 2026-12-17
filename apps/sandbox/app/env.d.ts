@@ -11,6 +11,13 @@ declare const __SANDBOX_COMMIT__: string;
 
 declare module '*.css';
 
+// Size measurements for `/spf-mux-demo/`, served by `vite.config.ts` from `scripts/spf-mux-sizes.ts`.
+declare module 'virtual:spf-mux-sizes' {
+  const result: import('../scripts/spf-mux-sizes').SpfMuxSizesResult;
+
+  export default result;
+}
+
 // Authored skin modules, addressed by the compiler query; their exports are checked at runtime by name.
 declare module '*&skin=default-video';
 declare module '*&skin=neutral-video';
