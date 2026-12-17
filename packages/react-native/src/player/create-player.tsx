@@ -1,6 +1,7 @@
 import {
   type AnyPlayerFeature,
   combinePlayerFeatureConfigs,
+  type PlayerConfigValue,
   type PlayerFeatureConfig,
   setPlayerConfigValue,
   type UnionPlayerConfig,
@@ -32,7 +33,7 @@ export type AnyNativePlayerStore = Store<NativePlayerTarget, object>;
  * Config inputs by name. `PlayerFeatureConfig` only admits inputs of these types, so the values a Player forwards are
  * always one of them.
  */
-type PlayerConfigValues = Record<string, string | readonly number[] | null | undefined>;
+type PlayerConfigValues = Record<string, PlayerConfigValue>;
 
 /** Configures the store and component produced by {@link createPlayer}. */
 export interface CreatePlayerConfig<Features extends AnyNativeFeature[]> {

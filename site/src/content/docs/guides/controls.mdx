@@ -59,7 +59,7 @@ Wrap your control UI in <DocsLink slug="reference/components/controls">`<media-c
 
 The <DocsLink slug="reference/api/feature-controls">controls feature</DocsLink> tracks activity on the player container:
 
-- `userActive` becomes `true` on pointer movement, keyboard input, or focus entry. It becomes `false` after two seconds without another activity event, or when the mouse leaves the container.
+- `userActive` becomes `true` on pointer movement, keyboard input, or focus entry. It becomes `false` when the idle delay (two seconds by default) passes without another activity event, or when the mouse leaves the container.
 - `controlsVisible` derives from activity and playback: controls stay visible while paused or while a remote playback session is connecting or connected, regardless of idle state.
 - `toggleControls(forceShow?)` marks the user inactive when controls are visible, and shows them otherwise. Pass `true` to show controls or `false` to mark the user inactive. Paused playback, a remote session, or an open menu can keep controls visible even when the user is inactive.
 
@@ -72,7 +72,7 @@ The feature needs the player container for activity tracking. Without one, it ke
 - Activity tracking listens on the player container, so controls placed outside it don't keep the player "active" — put control UI inside the container.
 - Focus entry restarts the idle timer; holding focus alone does not keep controls visible. The example uses `:has(:focus-visible)` to keep controls visible while they contain keyboard focus. Focus from a mouse click does not hold them open.
 - Touch and mouse behave differently by design — mouse movement shows controls, touch requires a tap. Test both.
-- The idle delay is fixed at two seconds.
+- To change the idle delay, set `idleDelay` on the player. See <DocsLink slug="reference/api/feature-controls">the controls feature</DocsLink>.
 
 ## Common variations
 
