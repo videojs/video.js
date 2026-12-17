@@ -36,19 +36,23 @@ const REACT_NATIVE_TARGET: ReactTarget = {
 /**
  * `react-native-svg` has no stylesheet, class or CSS-variable support, so the hooks web icons expose for CSS animation
  * (the spinner's `<style>`, segment classes and `--media-spinner-delay`) would only reach native as inert props.
+ * `aria-hidden` is dropped because the markup carries it as the string `"true"` while React Native reads a boolean;
+ * {@link NATIVE_SVGR_CONFIG} restores it as one.
  */
 const NATIVE_SVG_CONFIG = createSvgoConfig([
   'removeStyleElement',
   'removeXMLNS',
-  { name: 'removeAttrs', params: { attrs: ['class', 'style'] } },
+  { name: 'removeAttrs', params: { attrs: ['class', 'style', 'aria-hidden'] } },
 ]);
+
+const NATIVE_SVGR_CONFIG = { native: true, svgProps: { 'aria-hidden': '{true}' } };
 
 async function buildComponent(icon: IconDefinition, target: ReactTarget): Promise<string> {
   const componentName = `${icon.pascalName}Icon`;
   const svg = target.native ? optimize(icon.svg, NATIVE_SVG_CONFIG).data : icon.svg;
   const jsx = await transform(
     svg,
-    { plugins: ['@svgr/plugin-jsx'], jsxRuntime: 'automatic', ref: true, native: target.native },
+    { plugins: ['@svgr/plugin-jsx'], jsxRuntime: 'automatic', ref: true, ...(target.native && NATIVE_SVGR_CONFIG) },
     { componentName }
   );
   const result = transformSync(`${componentName}.jsx`, jsx, {
