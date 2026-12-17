@@ -9,6 +9,9 @@ declare const __REGISTRY_SKINS__: boolean;
 declare const __SANDBOX_BRANCH__: string;
 declare const __SANDBOX_COMMIT__: string;
 
+/** The pull request a Vercel preview was built for, so feedback links can open its docs site preview; empty elsewhere. */
+declare const __SANDBOX_PULL_REQUEST__: string;
+
 declare module '*.css';
 
 // Authored skin modules, addressed by the compiler query; their exports are checked at runtime by name.

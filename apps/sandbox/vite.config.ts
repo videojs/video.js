@@ -457,6 +457,7 @@ export function createSandboxConfig(skinsSource?: SkinsSource) {
         process.env.VERCEL_GIT_COMMIT_REF || describeGit('rev-parse', '--abbrev-ref', 'HEAD')
       ),
       __SANDBOX_COMMIT__: JSON.stringify(describeGit('rev-parse', '--short', 'HEAD')),
+      __SANDBOX_PULL_REQUEST__: JSON.stringify(process.env.VERCEL_GIT_PULL_REQUEST_ID ?? ''),
     },
     test: {
       clearMocks: false,

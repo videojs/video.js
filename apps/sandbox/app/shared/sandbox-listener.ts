@@ -20,10 +20,14 @@ import type { MediaResolution } from '@videojs/media';
 import { isBoolean, isNumber, isString } from '@videojs/utils/predicate';
 
 import { CAPTIONS_MODES, type CaptionsMode } from './captions';
+import { initializeFeedbackLinks } from './feedback-links';
 import { setDocumentDirection } from './i18n/document-locale';
 import { ASPECT_RATIOS, type AspectRatio } from './player-frame';
 import { defaultSkinSource } from './skin-sources';
 import { DEFAULT_SOURCE, SOURCES, type SourceId } from './sources';
+
+// Every page the shell previews loads this module, so this is where their feedback links are sent to the docs site.
+initializeFeedbackLinks();
 
 const params = new URLSearchParams(window.location.search);
 
