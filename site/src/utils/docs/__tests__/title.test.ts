@@ -1,7 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { getDocTitle, isCodeIdentifier } from '../title';
+import { getDocDescription, getDocTitle, isCodeIdentifier } from '../title';
 
 describe('getDocTitle', () => {
   // Mock fixtures
@@ -103,6 +103,37 @@ describe('getDocTitle', () => {
 
       expect(result).toBe('Default Title');
     });
+  });
+});
+
+describe('getDocDescription', () => {
+  const doc = {
+    id: 'reference/components/play-button',
+    collection: 'docs',
+    data: {
+      title: 'PlayButton',
+      description: 'Accessible play/pause button with keyboard support',
+      type: 'reference',
+      frameworkDescription: {
+        'react-native': 'Pressable that plays and pauses media',
+      },
+    },
+    body: '',
+  } as CollectionEntry<'docs'>;
+
+  it('returns the framework-specific description when one is set', () => {
+    expect(getDocDescription(doc, 'react-native')).toBe('Pressable that plays and pauses media');
+  });
+
+  it('falls back to the default description for a framework without an override', () => {
+    expect(getDocDescription(doc, 'react')).toBe('Accessible play/pause button with keyboard support');
+    expect(getDocDescription(doc, 'html')).toBe('Accessible play/pause button with keyboard support');
+  });
+
+  it('falls back to the default description when frameworkDescription is absent', () => {
+    const plain = { ...doc, data: { ...doc.data, frameworkDescription: undefined } } as CollectionEntry<'docs'>;
+
+    expect(getDocDescription(plain, 'react-native')).toBe('Accessible play/pause button with keyboard support');
   });
 });
 

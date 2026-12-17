@@ -1,7 +1,25 @@
 export const FRAMEWORK_STYLES = {
   react: ['css'],
   html: ['css'],
+  'react-native': ['stylesheet'],
 } as const;
+
+export const FRAMEWORK_STABILITIES = ['alpha'] as const;
+
+export type FrameworkStability = (typeof FRAMEWORK_STABILITIES)[number];
+
+/**
+ * Frameworks whose docs are still being written. An alpha framework is badged in the framework selector and is opt-in:
+ * it only gets the pages and sidebar entries that list it in `frameworks`, so a page written for the stable frameworks
+ * never appears under it by accident. Remove the entry when the framework's docs are complete.
+ */
+export const FRAMEWORK_STABILITY: Partial<Record<keyof typeof FRAMEWORK_STYLES, FrameworkStability>> = {
+  'react-native': 'alpha',
+};
+
+export const FRAMEWORK_STABILITY_LABELS = {
+  alpha: 'Alpha',
+} satisfies Record<FrameworkStability, string>;
 
 export const DOC_STABILITIES = ['unstable'] as const;
 
@@ -49,10 +67,12 @@ export type AnySupportedStyle = SupportedStyle<SupportedFramework>;
 export const FRAMEWORK_LABELS: Record<SupportedFramework, string> = {
   react: 'React',
   html: 'HTML',
+  'react-native': 'React Native',
 };
 
 export const STYLE_LABELS: Record<AnySupportedStyle, string> = {
   css: 'CSS',
+  stylesheet: 'StyleSheet',
 };
 
 export const SUPPORTED_FRAMEWORKS = Object.keys(FRAMEWORK_STYLES) as (keyof typeof FRAMEWORK_STYLES)[];
@@ -70,6 +90,19 @@ export const ALL_FRAMEWORK_STYLE_COMBINATIONS = SUPPORTED_FRAMEWORKS.flatMap((fr
 
 export function getDefaultStyle<F extends SupportedFramework>(framework: F): SupportedStyle<F> {
   return FRAMEWORK_STYLES[framework][0];
+}
+
+/**
+ * The frameworks that render in a browser. The installation picker and the Shadcn registry only have data for these,
+ * and so do the generated util, media, and preset references. The component and feature references also cover React
+ * Native where it has a counterpart.
+ */
+export const WEB_FRAMEWORKS = ['react', 'html'] as const satisfies readonly SupportedFramework[];
+
+export type WebFramework = (typeof WEB_FRAMEWORKS)[number];
+
+export function isWebFramework(value: string | undefined | null): value is WebFramework {
+  return WEB_FRAMEWORKS.some((framework) => framework === value);
 }
 
 export function isValidFramework(value: string | undefined | null): value is SupportedFramework {
@@ -95,13 +128,14 @@ export function isValidStyleForFramework(
 ): style is AnySupportedStyle {
   if (!style) return false;
 
-  return FRAMEWORK_STYLES[framework].includes(style as any);
+  return (FRAMEWORK_STYLES[framework] as readonly string[]).includes(style);
 }
 
 export interface Guide {
   slug: string;
   sidebarLabel?: string; // defaults to guide title
-  frameworks?: SupportedFramework[];
+  /** Every framework this page is built for. Required so that the choice is always made by the author. */
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
   /** Build the page and keep it in breadcrumbs and llms.txt, but leave it out of the sidebar list and prev/next. */
   hidden?: boolean;
@@ -116,7 +150,7 @@ export interface Guide {
 export interface SidebarLink {
   href: string;
   sidebarLabel: string;
-  frameworks?: SupportedFramework[];
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
 }
 
@@ -124,7 +158,8 @@ export interface Section {
   sidebarLabel: string;
   /** One-line summary for the llms.txt indexes; give each framework its own when the section's pages differ. */
   llmsDescription?: string | Partial<Record<SupportedFramework, string>>;
-  frameworks?: SupportedFramework[];
+  /** Every framework this section appears for. A page inside it appears only for frameworks both list. */
+  frameworks: readonly SupportedFramework[];
   devOnly?: boolean; // only visible in development mode
   contents: Array<Guide | Section | SidebarLink>;
 }

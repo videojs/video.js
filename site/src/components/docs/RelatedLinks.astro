@@ -4,7 +4,7 @@ import ChevronRight from '@/assets/icons/chevron-right.svg?react';
 import Grid from '@/components/Grid.astro';
 import { resolveDocsFramework } from '@/types/docs';
 import { resolveDocsLinkUrl } from '@/utils/docs/routing';
-import { getDocTitle } from '@/utils/docs/title';
+import { getDocDescription, getDocTitle } from '@/utils/docs/title';
 import type { RelatedLink } from '@/utils/satteriRelatedLinks';
 
 /**
@@ -39,7 +39,7 @@ const cards = items.map((item) => {
   return {
     href: item.anchor ? `${url}#${item.anchor}` : url,
     label,
-    description: doc?.data.description,
+    description: doc && getDocDescription(doc, paramFramework),
   };
 });
 ---

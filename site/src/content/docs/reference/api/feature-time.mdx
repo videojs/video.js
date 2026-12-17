@@ -8,7 +8,18 @@ import FeatureReference from "@/components/docs/api-reference/FeatureReference.a
 import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
+<FrameworkCase frameworks={["react", "html"]}>
 Tracks playback position and duration. During live playback, the browser may report `Infinity` as the duration. The player reports the end of the last available <DocsLink slug="reference/api/feature-buffer">seekable range</DocsLink> instead, so the value stays finite and moves forward with the stream. This is the newest available time, not the length of the rewindable window; its first available time may be greater than zero. Use <DocsLink slug="reference/api/feature-live">live state</DocsLink> or <DocsLink slug="reference/api/feature-stream-type">stream type</DocsLink> to check whether the source is live.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Tracks playback position and duration. During live playback, the native player reports `Infinity` as the duration. The player reports the end of the last available <DocsLink slug="reference/api/feature-buffer">seekable range</DocsLink> instead, so the value stays finite. What that value means depends on the platform:
+
+- On iOS, it is the newest available time, not the length of the rewindable window. It moves forward with the stream, and the first available time may be greater than zero.
+- On Android, times are relative to the live window, so it is the length of that window, and the first available time is always `0`.
+
+The live and stream type features are not available in React Native yet, so the store can't tell you whether the source is live.
+</FrameworkCase>
 
 ## Import
 
@@ -24,6 +35,26 @@ Pass `selectTime` to <DocsLink slug="reference/api/use-player">`usePlayer`</Docs
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectTime` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to time state. Returns `undefined` if the time feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectTime` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to time state. Returns `undefined` if the time feature is not configured.
+
+```tsx title="TimeDisplay.tsx"
+import { Text } from 'react-native';
+import { selectTime, usePlayer } from '@videojs/react-native';
+
+function TimeDisplay() {
+  const time = usePlayer(selectTime);
+  if (!time) return null;
+
+  return (
+    <Text>
+      {Math.floor(time.currentTime)} / {Math.floor(time.duration)}
+    </Text>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

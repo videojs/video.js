@@ -9,7 +9,7 @@ Generates API reference JSON from TypeScript sources for Video.js 10 components 
 ## Architecture
 
 ```
-TypeScript Sources (core/html/media/react/store packages)
+TypeScript Sources (core/html/media/react/react-native/store packages)
          ↓
        api-docs-builder (Oxc parser + project resolver)
          ↓
@@ -69,8 +69,9 @@ site/scripts/api-docs-builder/
     ├── html-handler.ts        # Extracts Lit element info
     ├── media-element-handler.ts # Extracts media component APIs
     ├── parts-handler.ts       # Parses index.parts.ts for multi-part components
-    ├── preset-handler.ts      # Extracts preset composition
-    ├── util-handler.ts        # Extracts util params/return from store/react packages
+    ├── preset-handler.ts      # Extracts preset composition, including the React Native bundle
+    ├── react-native-media-handler.ts # Extracts React Native media component props
+    ├── util-handler.ts        # Extracts util params/return from store, react, html, and react-native
     └── tests/
         ├── e2e.test.ts        # ★ E2E spec — the living specification
         ├── formatter.test.ts  # Type abbreviation/formatting edge cases
@@ -82,6 +83,7 @@ site/src/
 ├── content/generated-feature-reference/    # Generated player feature JSON (gitignored)
 ├── content/generated-media-reference/      # Generated media component JSON (gitignored)
 ├── content/generated-preset-reference/     # Generated preset JSON (gitignored)
+├── content/generated-react-native-media-reference/ # Generated React Native media JSON (gitignored)
 ├── content/generated-util-reference/       # Generated util JSON (gitignored)
 └── components/docs/api-reference/
     ├── ComponentReference.astro  # Renders full component API reference
@@ -97,6 +99,30 @@ site/src/
     ├── DetailRow.astro           # Shared disclosure row
     └── InlineMarkdown.astro      # Renders inline markdown (backticks → <code>)
 ```
+
+## React Native
+
+`@videojs/react-native` exports everything from its root entry, `packages/react-native/src/index.tsx`, and has no
+subpath exports, tag names, attributes, DOM events, or CSS custom properties. Two handlers read it:
+
+- `preset-handler.ts` attaches each `native<Name>Features` bundle to the web preset of the same name as `reactNative`,
+  so `<PresetFeatures>` renders the bundle that matches the page's framework. A bundle member is named by the `name`
+  its definition declares, so a feature React Native implements itself (`nativeControlsFeature`, `name: 'controls'`)
+  shares the web feature's reference page.
+- `react-native-media-handler.ts` writes one file per media component to its own collection, rendered by
+  `<ReactNativeMediaReference media="Video" />`. Keeping it out of the media collection leaves that schema's required
+  HTML platform data intact.
+
+The component pipeline also reads `packages/react-native/src/ui` and records a matching component as
+`platforms['react-native']`:
+
+- `exposesState` is set when the component's namespace exports `State`. Without it, the State table is hidden for React
+  Native.
+- A sub-part prop React Native declares under the same name with another type keeps the web definition and carries the
+  native one as `reactNative`, which the props table reads for React Native.
+
+A class used as a return type lists its public instance members and the ones it inherits through `extends` from project
+source. A branded alias (`number & { readonly [BRAND]: true }`) prints by its name.
 
 ## Dependencies
 

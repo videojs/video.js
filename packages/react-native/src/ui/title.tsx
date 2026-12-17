@@ -13,8 +13,8 @@ export interface TitleProps extends Omit<TextProps, 'children'> {}
 /**
  * Shows the content title, from the player's `title` prop or the media's metadata.
  *
- * Renders nothing without a title. The core's `visible` (tracking controls visibility) is not read: there is no
- * controls feature in react-native yet, so the chrome — and the title with it — is always shown.
+ * Renders nothing without a title. The core's `visible` (tracking controls visibility) is not read: a title placed
+ * inside `Controls` shows and hides with it, and one placed elsewhere is always shown.
  */
 export function Title({ style, ...props }: TitleProps): ReactNode {
   const metadata = usePlayer(selectMetadata);

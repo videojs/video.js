@@ -30,6 +30,7 @@ import type {
   PartReference,
   PartSource,
   PropDef,
+  ReactNativeSource,
   StateDef,
 } from './types.js';
 import { kebabToPascal, log, partKebabFromSource, pascalToKebab, sortProps } from './utils.js';
@@ -140,6 +141,105 @@ function scopePropsToElement(props: Record<string, PropDef>, htmlData: HtmlExtra
   return props;
 }
 
+/**
+ * A React Native component declares its props apart from the web ones, so it accepts only the shared props its
+ * `{Name}Props` interface declares or inherits from project source, such as by extending the core props. The rest stay
+ * with the web frameworks. Project-local props only it declares join the table for React Native alone.
+ *
+ * A part other than the primary one has no core props: its table holds the React part's own. Those are shared only when
+ * both frameworks declare the same type under the same name. When the types differ, the web row keeps its frameworks
+ * and carries the native definition as `reactNative`, so each framework reads its own type under the one name.
+ *
+ * A shared prop the native interface documents in its own words also carries `reactNative`: the web row's type and
+ * default with the native description, so React Native readers are not told about a web-only detail.
+ */
+function scopePropsToReactNative(
+  props: Record<string, PropDef>,
+  nativeProps: Record<string, PropDef>,
+  options: { matchTypes: boolean }
+): Record<string, PropDef> {
+  for (const [name, prop] of Object.entries(props)) {
+    const nativeProp = nativeProps[name];
+
+    if (!nativeProp) {
+      prop.frameworks ??= ['html', 'react'];
+      continue;
+    }
+
+    if (options.matchTypes && nativeProp.type !== prop.type) {
+      const { frameworks: _frameworks, ...definition } = nativeProp;
+
+      prop.frameworks ??= ['html', 'react'];
+      prop.reactNative = definition;
+      continue;
+    }
+
+    if (prop.frameworks) prop.frameworks = [...prop.frameworks, 'react-native'];
+
+    // A native interface that redeclares a shared prop documents its own behavior, such as a throttle read once on
+    // mount. One that inherits the prop from the core props carries the core's wording, so nothing differs.
+    if (nativeProp.description && nativeProp.description !== prop.description) {
+      const { frameworks: _frameworks, reactNative: _reactNative, ...definition } = prop;
+
+      prop.reactNative = { ...definition, description: nativeProp.description };
+    }
+  }
+
+  for (const [name, nativeProp] of Object.entries(nativeProps)) {
+    props[name] ??= nativeProp;
+  }
+
+  return props;
+}
+
+function buildReactNativePlatform(
+  native: ReactNativeSource,
+  program: OxcProject,
+  options: { standsForPart?: boolean } = {}
+): NonNullable<PartReference['platforms']['react-native']> {
+  const platform: NonNullable<PartReference['platforms']['react-native']> = {};
+
+  if (options.standsForPart) platform.name = native.localName;
+
+  // Later paragraphs hold implementation notes and fenced examples, which the reference renders inline.
+  const description = extractPartDescription(native.path, program, native.localName)?.split(/\n\s*\n/)[0];
+
+  if (description) platform.description = description;
+
+  if (exportsNamespaceState(native, program)) platform.exposesState = true;
+
+  return platform;
+}
+
+/**
+ * A React Native component hands its state to consumers only when it says so in its types, by exporting `State` from
+ * the namespace merged with the component: `export namespace PlayButton { export type State = PlayButtonState }`. One
+ * that binds the core internally and exposes nothing declares `Props` alone.
+ */
+function exportsNamespaceState(native: ReactNativeSource, program: OxcProject): boolean {
+  const file = program.source(native.path);
+  if (!file) return false;
+
+  for (const statement of file.program.body) {
+    if (statement.type !== 'ExportNamedDeclaration') continue;
+
+    const namespace = statement.declaration;
+    if (namespace?.type !== 'TSModuleDeclaration' || staticName(namespace.id) !== native.localName) continue;
+
+    if (namespace.body?.type !== 'TSModuleBlock') continue;
+
+    for (const member of namespace.body.body) {
+      if (member.type !== 'ExportNamedDeclaration') continue;
+
+      const declaration = member.declaration;
+      const isType = declaration?.type === 'TSTypeAliasDeclaration' || declaration?.type === 'TSInterfaceDeclaration';
+      if (isType && declaration.id.name === 'State') return true;
+    }
+  }
+
+  return false;
+}
+
 function buildHtmlPlatform(
   htmlData: HtmlExtraction,
   description?: string
@@ -221,6 +321,7 @@ export function discoverComponents(monorepoRoot: string): ComponentSource[] {
   const coreUiPath = path.join(monorepoRoot, 'packages/core/src/core/ui');
   const htmlUiPath = path.join(monorepoRoot, 'packages/html/src/ui');
   const reactUiPath = path.join(monorepoRoot, 'packages/react/src/ui');
+  const reactNativeUiPath = path.join(monorepoRoot, 'packages/react-native/src/ui');
 
   const components: ComponentSource[] = [];
 
@@ -257,6 +358,13 @@ export function discoverComponents(monorepoRoot: string): ComponentSource[] {
     const partsIndexFile = path.join(reactUiPath, dir.name, 'index.parts.ts');
 
     if (fs.existsSync(partsIndexFile)) source.partsIndexPath = partsIndexFile;
+
+    // A React Native component is one flat file named after the core component, or a folder of parts.
+    const reactNativeFile = path.join(reactNativeUiPath, `${dir.name}.tsx`);
+    const reactNativePartsIndexFile = path.join(reactNativeUiPath, dir.name, 'index.parts.ts');
+
+    if (fs.existsSync(reactNativeFile)) source.reactNativePath = reactNativeFile;
+    else if (fs.existsSync(reactNativePartsIndexFile)) source.reactNativePartsIndexPath = reactNativePartsIndexFile;
 
     const extraDataAttrs = discoverExtraDataAttrs(componentDir);
 
@@ -510,6 +618,26 @@ function discoverNamespaceParts(
   );
 }
 
+// React Native parts are matched to the web parts by export name. One flat component (`time-slider.tsx`) beside a
+// compound web component stands for the primary part, which is the one that carries the core props and state.
+function discoverReactNativeParts(source: ComponentSource, program: OxcProject): Map<string, ReactNativeSource> {
+  const parts = new Map<string, ReactNativeSource>();
+
+  if (!source.reactNativePartsIndexPath) return parts;
+
+  const partsDir = path.dirname(source.reactNativePartsIndexPath);
+
+  for (const partExport of extractParts(source.reactNativePartsIndexPath, program)) {
+    if (partExport.kind !== 'named' || !partExport.source.startsWith('./')) continue;
+
+    const partFile = path.join(partsDir, `${partExport.source.replace('./', '')}.tsx`);
+
+    if (fs.existsSync(partFile)) parts.set(partExport.name, { path: partFile, localName: partExport.localName });
+  }
+
+  return parts;
+}
+
 // Exactly one local part carries the shared core data and the component's root element. Several parts
 // qualify when they share a source file that constructs the core; none qualifies when the React parts
 // drive the core through hooks instead of constructing it. Both cases fall back to the `Root` part.
@@ -549,6 +677,16 @@ function buildSingleComponentReference(source: ComponentSource, program: OxcProj
     result.platforms.html = buildHtmlPlatform(htmlData);
   }
 
+  if (source.reactNativePath) {
+    const native: ReactNativeSource = { path: source.reactNativePath, localName: source.name };
+    const nativeProps = extractSubPartProps(native.path, program, native.localName, 'react-native');
+
+    scopePropsToReactNative(result.props, nativeProps, { matchTypes: false });
+    result.platforms['react-native'] = buildReactNativePlatform(native, program);
+  } else if (source.reactNativePartsIndexPath) {
+    log.warn(`Ignoring React Native parts in ${source.kebab}: ${source.name} is not a multi-part component`);
+  }
+
   if (result.description === undefined) delete result.description;
 
   return result;
@@ -560,8 +698,16 @@ function buildMultiPartReference(
   parts: PartSource[]
 ): ComponentReference | null {
   const partsRecord: Record<string, PartReference> = {};
+  const nativeParts = discoverReactNativeParts(source, program);
 
   for (const part of parts) {
+    const standsForPart = part.isPrimary && !!source.reactNativePath;
+    const native: ReactNativeSource | undefined = standsForPart
+      ? { path: source.reactNativePath!, localName: source.name }
+      : nativeParts.get(part.name);
+    const nativeProps = native ? extractSubPartProps(native.path, program, native.localName, 'react-native') : null;
+    const componentName = `${source.name}.${part.name}`;
+
     const description = part.reactPath
       ? (extractPartDescription(part.reactPath, program, part.localName) ??
         extractPartDescription(part.reactPath, program, part.name))
@@ -576,10 +722,14 @@ function buildMultiPartReference(
       const htmlData = part.htmlPath ? extractHtml(part.htmlPath, program, source.name, elementName) : null;
       const htmlDescription = part.htmlPath ? extractPartDescription(part.htmlPath, program, elementName) : undefined;
 
+      const props = coreData ? scopePropsToElement(buildProps(coreData), htmlData) : {};
+
+      if (nativeProps) scopePropsToReactNative(props, nativeProps, { matchTypes: false });
+
       const partRef: PartReference = {
         name: part.name,
         description,
-        props: coreData ? sortProps(scopePropsToElement(buildProps(coreData), htmlData)) : {},
+        props: sortProps(props),
         state: coreData ? buildState(coreData) : {},
         dataAttributes: dataAttrsData ? buildDataAttrs(dataAttrsData) : {},
         cssCustomProperties: cssVarsData ? buildCSSVars(cssVarsData) : {},
@@ -591,6 +741,8 @@ function buildMultiPartReference(
       if (htmlData) {
         partRef.platforms.html = buildHtmlPlatform(htmlData, htmlDescription);
       }
+
+      if (native) partRef.platforms['react-native'] = buildReactNativePlatform(native, program, { standsForPart });
 
       partsRecord[part.kebab] = partRef;
     } else {
@@ -616,6 +768,8 @@ function buildMultiPartReference(
         }
       }
 
+      if (nativeProps) scopePropsToReactNative(subPartProps, nativeProps, { matchTypes: true });
+
       const partRef: PartReference = {
         name: part.name,
         description,
@@ -631,6 +785,8 @@ function buildMultiPartReference(
       if (htmlData) {
         partRef.platforms.html = buildHtmlPlatform(htmlData, htmlDescription);
       }
+
+      if (native) partRef.platforms['react-native'] = buildReactNativePlatform(native, program, { standsForPart });
 
       partsRecord[part.kebab] = partRef;
     }

@@ -26,6 +26,13 @@ export const PresetReferenceSchema = z.object({
     skins: z.array(PresetSkinDefSchema),
     mediaElement: z.string(),
   }),
+  /** The `@videojs/react-native` bundle of the same name, which the package exports from its root. */
+  reactNative: z
+    .object({
+      featureBundle: z.string(),
+      features: z.array(PresetFeatureRefSchema),
+    })
+    .optional(),
 });
 
 export type PresetSkinDef = z.infer<typeof PresetSkinDefSchema>;

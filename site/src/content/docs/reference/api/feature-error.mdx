@@ -10,6 +10,10 @@ import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 
 Tracks media errors.
 
+<FrameworkCase frameworks={["react-native"]}>
+`VideoSkin` shows the error message over the video through its <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> component, which reads this feature for you.
+</FrameworkCase>
+
 ## Import
 
 <FeatureImports feature="error" />
@@ -24,6 +28,29 @@ Pass `selectError` to <DocsLink slug="reference/api/use-player">`usePlayer`</Doc
 
 <FrameworkCase frameworks={["html"]}>
 Pass `selectError` to <DocsLink slug="reference/api/player-controller">`PlayerController`</DocsLink> to subscribe to error state. Returns `undefined` if the error feature is not configured.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectError` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to error state. Returns `undefined` if the error feature is not configured.
+
+```tsx title="ErrorDisplay.tsx"
+import { Pressable, Text, View } from 'react-native';
+import { selectError, usePlayer } from '@videojs/react-native';
+
+function ErrorDisplay() {
+  const err = usePlayer(selectError);
+  if (!err?.error) return null;
+
+  return (
+    <View>
+      <Text>{err.error.message}</Text>
+      <Pressable onPress={err.dismissError}>
+        <Text>Dismiss</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>

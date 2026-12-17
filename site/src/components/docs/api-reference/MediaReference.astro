@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import H2 from '@/components/typography/H2Markdown.astro';
+import { isWebFramework } from '@/types/docs';
 import type { MediaReference } from '@/types/media-reference';
 import { resolveReferenceSlug } from '@/utils/api-reference-overrides';
 import { createMediaReferenceModel } from '@/utils/mediaReferenceModel';
@@ -13,7 +14,13 @@ interface Props {
 }
 
 const { media } = Astro.props;
-const framework = Astro.params.framework === 'react' ? 'react' : 'html';
+const { framework } = Astro.params;
+
+// React Native media components have their own collection and renderer, `<ReactNativeMediaReference>`.
+if (!isWebFramework(framework)) {
+  throw new Error(`<MediaReference> supports React and HTML only; got framework "${framework}" for "${media}".`);
+}
+
 const entry = await getEntry('mediaReference', resolveReferenceSlug(media));
 const ref: MediaReference | null = entry?.data ?? null;
 if (!ref) return;

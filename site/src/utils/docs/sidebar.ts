@@ -4,8 +4,7 @@ import { FRAMEWORK_STYLES, isLink, isSection } from '@/types/docs';
 import { sidebar } from '../../docs.config';
 
 /**
- * Check if an item (Guide or Section) should be shown based on framework. If no frameworks are specified, the item is
- * visible to all frameworks.
+ * Check if an item (Guide, Link, or Section) should be shown based on framework. Every item lists its frameworks.
  *
  * @param item - The guide or section to check
  * @param framework - The currently selected framework
@@ -22,7 +21,7 @@ export function isItemVisible(
     return false;
   }
 
-  return !item.frameworks || item.frameworks.includes(framework);
+  return item.frameworks.includes(framework);
 }
 
 /**
@@ -188,11 +187,11 @@ export function getValidFrameworksForGuide(guide: Guide, sidebarToSearch: Sideba
   function findWithRestrictions(items: Sidebar, inherited: SupportedFramework[]): SupportedFramework[] | null {
     for (const item of items) {
       if (isSection(item)) {
-        const sectionFrameworks = item.frameworks ? inherited.filter((f) => item.frameworks!.includes(f)) : inherited;
+        const sectionFrameworks = inherited.filter((f) => item.frameworks.includes(f));
         const result = findWithRestrictions(item.contents, sectionFrameworks);
         if (result) return result;
       } else if (!isLink(item) && item.slug === guide.slug) {
-        return item.frameworks ? inherited.filter((f) => item.frameworks!.includes(f)) : inherited;
+        return inherited.filter((f) => item.frameworks.includes(f));
       }
     }
 

@@ -10,7 +10,7 @@ export interface SeparatorProps extends TextProps {
 }
 
 /**
- * Divider between time values. Hidden from screen readers, like the web `Time.Separator`.
+ * Divider between time values. Hidden from screen readers.
  *
  * ```tsx
  * <Time.Separator />

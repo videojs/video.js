@@ -21,7 +21,7 @@ describe('JSPickerClient', () => {
   it('shows every framework on packaged and CDN installation routes', () => {
     const markup = renderToString(<JSPickerClient currentFramework="html" route="cdn" />);
 
-    expect(markup).toContain('data-options="react,html,vue,svelte"');
+    expect(markup).toContain('data-options="react,html,vue,svelte,react-native"');
     expect(markup).toContain('data-testid="framework">html</span>');
   });
 

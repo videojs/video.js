@@ -1,0 +1,84 @@
+---
+title: InlineError
+description: Shows the current playback error as an icon and a message over the video
+---
+
+import DocsLink from "@/components/docs/DocsLink.astro";
+
+`InlineError` shows a playback error in place, over the media: an icon and the error's message. It has no title, no dismiss button, and no focus handling, so it is not a dialog.
+
+## Import
+
+```tsx
+import { InlineError } from '@videojs/react-native';
+```
+
+## Anatomy
+
+```tsx
+<InlineError />
+```
+
+`InlineError` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-error">error feature</DocsLink>.
+
+## Behavior
+
+`InlineError` appears when the player's `error` state holds an error, and stays until that state clears, such as when a new source loads. The component has no control that clears it; call the error feature's `dismissError` action to do that yourself.
+
+It fades in and out. While it fades out it keeps the last message, so the text does not empty before the view is gone. With no error it renders nothing.
+
+The message is the native player's description of the error, shown as it arrives, so it is not translated and differs by platform:
+
+- On Android, Media3's error code name and its message, joined by a colon, such as `ERROR_CODE_IO_BAD_HTTP_STATUS: ` followed by Media3's text.
+- On iOS, AVFoundation's `localizedDescription`, or `Invalid source URL: ` followed by the URL when the source is not a valid URL. When AVPlayer reports a failure without an error object, the message is empty and the view shows only the icon.
+
+## Styling
+
+`InlineError` renders a view that fills its parent with `position: 'absolute'`, a translucent black background, and 24 points of padding. It centers a white icon, 36 points across, above the message in white, 14-point type. It takes no `children`.
+
+While iOS's Reduce Transparency setting is on, the background is opaque black. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `fontFamily`, the message uses that font.
+
+Your `style` applies after the defaults and can override them. Other `View` props pass through:
+
+```tsx
+<InlineError style={{ backgroundColor: 'rgba(0, 0, 0, 0.85)' }} />
+```
+
+The view ignores touches, so render it last to draw the message over your controls without blocking them.
+
+## Accessibility
+
+The view sets `aria-live="assertive"`, which React Native maps to `accessibilityLiveRegion`. That prop only takes effect on Android, where TalkBack announces the message when it appears. On iOS it has no effect, and the component posts no announcement of its own. The icon is hidden from assistive technology.
+
+## Examples
+
+### Basic Usage
+
+Place `InlineError` after `Video` and your controls inside `Container`. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes one.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, InlineError, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.player}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <PlayButton />
+        <InlineError />
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  player: { width: 320, height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: 'black' },
+});
+```
+
+## API Reference
+
+### Props
+
+Accepts React Native's [`View` props](https://reactnative.dev/docs/view#props), except `children`, and passes them to the view it renders.

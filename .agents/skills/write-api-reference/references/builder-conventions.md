@@ -15,6 +15,7 @@ the documented API patterns; it does not invoke the TypeScript compiler.
 | CSS vars | `packages/core/src/core/ui/{name}/vars.ts` | CSS custom property definitions (optional) |
 | HTML element | `packages/html/src/ui/{name}/element.ts` | Custom element with `static tagName` |
 | React parts | `packages/react/src/ui/{name}/index.parts.ts` | Multi-part detection (optional) |
+| React Native | `packages/react-native/src/ui/{name}.tsx`, or `{name}/index.parts.ts` for parts | Native counterpart (optional) |
 
 Every file in a component directory uses a simple role name (`core.ts`, `data.ts`, `vars.ts`, `component.ts`);
 helpers drop the folder prefix, such as `slider/segments.ts`. Additional part-scoped data attribute files also use a
@@ -68,6 +69,14 @@ The same map covers media components whose PascalCase name doesn't kebab-case to
 
 **Framework-divergent parts**: All parts get `platforms.react`. Parts with a matching HTML element file also get `platforms.html`. The renderer filters parts by framework — React-only parts are hidden in HTML docs.
 
+## React Native
+
+A component in `packages/react-native/src/ui` is matched to the core component of the same kebab name and recorded as `platforms['react-native']`. A flat file is one component. Beside a multi-part web component it stands for the primary part, and the platform records its export `name`. A folder's `index.parts.ts` exports are matched to the web parts by export name; a part with no native export gets no platform, and the renderer hides it in React Native docs.
+
+Props stay one table built from the core props, scoped by each prop's `frameworks`. React Native accepts a prop when its exported `{Name}Props` interface (`{LocalName}Props` for a part) declares it or inherits it from project source, such as by extending the core props type. A prop it doesn't accept is scoped to `['html', 'react']`. A documented prop only the native interface declares is added for `['react-native']`. Props inherited from `react-native` itself are never read. A non-primary part shares a React prop only when the name and the type both match. State is the core state.
+
+The platform `description` is the first paragraph of the native component's JSDoc, so keep implementation notes in later paragraphs.
+
 **Part descriptions**: Extracted from JSDoc on the React component export:
 ```tsx
 /** Displays a formatted time value. */
@@ -98,6 +107,8 @@ The builder fails silently for many issues — data just won't appear in the JSO
 | No HTML tag | Element file missing or no `static tagName` |
 | No part descriptions | Missing JSDoc on React component exports |
 | Wrong PascalCase | Need a `NAME_OVERRIDES` entry |
+| No `react-native` platform | Native file not named after the core directory, or part export name differs from the web part |
+| Prop missing in React Native | Native `{Name}Props` neither declares it nor extends the core props type |
 
 ## Validation
 

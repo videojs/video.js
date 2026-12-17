@@ -1,0 +1,129 @@
+---
+title: React Native Installation Guide
+description: Install the alpha Video.js player for React Native from npm and add it to your app
+---
+
+import ContentWidth from '@/components/frames/ContentWidth.astro';
+import JSPicker from '@/components/installation/JSPicker.astro';
+import HumanCase from '@/components/docs/HumanCase.astro';
+import DocsLink from '@/components/docs/DocsLink.astro';
+
+`@videojs/react-native` renders video through a native player view on iOS and Android and connects it to the same player store the web packages use.
+
+<HumanCase>
+
+## Choose your framework
+
+<ContentWidth margins="lg">
+  <JSPicker />
+</ContentWidth>
+
+</HumanCase>
+
+## What works today
+
+- <DocsLink slug="reference/components/player">`VideoPlayer`</DocsLink> creates the player and its store.
+- <DocsLink slug="reference/components/video">`Video`</DocsLink> renders one native video surface and takes a `src`.
+- <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> is the React Native version of the web's Default skin. It draws a title, a play button between two 10-second seek buttons, and a floating bar with a play button, the current and remaining time, a time slider, and a settings button, over a gradient that darkens the video behind them. It also shows a poster until playback starts, a spinner while playback waits for data, and a message when playback fails. Its `theme` prop sets the accent color, the color of text on the accent, and the font. See <DocsLink slug="guides/skins">Skins</DocsLink>.
+- The settings button opens a sheet from the bottom of the screen to change the quality, the audio track, and the playback speed. A row appears only when there is a choice to make, such as a stream with more than one audio track.
+- <DocsLink slug="reference/components/controls">`Controls`</DocsLink>, <DocsLink slug="reference/components/play-button">`PlayButton`</DocsLink>, <DocsLink slug="reference/components/seek-button">`SeekButton`</DocsLink>, <DocsLink slug="reference/components/time">`Time`</DocsLink>, <DocsLink slug="reference/components/time-slider">`TimeSlider`</DocsLink>, <DocsLink slug="reference/components/title">`Title`</DocsLink>, <DocsLink slug="reference/components/poster">`Poster`</DocsLink>, <DocsLink slug="reference/components/buffering-indicator">`BufferingIndicator`</DocsLink>, and <DocsLink slug="reference/components/inline-error">`InlineError`</DocsLink> are the components the skin is built from. Lay them out yourself in a <DocsLink slug="reference/components/player-container">`Container`</DocsLink> for a different design.
+- <DocsLink slug="reference/api/create-player">`createPlayer`</DocsLink> builds your own player component from the `nativeVideoFeatures` bundle, or from some of its features.
+- <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> and <DocsLink slug="reference/api/use-media">`useMedia`</DocsLink> read player state and reach the media from your own components. A selector for each feature, such as `selectPlayback` or `selectTime`, picks one feature's state and actions.
+
+Volume, captions, fullscreen, picture-in-picture, casting, and the other features in the web docs are not available yet. The skin draws a fullscreen button so its layout matches the web's, but the button does nothing.
+
+## Requirements
+
+These are what the package declares and what the example app in the Video.js repository runs. Anything else is untested, not known to fail.
+
+- **React Native 0.86 or later, with the New Architecture**, which React Native turns on by default. The package's player view is a Fabric component, so it needs the New Architecture. It also relies on the `Event` and `EventTarget` globals that React Native sets up from 0.86. The example app runs React Native 0.86.2.
+- **React 19.** The package accepts React 18 or 19, and the example app runs React 19.2. React 18 is untested.
+- **`react-native-svg` 15.16 or a later 15.x release.**
+- **`react-native-safe-area-context` 5.11.1 or a later 5.x release.**
+- **Expo** is untested. The package includes its own native code, so it cannot run in Expo Go.
+
+### Supported OS versions
+
+Currently, only Android and iOS are supported. Future releases may support additional desktop and TV platforms through React Native, but the package does not yet support them. The example app runs on Android 13 and iOS 17.
+
+Android 7.0 or later is required, and iOS 15 or later.
+
+### Supported stream formats
+
+Stream formats are supported on a per-platform basis, and support comes directly from the native player underneath. 
+
+Only VOD streams are explicitly supported in the alpha version. Live streams will play, but the skin's quality and audio track selectors may not update when the stream changes. A `live` preset is planned for the production release. 
+
+| Format | android | iOS |
+| HLS (cmaf and plain) | ✅ | ✅ |
+| DASH | ✅ | ❌ |
+| mp4 | ✅ | ✅ |
+| mkv | ✅ | ❌ |
+| webm| ✅ | ❌ |
+
+The example app plays HLS streams. iOS plays them with `AVPlayer`, and Android with Media3 ExoPlayer and its HLS module. Other formats are untested.
+
+## Install the package
+
+Add `@videojs/react-native` and its two peer dependencies to your app:
+
+```bash
+npm install @videojs/react-native react-native-svg react-native-safe-area-context
+```
+
+The skin's icons and gradient render through `react-native-svg`, and the settings sheet uses `react-native-safe-area-context` to keep its rows clear of the home indicator and the screen edges. The sheet measures its own insets, so you do not need to add a `SafeAreaProvider`.
+
+For iOS, install the CocoaPods dependencies:
+
+```bash
+cd ios && pod install
+```
+
+Then rebuild the app, for example with `npx react-native run-ios` or `npx react-native run-android`. Reloading the JavaScript bundle is not enough after you add native code.
+
+For apple platforms, the new Swift Package Manager build system is not yet supported. Support is planned before the production release, but for now you must use CocoaPods.
+
+## Create a player
+
+Wrap the skin and the video in `VideoPlayer`. Give the skin a size, and make the video fill it with `StyleSheet.absoluteFill`.
+
+```tsx
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+The `src` is a demo stream hosted on [Mux](https://www.mux.com?utm_source=videojs&utm_campaign=vjs10), so the example plays as written. Replace it with the URL of your own HLS stream.
+
+`Video` is a single native surface, so it cannot have children. Controls sit beside it inside the skin. Going by the native code, both platforms keep the video's aspect ratio and center it in the view, leaving bars on two sides when the view's shape differs; this has not been checked on a device.
+
+The skin hides its controls after two seconds of playback without a touch. A tap on the video shows or hides them, and they stay visible while the video is paused.
+
+`VideoPlayer` also takes a `title` and a `poster`. The skin shows the title across the top and the poster over the video until playback starts. The poster can be any image URL; this one is the thumbnail Mux serves for the demo stream:
+
+```tsx
+<VideoPlayer title="My video" poster="https://image.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM/thumbnail.jpg">
+  <VideoSkin style={{ width: 320, height: 180 }}>
+    <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+  </VideoSkin>
+</VideoPlayer>
+```
+
+### Use your own components
+
+You can use your own components instead of the skin. `VideoPlayer` provides a player store to its children, and `Video` connects to it. The store is the same one the web packages use, so you can use the same selectors and actions in your own components.
+
+We don't yet support shadcn UI, but the skin components can be imported from the package and used in your own layout. For example, you can use the skin's `Controls` and `PlayButton` in a custom layout
+
+## Try the example app
+
+The Video.js repository has an example app in `apps/react-native` that builds the package from source, so you can try changes to the package itself. Its [README](https://github.com/videojs/video.js/blob/main/apps/react-native/README.md) lists the native toolchain each platform needs and the commands that build and launch it.
