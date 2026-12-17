@@ -10,6 +10,14 @@ function openWith(search: string) {
   window.history.replaceState(null, '', `/feedback${search}`);
 }
 
+function stubPostHog() {
+  const posthog = { init: vi.fn(), capture: vi.fn() };
+
+  window.posthog = posthog;
+
+  return posthog;
+}
+
 function mockFetch(response: Response) {
   return vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
 }
@@ -21,6 +29,7 @@ function sentBody(fetch: ReturnType<typeof mockFetch>) {
 describe('FeedbackForm', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    delete window.posthog;
     window.history.replaceState(null, '', '/');
   });
 
@@ -115,5 +124,91 @@ describe('FeedbackForm', () => {
     expect((await screen.findByRole('alert')).textContent).toContain("couldn't reach");
     // SAFETY: the label belongs to the form's only textarea.
     expect((screen.getByLabelText('Your message') as HTMLTextAreaElement).value).toBe('Hello');
+  });
+
+  it('asks for a message instead of sending only spaces', async () => {
+    openWith('');
+    const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    const textarea = screen.getByLabelText('Your message');
+
+    await user.type(textarea, '   ');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    expect(screen.getByRole('alert').textContent).toBe('Write a message before sending.');
+    expect(document.activeElement).toBe(textarea);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('clears the error once the reader edits the message', async () => {
+    openWith('');
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+    expect((await screen.findByRole('alert')).textContent).toContain("couldn't reach");
+
+    await user.type(screen.getByLabelText('Your message'), '!');
+
+    expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
+  it('gives up when the service takes too long', async () => {
+    openWith('');
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new DOMException('The operation timed out.', 'TimeoutError'));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain("didn't respond");
+    expect(fetch.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+    expect(screen.getByRole('button', { name: 'Send feedback' })).toBeTruthy();
+  });
+
+  it('reports failed sends to analytics without the message', async () => {
+    openWith('?source=player&version=10.2.0');
+    const posthog = stubPostHog();
+
+    mockFetch(Response.json({ error: 'unavailable' }, { status: 503 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await screen.findByText(/couldn't send your feedback/);
+    expect(posthog.capture).toHaveBeenCalledWith('feedback_send_failed', {
+      reason: 'unavailable',
+      status: 503,
+      source: 'player',
+    });
+  });
+
+  it("doesn't report a successful send", async () => {
+    openWith('');
+    const posthog = stubPostHog();
+
+    mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    await user.type(screen.getByLabelText('Your message'), 'Hello');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await screen.findByText('Thanks for your feedback');
+    expect(posthog.capture).not.toHaveBeenCalled();
   });
 });

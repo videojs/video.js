@@ -1,8 +1,9 @@
 import clsx from 'clsx';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import X from '@/assets/icons/x.svg?react';
 import SegmentedControl from '@/components/SegmentedControl';
+import { trackEvent, type FeedbackFailureReason } from '@/utils/analytics-events';
 import {
   detailRows,
   readFeedbackLink,
@@ -14,6 +15,9 @@ import {
 } from '@/utils/feedback';
 
 const MAX_MESSAGE_LENGTH = 5000;
+
+// Long enough for a slow connection, short enough that nobody is left watching "Sending…".
+const SEND_TIMEOUT_MS = 15_000;
 
 const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
   { value: 'problem', label: 'Problem' },
@@ -37,6 +41,7 @@ interface FeedbackFormProps {
 
 export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
   const messageId = useId();
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const noticeId = useId();
   // The form renders only in the browser (`client:only`), so the link can be read on the first render.
   const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.location.search, window.location.origin));
@@ -62,7 +67,16 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
 
     if (status.state === 'sending') return;
 
+    // `required` lets a message of only spaces through, and the service would reject it.
+    if (!message.trim()) {
+      setStatus({ state: 'failed', message: 'Write a message before sending.' });
+      messageRef.current?.focus();
+      return;
+    }
+
     setStatus({ state: 'sending' });
+
+    let failure: Failure | undefined;
 
     try {
       const response = await fetch(endpoint, {
@@ -75,15 +89,27 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
           diagnostics: link.source === 'player' ? details : { pageUrl },
           website: website || undefined,
         }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
 
-      setStatus(response.ok ? { state: 'sent' } : { state: 'failed', message: failureMessage(response) });
-    } catch {
-      setStatus({
-        state: 'failed',
-        message: "We couldn't reach the feedback service. Check your connection and try again.",
-      });
+      if (!response.ok) failure = responseFailure(response);
+    } catch (error) {
+      failure =
+        error instanceof DOMException && error.name === 'TimeoutError'
+          ? { reason: 'timeout', message: "The feedback service didn't respond. Try again in a minute." }
+          : {
+              reason: 'network',
+              message: "We couldn't reach the feedback service. Check your connection and try again.",
+            };
     }
+
+    if (!failure) {
+      setStatus({ state: 'sent' });
+      return;
+    }
+
+    setStatus({ state: 'failed', message: failure.message });
+    trackEvent('feedback_send_failed', { reason: failure.reason, status: failure.status, source: link.source });
   }
 
   if (status.state === 'sent') {
@@ -126,12 +152,18 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
         </label>
         <textarea
           id={messageId}
+          ref={messageRef}
           required
           rows={6}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={messagePlaceholder(link.source, category, Boolean(details.error))}
           value={message}
-          onChange={(event) => setMessage(event.target.value)}
+          onChange={(event) => {
+            setMessage(event.target.value);
+
+            // The error was about what they sent; once they change it, it no longer applies.
+            if (status.state === 'failed') setStatus({ state: 'idle' });
+          }}
           // One line of text plus the vertical padding and border, so resizing can't hide the text entirely.
           style={{ minHeight: 'calc(1lh + 1rem + 2px)' }}
           className="corner-squircle border-line bg-surface text-p3 placeholder:text-muted intent:border-line-strong focus-visible:border-line-strong w-full resize-y rounded-lg border px-3 py-2 shadow-xs"
@@ -230,15 +262,32 @@ function messagePlaceholder(source: FeedbackSource, category: FeedbackCategory, 
     : 'Tell us what’s on your mind.';
 }
 
-function failureMessage(response: Response): string {
-  if (response.status === 429) {
+interface Failure {
+  reason: FeedbackFailureReason;
+  message: string;
+  status?: number;
+}
+
+function responseFailure(response: Response): Failure {
+  const { status } = response;
+
+  if (status === 429) {
     const minutes = Math.ceil(Number(response.headers.get('retry-after') || 60) / 60);
 
-    return `You've sent a lot of feedback recently. Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
+    return {
+      reason: 'rate_limited',
+      status,
+      message: `You've sent a lot of feedback recently. Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`,
+    };
   }
 
-  if (response.status === 400 || response.status === 413)
-    return 'Something in the form wasn’t accepted. Check your message and try again.';
+  if (status === 400 || status === 413) {
+    return {
+      reason: 'rejected',
+      status,
+      message: 'Something in the form wasn’t accepted. Check your message and try again.',
+    };
+  }
 
-  return "We couldn't send your feedback. Try again in a minute.";
+  return { reason: 'unavailable', status, message: "We couldn't send your feedback. Try again in a minute." };
 }
