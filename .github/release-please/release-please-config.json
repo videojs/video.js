@@ -165,7 +165,8 @@
       "prerelease": true,
       "prerelease-type": "alpha",
       "versioning": "prerelease",
-      "bump-minor-pre-major": true
+      "bump-minor-pre-major": true,
+      "release-as": "0.1.0-alpha.1"
     },
     "packages/adapters/shaka-video": {
       "component": "@videojs/shaka-video"
