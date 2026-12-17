@@ -1,5 +1,23 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/store@10.9.0...@videojs/store@10.10.0) (2026-12-17)
+
+
+### Miscellaneous Chores
+
+* **@videojs/store:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.10.0
+  * devDependencies
+    * @videojs/element bumped to 10.10.0
+  * peerDependencies
+    * @videojs/element bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/store@10.8.0...@videojs/store@10.9.0) (2026-12-11)
 
 

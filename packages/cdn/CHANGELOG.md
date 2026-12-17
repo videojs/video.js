@@ -1,5 +1,42 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/cdn@10.9.0...@videojs/cdn@10.10.0) (2026-12-17)
+
+
+### Features
+
+* **vidyard-video:** add the Vidyard video provider ([#9856](https://github.com/videojs/video.js/issues/9856)) ([94ebc96](https://github.com/videojs/video.js/commit/94ebc96e1f35f9ee67212ff69628fcd0a9d5f1d1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0
+    * @videojs/core bumped to 10.10.0
+    * @videojs/dailymotion-video bumped to 10.10.0
+    * @videojs/dash-video bumped to 10.10.0
+    * @videojs/google-cast bumped to 10.10.0
+    * @videojs/hlsjs-video bumped to 10.10.0
+    * @videojs/html bumped to 10.10.0
+    * @videojs/hyperframes-video bumped to 10.10.0
+    * @videojs/mixcloud-audio bumped to 10.10.0
+    * @videojs/mux-audio bumped to 10.10.0
+    * @videojs/mux-data bumped to 10.10.0
+    * @videojs/mux-video bumped to 10.10.0
+    * @videojs/native-hls-video bumped to 10.10.0
+    * @videojs/playerjs-video bumped to 10.10.0
+    * @videojs/shaka-video bumped to 10.10.0
+    * @videojs/soundcloud-audio bumped to 10.10.0
+    * @videojs/spf bumped to 10.10.0
+    * @videojs/spotify-audio bumped to 10.10.0
+    * @videojs/tiktok-video bumped to 10.10.0
+    * @videojs/twitch-video bumped to 10.10.0
+    * @videojs/vidyard-video bumped to 10.10.0
+    * @videojs/vimeo-video bumped to 10.10.0
+    * @videojs/wistia-video bumped to 10.10.0
+    * @videojs/youtube-video bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/cdn@10.8.0...@videojs/cdn@10.9.0) (2026-12-11)
 
 

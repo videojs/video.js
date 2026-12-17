@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.9.0...@videojs/cli@10.10.0) (2026-12-17)
+
+
+### Features
+
+* **site:** scaffold React Native as an alpha docs framework ([#9848](https://github.com/videojs/video.js/issues/9848)) ([15349cc](https://github.com/videojs/video.js/commit/15349ccadc4409a2034b7e109602bb2eec71b457))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.10.0
+    * @videojs/installation bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.8.0...@videojs/cli@10.9.0) (2026-12-11)
 
 

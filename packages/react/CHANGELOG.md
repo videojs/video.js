@@ -1,5 +1,76 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/react@10.9.0...@videojs/react@10.10.0) (2026-12-17)
+
+
+### Features
+
+* **core:** make the controls idle delay configurable ([#9884](https://github.com/videojs/video.js/issues/9884)) ([34514f6](https://github.com/videojs/video.js/commit/34514f694c0ba0581f1ef280dd288823334c7b2e))
+* **vidyard-video:** add the Vidyard video provider ([#9856](https://github.com/videojs/video.js/issues/9856)) ([94ebc96](https://github.com/videojs/video.js/commit/94ebc96e1f35f9ee67212ff69628fcd0a9d5f1d1))
+
+
+### Bug Fixes
+
+* **react:** don't read the clock or randomness while the player renders ([#9953](https://github.com/videojs/video.js/issues/9953)) ([457ae72](https://github.com/videojs/video.js/commit/457ae728e4e517cff9d9b5c958c4af082f2da468))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.10.0
+    * @videojs/media bumped to 10.10.0
+    * @videojs/native-hls-video bumped to 10.10.0
+    * @videojs/spf bumped to 10.10.0
+    * @videojs/store bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0
+    * @videojs/dailymotion-video bumped to 10.10.0
+    * @videojs/dash-video bumped to 10.10.0
+    * @videojs/google-analytics bumped to 10.10.0
+    * @videojs/google-cast bumped to 10.10.0
+    * @videojs/hlsjs-video bumped to 10.10.0
+    * @videojs/hyperframes-video bumped to 10.10.0
+    * @videojs/icons bumped to 10.10.0
+    * @videojs/mixcloud-audio bumped to 10.10.0
+    * @videojs/mux-audio bumped to 10.10.0
+    * @videojs/mux-data bumped to 10.10.0
+    * @videojs/mux-video bumped to 10.10.0
+    * @videojs/playerjs-video bumped to 10.10.0
+    * @videojs/shaka-video bumped to 10.10.0
+    * @videojs/soundcloud-audio bumped to 10.10.0
+    * @videojs/spf bumped to 10.10.0
+    * @videojs/spotify-audio bumped to 10.10.0
+    * @videojs/tiktok-video bumped to 10.10.0
+    * @videojs/twitch-video bumped to 10.10.0
+    * @videojs/vidyard-video bumped to 10.10.0
+    * @videojs/vimeo-video bumped to 10.10.0
+    * @videojs/wistia-video bumped to 10.10.0
+    * @videojs/youtube-video bumped to 10.10.0
+  * peerDependencies
+    * @videojs/cloudflare-video bumped to 10.10.0
+    * @videojs/dailymotion-video bumped to 10.10.0
+    * @videojs/dash-video bumped to 10.10.0
+    * @videojs/google-analytics bumped to 10.10.0
+    * @videojs/google-cast bumped to 10.10.0
+    * @videojs/hlsjs-video bumped to 10.10.0
+    * @videojs/hyperframes-video bumped to 10.10.0
+    * @videojs/mixcloud-audio bumped to 10.10.0
+    * @videojs/mux-audio bumped to 10.10.0
+    * @videojs/mux-data bumped to 10.10.0
+    * @videojs/mux-video bumped to 10.10.0
+    * @videojs/playerjs-video bumped to 10.10.0
+    * @videojs/shaka-video bumped to 10.10.0
+    * @videojs/soundcloud-audio bumped to 10.10.0
+    * @videojs/spotify-audio bumped to 10.10.0
+    * @videojs/tiktok-video bumped to 10.10.0
+    * @videojs/twitch-video bumped to 10.10.0
+    * @videojs/vidyard-video bumped to 10.10.0
+    * @videojs/vimeo-video bumped to 10.10.0
+    * @videojs/wistia-video bumped to 10.10.0
+    * @videojs/youtube-video bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/react@10.8.0...@videojs/react@10.9.0) (2026-12-11)
 
 

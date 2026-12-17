@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/native-hls-video@10.9.0...@videojs/native-hls-video@10.10.0) (2026-12-17)
+
+
+### Miscellaneous Chores
+
+* **@videojs/native-hls-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.0
+    * @videojs/spf bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/native-hls-video@10.8.0...@videojs/native-hls-video@10.9.0) (2026-12-11)
 
 

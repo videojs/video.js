@@ -1,5 +1,33 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/core@10.9.0...@videojs/core@10.10.0) (2026-12-17)
+
+
+### Features
+
+* **core:** make the controls idle delay configurable ([#9884](https://github.com/videojs/video.js/issues/9884)) ([34514f6](https://github.com/videojs/video.js/commit/34514f694c0ba0581f1ef280dd288823334c7b2e))
+* **site:** scaffold React Native as an alpha docs framework ([#9848](https://github.com/videojs/video.js/issues/9848)) ([15349cc](https://github.com/videojs/video.js/commit/15349ccadc4409a2034b7e109602bb2eec71b457))
+
+
+### Bug Fixes
+
+* **react:** don't read the clock or randomness while the player renders ([#9953](https://github.com/videojs/video.js/issues/9953)) ([457ae72](https://github.com/videojs/video.js/commit/457ae728e4e517cff9d9b5c958c4af082f2da468))
+
+
+### Code Refactoring
+
+* **utils:** share isQuerySelectorAllCapable from utils/predicate ([#9974](https://github.com/videojs/video.js/issues/9974)) ([32d8cfb](https://github.com/videojs/video.js/commit/32d8cfbb81d3ee5e6ad88ea4420780624bb0e04a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.0
+    * @videojs/store bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+    * video.js bumped to 10.10.0
+
 ## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0) (2026-12-11)
 
 
