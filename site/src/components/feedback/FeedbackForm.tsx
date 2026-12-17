@@ -219,7 +219,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       <p id={noticeId} className="text-p3">
         Your feedback goes to the Video.js maintainers, not the website you were on. Please don't include personal
         information. See our{' '}
-        <a href="/privacy" className="intent:decoration-gold underline">
+        <a href="/privacy#information-collected-when-you-send-feedback" className="intent:decoration-gold underline">
           privacy notice
         </a>
         .
