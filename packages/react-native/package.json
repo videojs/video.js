@@ -1,7 +1,6 @@
 {
   "name": "@videojs/react-native",
-  "version": "10.9.0",
-  "private": true,
+  "version": "0.1.0-alpha.0",
   "description": "video.js for react-native",
   "keywords": [
     "android",
@@ -46,6 +45,9 @@
       "default": "./lib/module/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "bob build",

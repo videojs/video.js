@@ -35,5 +35,5 @@
   "packages/adapters/wistia-video": "10.9.0",
   "packages/adapters/youtube-video": "10.9.0",
   "packages/video.js": "10.9.0",
-  "packages/react-native": "10.9.0"
+  "packages/react-native": "0.1.0-alpha.0"
 }
