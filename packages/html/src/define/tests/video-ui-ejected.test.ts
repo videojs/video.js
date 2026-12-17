@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-describe('video/neutral-ui ejected registration', () => {
+describe('video/ui ejected registration', () => {
   it('upgrades input feedback when light DOM exists before registration', async () => {
     document.body.innerHTML = /*html*/ `
       <video-player>
@@ -14,7 +14,7 @@ describe('video/neutral-ui ejected registration', () => {
       </video-player>
     `;
 
-    await import('../video/neutral-ui');
+    await import('../video/ui');
 
     const announcer = document.querySelector('media-status-announcer')!;
     const indicators = [
