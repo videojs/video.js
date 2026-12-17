@@ -1,0 +1,91 @@
+---
+title: 'Video.js for React Native: now in alpha'
+description: 'Video.js now runs in React Native apps on iOS and Android, with the same player store and media APIs as the web.'
+authors: [emily-dixon]
+---
+
+import { DISCORD_INVITE_URL, GITHUB_REPO_URL } from '@/consts';
+import A from '@/components/typography/A.astro';
+import Img from '@/components/typography/Img.astro';
+import Table from '@/components/typography/Table.astro';
+import Tbody from '@/components/typography/Tbody.astro';
+import Td from '@/components/typography/Td.astro';
+import Th from '@/components/typography/Th.astro';
+import Thead from '@/components/typography/Thead.astro';
+import Tr from '@/components/typography/Tr.astro';
+import defaultSkin from '../../assets/blog/2026-12-15-react-native-alpha/default-skin.png';
+import neutralSkin from '../../assets/blog/2026-12-15-react-native-alpha/neutral-skin.png';
+import scaffoldSkin from '../../assets/blog/2026-12-15-react-native-alpha/scaffold-skin.png';
+
+I'm still looking for stocking stuffers, even at the end of December. This year I think I found something you'll really like. Today we're releasing the first alpha of `@videojs/react-native`.
+
+Adding Video.js's rich API and extension ecosystem to a React Native app has historically been a lot of work. There are great React Native players out there, but they have different APIs than the web, don't always have consistent chrome elements across platforms, or lack support for an important platform for your app.
+
+We wanted using Video.js on React Native to feel like using Video.js on the web: the same player store, the same media APIs, and the same skins. The alpha release is a first step toward that goal.
+
+## How we got here
+
+v10 was built from the start with state, UI, and media as separate pieces that talk through API contracts. You already know that granular design makes it possible for web developers to compose the exact player they need and avoid bundling the rest. In theory, you could even compose a video.js player that doesn't assume a DOM or browser at all.
+
+Over the last month or so, we've been testing that theory and getting great results. We made our core media and feature code generic, so it no longer assumes there's a DOM. A native `<Video>` component wraps AVPlayer on iOS and Media3 ExoPlayer on Android. Because that video component has the same `HTMLMediaElement`-like API and events as the web's `<video>` component does, it integrates seamlessly with our existing player store. It also provides an API shape that matches the web's media element.
+
+```tsx
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <VideoSkin style={{ width: '100%', aspectRatio: 16 / 9 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+If you've used v10 on the web, that should be very familiar.
+
+## What's in the alpha
+
+- **Playback.** HLS and MP4 on both platforms, plus DASH, MKV, and WebM on Android. Support comes straight from the native player underneath.
+- **Quality, audio track, and speed selection,** from a settings sheet in the skin.
+- **Three skins** to choose from; [Default](/docs/framework/react-native/reference/components/video-skin/), [Neutral](/docs/framework/react-native/reference/components/video-skin/#neutralvideoskin), and [Scaffold](/docs/framework/react-native/reference/components/video-skin/#scaffoldvideoskin) skins.
+- **The building blocks.** [`createPlayer`](/docs/framework/react-native/reference/api/create-player/), [`usePlayer`](/docs/framework/react-native/reference/api/use-player/), and the UI components the skins are made from, so you can lay out your own.
+
+## Skins for phones
+
+The skins are intended to be close to their web versions, with some changes to follow mobile UX idioms. So far the biggest one is the settings menu: on a phone it opens as a sheet from the bottom of the screen instead of a popup menu, closer to your thumb.
+
+<Table class="table-fixed">
+  <Thead>
+    <Tr>
+      <Th>Default</Th>
+      <Th>Neutral</Th>
+      <Th>Scaffold</Th>
+    </Tr>
+  </Thead>
+  <Tbody>
+    <Tr>
+      <Td><Img src={defaultSkin} alt="The Default skin on Android: a title, a large play button between seek buttons, and a rounded bar with play, time, a scrubber, time remaining, and settings" class="my-0" /></Td>
+      <Td><Img src={neutralSkin} alt="The Neutral skin on Android: a title, a thin scrubber, and a row with play, time, settings, and fullscreen" class="my-0" /></Td>
+      <Td><Img src={scaffoldSkin} alt="The Scaffold skin on Android: a title, a small play button, a scrubber, and a row with play, elapsed and total time, and settings" class="my-0" /></Td>
+    </Tr>
+  </Tbody>
+</Table>
+
+This is a start, but we have a lot more to do. We're looking at different responsiveness rules for small screens, better gesture handling, and native glass and blur effects to bring over [Sam's excellent designs from the web's default skin](/blog/videojs-v10-skin-design).
+
+## What's next
+
+This is a very early alpha, and some things you'd expect aren't here yet: volume, captions, fullscreen, picture-in-picture, and casting are all still on the way, as is support for desktop platforms, tvOS, and Android TV.
+
+We're also looking at use cases that aren't as common on the web, like on-disk caching and offline access, fine-grained audio focus control, background playback, and more.
+
+## Try it out
+
+Expect rough edges. The APIs may change before a stable release, and we've only tested a small set of devices and React Native versions. We'll be adding new features and refinements over the first few months of 2027, and we'd much rather build the rest with your feedback than without it.
+
+If you want to check it out, start with the [React Native installation guide](/docs/guides/installation/react-native/). Then tell us how it goes: join us on <A href={DISCORD_INVITE_URL}>Discord</A> or <A href={`${GITHUB_REPO_URL}issues/new/choose`}>open an issue</A>.
+
+Cheers and happy holidays!

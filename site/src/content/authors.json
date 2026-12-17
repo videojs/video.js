@@ -35,5 +35,14 @@
       "x": "https://x.com/sam_potts",
       "bluesky": "https://bsky.app/profile/sampotts.dev"
     }
+  },
+  {
+    "id": "emily-dixon",
+    "name": "Emily Dixon",
+    "shortName": "Emily",
+    "avatar": "https://github.com/daytime-em.png",
+    "socialLinks": {
+      "github": "https://github.com/daytime-em"
+    }
   }
 ]
