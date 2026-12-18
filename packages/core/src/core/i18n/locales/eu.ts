@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Automatikoa ({label})',
     subtitles: 'Azpitituluak',
     loop: 'Begizta',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

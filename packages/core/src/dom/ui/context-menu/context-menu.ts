@@ -69,6 +69,10 @@ function isOtherPopup(node: EventTarget, popup: HTMLElement | null): boolean {
   );
 }
 
+function isLink(node: EventTarget): boolean {
+  return node instanceof HTMLAnchorElement && node.hasAttribute('href');
+}
+
 const RESTORE_FOCUS_REASONS: ReadonlySet<MenuOpenChangeReason> = new Set(['click', 'escape']);
 
 /**
@@ -268,7 +272,9 @@ export function createContextMenu(options: ContextMenuOptions): ContextMenuApi {
     const popup = menu.popupElement;
 
     if (popup && path.includes(popup)) {
-      event.preventDefault();
+      // A link keeps the browser's menu, so it can be opened in a new tab or copied like any other link.
+      if (!path.some(isLink)) event.preventDefault();
+
       return;
     }
 

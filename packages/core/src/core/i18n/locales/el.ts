@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Αυτόματα ({label})',
     subtitles: 'Υπότιτλοι',
     loop: 'Επανάληψη',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'ఆటో ({label})',
     subtitles: 'ఉపశీర్షికలు',
     loop: 'లూప్',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

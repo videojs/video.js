@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Samodejno ({label})',
     subtitles: 'Podnapisi',
     loop: 'Ponavljanje',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'خودکار ({label})',
     subtitles: 'زیرنویس‌ها',
     loop: 'تکرار',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

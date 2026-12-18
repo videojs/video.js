@@ -73,3 +73,8 @@ export const loopText = {
   key: `${prefix}loop`,
   text: 'Loop',
 } as const satisfies Text;
+
+export const feedbackText = {
+  key: `${prefix}feedback`,
+  text: 'Send feedback',
+} as const satisfies Text;

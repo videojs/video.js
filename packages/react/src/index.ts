@@ -356,6 +356,7 @@ export type { ControlsGroupProps } from './ui/controls/group';
 export type { ControlsRootProps } from './ui/controls/root';
 export { Dialog, type DialogContextValue, useDialogContext } from './ui/dialog';
 export { ErrorDialog, type ErrorDialogContextValue, useErrorDialogContext } from './ui/error-dialog';
+export { FeedbackParams, type FeedbackParamsProps } from './ui/feedback-params';
 export { FullscreenButton, type FullscreenButtonProps } from './ui/fullscreen-button/component';
 export { Gesture, type GestureProps, MediaGesture, type MediaGestureProps } from './ui/gesture/component';
 export { type UseDoubleTapGestureOptions, useDoubleTapGesture } from './ui/gesture/use-doubletap-gesture';

@@ -1,11 +1,12 @@
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
 import { showText as showControlsText } from '@videojs/core/i18n/text/controls';
-import { loopText } from '@videojs/core/i18n/text/menu';
+import { feedbackText, loopText } from '@videojs/core/i18n/text/menu';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
   CheckIcon,
   ControlsIcon,
+  FeedbackIcon,
   FullscreenEnterIcon,
   LoopIcon,
   MinusIcon,
@@ -22,6 +23,9 @@ import menuStyles from './menu.styles';
 
 /** Where the about item links, tagged so videojs.org can tell visits from the player apart. */
 const ABOUT_URL = 'https://videojs.org/?utm_source=player&utm_medium=context-menu&utm_campaign=vjs10';
+
+/** The Video.js feedback form. `FeedbackParams` adds details about the player to the link each time the menu opens. */
+const FEEDBACK_URL = 'https://videojs.org/feedback';
 
 export function ContextMenu() {
   return (
@@ -76,6 +80,17 @@ export function ContextMenu() {
               <MinusIcon className={[styles.checkIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
+          <Link
+            href={FEEDBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            className={[menuStyles.item, styles.item, styles.linkItem]}
+          >
+            <FeedbackIcon className={styles.icon} />
+            <Text token={feedbackText.key}>{feedbackText.text}</Text>
+            <$.FeedbackParams />
+          </Link>
           <$.ContextMenu.Separator className={menuStyles.separator} />
           <Link
             href={ABOUT_URL}

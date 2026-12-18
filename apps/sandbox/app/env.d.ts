@@ -9,6 +9,12 @@ declare const __REGISTRY_SKINS__: boolean;
 declare const __SANDBOX_BRANCH__: string;
 declare const __SANDBOX_COMMIT__: string;
 
+/**
+ * The docs site the feedback links open, from `feedbackFormOrigin` in `shared/feedback-links.ts`; empty for
+ * videojs.org.
+ */
+declare const __SANDBOX_FEEDBACK_ORIGIN__: string;
+
 declare module '*.css';
 
 // Authored skin modules, addressed by the compiler query; their exports are checked at runtime by name.
