@@ -30,6 +30,17 @@ export type BaseVideoSkinProps<T = unknown> = BaseSkinProps<T> & {
    *   ```;
    */
   renderPoster?: Poster.ImageProps['render'];
+
+  /**
+   * Hides the "Send feedback" item from the context menu. By default, the item opens the Video.js feedback form with
+   * details about the player.
+   *
+   * @example
+   *   ```tsx
+   *   <VideoSkin disableFeedback />
+   *   ```;
+   */
+  disableFeedback?: boolean;
 };
 
 /** Props for on-demand video skins, which add a thumbnail preview to the time slider. */

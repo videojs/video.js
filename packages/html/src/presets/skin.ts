@@ -1,3 +1,5 @@
+import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
+import { ContextProvider } from '@videojs/element/context';
 import {
   applyShadowStyles,
   createShadowStyle,
@@ -6,6 +8,7 @@ import {
   type ShadowStyle,
 } from '@videojs/utils/dom';
 
+import { feedbackContext } from '../ui/feedback-params/context';
 import { UIElement } from '../ui/ui-element';
 
 import globalStyles from '../define/global.css?inline';
@@ -23,6 +26,23 @@ export class SkinElement extends UIElement {
   static shadowRootOptions: ShadowRootInit = { mode: 'open' };
   static styles?: ShadowStyle;
   static template?: HTMLTemplateElement | null;
+
+  static override properties = {
+    disableFeedback: { type: Boolean, attribute: 'disable-feedback' },
+  } satisfies PropertyDeclarationMap<'disableFeedback'>;
+
+  /**
+   * Hides the "Send feedback" item from the context menu. By default, the item opens the Video.js feedback form with
+   * details about the player.
+   *
+   * @example
+   *   ```html
+   *   <video-skin disable-feedback></video-skin>
+   *   ```;
+   */
+  disableFeedback = false;
+
+  readonly #feedbackProvider = new ContextProvider(this, { context: feedbackContext });
 
   constructor() {
     super();
@@ -46,5 +66,10 @@ export class SkinElement extends UIElement {
 
       applyShadowStyles(this.shadowRoot!, sheets);
     }
+  }
+
+  protected override update(changed: PropertyValues): void {
+    super.update(changed);
+    this.#feedbackProvider.setValue({ disabled: this.disableFeedback });
   }
 }

@@ -1,6 +1,7 @@
 import { createTemplate } from '@videojs/utils/dom';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import '../../define/ui/feedback-params';
 import { UIElement } from '../../ui/ui-element';
 import { SkinElement } from '../skin';
 
@@ -55,6 +56,51 @@ describe('SkinElement', () => {
 
     expect(skin.destroyed).toBe(false);
     expect(control.destroyed).toBe(false);
+  });
+
+  describe('disable-feedback', () => {
+    const template = () =>
+      createTemplate(
+        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params>Send feedback</a></div>'
+      );
+    const availability = (skin: SkinElement) =>
+      skin.shadowRoot!.querySelector('a[href$="/feedback"]')!.getAttribute('data-availability');
+
+    async function settle(skin: SkinElement): Promise<void> {
+      await skin.updateComplete;
+      await skin.shadowRoot!.querySelector<UIElement>('media-feedback-params')!.updateComplete;
+    }
+
+    it('leaves the feedback item available by default', async () => {
+      const skin = createSkin(template());
+
+      document.body.append(skin);
+      await settle(skin);
+
+      expect(availability(skin)).toBe('available');
+    });
+
+    it('marks the feedback item unavailable with disable-feedback', async () => {
+      const skin = createSkin(template());
+
+      skin.setAttribute('disable-feedback', '');
+      document.body.append(skin);
+      await settle(skin);
+
+      expect(availability(skin)).toBe('unavailable');
+    });
+
+    it('makes the feedback item available again when disable-feedback is removed', async () => {
+      const skin = createSkin(template());
+
+      skin.setAttribute('disable-feedback', '');
+      document.body.append(skin);
+      await settle(skin);
+      skin.removeAttribute('disable-feedback');
+      await settle(skin);
+
+      expect(availability(skin)).toBe('available');
+    });
   });
 
   it('destroys the controls in its shadow root on destroy()', () => {

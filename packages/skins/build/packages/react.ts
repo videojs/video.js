@@ -189,7 +189,8 @@ function reactSkinWrapper(options: {
   const props = `${options.component}Props`;
   const base = options.video ? (options.live ? 'BaseVideoSkinProps' : 'OnDemandVideoSkinProps') : 'BaseSkinProps';
 
-  return `'use client';
+  if (!options.video) {
+    return `'use client';
 
 import { ${options.generatedComponent} as Skin } from '${options.importSource}';
 
@@ -199,6 +200,26 @@ export interface ${props} extends ${base} {}
 
 export function ${options.component}(props: ${props}) {
   return <Skin {...props} />;
+}
+`;
+  }
+
+  // Video skins have a context menu with a "Send feedback" item, which follows `disableFeedback` through context.
+  return `'use client';
+
+import { ${options.generatedComponent} as Skin } from '${options.importSource}';
+
+import { FeedbackContextProvider } from '../../ui/feedback-params/context';
+import type { ${base} } from '../types';
+
+export interface ${props} extends ${base} {}
+
+export function ${options.component}({ disableFeedback = false, ...props }: ${props}) {
+  return (
+    <FeedbackContextProvider value={{ disabled: disableFeedback }}>
+      <Skin {...props} />
+    </FeedbackContextProvider>
+  );
 }
 `;
 }

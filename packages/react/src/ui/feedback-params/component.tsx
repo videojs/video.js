@@ -1,7 +1,7 @@
 'use client';
 
-import { createFeedbackHref } from '@videojs/core';
-import { selectError, selectPlayback, selectSource, selectTime } from '@videojs/core/dom';
+import { createFeedbackHref, FeedbackParamsDataAttrs } from '@videojs/core';
+import { applyStateDataAttrs, selectError, selectPlayback, selectSource, selectTime } from '@videojs/core/dom';
 import { getMediaEngineName } from '@videojs/media/dom';
 import { forwardRef, useEffect, useLayoutEffect, useState } from 'react';
 
@@ -12,6 +12,7 @@ import { useLatestRef } from '../../utils/use-latest-ref';
 import { renderElement } from '../../utils/use-render';
 import { VERSION } from '../../version';
 import { useOptionalMenuContext } from '../menu/context';
+import { useOptionalFeedbackContext } from './context';
 
 /** @internal */
 export interface FeedbackParamsProps extends UIComponentProps<'span', object> {}
@@ -19,7 +20,8 @@ export interface FeedbackParamsProps extends UIComponentProps<'span', object> {}
 /**
  * Adds details about the player to the link it's in, for an item that opens the Video.js feedback form. It refreshes
  * them each time the menu it's in opens, and when the link is hovered, focused, or followed, so they describe the
- * player as it was when the viewer chose to send feedback. Renders an empty element.
+ * player as it was when the viewer chose to send feedback. Marks the link `unavailable` when the skin it's in has
+ * `disableFeedback`, so the menu hides it and skips it. Renders an empty element.
  *
  * @internal
  */
@@ -33,6 +35,7 @@ export const FeedbackParams = forwardRef<HTMLSpanElement, FeedbackParamsProps>(f
   const menuState = useOptionalMenuContext()?.state;
   // A menu reopened while it's still closing goes from `ending` straight to `starting`, with `open` true throughout.
   const open = !!menuState?.open && menuState.status !== 'ending';
+  const disabled = useOptionalFeedbackContext()?.disabled ?? false;
 
   const link = element?.closest('a') ?? null;
 
@@ -52,6 +55,12 @@ export const FeedbackParams = forwardRef<HTMLSpanElement, FeedbackParamsProps>(f
       origin: location.origin,
     });
   });
+
+  useLayoutEffect(() => {
+    if (link) {
+      applyStateDataAttrs(link, { availability: disabled ? 'unavailable' : 'available' }, FeedbackParamsDataAttrs);
+    }
+  }, [link, disabled]);
 
   useLayoutEffect(() => {
     if (open && link) apply.current(link);

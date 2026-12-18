@@ -47,6 +47,22 @@ describe('VideoSkin', () => {
     expect(container.querySelector('.video-status-indicators')).not.toBeNull();
   });
 
+  it('shows the feedback item in the context menu by default', () => {
+    const { container } = render(<VideoSkin />, { wrapper: wrapper() });
+
+    expect(container.querySelector('a[href^="https://videojs.org/feedback"]')?.getAttribute('data-availability')).toBe(
+      'available'
+    );
+  });
+
+  it('marks the feedback item unavailable with disableFeedback', () => {
+    const { container } = render(<VideoSkin disableFeedback />, { wrapper: wrapper() });
+
+    expect(container.querySelector('a[href^="https://videojs.org/feedback"]')?.getAttribute('data-availability')).toBe(
+      'unavailable'
+    );
+  });
+
   it('draws its own poster image', () => {
     const { container } = render(<VideoSkin />, { wrapper: wrapper() });
 

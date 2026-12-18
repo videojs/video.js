@@ -81,6 +81,30 @@ See <DocsLink slug="guides/thumbnails">Show timeline thumbnail previews</DocsLin
 
 Before playback starts, the skin shows only the large center play button. The other controls appear once playback starts or the media begins to autoplay. Set `--media-controls-before-start: visible` to show them from the start. See <DocsLink slug="guides/customize-skins" anchor="set-the-skins-styles">Customize skins</DocsLink>.
 
+## Send feedback
+
+The skin's context menu has a **Send feedback** item. It opens the [Video.js feedback form](/feedback) in a new tab, filled in with details about the player such as the Video.js version, the playback state, and any error code. These details stay in the browser until the viewer submits the form to the Video.js maintainers. See the [privacy notice](/privacy#information-collected-when-you-send-feedback) for what the form collects.
+
+<FrameworkCase frameworks={["react"]}>
+Add `disableFeedback` to hide the item.
+
+```tsx
+<CompatVideoSkin disableFeedback>
+  <Video />
+</CompatVideoSkin>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+Add `disable-feedback` to hide the item.
+
+```html
+<video-compat-skin disable-feedback>
+  <video></video>
+</video-compat-skin>
+```
+</FrameworkCase>
+
 ## Styling
 
 Packaged skins style themselves and expose a small set of public CSS custom properties. Everything else inside the skin is private and may change between releases. <DocsLink slug="guides/customize-skins" anchor="style-a-packaged-skin">Customize skins</DocsLink> documents the properties. For deeper changes, the Video.js registry provides the skin files.
