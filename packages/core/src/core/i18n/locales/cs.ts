@@ -32,6 +32,11 @@ export default {
     show: 'Zobrazit ovládání',
     hide: 'Skrýt ovládání',
   },
+  stats: {
+    title: 'Statistiky pro nerdy',
+    show: 'Zobrazit statistiky pro nerdy',
+    hide: 'Skrýt statistiky pro nerdy',
+  },
   live: {
     playing: 'Přehrává se živě',
     seekToEdge: 'Přejít na živé vysílání',

@@ -32,6 +32,11 @@ export default {
     show: 'Düymələri göstər',
     hide: 'Düymələri gizlət',
   },
+  stats: {
+    title: 'Ətraflı statistika',
+    show: 'Ətraflı statistikanı göstər',
+    hide: 'Ətraflı statistikanı gizlət',
+  },
   live: {
     playing: 'Canlı yayımda',
     seekToEdge: 'Canlı yayıma keç',

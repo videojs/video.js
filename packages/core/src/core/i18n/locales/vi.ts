@@ -32,6 +32,11 @@ export default {
     show: 'Hiển thị điều khiển',
     hide: 'Ẩn điều khiển',
   },
+  stats: {
+    title: 'Thống kê chi tiết',
+    show: 'Hiển thị thống kê chi tiết',
+    hide: 'Ẩn thống kê chi tiết',
+  },
   live: {
     playing: 'Đang phát trực tiếp',
     seekToEdge: 'Tua đến phần đang phát trực tiếp',

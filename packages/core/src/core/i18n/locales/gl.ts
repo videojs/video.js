@@ -32,6 +32,11 @@ export default {
     show: 'Amosar controis',
     hide: 'Agochar controis',
   },
+  stats: {
+    title: 'Estatísticas avanzadas',
+    show: 'Amosar estatísticas avanzadas',
+    hide: 'Agochar estatísticas avanzadas',
+  },
   live: {
     playing: 'Reproducindo en directo',
     seekToEdge: 'Ir ao directo',

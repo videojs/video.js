@@ -32,6 +32,11 @@ export default {
     show: 'Vezérlők megjelenítése',
     hide: 'Vezérlők elrejtése',
   },
+  stats: {
+    title: 'Részletes statisztika',
+    show: 'Részletes statisztika megjelenítése',
+    hide: 'Részletes statisztika elrejtése',
+  },
   live: {
     playing: 'Élő adás',
     seekToEdge: 'Ugrás az élő adáshoz',

@@ -32,6 +32,11 @@ export default {
     show: 'Düğmeleri göster',
     hide: 'Düğmeleri gizle',
   },
+  stats: {
+    title: 'Meraklısı için istatistikler',
+    show: 'Meraklısı için istatistikleri göster',
+    hide: 'Meraklısı için istatistikleri gizle',
+  },
   live: {
     playing: 'Canlı oynatılıyor',
     seekToEdge: 'Canlı yayına git',
