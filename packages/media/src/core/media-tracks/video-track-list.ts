@@ -2,6 +2,7 @@ import { isFunction } from '@videojs/utils/predicate';
 
 import { TrackEvent } from './change-event';
 import { getPrivate } from './utils';
+import { selectedTrackChanged } from './video-rendition-list';
 import type { VideoTrack } from './video-track';
 
 export function addVideoTrack(media: HTMLMediaElement, track: VideoTrack) {
@@ -39,6 +40,12 @@ export function removeVideoTrack(track: VideoTrack) {
 
   const trackSet = getPrivate(trackList).trackSet as Set<VideoTrack>;
   if (!trackSet.delete(track)) return;
+
+  // Removal leaves `selected` unchanged, so the setter never reports the selected track's renditions leaving the list.
+  if (track.selected) selectedTrackChanged(track);
+
+  // Without its media, a removed track and its renditions no longer reach the lists.
+  delete getPrivate(track).media;
 
   queueMicrotask(() => {
     trackList.dispatchEvent(new TrackEvent('removetrack', { track }));
