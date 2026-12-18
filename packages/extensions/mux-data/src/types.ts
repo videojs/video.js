@@ -1,5 +1,4 @@
-/// <reference path="../node_modules/mux-embed/dist/types/mux-embed.d.ts" preserve="true" />
-import type { Mux, Options } from 'mux-embed';
+import type { Mux, Options } from './mux-embed';
 
 // Declared locally rather than re-exported from `mux-embed` so the API stability check can resolve and classify them.
 
