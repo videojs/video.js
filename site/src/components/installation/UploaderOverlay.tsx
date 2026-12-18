@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 
 import CheckCircle from '@/assets/icons/check-circle.svg?react';
+import Button from '@/components/Button';
 import { MUX_URL } from '@/consts';
 import { withMuxAttribution } from '@/utils/mux/attribution';
 
@@ -59,14 +60,9 @@ export default function UploaderOverlay({ state, error, playbackId, onLogin, onR
           </a>
           &hellip;
         </p>
-        <button
-          type="button"
-          onClick={onLogin}
-          data-ph-capture-attribute-cta="mux-login"
-          className="bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none"
-        >
+        <Button onClick={onLogin} data-ph-capture-attribute-cta="mux-login">
           Sign up or log in
-        </button>
+        </Button>
       </OverlayWrapper>
     );
   }
