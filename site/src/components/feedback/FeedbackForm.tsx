@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
 
 import X from '@/assets/icons/x.svg?react';
+import Button from '@/components/Button';
 import SegmentedControl from '@/components/SegmentedControl';
 import { trackEvent, type FeedbackFailureReason } from '@/utils/analytics-events';
 import {
@@ -117,16 +118,14 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       <div className="corner-squircle border-line rounded-lg border p-6" role="status">
         <h2 className="font-display text-h3 mb-2 uppercase">Thanks for your feedback</h2>
         <p className="mb-5">It's on its way to the Video.js maintainers.</p>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             setMessage('');
             setStatus({ state: 'idle' });
           }}
-          className={BUTTON_CLASS}
         >
           Send more feedback
-        </button>
+        </Button>
       </div>
     );
   }
@@ -235,9 +234,9 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       </p>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={sending} className={clsx(BUTTON_CLASS, sending && 'cursor-progress')}>
+        <Button type="submit" disabled={sending} className={clsx(sending && 'cursor-progress')}>
           {sending ? 'Sending…' : 'Send feedback'}
-        </button>
+        </Button>
         <p role="alert" className="text-p3">
           {status.state === 'failed' ? status.message : null}
         </p>
@@ -245,10 +244,6 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
     </form>
   );
 }
-
-// The site's primary button, as in the Mux uploader: dark, turning to the reader's accent colour on hover and focus.
-const BUTTON_CLASS =
-  'bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none disabled:cursor-not-allowed disabled:opacity-60';
 
 /** An example of useful feedback for the kind the reader picked, since a blank box gets "it's broken". */
 function messagePlaceholder(source: FeedbackSource, category: FeedbackCategory, hasError: boolean): string {
