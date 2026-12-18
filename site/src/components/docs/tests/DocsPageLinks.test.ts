@@ -18,5 +18,6 @@ describe('DocsPageLinks', () => {
     expect(link?.getAttribute('href')).toBe('/feedback#page=%2Fdocs%2Fguides%2Finstallation%2Fhtml');
     expect(link?.matches('[rel~="noreferrer"]')).toBe(true);
     expect(link?.hasAttribute('data-astro-reload')).toBe(true);
+    expect(link?.getAttribute('data-astro-prefetch')).toBe('false');
   });
 });
