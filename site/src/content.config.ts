@@ -69,6 +69,8 @@ const blog = defineCollection({
       authors: z.array(reference('authors')),
       canonical: z.url().optional(),
       devOnly: z.boolean().optional(), // only visible in development mode
+      // Link from the homepage hero's pill; the newest post with `hero: true` wins.
+      hero: z.boolean().optional(),
       ogTitle: z.string().optional(),
       ogImage: image().or(z.url()).optional(),
       twitterImage: image().or(z.url()).optional(),

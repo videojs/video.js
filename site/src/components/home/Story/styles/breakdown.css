@@ -1,0 +1,137 @@
+/*
+ * The breakdown: an unclipped Default skin on the same video, taken apart in 3D and drawn like a blueprint while the
+ * layers are lifted. Everything here restyles the skin's own parts.
+ */
+.story .story-skin {
+  --media-border-radius: var(--story-radius);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  isolation: auto;
+  overflow: visible;
+  transform-style: preserve-3d;
+  /* No forward fill: a held opacity would flatten the 3D layers after the fade. */
+  animation: story-fade-in 300ms ease;
+
+  > :is(.media-poster, .video-controls-backdrop, .video-controls-content) {
+    outline: 1px solid var(--bp-line);
+    outline-offset: -1px;
+  }
+
+  > .media-poster {
+    transform: translateZ(calc(var(--tilt) * var(--layer-gap)));
+  }
+
+  > .video-controls-backdrop {
+    /* The skin clips its backdrop's gradient to the player's corners; unclipped for the split, this one clips itself. */
+    overflow: clip;
+    transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 2));
+  }
+
+  > .video-controls-content {
+    transform: translateZ(calc(var(--tilt) * var(--layer-gap) * 3));
+    background-color: color-mix(in srgb, var(--own-surface) var(--own-mix), var(--media-popover));
+  }
+}
+
+/* Untilted, every layer lies flat, so drop the 3D context: inside one, the popups' glass has nothing to blur. */
+.story[data-flat] .story-skin {
+  transform-style: flat;
+}
+
+@keyframes story-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The blueprint turns the skin's white-on-video colours to ink on clear surfaces. */
+.story:not([data-flat]) .story-skin {
+  --bp-mix: calc(var(--tilt) * 100%);
+  --media-foreground: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+  --media-primary: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+  --media-primary-foreground: color-mix(in srgb, var(--bp-paper) var(--bp-mix), rgb(0 0 0));
+  --media-popover: color-mix(in srgb, transparent var(--bp-mix), rgb(255 255 255 / 0.1));
+  --media-accent: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 10%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.1)
+  );
+  --media-muted: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 20%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.15)
+  );
+  --media-muted-foreground: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--bp-ink) 65%, transparent) var(--bp-mix),
+    rgb(255 255 255 / 0.65)
+  );
+  --media-ring: color-mix(in srgb, var(--bp-ink) var(--bp-mix), rgb(255 255 255));
+
+  > :is(.media-poster, .video-controls-backdrop) {
+    background-image:
+      linear-gradient(var(--bp-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+    background-position: -1px -1px;
+  }
+
+  > .media-poster {
+    opacity: calc(1 - var(--tilt) * 0.6);
+  }
+
+  > .video-controls-backdrop {
+    background-color: color-mix(in srgb, var(--bp-ink) calc(var(--tilt) * 4%), transparent);
+  }
+
+  /* The compact layout's shade behind its top controls would be a dark slab in the drawing. */
+  > .video-controls-backdrop::before {
+    opacity: calc(1 - var(--tilt));
+  }
+
+  > .video-controls-content {
+    background-color: color-mix(in srgb, transparent calc(var(--tilt) * 100%), var(--media-popover));
+  }
+
+  & :is(.media-popup, .video-controls-content) {
+    box-shadow: 0 0 0 1px var(--bp-line);
+  }
+}
+
+/*
+ * Still copies of the popups, on their own layer above the controls, as the live popups sit in the top layer. They use
+ * the skin's own classes, so script sets each copy's `left` to its trigger's centre and `--popup-bottom` to the
+ * trigger's top edge, and these place them.
+ */
+.story .story-popups {
+  > .media-popup {
+    position: absolute;
+    inset: auto;
+    bottom: calc(var(--popup-bottom, 4rem) + var(--media-popover-side-offset));
+    margin: 0;
+    translate: -50% 0;
+    scale: 1;
+    /* Faded here rather than on the layer: a translucent ancestor would cut the glass off from the video. */
+    opacity: max(var(--tilt), var(--menus));
+  }
+
+  /* The live menu sizes itself from script; the copy sizes to its content. */
+  > .story-menu {
+    width: auto;
+    height: auto;
+  }
+}
+
+.story .story-menu {
+  & .media-menu-content {
+    position: relative;
+  }
+
+  /* Keyboard focus in the speed menu, drawn with the skin's own ring. */
+  & .story-focus {
+    outline: 2px solid var(--media-ring);
+    outline-offset: -2px;
+  }
+}
