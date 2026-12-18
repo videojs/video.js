@@ -64,6 +64,8 @@ The setup declares `config?`: callers may omit it.
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 | `sourceBufferMimeCodec?` | `SourceBufferMimeCodec` | The MIME codec string the SourceBuffer is created with (a transmuxing composition maps its container here). |
 | `videoMessagePipelines?` | `MessagePipelines` | Optional pipelines that relocate segments whose timestamps don't start at zero; absent, segments append as-is. |
 
@@ -110,6 +112,8 @@ The setup declares `config?`: callers may omit it.
 | `getCdnId?` | `GetCdnId` | CDN-id derivation for the failover trip; see `TrackSwitchingSharedConfig['getCdnId']`. |
 | `messagePipelines?` | `MessagePipelines` | Per-message-type step pipelines. Defaults to `DEFAULT_MESSAGE_PIPELINES` (`fetch → dispatch`). |
 | `requestCredentials?` | `RequestCredentialsPolicy` | The `credentials` mode the engine's requests are made with: the manifest, media playlists, segments, and the chapters document; absent → the platform default. |
+| `requestTimeoutMs?` | `number` | How long a media-playlist or segment request may take before it is aborted with a `TimeoutError`, in milliseconds: until the response headers for a segment, whose body streams afterwards, and until the whole playlist has loaded. Absent: `DEFAULT_REQUEST_TIMEOUT_MS`. |
+| `retry?` | `Partial<RetryFetchPolicy>` | Retry policy for media-playlist and segment requests: how many times a transient failure is retried and the backoff between attempts. Absent fields take `DEFAULT_RETRY_POLICY`. |
 | `sourceBufferMimeCodec?` | `SourceBufferMimeCodec` | The MIME codec string the SourceBuffer is created with (a transmuxing composition maps its container here). |
 
 ### State

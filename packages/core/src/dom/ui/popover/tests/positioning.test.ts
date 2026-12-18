@@ -1,5 +1,5 @@
 import { supportsAnchorPositioning, supportsPopoverAPI } from '@videojs/utils/dom';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { PopoverCSSVars } from '../../../../core/ui/popover/vars';
 import {
@@ -7,6 +7,7 @@ import {
   getFixedContainingBlockOrigin,
   getPopupPositionRect,
   hasTransformedAncestor,
+  isAnchorPositionStale,
   type PositioningOffsets,
   resolveOffsets,
 } from '../positioning';
@@ -643,6 +644,70 @@ describe('hasTransformedAncestor', () => {
     expect(hasTransformedAncestor(trigger)).toBe(true);
 
     outer.remove();
+  });
+});
+
+describe('isAnchorPositionStale', () => {
+  const offsets: PositioningOffsets = { sideOffset: 8, alignOffset: 4 };
+  const triggerRect = makeDOMRect(100, 200, 40, 20);
+
+  function createPopup(styles: Partial<CSSStyleDeclaration>): HTMLElement {
+    const popup = document.createElement('div');
+
+    Object.assign(popup.style, styles);
+    document.body.append(popup);
+
+    return popup;
+  }
+
+  afterEach(() => {
+    document.body.replaceChildren();
+    Reflect.deleteProperty(document.documentElement, 'clientHeight');
+  });
+
+  it('compares the bottom inset with the trigger top for side top', () => {
+    Object.defineProperty(document.documentElement, 'clientHeight', { configurable: true, value: 600 });
+
+    expect(
+      isAnchorPositionStale(createPopup({ bottom: '408px' }), triggerRect, { side: 'top', align: 'center' }, offsets)
+    ).toBe(false);
+    expect(
+      isAnchorPositionStale(createPopup({ bottom: '408.5px' }), triggerRect, { side: 'top', align: 'center' }, offsets)
+    ).toBe(false);
+    expect(
+      isAnchorPositionStale(createPopup({ bottom: '231px' }), triggerRect, { side: 'top', align: 'center' }, offsets)
+    ).toBe(true);
+  });
+
+  it('compares the top inset with the trigger bottom for side bottom', () => {
+    const opts = { side: 'bottom', align: 'center' } as const;
+
+    expect(isAnchorPositionStale(createPopup({ top: '228px' }), triggerRect, opts, offsets)).toBe(false);
+    expect(isAnchorPositionStale(createPopup({ top: '405px' }), triggerRect, opts, offsets)).toBe(true);
+  });
+
+  it('compares the top inset with the aligned trigger edge for side left and right', () => {
+    expect(
+      isAnchorPositionStale(createPopup({ top: '204px' }), triggerRect, { side: 'left', align: 'start' }, offsets)
+    ).toBe(false);
+    expect(
+      isAnchorPositionStale(createPopup({ top: '214px' }), triggerRect, { side: 'right', align: 'center' }, offsets)
+    ).toBe(false);
+    expect(
+      isAnchorPositionStale(createPopup({ top: '224px' }), triggerRect, { side: 'right', align: 'end' }, offsets)
+    ).toBe(false);
+    expect(
+      isAnchorPositionStale(createPopup({ top: '381px' }), triggerRect, { side: 'right', align: 'start' }, offsets)
+    ).toBe(true);
+  });
+
+  it('skips popups that are not rendered or not resolved to pixels', () => {
+    const opts = { side: 'bottom', align: 'center' } as const;
+
+    expect(isAnchorPositionStale(createPopup({ top: '405px', display: 'none' }), triggerRect, opts, offsets)).toBe(
+      false
+    );
+    expect(isAnchorPositionStale(createPopup({ top: 'auto' }), triggerRect, opts, offsets)).toBe(false);
   });
 });
 

@@ -279,6 +279,14 @@ This section is for maintainers. Releases run from [`.github/workflows/cd.yml`](
 2. The same run builds the packages, CDN bundles, and site, then publishes every public package under `packages/` to npm. Stable versions go to `latest`; prereleases go to `next`.
 3. It attaches the CDN archive to the `@videojs/cdn` GitHub release and updates the `site/v10` branch.
 
+#### Unstable packages
+
+Unstable packages are long-running projects that aren't ready for the linked 10.x versions, such as `@videojs/react-native`. Each one is versioned on its own prerelease line (for example `0.1.0-alpha.1`): it releases when its own commits call for it, and with every 10.x release it depends on. The `release-unstable` job in `cd.yml` publishes each released unstable package to the `latest` dist-tag, so a plain install gets its newest prerelease, after the 10.x publish when both release together.
+
+To add one, register it in the release-please config's `packages` with `versioning: prerelease` and a `prerelease-type`, leave it out of the `linked-versions` group, and list it in `UNSTABLE_PACKAGES` in `build/scripts/check-workspace.mjs`. Set `release-as` for its first version and remove it once that release ships.
+
+`pnpm publish` turns an unstable package's `workspace:` dependencies into their last released versions. The release PR's **unstable package dependencies** status fails if one of those dependencies has unreleased changes that aren't in the release; its workflow summary lists the files. Land a `fix:`, `feat:`, `perf:`, or `refactor:` commit that touches the dependency so the 10.x group releases in the same PR.
+
 #### npm trusted publishing
 
 The publish step authenticates with [npm trusted publishing][npm-trusted-publishing] (OIDC); there is no npm token. Every public package needs a GitHub Actions trusted publisher for repository `videojs/video.js`, workflow `cd.yml`, environment `production`, with publish permission. If the Publish step logs `ERR_PNPM_AUTH_TOKEN_EXCHANGE ... (status code 404)` and then fails with `404 Not Found`, that package's trusted publisher is missing, expired, or doesn't match.

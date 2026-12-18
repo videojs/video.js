@@ -19,6 +19,7 @@ export interface MediaUIComponent<Props = object, State extends object = object>
 }
 
 export interface ButtonState {
+  /** Accessible label: the custom `label` when one is set, otherwise the default for the current state. */
   label: Text | string;
 }
 

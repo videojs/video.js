@@ -1,0 +1,9 @@
+{
+  "name": "@videojs/react-native",
+  "exports": {
+    ".": {
+      "react-native-source": "./src/index.tsx",
+      "default": "./src/index.tsx"
+    }
+  }
+}

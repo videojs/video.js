@@ -1,26 +1,23 @@
 'use client';
 
-import {
-  createTranslator,
-  loadLocale as defaultLoader,
-  type FlatTranslations,
-  type Locale,
-  type Translations,
-} from '@videojs/core/i18n';
+import { createTranslator, type Locale, type Translations, warnUnloadedLocalePack } from '@videojs/core/i18n';
 import { effectiveLocale } from '@videojs/utils/dom';
-import { type Context, type ReactNode, type RefObject, useContext, useMemo } from 'react';
+import { type Context, type ReactNode, type RefObject, useContext, useEffect, useMemo } from 'react';
 
 import { I18nContext, type I18nContextValue, LocaleRootContext, useLocale, useTranslator } from './context';
 import { getProviderRootProps, type I18nProviderRootProps } from './get-provider-root-props';
 import { useAmbientLang } from './use-ambient-lang';
 import { useLangRootElement } from './use-lang-root-element';
-import { useLazyTranslations } from './use-lazy-translations';
+import { type LocaleLoader, useLazyTranslations } from './use-lazy-translations';
 import { useLocaleRootNotifications } from './use-locale-root-notifications';
 import { useMergedTranslations } from './use-merged-translations';
 
 export interface CreateI18nOptions {
-  /** Override lazy loading of shipped locale packs (tests or custom loaders). */
-  loader?: (tag: string) => Promise<Partial<FlatTranslations> | undefined>;
+  /**
+   * Loads translations for a locale tag on demand. Pass `loadLocale` to lazy-load the built-in locale packs. Omit to
+   * rely only on registered locales and the `translations` prop, so a bundler emits none of the packs.
+   */
+  loader?: LocaleLoader;
 }
 
 export interface I18nProviderProps {
@@ -53,8 +50,6 @@ export interface I18nProviderProps {
   onActiveLocaleChange?: (locale: Locale) => void;
 }
 
-export type { I18nContextValue } from './context';
-
 export interface CreateI18nResult {
   I18nContext: Context<I18nContextValue | null>;
   I18nProvider: (props: I18nProviderProps) => ReactNode;
@@ -62,14 +57,25 @@ export interface CreateI18nResult {
   useLocale: typeof useLocale;
 }
 
+const noLocaleLoader: LocaleLoader = async () => undefined;
+
 /**
- * Creates an i18n provider and hooks for the shared React i18n context.
+ * Creates an i18n provider and hooks for the shared React i18n context. The provider loads no built-in locale packs
+ * unless you pass a `loader`, so a bundler emits only the locales you register.
  *
- * @param options - Optional hooks such as custom built-in locale loading.
+ * @example
+ *   ```tsx
+ *   import { createI18n, loadLocale } from '@videojs/react/i18n';
+ *
+ *   // Lazy-load the built-in locale packs, like the default `I18nProvider`.
+ *   const { I18nProvider } = createI18n({ loader: loadLocale });
+ *   ```;
+ *
+ * @param options - Optional locale loader.
  * @public
  */
 export function createI18n(options?: CreateI18nOptions): CreateI18nResult {
-  const loader = options?.loader ?? defaultLoader;
+  const loader = options?.loader ?? noLocaleLoader;
 
   function I18nProviderRoot({
     locale: localeProp,
@@ -92,6 +98,10 @@ export function createI18n(options?: CreateI18nOptions): CreateI18nResult {
     const addLocaleRoot = useLocaleRootNotifications(resolvedLocale, onActiveLocaleChange);
     const lazyLayer = useLazyTranslations(resolvedLocale, loader);
     const translations = useMergedTranslations(resolvedLocale, lazyLayer, translationsProp);
+
+    useEffect(() => {
+      if (__DEV__ && !options?.loader) warnUnloadedLocalePack(resolvedLocale, translationsProp);
+    }, [resolvedLocale, translationsProp]);
 
     const translator = useMemo(() => createTranslator(translations, resolvedLocale), [translations, resolvedLocale]);
 
@@ -126,13 +136,3 @@ export function createI18n(options?: CreateI18nOptions): CreateI18nResult {
 
   return { I18nContext, I18nProvider, useTranslator, useLocale };
 }
-
-const defaultI18n = createI18n();
-
-/**
- * Resolves locale and supplies a typed translator to descendants. Mount this explicitly for translated controls, forced
- * locales, SSR copy, or locale-aware player roots.
- *
- * @public
- */
-export const I18nProvider = defaultI18n.I18nProvider;

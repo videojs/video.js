@@ -30,3 +30,4 @@ export { resolveTranslation } from './resolve-translation';
 export { isText, type Text, type TextParams } from './text';
 export { translateText } from './translate-text';
 export { createTranslator, type TranslationOptions, type Translator } from './translator';
+export { warnUnloadedLocalePack } from './warn-unloaded-locale-pack';

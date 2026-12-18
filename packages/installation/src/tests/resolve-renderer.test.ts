@@ -101,8 +101,9 @@ describe('resolveRendererCandidates', () => {
     expect(resolveRendererCandidates('https://geo.dailymotion.com/player.html?video=x84sh87')).toEqual([]);
   });
 
-  it('returns no candidates for player.js, which has no renderer yet', () => {
+  it('returns no candidates for player.js and Vidyard, which have no renderer yet', () => {
     expect(resolveRendererCandidates('https://play.gumlet.io/embed/64bfb0913ed6e5096d66dc1e?playerjs')).toEqual([]);
+    expect(resolveRendererCandidates('https://share.vidyard.com/watch/YBvcF2BEfvKdowmfrRwk57')).toEqual([]);
   });
 });
 

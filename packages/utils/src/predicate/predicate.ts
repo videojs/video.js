@@ -65,6 +65,25 @@ export function hasMethods<K extends string>(
 }
 
 /**
+ * Framework-agnostic `NodeList`-like shape returned by `querySelectorAll`.
+ *
+ * @internal
+ */
+export interface NodeListLike<Element> {
+  readonly length: number;
+  readonly [index: number]: Element;
+  item(index: number): Element | null;
+  [Symbol.iterator](): Iterator<Element>;
+}
+
+/** @internal */
+export function isQuerySelectorAllCapable<Element = unknown>(
+  value: unknown
+): value is { querySelectorAll: (selectors: string) => NodeListLike<Element> } {
+  return hasMethods(value, ['querySelectorAll']);
+}
+
+/**
  * Check if a value is a plain object (not a class instance like Date, Map, etc).
  *
  * @internal

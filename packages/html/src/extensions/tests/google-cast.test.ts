@@ -56,6 +56,21 @@ describe('GoogleCastExtension', () => {
     expect(el.receiver).toBe('APP_ID');
   });
 
+  it('forwards content-title and poster to the extension', () => {
+    const { provider, el } = setup();
+
+    el.setAttribute('content-title', 'Big Buck Bunny');
+    el.setAttribute('poster', 'https://example.com/poster.jpg');
+
+    const extension = provider.extensions.get(GoogleCastExtensionBase)!;
+
+    expect(extension.title).toBe('Big Buck Bunny');
+    expect(extension.poster).toBe('https://example.com/poster.jpg');
+    expect(el.contentTitle).toBe('Big Buck Bunny');
+    // The element's own tooltip stays untouched.
+    expect(el.title).toBe('');
+  });
+
   it('forwards the customData property to the extension', () => {
     const { provider, el } = setup();
     const customData = { token: 'abc' };

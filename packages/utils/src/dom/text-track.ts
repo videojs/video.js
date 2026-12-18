@@ -1,4 +1,4 @@
-import { hasMethods } from '../predicate';
+import { isQuerySelectorAllCapable } from '../predicate';
 
 /** @internal */
 export type CaptionOrSubtitleKind = 'captions' | 'subtitles';
@@ -29,7 +29,7 @@ export function getCaptionOrSubtitleTracks<Track extends { kind: string }>(track
  * @internal
  */
 export function findTrackElement(media: EventTarget, track: unknown): HTMLTrackElement | null {
-  if (!hasMethods(media, ['querySelectorAll'])) return null;
+  if (!isQuerySelectorAllCapable<HTMLTrackElement>(media)) return null;
 
   for (const el of media.querySelectorAll('track')) {
     if (el.track === track) return el;

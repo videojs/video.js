@@ -285,4 +285,64 @@ describe('PopupPositioner', () => {
     positioner.cleanup();
     wrapper.remove();
   });
+  it('falls back to manual coordinates once the anchored position goes stale', () => {
+    vi.stubGlobal('CSS', { supports: (condition: string) => condition === 'anchor-name: --a' });
+    vi.stubGlobal('ResizeObserver', undefined);
+
+    const trigger = document.createElement('button');
+    const popup = document.createElement('div');
+    const getComputedStyle = window.getComputedStyle.bind(window);
+    // Safari resolves `anchor(top)` against the unscrolled page after a fullscreen round trip.
+    let resolvedBottom = '400px';
+
+    document.body.append(trigger, popup);
+    Object.defineProperty(document.documentElement, 'clientHeight', { configurable: true, value: 600 });
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = getComputedStyle(element, pseudo);
+
+      if (element !== popup) return style;
+
+      const read = style.getPropertyValue.bind(style);
+
+      vi.spyOn(style, 'getPropertyValue').mockImplementation((prop) =>
+        prop === 'bottom' ? resolvedBottom : read(prop)
+      );
+
+      return style;
+    });
+
+    mockRect(document.documentElement, 0, 0, 800, 600);
+    mockRect(trigger, 100, 200, 120, 40);
+    mockRect(popup, 0, 0, 200, 80);
+    Object.defineProperty(popup, 'offsetWidth', { configurable: true, value: 200 });
+    Object.defineProperty(popup, 'offsetHeight', { configurable: true, value: 80 });
+
+    const positioner = new PopupPositioner();
+    const options = {
+      anchorName: 'settings',
+      position: { side: 'top', align: 'center' },
+      trigger,
+      popup,
+    } as const;
+
+    positioner.sync(options);
+
+    expect(popup.style.bottom).toBe('calc(anchor(top) + var(--media-popover-side-offset, 0px))');
+
+    resolvedBottom = '223px';
+    positioner.sync(options);
+
+    expect(popup.style.bottom).toBe('calc(100% - 200px)');
+    expect(popup.style.left).toBe('60px');
+
+    resolvedBottom = '400px';
+    positioner.sync(options);
+
+    expect(popup.style.bottom).toBe('calc(100% - 200px)');
+
+    positioner.cleanup();
+    trigger.remove();
+    popup.remove();
+    Reflect.deleteProperty(document.documentElement, 'clientHeight');
+  });
 });

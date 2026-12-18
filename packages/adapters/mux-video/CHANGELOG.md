@@ -1,5 +1,41 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.9.0...@videojs/mux-video@10.10.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **spf:** retry, never fail over the last CDN, and key Mux CDNs correctly ([#9979](https://github.com/videojs/video.js/issues/9979)) ([206a90c](https://github.com/videojs/video.js/commit/206a90c06399689b8f14ee35cdc2901f92a2e1dc))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/hlsjs-video bumped to 10.10.0
+    * @videojs/media bumped to 10.10.0
+    * @videojs/native-hls-video bumped to 10.10.0
+    * @videojs/spf bumped to 10.10.0
+    * @videojs/utils bumped to 10.10.0
+
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.8.0...@videojs/mux-video@10.9.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **spf:** keep the live timeline steady across a mux encoder reconnect ([#9913](https://github.com/videojs/video.js/issues/9913)) ([d4c2b97](https://github.com/videojs/video.js/commit/d4c2b975d438de7d143d849138cf43738c030610))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/hlsjs-video bumped to 10.9.0
+    * @videojs/media bumped to 10.9.0
+    * @videojs/native-hls-video bumped to 10.9.0
+    * @videojs/spf bumped to 10.9.0
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.7.1...@videojs/mux-video@10.8.0) (2026-12-05)
 
 

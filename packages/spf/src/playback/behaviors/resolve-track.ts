@@ -9,23 +9,32 @@ import { createMachineReactor } from '../../core/reactors/create-machine-reactor
 import { computed, peek, type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import { when } from '../../core/signals/when';
 import { RecurringRunner, type Reschedule, runOnce, Task } from '../../core/tasks/task';
+import { SVTA_SECONDARY_MANIFEST_LOAD_ERROR } from '../../media/errors';
 import { NON_FMP4_CONTAINER_MIMES, parseMediaPlaylist } from '../../media/hls/parse-media-playlist';
 import type { ResolveKeyUri } from '../../media/hls/resolve-url';
 import type { MaybeResolvedPresentation, PartiallyResolvedTrack, ResolvedTrack } from '../../media/types';
 import { deriveStreamType, getMediaPlaylistMetadata, isResolvedPresentation, isResolvedTrack } from '../../media/types';
 import type { GetCdnId } from '../../media/utils/cdn';
-import { applyContainerMimeType, findTrack, updateTrackInPresentation } from '../../media/utils/tracks';
+import { applyContainerMimeType, findTrack, getAllTracks, updateTrackInPresentation } from '../../media/utils/tracks';
 import {
   credentialsFetch,
   type RequestCredentialsConfig,
   type RequestCredentialsPolicy,
 } from '../../network/credentials-fetch';
 import { fetchResolvableText as defaultFetchResolvableText, type FetchText } from '../../network/fetch';
-import { failoverFetch } from '../primitives/failover-fetch';
+import { type RetryConfig, retryFetch } from '../../network/retry';
+import { type RequestTimeoutConfig, timeoutFetch } from '../../network/timeout-fetch';
+import { type ExhaustedFetch, failoverFetch } from '../primitives/failover-fetch';
 import type { GateFirstParse } from '../primitives/gate-first-parse';
 import type { ReportUnsupportedTrackConditions } from '../primitives/report-track-conditions';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../primitives/track-types';
-import { type ErrorEmitterState, emitError } from './collect-errors';
+import {
+  type ErrorEmitterState,
+  emitError,
+  type HaltLoadingConfig,
+  hasReported,
+  reportExhaustedFetch,
+} from './collect-errors';
 
 // ============================================================================
 // Specialization helper
@@ -58,13 +67,48 @@ type ResolveTrackStateMap<K extends SelectedTrackKey> = {
 
 /**
  * The playlist fetch each `resolve*` behavior installs: the default text fetch carrying the engine's request
- * credentials, failover-decorated over that so a failed credentialed request still trips the selected track's CDN.
+ * credentials and request timeout, retried on a transient failure, and failover-decorated over that so only a request
+ * whose retries are spent trips the selected track's CDN. `onExhausted` reports a failure that had no CDN left to move
+ * to; text passes none, since a subtitle playlist failing never stops playback.
  */
 function playlistFetch<K extends SelectedTrackKey>(
-  state: ResolveTrackStateMap<K>,
-  config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy }
+  state: ResolveTrackStateMap<K> & ErrorEmitterState,
+  config: { selectedKey: K; getCdnId?: GetCdnId; requestCredentials?: RequestCredentialsPolicy } & RetryConfig &
+    RequestTimeoutConfig,
+  onExhausted?: (failure: ExhaustedFetch) => void
 ): FetchText {
-  return failoverFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), state, config);
+  return failoverFetch(
+    retryFetch(
+      timeoutFetch(credentialsFetch(defaultFetchResolvableText, config.requestCredentials), config.requestTimeoutMs),
+      config.retry
+    ),
+    state,
+    { ...config, onExhausted }
+  );
+}
+
+/**
+ * The resolved audio or video track, other than `trackId`, whose window reaches latest in wall-clock time: the one most
+ * likely to share PDTs with a window parsed now, for a window with nothing to carry forward from to line up with. Text
+ * tracks are left out, since their timing doesn't come from media timestamps.
+ */
+function findTimelineReference(presentation: MaybeResolvedPresentation, trackId: string): ResolvedTrack | undefined {
+  if (!isResolvedPresentation(presentation)) return undefined;
+
+  let reference: ResolvedTrack | undefined;
+  let latest = Number.NEGATIVE_INFINITY;
+
+  for (const track of getAllTracks(presentation.selectionSets)) {
+    if (track.id === trackId || track.type === 'text' || !isResolvedTrack(track)) continue;
+
+    const lastDate = track.segments.at(-1)?.startDate;
+    if (lastDate === undefined || lastDate <= latest) continue;
+
+    reference = track;
+    latest = lastDate;
+  }
+
+  return reference;
 }
 
 /**
@@ -77,7 +121,7 @@ type SiblingSelectionSignals = {
   selectedAudioTrackId?: ReadonlySignal<ResolveTrackState['selectedAudioTrackId']>;
 };
 
-interface TrackResolutionConfig<K extends SelectedTrackKey> {
+interface TrackResolutionConfig<K extends SelectedTrackKey> extends HaltLoadingConfig {
   selectedKey: K;
   findTrackToResolve: (
     presentation: MaybeResolvedPresentation,
@@ -93,10 +137,13 @@ interface TrackResolutionConfig<K extends SelectedTrackKey> {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
+  /** Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. */
+  continuousMediaAcrossDiscontinuities?: boolean;
 }
 
 /** Engine-config slice each `resolve*` behavior reads to build its failover- decorated playlist fetch. */
-export interface ResolveTrackConfig extends RequestCredentialsConfig {
+export interface ResolveTrackConfig
+  extends RequestCredentialsConfig, RetryConfig, RequestTimeoutConfig, HaltLoadingConfig {
   /**
    * CDN-id derivation for the failover trip; defaults to origin-based `getCdnId`. See
    * `TrackSwitchingSharedConfig['getCdnId']`.
@@ -110,6 +157,8 @@ export interface ResolveTrackConfig extends RequestCredentialsConfig {
   reportUnsupportedTrackConditions?: ReportUnsupportedTrackConditions;
   /** `EXT-X-KEY` URI handling; absent → `parseMediaPlaylist`'s default. */
   resolveKeyUri?: ResolveKeyUri;
+  /** Live placement by media sequence rather than PDT; see `ParseMediaPlaylistConfig`. Absent → off. */
+  continuousMediaAcrossDiscontinuities?: boolean;
 }
 
 function setupTrackResolution<K extends SelectedTrackKey>({
@@ -130,6 +179,7 @@ function setupTrackResolution<K extends SelectedTrackKey>({
     reschedule,
     reportUnsupportedTrackConditions,
     resolveKeyUri,
+    continuousMediaAcrossDiscontinuities,
   } = config;
 
   // Recurrence lives in the runner: with a `reschedule` (live) it re-runs the
@@ -146,17 +196,22 @@ function setupTrackResolution<K extends SelectedTrackKey>({
   // → re-parse), so the common case is covered by state-exit alone; the
   // task body's commit-time id check covers the pathological
   // resolved→resolved-without-unresolved transition.
-  const derivedStateSignal = computed(() =>
-    isResolvedPresentation(state.presentation.get())
+  // A reported halting error parks the reactor too: leaving 'presentation-resolved' aborts the in-flight resolution and
+  // any live reload, and a new source clears the errors.
+  const derivedStateSignal = computed(() => {
+    if (hasReported(state.errors, config.haltLoadingOn)) return 'halted' as const;
+
+    return isResolvedPresentation(state.presentation.get())
       ? ('presentation-resolved' as const)
-      : ('presentation-unresolved' as const)
-  );
+      : ('presentation-unresolved' as const);
+  });
 
   return createMachineReactor({
     initial: 'presentation-unresolved',
     monitor: () => derivedStateSignal.get(),
     states: {
       'presentation-unresolved': {},
+      halted: {},
       'presentation-resolved': {
         // `entry` runs on state entry; the function it returns is the
         // state-exit cleanup. Returning `() => runner.abortAll()` binds
@@ -241,7 +296,16 @@ function setupTrackResolution<K extends SelectedTrackKey>({
                   const previous = live ? findTrackToResolve(live, trackId) : undefined;
                   if (!previous) throw new Error('resolve-track: selected track not found');
 
-                  const mediaTrack = parseMediaPlaylist(text, previous, { resolveKeyUri });
+                  // In continuous mode, a first parse, or a reload past a full
+                  // turnover, lines up with the tracks already playing by
+                  // matching PDTs; the parser decides whether it needs to.
+                  const timelineReference =
+                    continuousMediaAcrossDiscontinuities && live ? findTimelineReference(live, trackId) : undefined;
+                  const mediaTrack = parseMediaPlaylist(text, previous, {
+                    resolveKeyUri,
+                    continuousMediaAcrossDiscontinuities,
+                    timelineReference,
+                  });
 
                   // Report what the parse revealed about this rendition, before
                   // committing it. Causes only — one unplayable rendition doesn't
@@ -347,10 +411,11 @@ export const resolveVideoTrack = defineBehavior({
     // is then placed AFTER the spread so the failover-decorated fetch wins —
     // unlike segments, playlists expose no overridable per-type fetch.
     const trackConfig = { ...VIDEO_TRACK_RESOLUTION_CONFIG, ...config };
+    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
     });
   },
 });
@@ -368,10 +433,11 @@ export const resolveAudioTrack = defineBehavior({
   }) => {
     // Key order is load-bearing — see resolveVideoTrack.
     const trackConfig = { ...AUDIO_TRACK_RESOLUTION_CONFIG, ...config };
+    const onExhausted = reportExhaustedFetch(state, SVTA_SECONDARY_MANIFEST_LOAD_ERROR);
 
     return setupTrackResolution({
       state,
-      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig) },
+      config: { ...trackConfig, fetchResolvableText: playlistFetch(state, trackConfig, onExhausted) },
     });
   },
 });

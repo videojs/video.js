@@ -3,6 +3,8 @@ title: TimeSlider
 frameworkTitle:
   html: media-time-slider
 description: A slider component for seeking through media playback time
+frameworkDescription:
+  react-native: 'A horizontal slider for seeking through media playback time by touch'
 ---
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
@@ -66,6 +68,16 @@ import withChaptersHtmlTs from "@/components/docs/demos/time-slider/html/css/Wit
     </media-slider-preview>
   </media-time-slider>
   ```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<TimeSlider />
+```
+
+`TimeSlider` is one component with no parts: it draws its own track, buffer, fill, and thumb, and takes no `children`. It has no preview, chapters, or markers.
+
+It reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-time">time feature</DocsLink>.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -138,11 +150,45 @@ import withChaptersHtmlTs from "@/components/docs/demos/time-slider/html/css/Wit
 
 Displays and controls the current playback position. Dragging the slider seeks the media. The fill level reflects `currentTime / duration` as a percentage, and the buffer level shows how much media has been buffered.
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 Value changes during drag are throttled via the `changeThrottle` prop (default 100ms) using a leading+trailing throttle to keep the UI responsive without overwhelming the media element.
 
 Chapter cues are normalized into contiguous ranges. Any uncovered time becomes a gap range, so track geometry always spans the full duration. With no usable chapter cues, one gap range spans the entire slider. Gap ranges receive the same geometry styles but cannot be highlighted and have no chapter title.
 
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+The slider is horizontal only. A touch that moves less than 3 points is a tap, and seeks once to that position on release. Past that it is a drag: the fill and thumb follow the finger, and the media seeks along the way.
+
+Seeks during a drag are throttled via the `changeThrottle` prop (default 100ms) using a leading+trailing throttle. The slider reads `changeThrottle` once, when it mounts. On release it seeks once more if the final position differs from the last seek.
+
+Set `pauseOnDrag` to pause playback while dragging. Playback resumes on release if the media was playing when the drag began.
+
+While a touch is on the slider, it holds the player's controls visible, so <DocsLink slug="reference/components/controls">`Controls`</DocsLink> does not hide them mid-drag. It also keeps the touch once it has it, so a parent scroll view cannot take over the drag.
+
+A slider with `disabled` ignores touches. So does one whose media has not reported a duration or seekable range yet.
+
+</FrameworkCase>
+
 ## Styling
+
+<FrameworkCase frameworks={["react-native"]}>
+`TimeSlider` renders a `View` 44 points tall, so the touch target is larger than the track. Inside it are a 4-point track with the buffered and played ranges, and a 14-point thumb that grows while dragging. The track is translucent white, the buffered range a second translucent white layer over it, and the played range and the thumb are white, with a shadow under the thumb. A disabled slider dims.
+
+Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink> whose `theme` sets `accentColor`, the played range takes that color; the thumb stays white. While iOS's Reduce Transparency setting is on, the track and buffered range are opaque greys. The sizes are fixed.
+
+Your `style` applies after the defaults on the outer view, so use it for layout:
+
+```tsx
+<TimeSlider style={{ flex: 1, marginHorizontal: 12 }} />
+```
+
+Other `View` props pass through, except `children`. They apply after the slider's own handlers and accessibility props, so passing one the slider sets replaces it rather than adding to it. In particular, an `onLayout` of yours stops the slider measuring its width, and every touch then seeks to the start. To observe the slider's layout, put `onLayout` on a `View` that wraps it.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 Use [CSS custom properties](#root-css-custom-properties) to style the fill, pointer, and buffer levels:
 
@@ -192,7 +238,11 @@ Each rendered chapter receives `data-active` while playback is inside it and `da
 
 The generated fill and buffer parts also inherit the slider-level `--media-slider-fill` and `--media-slider-buffer` values. This allows every chapter to render full-width progress planes and use its chapter bounds as a clip, keeping progress transitions continuous across segments.
 
+</FrameworkCase>
+
 ## Accessibility
+
+<FrameworkCase frameworks={["react", "html"]}>
 
 Renders with `role="slider"` and an automatic `aria-label` that resolves to "Seek" from the active locale. Override with the `label` prop. Keyboard controls:
 
@@ -202,6 +252,18 @@ Renders with `role="slider"` and an automatic `aria-label` that resolves to "See
 - <kbd>End</kbd>: seek to end
 
 Before each keyboard seek, the current time snaps to the nearest multiple of `step`. With the default `step` of `1`, pressing <kbd>Arrow Right</kbd> at 12.4 seconds seeks to 13 seconds.
+
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+Sets `accessibilityRole="adjustable"` and the `aria-label` "Seek". It reports the position through `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` in seconds, and through `aria-valuetext` as a spoken phrase giving the current time and the duration. The label and value text are English only.
+
+The slider declares the `increment` and `decrement` accessibility actions. Each one seeks 10 seconds forward or backward. A disabled slider sets `aria-disabled` and ignores both actions.
+
+There is no `label` prop.
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 `ChapterTitle` follows the pointer during pointer interaction. While the slider has keyboard focus, it follows the current playback position and announces chapter changes.
@@ -213,7 +275,33 @@ Before each keyboard seek, the current time snaps to the nearest multiple of `st
 
 ## Examples
 
+<FrameworkCase frameworks={["react-native"]}>
+<DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes a time slider. Render your own inside a `Container` when you lay out the controls yourself.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { Container, TimeSlider, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <TimeSlider pauseOnDrag style={styles.slider} />
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  slider: { position: 'absolute', left: 12, right: 12, bottom: 0 },
+});
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react", "html"]}>
 Nest sub-components for full control over the slider's DOM structure. This example includes a track, fill bar, buffer indicator, draggable thumb, and a tooltip that shows the pointed-at time.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
   <StyleCase styles={["css"]}>
@@ -242,9 +330,13 @@ Nest sub-components for full control over the slider's DOM structure. This examp
   </StyleCase>
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
+
 ### With chapters
 
 Add a default chapters track, then provide the markup used for each chapter. The deliberate one-minute gap in this example remains visible as an unlabelled, non-highlightable segment.
+
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
   <StyleCase styles={["css"]}>

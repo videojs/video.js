@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { UtilReference } from '@/types/util-reference';
 
-import { buildUtilReferenceTocHeadings, createUtilReferenceModel } from '../utilReferenceModel';
+import { buildUtilReferenceTocHeadings, createUtilReferenceModel, omitUtilReturnFields } from '../utilReferenceModel';
 
 describe('createUtilReferenceModel', () => {
   it('returns null for null input', () => {
@@ -367,5 +367,37 @@ describe('buildUtilReferenceTocHeadings', () => {
       { depth: 4, text: 'Parameters', slug: 'audio-parameters' },
       { depth: 4, text: 'Return Value', slug: 'audio-return-value' },
     ]);
+  });
+});
+
+describe('omitUtilReturnFields', () => {
+  const ref = {
+    name: 'useMedia',
+    overloads: [
+      {
+        parameters: {},
+        returnValue: {
+          type: 'object',
+          fields: { play: { type: 'function' }, handle: { type: 'number' }, destroy: { type: 'function' } },
+        },
+      },
+    ],
+  } as UtilReference;
+
+  it('returns the reference itself when nothing is omitted', () => {
+    expect(omitUtilReturnFields(ref, undefined)).toBe(ref);
+    expect(omitUtilReturnFields(ref, [])).toBe(ref);
+  });
+
+  it('drops the named fields and keeps the rest in order', () => {
+    const result = omitUtilReturnFields(ref, ['handle', 'destroy']);
+
+    expect(Object.keys(result.overloads[0]!.returnValue.fields!)).toEqual(['play']);
+    // The source reference is shared by every page that renders it.
+    expect(Object.keys(ref.overloads[0]!.returnValue.fields!)).toEqual(['play', 'handle', 'destroy']);
+  });
+
+  it('throws for a field no overload returns', () => {
+    expect(() => omitUtilReturnFields(ref, ['handle', 'engine'])).toThrow('useMedia returns no field named "engine".');
   });
 });

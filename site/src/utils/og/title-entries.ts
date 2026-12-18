@@ -9,6 +9,8 @@ import {
   getInstallationRoutePath,
   INSTALLATION_ROUTES,
   INSTALLATION_ROUTE_SEGMENTS,
+  STATIC_INSTALLATION_ROUTES,
+  STATIC_INSTALLATION_ROUTE_SEGMENTS,
 } from '@/utils/installation/routes';
 import { normalizeSitePath } from '@/utils/og/normalize-site-path';
 
@@ -145,6 +147,21 @@ export async function listOgTitleEntries(): Promise<OgTitleEntry[]> {
       path: getInstallationRoutePath(route).replace(/^\//, ''),
       title: doc.data.ogTitle ?? getDocTitle(doc, config.framework),
       source: doc.data.ogTitle ? 'ogTitle' : frameworkTitle ? 'frameworkTitle' : 'title',
+      collectionId: doc.id,
+      framework: config.framework,
+    });
+  }
+
+  for (const route of STATIC_INSTALLATION_ROUTE_SEGMENTS) {
+    const config = STATIC_INSTALLATION_ROUTES[route];
+    const doc = docsCollection.find((entry) => entry.id === config.slug);
+    if (!doc) throw new Error(`Missing installation document: ${config.slug}`);
+
+    entries.push({
+      kind: 'docs',
+      path: getInstallationRoutePath(route).replace(/^\//, ''),
+      title: doc.data.ogTitle ?? getDocTitle(doc, config.framework),
+      source: doc.data.ogTitle ? 'ogTitle' : 'title',
       collectionId: doc.id,
       framework: config.framework,
     });

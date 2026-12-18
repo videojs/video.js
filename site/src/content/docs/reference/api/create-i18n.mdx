@@ -68,3 +68,19 @@ function App() {
 <UtilReference util="createI18n" />
 
 </FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+
+## Load the built-in locale packs
+
+Providers from `createI18n` load no shipped locale packs unless you pass a `loader`, so a bundler emits only the locales you register. Translations come from registered locales, the `translations` prop, and the browser's on-device translation where available. In development, a provider without a `loader` warns when it resolves to a locale that only a shipped pack covers and its `translations` prop doesn't cover every label. To lazy-load the shipped pack for the active locale, as the default `I18nProvider` does, pass `loadLocale`:
+
+```tsx
+import { createI18n, loadLocale } from '@videojs/react/i18n';
+
+const { I18nProvider } = createI18n({ loader: loadLocale });
+```
+
+Your bundler then emits every shipped pack as a separate chunk, fetched only for the locale in use.
+
+</FrameworkCase>

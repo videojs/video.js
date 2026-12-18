@@ -146,7 +146,7 @@ describe('createComponentReferenceModel', () => {
             react: 'Root',
             html: 'media-controls',
           },
-          frameworks: ['html', 'react'],
+          frameworks: ['react', 'html'],
           componentName: 'Controls.Root',
           sections: [
             {
@@ -178,6 +178,156 @@ describe('createComponentReferenceModel', () => {
         },
       ],
     });
+  });
+});
+
+describe('createComponentReferenceModel with a React Native counterpart', () => {
+  const playButton = {
+    name: 'PlayButton',
+    props: {
+      disabled: { type: 'boolean' },
+      label: { type: 'string', frameworks: ['react', 'html'] },
+    },
+    state: { paused: { type: 'boolean' } },
+    dataAttributes: { 'data-paused': { description: 'Paused' } },
+    cssCustomProperties: {},
+    platforms: { html: { tagName: 'media-play-button' }, 'react-native': {} },
+  } satisfies ComponentReference;
+
+  it('shares props, and keeps the state and DOM-only sections with the web frameworks', () => {
+    const model = createComponentReferenceModel('PlayButton', playButton);
+
+    expect(model?.sections).toEqual([
+      { key: 'props', title: 'Props', id: 'props', depth: 3 },
+      { key: 'state', title: 'State', id: 'state', depth: 3, frameworks: ['react', 'html'] },
+      {
+        key: 'dataAttributes',
+        title: 'Data attributes',
+        id: 'data-attributes',
+        depth: 3,
+        frameworks: ['react', 'html'],
+      },
+    ]);
+    // The table of contents hides the State entry from React Native along with the section.
+    expect(buildComponentReferenceTocHeadings(model)).toContainEqual({
+      depth: 3,
+      text: 'State',
+      slug: 'state',
+      frameworks: ['react', 'html'],
+    });
+  });
+
+  it('shares state with React Native once its namespace exports `State`', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      platforms: { ...playButton.platforms, 'react-native': { exposesState: true } },
+    });
+
+    expect(model?.sections[1]).toEqual({ key: 'state', title: 'State', id: 'state', depth: 3 });
+    expect(buildComponentReferenceTocHeadings(model)).toContainEqual({ depth: 3, text: 'State', slug: 'state' });
+  });
+
+  it('restricts the props section when React Native accepts none of the props', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      props: { label: playButton.props.label },
+    });
+
+    expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'html'] });
+  });
+
+  it('leaves React Native out of the heading when it has no table to show', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      props: { label: playButton.props.label },
+    });
+
+    expect(buildComponentReferenceTocHeadings(model)[0]).toEqual({
+      depth: 2,
+      text: 'API Reference',
+      slug: 'api-reference',
+      frameworks: ['react', 'html'],
+    });
+    // One shared prop is enough to bring the heading back.
+    expect(buildComponentReferenceTocHeadings(createComponentReferenceModel('PlayButton', playButton))[0]).toEqual({
+      depth: 2,
+      text: 'API Reference',
+      slug: 'api-reference',
+    });
+  });
+
+  it('keeps the props section for React Native when its only row is a prop it types itself', () => {
+    const model = createComponentReferenceModel('PlayButton', {
+      ...playButton,
+      props: { children: { type: 'ReactNode', frameworks: ['react'], reactNative: { type: 'function' } } },
+    });
+
+    expect(model?.sections[0]).toMatchObject({ key: 'props', frameworks: ['react', 'react-native'] });
+  });
+
+  it('labels and describes a part from its React Native platform', () => {
+    const model = createComponentReferenceModel('TimeSlider', {
+      name: 'TimeSlider',
+      props: {},
+      state: {},
+      dataAttributes: {},
+      cssCustomProperties: {},
+      platforms: {},
+      parts: {
+        root: {
+          name: 'Root',
+          description: 'Renders a `<div>` element.',
+          props: {},
+          state: { value: { type: 'number' } },
+          dataAttributes: { 'data-dragging': { description: 'Dragging' } },
+          cssCustomProperties: {},
+          platforms: {
+            html: { tagName: 'media-time-slider' },
+            react: {},
+            'react-native': { name: 'TimeSlider', description: 'Seeks through the media.' },
+          },
+        },
+        thumb: {
+          name: 'Thumb',
+          description: 'The thumb.',
+          props: {},
+          state: {},
+          dataAttributes: {},
+          cssCustomProperties: {},
+          platforms: { react: {}, 'react-native': {} },
+        },
+      },
+    });
+
+    expect(model?.parts[0]).toMatchObject({
+      frameworks: ['react', 'html', 'react-native'],
+      labelByFramework: { react: 'Root', html: 'media-time-slider', 'react-native': 'TimeSlider' },
+      descriptionByFramework: { 'react-native': 'Seeks through the media.' },
+    });
+    // The React description is about DOM output, so React Native does not borrow it.
+    expect(model?.parts[1]?.descriptionByFramework['react-native']).toBeUndefined();
+    expect(model?.parts[1]?.labelByFramework['react-native']).toBe('Thumb');
+
+    expect(buildComponentReferenceTocHeadings(model)).toEqual(
+      expect.arrayContaining([
+        { depth: 3, text: 'TimeSlider', slug: 'root', frameworks: ['react-native'] },
+        // Neither part's namespace exports `State`, so React Native gets no State entry.
+        {
+          depth: 4,
+          text: 'State',
+          slug: 'root-state',
+          tocKind: 'api-reference-subsection',
+          frameworks: ['react', 'html'],
+        },
+        {
+          depth: 4,
+          text: 'Data attributes',
+          slug: 'root-data-attributes',
+          tocKind: 'api-reference-subsection',
+          frameworks: ['react', 'html'],
+        },
+      ])
+    );
   });
 });
 
@@ -236,17 +386,20 @@ describe('buildComponentReferenceTocHeadings', () => {
         slug: 'root',
         frameworks: ['html'],
       },
+      // The part has no React Native counterpart, so its subsections name the frameworks it is built for.
       {
         depth: 4,
         text: 'State',
         slug: 'root-state',
         tocKind: 'api-reference-subsection',
+        frameworks: ['react', 'html'],
       },
       {
         depth: 4,
         text: 'Data attributes',
         slug: 'root-data-attributes',
         tocKind: 'api-reference-subsection',
+        frameworks: ['react', 'html'],
       },
     ]);
   });

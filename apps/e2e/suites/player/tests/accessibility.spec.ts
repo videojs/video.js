@@ -80,5 +80,25 @@ test.describe('Accessibility', () => {
 
       await checkAccessibility(page, testInfo, `${entry.name}-playback-rate`);
     });
+
+    // An experimental axe rule, so the WCAG tags above do not run it.
+    test(`${entry.name} time toggle names contain the shown time`, async ({ page }) => {
+      const player = new PlayerPage(page);
+
+      await page.goto(entry.path);
+      await player.waitForMediaReady();
+      await player.showControls();
+
+      for (const state of ['default', 'toggled']) {
+        if (state === 'toggled') await player.timeToggle.click();
+
+        const results = await new AxeBuilder({ page }).withRules(['label-content-name-mismatch']).analyze();
+        const targets = results.violations.flatMap(({ nodes }) => nodes.map(({ target }) => target));
+        const checked = [...results.passes, ...results.violations].flatMap(({ nodes }) => nodes);
+
+        expect(checked.length, `${state} checked no labelled controls`).toBeGreaterThan(0);
+        expect(targets, `${state} has names that omit their visible text`).toEqual([]);
+      }
+    });
   }
 });

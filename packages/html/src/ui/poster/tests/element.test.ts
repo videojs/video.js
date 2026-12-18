@@ -74,6 +74,9 @@ async function mount(options: { authorMarkup?: string } = {}): Promise<Harness> 
 
   const video = document.createElement('video');
 
+  // Playback only counts as started for media with a source.
+  video.src = 'video.mp4';
+
   provider.store.attach({ media: video, container: null });
 
   await poster.updateComplete;

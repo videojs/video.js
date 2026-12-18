@@ -1,6 +1,6 @@
 import type { MediaTextTrack, MediaTextTrackCapability, TextTrackKind, TextTrackLike } from '@videojs/media';
-import { isQuerySelectorAllCapable } from '@videojs/media';
 import { listen } from '@videojs/utils/dom';
+import { isQuerySelectorAllCapable } from '@videojs/utils/predicate';
 
 import { getAppTrackCopyId } from './app-text-tracks';
 

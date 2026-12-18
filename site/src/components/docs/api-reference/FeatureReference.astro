@@ -4,18 +4,32 @@ import ContentWidth from '@/components/frames/ContentWidth.astro';
 import H2 from '@/components/typography/H2Markdown.astro';
 import H3 from '@/components/typography/H3Markdown.astro';
 import P from '@/components/typography/P.astro';
-import { isValidFramework } from '@/types/docs';
+import { isValidFramework, type SupportedFramework } from '@/types/docs';
 import type { FeatureReference } from '@/types/feature-reference';
-import { createFeatureReferenceModel } from '@/utils/featureReferenceModel';
+import {
+  applyFeatureDescriptionOverrides,
+  createFeatureReferenceModel,
+  type FeatureDescriptionOverrides,
+} from '@/utils/featureReferenceModel';
 import ApiActionsTable from './ApiActionsTable.astro';
 import ApiPropsTable from './ApiPropsTable.astro';
 import ApiStateTable from './ApiStateTable.astro';
 
 interface Props {
   feature: string;
+  /**
+   * Row descriptions to replace or drop for one framework that behaves differently. The generated ones come from JSDoc
+   * shared by every framework:
+   *
+   *     descriptions={{ 'react-native': { state: { autoplaying: 'Always `false`.' }, actions: { pause: null } } }}
+   *
+   * A string replaces the description and `null` drops it. Sections are `config`, `state`, and `actions`. Naming a row
+   * the feature does not have fails the build.
+   */
+  descriptions?: Partial<Record<SupportedFramework, FeatureDescriptionOverrides>>;
 }
 
-const { feature } = Astro.props;
+const { feature, descriptions } = Astro.props;
 const { framework } = Astro.params;
 if (!framework || !isValidFramework(framework)) throw new Error(`Invalid or missing framework param.`);
 
@@ -23,7 +37,7 @@ const entry = await getEntry('featureReference', feature);
 const ref: FeatureReference | null = entry?.data ?? null;
 if (!ref) return;
 
-const model = createFeatureReferenceModel(feature, ref);
+const model = createFeatureReferenceModel(feature, applyFeatureDescriptionOverrides(ref, descriptions?.[framework]));
 if (!model) return;
 
 const configSection = model.sections.find((s) => s.key === 'config');

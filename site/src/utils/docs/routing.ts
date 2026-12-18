@@ -5,7 +5,10 @@ import {
   getInstallationRouteForSlug,
   getInstallationRoutePath,
   getInstallationRouteSegment,
+  getStaticInstallationRouteForSlug,
+  getStaticInstallationRouteSegment,
   INSTALLATION_ROUTE_PREFIX,
+  STATIC_INSTALLATION_ROUTES,
   isShadcnInstallationUrl,
 } from '@/utils/installation/routes';
 
@@ -19,6 +22,9 @@ export function buildDocsUrl(framework: SupportedFramework, guideSlug: string): 
   if (installationRoute === 'shadcn') return `${getInstallationRoutePath('shadcn')}?framework=${framework}`;
 
   if (installationRoute) return getInstallationRoutePath(installationRoute);
+
+  const staticRoute = getStaticInstallationRouteForSlug(guideSlug);
+  if (staticRoute) return getInstallationRoutePath(staticRoute);
 
   return `/docs/framework/${framework}/${guideSlug}`;
 }
@@ -40,6 +46,9 @@ export function buildAgnosticDocsUrl(guideSlug?: string | null): string {
   const installationRoute = getInstallationRouteForSlug(guideSlug, DEFAULT_FRAMEWORK);
   if (installationRoute) return getInstallationRoutePath(installationRoute);
 
+  const staticRoute = getStaticInstallationRouteForSlug(guideSlug);
+  if (staticRoute) return getInstallationRoutePath(staticRoute);
+
   return guideSlug ? `/docs/${guideSlug}` : '/docs';
 }
 
@@ -47,6 +56,9 @@ export function buildAgnosticDocsUrl(guideSlug?: string | null): string {
 export function getFrameworkFromDocsPath(pathname: string): SupportedFramework | null {
   const framework = pathname.match(/^\/docs\/framework\/([^/]+)(?:\/|$)/)?.[1];
   if (isValidFramework(framework)) return framework;
+
+  const staticRoute = getStaticInstallationRouteSegment(pathname);
+  if (staticRoute) return STATIC_INSTALLATION_ROUTES[staticRoute].framework;
 
   const installationRoute = getInstallationRouteSegment(pathname);
   if (installationRoute === 'shadcn') return null;

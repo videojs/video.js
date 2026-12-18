@@ -5,8 +5,9 @@ import {
   type PartiallyResolvedAudioTrack,
   type PartiallyResolvedTextTrack,
   type PartiallyResolvedVideoTrack,
+  type VideoTrack,
 } from '../../types';
-import { parseMediaPlaylist } from '../parse-media-playlist';
+import { type ParseMediaPlaylistConfig, parseMediaPlaylist } from '../parse-media-playlist';
 import drmCmafAudio from './fixtures/drm-cmaf-audio.m3u8?raw';
 import drmCmafVideo from './fixtures/drm-cmaf-video.m3u8?raw';
 import liveCmafAudio from './fixtures/live-cmaf-audio.m3u8?raw';
@@ -14,6 +15,9 @@ import liveCmafVideo from './fixtures/live-cmaf-video.m3u8?raw';
 import liveTsVideo1 from './fixtures/live-ts-video-1.m3u8?raw';
 import liveTsVideo2 from './fixtures/live-ts-video-2.m3u8?raw';
 import liveTsVideo3 from './fixtures/live-ts-video-3.m3u8?raw';
+import reconnectCmafAudio from './fixtures/reconnect-cmaf-audio.m3u8?raw';
+import reconnectCmafVideo from './fixtures/reconnect-cmaf-video.m3u8?raw';
+import reconnectTsVideo from './fixtures/reconnect-ts-video.m3u8?raw';
 
 describe('parseMediaPlaylist', () => {
   describe('Video tracks', () => {
@@ -1016,6 +1020,286 @@ s6.m4s`;
 
       expect(r.segments.map((s) => s.startTime)).toEqual([0, 2]);
       expect(r.startDate).toBeUndefined();
+    });
+  });
+
+  describe('continuous media across discontinuities', () => {
+    const shell: PartiallyResolvedVideoTrack = {
+      type: 'video',
+      id: 'video-0',
+      url: 'https://example.com/video/playlist.m3u8',
+      bandwidth: 1400000,
+      codecs: ['avc1.4d401f'],
+      mimeType: 'video/mp4',
+    };
+    const epoch = (iso: string) => Date.parse(iso) / 1000;
+    const t0 = epoch('2026-01-01T00:00:00.000Z');
+    const continuous = { continuousMediaAcrossDiscontinuities: true };
+
+    // A Mux encoder reconnect: s0–s2 before a 30 s outage, s3 onward after it.
+    // Media timestamps continue, so s3 follows s2 at 12 s, but its PDT reads
+    // 00:00:42 (12 s + 30 s outage).
+    const beforeGap = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z
+#EXTINF:4,
+s0.ts
+#EXTINF:4,
+s1.ts
+#EXTINF:4,
+s2.ts`;
+    const acrossGap = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:04.000Z
+#EXTINF:4,
+s1.ts
+#EXTINF:4,
+s2.ts
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+s3.ts`;
+    const preGapScrolledOut = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:3
+#EXT-X-DISCONTINUITY
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:42.000Z
+#EXTINF:4,
+s3.ts
+#EXTINF:4,
+s4.ts
+#EXTINF:4,
+s5.ts`;
+    const discontinuityRemoved = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:4
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:46.000Z
+#EXTINF:4,
+s4.ts
+#EXTINF:4,
+s5.ts
+#EXTINF:4,
+s6.ts`;
+
+    function reloadAll(texts: string[], config?: typeof continuous) {
+      let track: VideoTrack = parseMediaPlaylist(texts[0]!, { ...shell, startDate: t0 }, config);
+      const results = [track];
+
+      for (const text of texts.slice(1)) {
+        track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(text, track, config);
+        results.push(track);
+      }
+
+      return results;
+    }
+
+    it('keeps already-placed segments in place after the pre-gap segments scroll out', () => {
+      const [, gap, scrolled, removed] = reloadAll(
+        [beforeGap, acrossGap, preGapScrolledOut, discontinuityRemoved],
+        continuous
+      );
+
+      expect(gap!.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
+      expect(scrolled!.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(removed!.segments.map((s) => s.startTime)).toEqual([16, 20, 24]);
+      // The wall-clock anchor stays where the first window put it.
+      expect(removed!.startDate).toBe(t0);
+    });
+
+    it('shifts the window by the PDT jump without the option (default behavior)', () => {
+      const [, , scrolled] = reloadAll([beforeGap, acrossGap, preGapScrolledOut]);
+
+      expect(scrolled!.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
+      expect(scrolled!.startDate).toBe(t0);
+    });
+
+    it('carries reloads forward by media sequence, leaving PDT out of it', () => {
+      const drifted = acrossGap.replace('00:00:04.000Z', '00:00:04.500Z');
+      const [previous] = reloadAll([beforeGap], continuous);
+      // A sibling placed by the drifted PDTs, at 4.5 s: an overlapping reload
+      // doesn't line up with it.
+      const timelineReference = parseMediaPlaylist(drifted, { ...shell, id: 'video-1', startDate: t0 });
+      const next = parseMediaPlaylist(drifted, previous!, { ...continuous, timelineReference });
+
+      expect(timelineReference.segments[0]!.startTime).toBe(4.5);
+      expect(next.segments.map((s) => s.startTime)).toEqual([4, 8, 12]);
+    });
+
+    it('estimates a full turnover instead of bridging the PDT jump', () => {
+      // 40 s of media (10 × 4 s) since s0, plus the 30 s outage on the PDT.
+      const turnover = `#EXTM3U
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:10
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:01:10.000Z
+#EXTINF:4,
+s10.ts
+#EXTINF:4,
+s11.ts`;
+      const [, next] = reloadAll([beforeGap, turnover], continuous);
+
+      // previous end (12) + (offset 10 − 3 segments) × 4 = 40.
+      expect(next!.segments.map((s) => s.startTime)).toEqual([40, 44]);
+      expect(next!.startDate).toBe(t0);
+    });
+
+    it('places a track first resolved after the scroll-out by the timeline reference', () => {
+      // Another rendition, or another audio language, selected once only
+      // post-reconnect segments remain: its shell carries the stamped anchor.
+      const [, timelineReference] = reloadAll([beforeGap, acrossGap], continuous);
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, { ...continuous, timelineReference });
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([12, 16, 20]);
+      expect(r.startDate).toBe(t0);
+    });
+
+    it('places a reload past a full turnover by the timeline reference', () => {
+      // A rendition switched away from before the reconnect, then selected
+      // again once its window has slid on unseen. The declared target duration
+      // (5 s) overstates the 4 s segments, so estimating the turnover would
+      // land s5 at 12 + (5 − 3) × 5 = 22 s.
+      const [stale] = reloadAll([beforeGap], continuous);
+      const [, , timelineReference] = reloadAll([beforeGap, acrossGap, preGapScrolledOut], continuous);
+      const reselected = `#EXTM3U
+#EXT-X-TARGETDURATION:5
+#EXT-X-MEDIA-SEQUENCE:5
+#EXT-X-DISCONTINUITY-SEQUENCE:1
+#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:50.000Z
+#EXTINF:4,
+s5.ts
+#EXTINF:4,
+s6.ts`;
+      const r = parseMediaPlaylist(reselected, stale!, { ...continuous, timelineReference });
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([20, 24]);
+      expect(r.startDate).toBe(t0);
+    });
+
+    it('places a first resolve by PDT when no reference segment shares one of its PDTs', () => {
+      const rendition = { ...shell, id: 'video-1', startDate: t0 };
+      const r = parseMediaPlaylist(preGapScrolledOut, rendition, continuous);
+
+      expect(r.segments.map((s) => s.startTime)).toEqual([42, 46, 50]);
+    });
+
+    describe('recorded Mux reconnects', () => {
+      // VOD recordings of Mux live streams whose encoder reconnected with
+      // slate off: segment 19 follows a discontinuity, its PDT a whole outage
+      // (23.322 s TS, 26.62 s CMAF) past the end of segment 18, while the
+      // media timestamps run on.
+      const RECONNECT_SEGMENT = 19;
+      const WINDOW_SEGMENTS = 3;
+      /** The first window holds the reconnect one segment before its live edge. */
+      const FIRST_WINDOW = RECONNECT_SEGMENT + 2 - WINDOW_SEGMENTS;
+      /** The first window with no pre-reconnect segment left, and one reload past it. */
+      const LAST_WINDOW = RECONNECT_SEGMENT + 1;
+      const audioShell: PartiallyResolvedAudioTrack = {
+        type: 'audio',
+        id: 'audio-0',
+        url: 'https://example.com/audio/playlist.m3u8',
+        groupId: 'audio-med-0',
+        name: 'Default',
+        language: 'und',
+        codecs: ['mp4a.40.2'],
+        mimeType: 'audio/mp4',
+        bandwidth: 0,
+        sampleRate: 48000,
+        channels: 2,
+      };
+
+      /** The `WINDOW_SEGMENTS` segments from `first` of a VOD playlist, as a live server would serve them. */
+      function liveWindow(vod: string, first: number): string {
+        const lines = vod
+          .split('\n')
+          .filter((line) => line !== '#EXT-X-ENDLIST' && !line.startsWith('#EXT-X-PLAYLIST-TYPE'));
+        const bodyStart = lines.findIndex((line) =>
+          /^#(EXTINF|EXT-X-PROGRAM-DATE-TIME|EXT-X-DISCONTINUITY$)/.test(line)
+        );
+        const segments: string[][] = [[]];
+
+        for (const line of lines.slice(bodyStart)) {
+          segments.at(-1)!.push(line);
+
+          if (line !== '' && !line.startsWith('#')) segments.push([]);
+        }
+
+        const removedDiscontinuities = segments
+          .slice(0, first)
+          .filter((segment) => segment.includes('#EXT-X-DISCONTINUITY')).length;
+
+        return [
+          ...lines.slice(0, bodyStart),
+          `#EXT-X-MEDIA-SEQUENCE:${first}`,
+          `#EXT-X-DISCONTINUITY-SEQUENCE:${removedDiscontinuities}`,
+          ...segments.slice(first, first + WINDOW_SEGMENTS).flat(),
+        ].join('\n');
+      }
+
+      /** Each segment's `startTime` by URL, across every window it appeared in. */
+      function placements(tracks: Array<{ segments: Array<{ url: string; startTime: number }> }>) {
+        const byUrl = new Map<string, number[]>();
+
+        for (const track of tracks) {
+          for (const segment of track.segments)
+            byUrl.set(segment.url, [...(byUrl.get(segment.url) ?? []), segment.startTime]);
+        }
+
+        return byUrl;
+      }
+
+      /** Reload a video track window by window, sliding one segment per reload. */
+      function replayVideo(vod: string, config?: ParseMediaPlaylistConfig) {
+        let track: VideoTrack = parseMediaPlaylist(liveWindow(vod, FIRST_WINDOW), shell, config);
+        const tracks = [track];
+
+        for (let first = FIRST_WINDOW + 1; first <= LAST_WINDOW; first++) {
+          track = parseMediaPlaylist<PartiallyResolvedVideoTrack>(liveWindow(vod, first), track, config);
+          tracks.push(track);
+        }
+
+        return tracks;
+      }
+
+      it.each([
+        ['TS', reconnectTsVideo],
+        ['CMAF', reconnectCmafVideo],
+      ])('keeps every segment of a %s recording where it was first placed', (_, vod) => {
+        const tracks = replayVideo(vod, continuous);
+        const first = tracks[0]!.segments[0]!.startTime;
+
+        for (const [url, startTimes] of placements(tracks)) {
+          const sequence = Number(/(\d+)\.(ts|m4s)$/.exec(url)![1]);
+
+          // One EXTINF-spaced timeline across the reconnect, as the media is.
+          expect(new Set(startTimes)).toEqual(new Set([first + (sequence - FIRST_WINDOW) * 4]));
+        }
+      });
+
+      it('moves a TS recording by its outage without the option', () => {
+        const tracks = replayVideo(reconnectTsVideo);
+        const before = tracks[0]!.segments.find((segment) => segment.url.endsWith('/20.ts'))!.startTime;
+        const after = tracks.at(-1)!.segments.find((segment) => segment.url.endsWith('/20.ts'))!.startTime;
+
+        expect(after - before).toBeCloseTo(23.322, 3);
+      });
+
+      it('lines up demuxed CMAF audio first resolved after the scroll-out with the video', () => {
+        const video = replayVideo(reconnectCmafVideo, continuous);
+        const reference = video.at(-2)!;
+        const audio = parseMediaPlaylist(
+          liveWindow(reconnectCmafAudio, LAST_WINDOW),
+          { ...audioShell, startDate: reference.startDate },
+          { ...continuous, timelineReference: reference }
+        );
+
+        expect(audio.segments.map((segment) => segment.startTime)).toEqual(
+          video.at(-1)!.segments.map((segment) => segment.startTime)
+        );
+      });
     });
   });
 });

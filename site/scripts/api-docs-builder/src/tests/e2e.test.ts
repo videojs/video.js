@@ -18,11 +18,21 @@
  * by domain variants. volume-slider/ — Domain variant. Exercises: re-exported parts from slider, origin-based element +
  * data-attr resolution, re-exported parts are never primary, always multi-part (no fallback).
  *
+ * React Native components (packages/react-native/src/ui/): toggle-button.tsx — Flat layout. Exercises: discovery by
+ * kebab name, core props scoped to the ones the native props interface declares, a native-only prop. gauge/ — Folder
+ * layout. Exercises: parts matched by export name, core props inherited by extending the core props type, sub-part
+ * props shared by name and type. volume-slider.tsx — Flat component standing for the primary part of a multi-part web
+ * component.
+ *
  * Utils (already existing fixtures for hooks, controllers, selectors, etc.): Exercises: hook discovery, controller
  * discovery, @public context, create* factory, mixin display name stripping, selector discovery,
  *
  * @label overloads, slug collision (react vs html create-player),
  *   framework assignment.
+ *   packages/react-native/ — Native entry point, scanned last. Exercises:
+ *   `react-native-` slugs for names the web packages already hold, hooks
+ *   destructured from a factory call (`export const { usePlayer } =
+ *   createPlayer(...)`), and a class return type read as its public members.
  *   ui/rate-options/ — Hook re-exported through a directory index
  *   (entry index → ./ui/rate-options → ./use-rate-options), with a
  *   namespace merged onto the function (Props/Result pattern).
@@ -58,6 +68,13 @@
  *     video/     — Exercises: feature bundle, React skins (_Skin naming),
  *                  media component export, tailwind skin exclusion.
  *     audio/     — Exercises: single skin, different media component.
+ *   React Native (packages/react-native/src/):
+ *     index.tsx  — Root entry, the package's only export path. Exercises:
+ *                  bundle discovery by `native<Name>Features` naming with
+ *                  no preset subpath, attachment to the web preset of the
+ *                  same name, a bundle no web preset matches, and a bundle
+ *                  member named by its definition's `name`
+ *                  (store/features/volume.ts).
  *
  * Media components (packages/html/src/define/media/ + packages/media/src/dom/):
  *   simple-video  — Simple media component. Exercises: discovery via static
@@ -80,6 +97,13 @@
  *                   so it is outside media-element discovery.
  *   background-video.ts — Exclusion case. Uses MediaAttachMixin(HTMLElement)
  *                   without CustomMediaElement. API reference manually maintained.
+ *
+ * React Native media components (packages/react-native/src/):
+ *   media/video.tsx — Exercises: discovery from the root entry through the
+ *                   forwardRef + useSyncProps convention, adapter props and
+ *                   defaults from the synced defaults object, JSDoc from the
+ *                   props interface, ViewProps passthrough, `children?: never`.
+ *   ui/play-button.tsx — Exclusion case. Forwards a ref without syncing props.
  */
 import * as path from 'node:path';
 
@@ -89,6 +113,7 @@ import { type FeatureResult, generateFeatureReferences } from '../feature-handle
 import { generateMediaElementReferences, type MediaElementResult } from '../media-element-handler';
 import { generateComponentReferences } from '../pipeline';
 import { generatePresetReferences, type PresetResult } from '../preset-handler';
+import { generateReactNativeMediaReferences } from '../react-native-media-handler';
 import { getUtilEntries, type UtilEntry } from '../util-handler';
 
 const FIXTURE_ROOT = path.resolve(import.meta.dirname, 'fixtures/monorepo');
@@ -174,10 +199,11 @@ describe('Component pipeline (end-to-end)', () => {
       });
       expect(ref.props.onPressedChange!.detailedType).toBe('((pressed: boolean) => void)');
 
-      // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so only React documents it.
+      // The HTML element exposes `disabled` and `label` but has no `onPressedChange`, so HTML does not document it.
+      // The React Native section below covers how its own props interface scopes these further.
       expect(ref.props.disabled!.frameworks).toBeUndefined();
-      expect(ref.props.label!.frameworks).toBeUndefined();
-      expect(ref.props.onPressedChange!.frameworks).toEqual(['react']);
+      expect(ref.props.label!.frameworks).toEqual(['html', 'react']);
+      expect(ref.props.onPressedChange!.frameworks).toEqual(['react', 'react-native']);
 
       // ── State ──
       expect(ref.state.pressed).toEqual({
@@ -346,10 +372,11 @@ describe('Component pipeline (end-to-end)', () => {
       expect(fill.props.color).toEqual({
         type: 'string',
         description: 'The color of the fill bar.',
-        frameworks: ['html', 'react'],
+        frameworks: ['html', 'react', 'react-native'],
       });
-      // Documented `children` is included because it is an explicit React contract.
-      expect(fill.props.children).toEqual({
+      // Documented `children` is included because it is an explicit React contract. The React Native section covers
+      // the native definition the row also carries.
+      expect(fill.props.children).toMatchObject({
         type: 'unknown',
         description: 'Fallback content displayed before the gauge is ready.',
         frameworks: ['react'],
@@ -643,6 +670,145 @@ describe('Component pipeline (end-to-end)', () => {
   });
 
   // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE
+  // ─────────────────────────────────────────────────────────────────
+  //
+  // React Native components live in packages/react-native/src/ui and are
+  // matched to a core component by kebab name, in one of two layouts:
+  //   - FLAT: `ui/toggle-button.tsx`, one component.
+  //   - FOLDER: `ui/gauge/index.parts.ts`, whose exports are matched to
+  //     the web parts by export name.
+  //
+  // A match records `platforms['react-native']`. Props stay one table
+  // built from the core props, scoped through each prop's `frameworks`:
+  //   - React Native accepts a prop when its `{Name}Props` interface
+  //     declares it or inherits it from project source, such as by
+  //     extending the core props. Types from `react-native` itself are
+  //     outside the project and contribute nothing.
+  //   - A prop it does not accept is scoped to `['html', 'react']`.
+  //   - A documented project-local prop only it declares is added for
+  //     `['react-native']` alone.
+  // State is the core state. `platforms['react-native'].exposesState`
+  // says whether React Native shows it.
+
+  describe('React Native', () => {
+    it('flat component: scopes core props to the ones its props interface declares', () => {
+      const ref = findComponent('ToggleButton')!.reference;
+
+      // Declared by the native interface and exposed by the HTML element: every framework, so no restriction.
+      expect(ref.props.disabled!.frameworks).toBeUndefined();
+      // Not declared by the native interface.
+      expect(ref.props.label!.frameworks).toEqual(['html', 'react']);
+      // Declared by the native interface; the HTML element has no such property.
+      expect(ref.props.onPressedChange!.frameworks).toEqual(['react', 'react-native']);
+      // Declared and documented by the native interface alone.
+      expect(ref.props.hitSlop).toEqual({
+        type: 'number',
+        description: 'Extra touch area around the button, in points.',
+        frameworks: ['react-native'],
+      });
+
+      // Only the opening paragraph of the component's JSDoc is kept.
+      expect(ref.platforms['react-native']).toEqual({ description: 'Toggles a pressed state.', exposesState: true });
+      expect(ref.state.pressed).toBeDefined();
+    });
+
+    // The core state is recorded once for every framework. React Native shows it only when the native component's
+    // namespace exports `State`; a component that binds the core without handing its state out exports `Props` alone.
+    it('records whether the native component exposes its state', () => {
+      const toggle = findComponent('ToggleButton')!.reference;
+      const volumeSlider = findComponent('VolumeSlider')!.reference.parts!.root!;
+      const indicator = findComponent('Gauge')!.reference.parts!.indicator!;
+
+      expect(toggle.platforms['react-native']!.exposesState).toBe(true);
+      // `export namespace VolumeSlider { export type Props = … }`: a namespace without `State`.
+      expect(Object.keys(volumeSlider.state).length).toBeGreaterThan(0);
+      expect(volumeSlider.platforms['react-native']!.exposesState).toBeUndefined();
+      // No namespace at all.
+      expect(indicator.platforms['react-native']!.exposesState).toBeUndefined();
+    });
+
+    it('folder component: matches parts by export name', () => {
+      const parts = findComponent('Gauge')!.reference.parts!;
+
+      expect(parts.indicator!.platforms['react-native']).toEqual({
+        description: 'A visual indicator for the current value.',
+      });
+      expect(parts.fill!.platforms['react-native']).toBeDefined();
+      expect(parts.label!.platforms['react-native']).toBeDefined();
+      // No native file exports these parts.
+      expect(parts.track!.platforms['react-native']).toBeUndefined();
+      expect(parts.marker!.platforms['react-native']).toBeUndefined();
+    });
+
+    it('primary part: inherits every core prop by extending the core props type', () => {
+      const indicator = findComponent('Gauge')!.reference.parts!.indicator!;
+
+      // The HTML element exposes none of them, so the list names React and React Native.
+      expect(indicator.props.min!.frameworks).toEqual(['react', 'react-native']);
+      expect(indicator.props.max!.frameworks).toEqual(['react', 'react-native']);
+      expect(indicator.props.label!.frameworks).toEqual(['react', 'react-native']);
+      // Inherited from a project-local interface the native props also extend.
+      expect(indicator.props.children).toMatchObject({
+        description: 'Replaces the default content with content derived from the state.',
+        frameworks: ['react-native'],
+      });
+    });
+
+    it('sub-part: shares a React prop only when the name and type both match', () => {
+      const parts = findComponent('Gauge')!.reference.parts!;
+
+      expect(parts.fill!.props.color!.frameworks).toEqual(['html', 'react', 'react-native']);
+      // Declared as a function in React Native and `unknown` in React: the web definition stays web-only, and the row
+      // carries the native definition so React Native still lists the prop.
+      expect(parts.fill!.props.children).toEqual({
+        type: 'unknown',
+        description: 'Fallback content displayed before the gauge is ready.',
+        frameworks: ['react'],
+        reactNative: {
+          type: 'function',
+          detailedType: '((level: number) => unknown)',
+          description: 'Content derived from the fill level.',
+        },
+      });
+      expect(parts.label!.props.accessibilityLabel).toMatchObject({ frameworks: ['react-native'] });
+    });
+
+    it('flat component beside a multi-part web component: stands for the primary part', () => {
+      const parts = findComponent('VolumeSlider')!.reference.parts!;
+
+      // The part is `Root` on the web; React Native exports it under the component name.
+      expect(parts.root!.platforms['react-native']).toEqual({
+        name: 'VolumeSlider',
+        description: 'Sets the volume by dragging.',
+      });
+      expect(parts.root!.props.step!.frameworks).toEqual(['react', 'react-native']);
+      expect(parts.root!.props.orientation!.frameworks).toEqual(['react']);
+      expect(parts.thumb!.platforms['react-native']).toBeUndefined();
+    });
+
+    it('shared prop: carries the description the native interface writes for it', () => {
+      const step = findComponent('VolumeSlider')!.reference.parts!.root!.props.step!;
+      const { frameworks: _frameworks, reactNative, ...web } = step;
+
+      // The web row is unchanged; React Native reads the same type and default under its own description.
+      expect(reactNative).toEqual({ ...web, description: 'Volume change for one accessibility action.' });
+      expect(web.description).not.toBe(reactNative!.description);
+      // Inherited from the core props, so the wording is the core's and nothing is carried.
+      expect(findComponent('Gauge')!.reference.parts!.indicator!.props.min!.reactNative).toBeUndefined();
+      // Declared by the native interface without a description of its own.
+      expect(findComponent('ToggleButton')!.reference.props.disabled!.reactNative).toBeUndefined();
+    });
+
+    it('leaves a component with no React Native counterpart untouched', () => {
+      const root = findComponent('Slider')!.reference.parts!.root!;
+
+      expect(root.platforms['react-native']).toBeUndefined();
+      expect(Object.values(root.props).some((prop) => prop.frameworks?.includes('react-native'))).toBe(false);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
   // CROSS-CUTTING CONVENTIONS
   // ─────────────────────────────────────────────────────────────────
 
@@ -681,7 +847,16 @@ describe('Component pipeline (end-to-end)', () => {
     it('props are sorted: required first, then alphabetical', () => {
       const toggleProps = Object.keys(findComponent('ToggleButton')!.reference.props);
 
-      expect(toggleProps).toEqual(['disabled', 'label', 'onPressedChange', 'zzzRequired', 'aaaOptional']);
+      // `aaaDelay` and `hitSlop` are declared by the React Native component alone and sort with the rest.
+      expect(toggleProps).toEqual([
+        'disabled',
+        'label',
+        'onPressedChange',
+        'zzzRequired',
+        'aaaDelay',
+        'aaaOptional',
+        'hitSlop',
+      ]);
     });
 
     it('optional fields are omitted from JSON when undefined', () => {
@@ -719,7 +894,7 @@ describe('Component pipeline (end-to-end)', () => {
 describe('Util pipeline (end-to-end)', () => {
   const entries = getUtilEntries(FIXTURE_ROOT);
 
-  function findByName(name: string, framework?: 'react' | 'html' | null): UtilEntry | undefined {
+  function findByName(name: string, framework?: UtilEntry['framework']): UtilEntry | undefined {
     return entries.find((e) => e.data.name === name && (framework === undefined || e.framework === framework));
   }
 
@@ -1065,6 +1240,131 @@ describe('Util pipeline (end-to-end)', () => {
 
       expect(Object.keys(overload.parameters).length).toBeGreaterThan(0);
       expect(overload.returnValue.type).toBeDefined();
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE
+  // ─────────────────────────────────────────────────────────────────
+  //
+  // `@videojs/react-native` repeats names the web packages export
+  // (`createPlayer`, `usePlayer`, `selectPlayback`). Its entry point is
+  // scanned last, so the web util keeps the bare slug and the native
+  // one is written to `react-native-{slug}`; `<UtilReference>` picks the
+  // file for the page's framework. A name only the native package
+  // exports keeps the bare slug and is tagged `react-native`.
+  //
+  // The package exports `usePlayer` and `useMedia` by destructuring a
+  // `createPlayer(...)` call. Those are read from the factory's declared
+  // return type.
+
+  describe('React Native entry point', () => {
+    it('prefixes the slug of a name another framework already holds', () => {
+      expect(findByName('createPlayer', 'react-native')!.slug).toBe('react-native-create-player');
+      expect(findByName('usePlayer', 'react-native')!.slug).toBe('react-native-use-player');
+      expect(findByName('createPlayer', 'react')!.slug).toBe('create-player');
+      expect(findByName('usePlayer', 'react')!.slug).toBe('use-player');
+    });
+
+    it('leaves a framework-agnostic util its bare slug', () => {
+      expect(findByName('selectPlayback', null)!.slug).toBe('select-playback');
+      expect(findByName('selectPlayback', 'react-native')!.slug).toBe('react-native-select-playback');
+    });
+
+    it('keeps the bare slug for a name no other entry point exports', () => {
+      expect(findByName('useMedia', 'react-native')!.slug).toBe('use-media');
+    });
+
+    it('discovers hooks destructured from a factory call', () => {
+      expect(findByName('usePlayer', 'react-native')).toBeDefined();
+      expect(findByName('useMedia', 'react-native')).toBeDefined();
+    });
+
+    // `Player: NativePlayer` is callable but matches no util naming convention, and `useUntyped` matches the
+    // convention but its member is a string.
+    it('skips destructured names that are not utils', () => {
+      expect(findByName('NativePlayer', 'react-native')).toBeUndefined();
+      expect(findByName('useUntyped', 'react-native')).toBeUndefined();
+    });
+
+    it('describes a destructured name from the JSDoc on its binding, else from the result member', () => {
+      expect(findByName('usePlayer', 'react-native')!.data.description).toBe('Access the native player store.');
+      expect(findByName('useMedia', 'react-native')!.data.description).toBe('Returns the media adapter.');
+    });
+
+    it('reads one overload per call signature of a callable member', () => {
+      const [store, selected] = findByName('usePlayer', 'react-native')!.data.overloads;
+
+      expect(store).toMatchObject({
+        description: 'Returns the store without subscribing.',
+        parameters: {},
+      });
+      expect(store!.label).toBeUndefined();
+      expect(selected).toMatchObject({
+        label: 'With Selector',
+        description: 'Subscribes to a selected value.',
+        typeParameters: [{ name: 'R' }],
+        returnType: 'R',
+      });
+      expect(selected!.parameters.selector).toMatchObject({ required: true, description: 'Derives the value.' });
+    });
+
+    // `UsePlayerHook<PlayerStore>` is written `UsePlayerHook<NativeStore<Features>>` in the factory's result, so
+    // `PlayerStore` prints as that argument. It is not expanded into fields: `Features` belongs to the factory.
+    it('prints a substituted type argument by name', () => {
+      const [store] = findByName('usePlayer', 'react-native')!.data.overloads;
+
+      expect(store!.returnType).toBe('NativeStore<Features>');
+      expect(store!.returnValue).toEqual({ type: 'NativeStore<Features>' });
+    });
+
+    it('reads a function-typed member as a single overload', () => {
+      const { overloads } = findByName('useMedia', 'react-native')!.data;
+
+      expect(overloads).toHaveLength(1);
+      expect(overloads[0]).toMatchObject({ parameters: {}, returnType: 'NativeMedia' });
+    });
+
+    // A class used as a type is its public instance surface: fields, accessors (once per get/set pair, typed by
+    // the getter), and methods with a written return type. `#handle`, `private`, `protected`, and `static` members
+    // are not part of it.
+    it('lists the public instance members of a class return type', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(Object.keys(fields!)).toEqual([
+        'handle',
+        'src',
+        'duration',
+        'play',
+        'seek',
+        'destroy',
+        'addEventListener',
+        'destroyed',
+      ]);
+      expect(fields!.src).toEqual({ type: 'string', description: 'The source URL.' });
+      expect(fields!.play).toMatchObject({ detailedType: '(() => Promise<void>)', description: 'Starts playback.' });
+      expect(fields!.seek).toMatchObject({ detailedType: '((_time: number, _exact?: boolean) => void)' });
+    });
+
+    // A class also has the public members of the class it extends, from whichever project file declares it. Own
+    // members come first. A member the class declares again keeps the class's own JSDoc and appears once.
+    it('adds the public members a class inherits', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.addEventListener).toMatchObject({ description: 'Subscribes to an event.' });
+      expect(fields!.destroyed).toEqual({ type: 'boolean', description: 'Whether the host stopped.' });
+      expect(fields!.destroy!.description).toBe('Stops the adapter and releases the native player.');
+      // `#listeners`, `protected`, and `static` members of the base class stay out, as they do for the class itself.
+      expect(fields).not.toHaveProperty('surface');
+      expect(fields).not.toHaveProperty('emit');
+      expect(fields).not.toHaveProperty('hosts');
+    });
+
+    // `NativeHandle` is `number & { readonly [BRAND]: true }`. Expanded, it would print as `number & { }`.
+    it('prints a branded alias by its name', () => {
+      const { fields } = findByName('useMedia', 'react-native')!.data.overloads[0]!.returnValue;
+
+      expect(fields!.handle).toEqual({ type: 'NativeHandle | null', description: "The native player's handle." });
     });
   });
 });
@@ -1681,6 +1981,51 @@ describe('Preset pipeline (end-to-end)', () => {
       const ref = findPreset('background')!.reference;
 
       expect(ref.react.mediaElement).toBe('BackgroundVideo');
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────
+  // REACT NATIVE (root-entry bundles attached to the same-named preset)
+  // ─────────────────────────────────────────────────────────────────
+
+  describe('React Native bundles', () => {
+    it('adds no preset of its own', () => {
+      expect(results.map((r) => r.name)).not.toContain('live');
+    });
+
+    it('attaches the bundle to the web preset its name matches', () => {
+      const ref = findPreset('video')!.reference;
+
+      expect(ref.reactNative?.featureBundle).toBe('nativeVideoFeatures');
+    });
+
+    it('resolves features from the bundle array, not from the web preset', () => {
+      const ref = findPreset('video')!.reference;
+
+      // The fixture's native bundle lists its features in the opposite order to the web `videoFeatures`.
+      expect(ref.reactNative?.features.map((f) => f.name)).toEqual(['volume', 'playback']);
+      expect(ref.features.map((f) => f.name)).toEqual(['playback', 'volume']);
+    });
+
+    it('names a feature the package implements itself by the name its definition declares', () => {
+      const ref = findPreset('video')!.reference;
+
+      // `nativeVolumeFeature` declares `name: 'volume'`, so it shares the web feature's name and reference slug.
+      expect(ref.reactNative?.features[0]).toMatchObject({ name: 'volume', slug: 'reference/api/feature-volume' });
+    });
+
+    it('leaves presets without a React Native bundle unchanged', () => {
+      expect(findPreset('audio')!.reference.reactNative).toBeUndefined();
+      expect(findPreset('background')!.reference.reactNative).toBeUndefined();
+    });
+
+    it('warns about a bundle no web preset matches', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      generatePresetReferences(FIXTURE_ROOT);
+
+      expect(warn.mock.calls.flat().join(' ')).toContain('nativeLiveFeatures matches no "live" preset');
+      warn.mockRestore();
     });
   });
 
@@ -2521,5 +2866,56 @@ describe('Media component pipeline (end-to-end)', () => {
       expect(ref.platforms.html.properties.native).not.toContain('videoWidth');
       expect(ref.platforms.html.properties.native).not.toContain('src');
     });
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// REACT NATIVE MEDIA COMPONENT PIPELINE
+// ═══════════════════════════════════════════════════════════════════════
+//
+// React Native media components render a native view, so they have no tag
+// name, attributes, DOM events, or CSS custom properties, and they are kept
+// out of the media component references above. They are discovered from the
+// package's root entry by the same authoring convention the React media
+// components follow: a `forwardRef` export whose body calls
+// `useSyncProps(media, props, defaults)`.
+//
+// The builder extracts:
+//   - Adapter props and their defaults from the synced defaults object
+//   - Types and JSDoc descriptions from the component's props interface
+//   - Whether the remaining props are ViewProps
+//   - Whether `children` is declared as `never`
+
+describe('React Native media component pipeline (end-to-end)', () => {
+  const results = generateReactNativeMediaReferences(FIXTURE_ROOT);
+
+  it('discovers only root exports that sync props to a media adapter', () => {
+    expect(results.map((r) => r.name)).toEqual(['Video']);
+  });
+
+  it('names the output file after the export', () => {
+    expect(results[0]!.slug).toBe('video');
+  });
+
+  it('extracts adapter props with types, defaults, and descriptions', () => {
+    expect(results[0]!.reference.props).toEqual({
+      muted: { type: 'boolean', default: 'false' },
+      src: { type: 'string', default: "''", description: 'URL of the media to play.' },
+    });
+  });
+
+  it('reports ViewProps passthrough and the children restriction', () => {
+    const ref = results[0]!.reference;
+
+    expect(ref.acceptsViewProps).toBe(true);
+    expect(ref.acceptsChildren).toBe(false);
+  });
+
+  it('carries no web-only data', () => {
+    expect(Object.keys(results[0]!.reference).sort()).toEqual(['acceptsChildren', 'acceptsViewProps', 'name', 'props']);
+  });
+
+  it('returns nothing when the package is absent', () => {
+    expect(generateReactNativeMediaReferences(path.join(FIXTURE_ROOT, 'packages'))).toEqual([]);
   });
 });

@@ -1,5 +1,45 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/media@10.9.0...@videojs/media@10.10.0) (2026-12-17)
+
+
+### Features
+
+* **vidyard-video:** add the Vidyard video provider ([#9856](https://github.com/videojs/video.js/issues/9856)) ([94ebc96](https://github.com/videojs/video.js/commit/94ebc96e1f35f9ee67212ff69628fcd0a9d5f1d1))
+
+
+### Code Refactoring
+
+* **utils:** share isQuerySelectorAllCapable from utils/predicate ([#9974](https://github.com/videojs/video.js/issues/9974)) ([32d8cfb](https://github.com/videojs/video.js/commit/32d8cfbb81d3ee5e6ad88ea4420780624bb0e04a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.10.0
+
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/media@10.8.0...@videojs/media@10.9.0) (2026-12-11)
+
+
+### Features
+
+* **core:** add media loop state, loop icon and label ([#9914](https://github.com/videojs/video.js/issues/9914)) ([f5ac31e](https://github.com/videojs/video.js/commit/f5ac31ec6452629097820f4ab8726bd1fd7a5657))
+* let viewers show and hide the controls from the context menu ([#9946](https://github.com/videojs/video.js/issues/9946)) ([31df394](https://github.com/videojs/video.js/commit/31df394c15212f7cda6f183c48947fc20419cfed))
+
+
+### Bug Fixes
+
+* **core:** derive playback started from pause and source transitions ([#9982](https://github.com/videojs/video.js/issues/9982)) ([6365c0a](https://github.com/videojs/video.js/commit/6365c0a13efc9be47ec4d8589bb44ed6e79b0b77))
+* **media:** forward muted writes to an adapter that diverged from the attribute ([#9869](https://github.com/videojs/video.js/issues/9869)) ([799e695](https://github.com/videojs/video.js/commit/799e695b25ebfbeb88cd98f3f4b6752bea724387))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/utils bumped to 10.9.0
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/media@10.7.1...@videojs/media@10.8.0) (2026-12-05)
 
 

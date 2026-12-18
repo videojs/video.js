@@ -1,0 +1,97 @@
+---
+title: ContextMenuButton
+description: A gear button that opens the settings sheet for quality, audio track, and playback speed
+---
+
+import DocsLink from "@/components/docs/DocsLink.astro";
+
+`ContextMenuButton` is a gear button that opens the player's settings sheet. It is the same button the skins draw at the end of their bottom bar.
+
+## Import
+
+```tsx
+import { ContextMenuButton } from '@videojs/react-native';
+```
+
+## Anatomy
+
+```tsx
+<ContextMenuButton />
+```
+
+`ContextMenuButton` reads the player from context, so render it inside `VideoPlayer`.
+
+## Behavior
+
+A press opens a sheet that slides up from the bottom of the screen. It lists the quality, the audio track, and the playback speed, each beside its current value, and a press on one opens a second sheet of its options. A row appears only when there is a choice to make: quality needs more than one rendition and the audio track more than one track.
+
+The sheet covers the whole screen rather than the player, and closes on a tap outside it, the Android back button, or the VoiceOver escape gesture. While it is open, the controls stay visible.
+
+## Styling
+
+The button is a `Pressable` with 6 points of padding and a 4-point corner radius around a gear icon, 36 points across. The icon uses the theme's foreground color. While pressed, the button fills with the theme's `accentColor` and the icon switches to `accentTextColor`. Inside a <DocsLink slug="reference/components/player-container" anchor="theme">`Container`</DocsLink>, those come from its `theme`.
+
+`style` applies after the defaults and can override them. It also takes a function of the press state:
+
+```tsx
+<ContextMenuButton style={({ pressed }) => ({ width: 32, height: 32, opacity: pressed ? 0.7 : 1 })} />
+```
+
+The sheet uses the app's colors, not the player's: the iOS system colors, or a light or dark surface on Android that follows the color scheme. `sheetStyle` applies to the sheet's surface.
+
+## Accessibility
+
+The button has the `button` role, the translated label "Settings", and reports whether the sheet is open as its expanded state. For a button smaller than 44 points, use `hitSlop` to keep the touch area at that size.
+
+The sheet is modal to screen readers, and its first item is a "Settings" heading.
+
+## Examples
+
+### Basic Usage
+
+Place `ContextMenuButton` in a bar of your own inside `Controls`. The <DocsLink slug="guides/skins" anchor="build-your-own-layout">Skins guide</DocsLink> has a complete layout that uses it.
+
+```tsx title="Player.tsx"
+import { StyleSheet, View } from 'react-native';
+import { Container, ContextMenuButton, Controls, PlayButton, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={styles.container}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <Controls>
+          <View style={styles.bar}>
+            <PlayButton />
+            <ContextMenuButton />
+          </View>
+        </Controls>
+      </Container>
+    </VideoPlayer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: 320, height: 180 },
+  bar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
+});
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `style` | `PressableProps['style']` | The button's style, or a function of its press state. Applied over the pressed highlight. |
+| `hitSlop` | `PressableProps['hitSlop']` | Extends the touch area past the button's bounds. |
+| `sheetStyle` | `StyleProp<ViewStyle>` | Style of the sheet the button opens. |

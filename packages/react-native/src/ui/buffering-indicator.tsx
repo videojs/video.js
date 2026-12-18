@@ -24,17 +24,8 @@ const SPINNER_SIZE = 48;
  * Decorative, like the web indicator: it is hidden from assistive technology.
  */
 export function BufferingIndicator({ delay, style, ...props }: BufferingIndicatorProps): ReactNode {
-  const playback = usePlayer(selectPlayback);
-  const [core] = useState(() => new BufferingIndicatorCore());
-
-  useDestroy(core);
-
-  core.setProps({ delay });
-
-  if (playback) core.update(playback);
-
-  const { visible } = useSnapshot(core.state);
-  if (isUndefined(playback) || !visible) return null;
+  const visible = useBufferingVisible(delay);
+  if (!visible) return null;
 
   return (
     <View pointerEvents="none" aria-hidden style={[styles.root, style]} {...props}>
@@ -45,6 +36,27 @@ export function BufferingIndicator({ delay, style, ...props }: BufferingIndicato
 
 export namespace BufferingIndicator {
   export type Props = BufferingIndicatorProps;
+}
+
+/**
+ * Whether a `BufferingIndicator` with the same `delay` would show its spinner. Skins use it to clear the center
+ * controls out of the spinner's way, as the web skins do inside their `BufferingIndicator`.
+ *
+ * @internal
+ */
+export function useBufferingVisible(delay?: number): boolean {
+  const playback = usePlayer(selectPlayback);
+  const [core] = useState(() => new BufferingIndicatorCore());
+
+  useDestroy(core);
+
+  core.setProps({ delay });
+
+  if (playback) core.update(playback);
+
+  const { visible } = useSnapshot(core.state);
+
+  return !isUndefined(playback) && visible;
 }
 
 /**

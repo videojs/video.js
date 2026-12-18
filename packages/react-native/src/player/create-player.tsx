@@ -1,6 +1,7 @@
 import {
   type AnyPlayerFeature,
   combinePlayerFeatureConfigs,
+  type PlayerConfigValue,
   type PlayerFeatureConfig,
   setPlayerConfigValue,
   type UnionPlayerConfig,
@@ -32,7 +33,7 @@ export type AnyNativePlayerStore = Store<NativePlayerTarget, object>;
  * Config inputs by name. `PlayerFeatureConfig` only admits inputs of these types, so the values a Player forwards are
  * always one of them.
  */
-type PlayerConfigValues = Record<string, string | readonly number[] | null | undefined>;
+type PlayerConfigValues = Record<string, PlayerConfigValue>;
 
 /** Configures the store and component produced by {@link createPlayer}. */
 export interface CreatePlayerConfig<Features extends AnyNativeFeature[]> {
@@ -45,7 +46,7 @@ export interface CreatePlayerConfig<Features extends AnyNativeFeature[]> {
 
 /**
  * Props accepted by a generated Player: the config inputs its features declare, such as `metadata`'s `title` and
- * `poster` or `playbackRate`'s `defaultPlaybackRates`, plus `children`. The component renders no host element.
+ * `poster` or `playbackRate`'s `defaultPlaybackRates`, plus `children`. The component renders no view of its own.
  */
 export type PlayerProps<Config = object> = {
   [Key in keyof Config]?: Config[Key] | undefined;
@@ -55,13 +56,18 @@ export type PlayerProps<Config = object> = {
 
 /** Typed player-store hook returned by {@link createPlayer}. */
 export type UsePlayerHook<PlayerStore extends NativePlayerStore> = {
-  /** Returns the configured store without subscribing. */
+  /**
+   * Returns the configured store without subscribing.
+   *
+   * @label Without Selector
+   */
   (): PlayerStore;
 
   /**
    * Subscribes to a value derived from the player state.
    *
    * @param selector - Derives the value consumed by the calling component.
+   * @label With Selector
    */
   <R>(selector: (state: InferStoreState<PlayerStore>) => R): R;
 };
@@ -73,7 +79,7 @@ export type UsePlayerHook<PlayerStore extends NativePlayerStore> = {
 
 /** The component and typed hooks produced by {@link createPlayer}. */
 export interface CreatePlayerResult<PlayerStore extends NativePlayerStore, Config = object> {
-  /** Provides a new player store and media adapter to its descendants. Renders no host element. */
+  /** Provides a new player store and media adapter to its descendants. Renders no view of its own. */
   Player: FC<PlayerProps<Config>>;
 
   /** Accesses the configured store, or subscribes to a value selected from it. */

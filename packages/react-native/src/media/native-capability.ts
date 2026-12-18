@@ -33,6 +33,13 @@ import type {
 //  as this project is early and mostly exploratory for now
 // ----------------------------------------
 
+/**
+ * Media events the native player can emit.
+ *
+ * This may be removed in favor of using the core's `MediaEvents` type directly
+ *
+ * @experimental
+ */
 export interface NativeEvents
   extends
     MediaEvents,
@@ -44,6 +51,11 @@ export interface NativeEvents
     MediaPlaybackRateEvents,
     MediaContentDataEvents {}
 
+/**
+ * Capabilities the native player can implement. This may be removed in favor of using the core's `Media` type directly
+ *
+ * @experimental
+ */
 export interface NativeMedia<Events extends { [K in keyof Events]: EventLike } = NativeEvents>
   extends
     Media<Events>,

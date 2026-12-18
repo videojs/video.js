@@ -21,7 +21,7 @@ import { SnapshotController } from '@videojs/store/html';
 import { containerContext } from '../../player/context';
 import { PositionController } from '../position-controller';
 import { UIElement } from '../ui-element';
-import { dialogContext } from './context';
+import { type DialogPopupContent, dialogContext } from './context';
 
 let idCounter = 0;
 
@@ -60,6 +60,7 @@ export class DialogElementBase extends UIElement {
   #modalitySnapshot: SnapshotController<DialogModality> | null = null;
   #triggerAbort: AbortController | null = null;
   #triggerElement: HTMLElement | null = null;
+  #popupContent: DialogPopupContent | null = null;
 
   constructor({
     core = new DialogCore(),
@@ -88,10 +89,17 @@ export class DialogElementBase extends UIElement {
       closeOnEscape: () => this.closeOnEscape,
       onOpenChange: (nextOpen: boolean) => {
         this.open = nextOpen;
+
+        // Render first so `open-change` listeners and initial focus find the contents.
+        if (nextOpen) this.#popupContent?.render();
+
         this.dispatchEvent(new CustomEvent('open-change', { detail: { open: nextOpen } }));
       },
       onOpenChangeComplete: (nextOpen: boolean) => {
         this.dispatchEvent(new CustomEvent('open-change-complete', { detail: { open: nextOpen } }));
+
+        // Release after listeners can read the closed contents, unless one of them reopened the dialog.
+        if (!nextOpen && !this.#dialog?.input.current.active) this.#popupContent?.release();
       },
     });
 
@@ -168,7 +176,20 @@ export class DialogElementBase extends UIElement {
       popupId: this.#popupId,
       popupAttrs: this.#core.getPopupAttrs(state),
       close: () => this.#dialog?.close(),
+      setPopupContent: (content) => this.#setPopupContent(content),
     });
+  }
+
+  #setPopupContent(content: DialogPopupContent | null): void {
+    this.#popupContent = content;
+
+    if (!content) return;
+
+    // The popup registers after the dialog's first update, so it misses an open from `open` or `default-open`. It also
+    // registers again after a move, which drops a closing transition without `open-change-complete`. An open dialog
+    // that moves keeps its contents.
+    if (this.#dialog?.input.current.active) content.render();
+    else if (!this.open) content.release();
   }
 
   #syncTrigger(triggerElement: HTMLElement | null): void {

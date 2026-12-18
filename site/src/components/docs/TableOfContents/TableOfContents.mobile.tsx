@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { TableOfContentsDesktop } from './TableOfContents.desktop';
 import type { RailGeometry } from './utils';
-import { calculateRailGeometry } from './utils';
+import { railGeometryStyle } from './utils';
 
 interface TableOfContentsMobileProps {
   headings: MarkdownHeading[];
@@ -16,15 +16,25 @@ interface TableOfContentsMobileProps {
   className?: string;
 }
 
-type RailStyle = React.CSSProperties & Record<'--gap' | '--lg-gap', string>;
+type RailStyle = React.CSSProperties & Record<'--rail-available-height' | '--gap' | '--lg-gap', string>;
 type RailStripeStyle = React.CSSProperties & Record<'--w' | '--lg-w' | '--h' | '--lg-h', string>;
 
 // Standalone rails sit in the page margin beside body copy, so the lg breakpoint gets heavier marks.
 // Breakpoint sizes stay in CSS so server-rendered rails match hydrated ones.
 const WIDE_RAIL_GEOMETRY: RailGeometry = { stripeHeight: 2, gap: 6 };
 
-// Keep a standalone rail 2.5rem outside the centered max-w-3xl column, or at the viewport edge once the margin runs out.
-const MARGIN_RAIL_LEFT = 'max(0px, calc(50% - 24rem - 2.5rem - 1.5rem))';
+// Rails sit on the left because Safari's overlay scrollbar hides a rail on the right edge.
+// Keep a standalone rail outside the centered max-w-3xl column, or at the viewport edge once the margin runs out.
+// The gap holds at 2.5rem in tight margins and grows with wider ones, up to 5rem, so it doesn't crowd the post.
+const MARGIN = '(50% - 24rem)';
+const RAIL_GAP = `clamp(2.5rem, (${MARGIN} - 1.5rem) / 2, 5rem)`;
+const MARGIN_RAIL_LEFT = `max(0px, calc(${MARGIN} - ${RAIL_GAP} - 1.5rem))`;
+
+// Static viewport units keep the rail still while mobile browser toolbars show and hide during scroll.
+const RAIL_TOP = 'calc(50lvh + (var(--banner-height) + var(--nav-h)) / 2)';
+// The rail centers on the large viewport, so it gives up the toolbar difference to stay inside the small one.
+const RAIL_AVAILABLE_HEIGHT = 'calc(200svh - 100lvh - var(--banner-height) - var(--nav-h) - 2rem)';
+const POPUP_MAX_HEIGHT = 'calc(100svh - var(--banner-height) - var(--nav-h) - 2rem)';
 
 function getStripeWidths(depth: number, railOnly: boolean) {
   const width = depth === 2 ? 10 : depth === 3 ? 8 : 4;
@@ -41,55 +51,16 @@ export function TableOfContentsMobile({
   railOnly = false,
   className,
 }: TableOfContentsMobileProps) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [viewportLayout, setViewportLayout] = useState({
-    availableHeight: 400,
-    railTop: null as number | null,
-  });
 
-  const railGeometry = calculateRailGeometry(headings.length, viewportLayout.availableHeight);
-  const largeRailGeometry = railOnly
-    ? calculateRailGeometry(headings.length, viewportLayout.availableHeight, WIDE_RAIL_GEOMETRY)
-    : railGeometry;
+  const railGeometry = railGeometryStyle(headings.length);
+  const largeRailGeometry = railOnly ? railGeometryStyle(headings.length, WIDE_RAIL_GEOMETRY) : railGeometry;
   const railStyle: RailStyle = {
-    '--gap': `${railGeometry.gap}px`,
-    '--lg-gap': `${largeRailGeometry.gap}px`,
+    '--rail-available-height': RAIL_AVAILABLE_HEIGHT,
+    '--gap': railGeometry.gap,
+    '--lg-gap': largeRailGeometry.gap,
   };
-
-  useEffect(() => {
-    const updateViewportLayout = () => {
-      const computedStyle = triggerRef.current ? getComputedStyle(triggerRef.current) : null;
-      const bannerHeight = Number.parseFloat(computedStyle?.getPropertyValue('--banner-height') ?? '') || 0;
-      const parsedNavHeight = Number.parseFloat(computedStyle?.getPropertyValue('--nav-h') ?? '');
-      // --nav-h is 0px outside the docs layout. Docs leaves it as an unresolved calc(), which parses as NaN and falls back.
-      const navHeight = Number.isNaN(parsedNavHeight) ? 52 : parsedNavHeight;
-      const stickyHeaderHeight = bannerHeight + navHeight;
-      const contentHeight = Math.max(0, window.innerHeight - stickyHeaderHeight);
-
-      setViewportLayout({
-        availableHeight: Math.max(0, contentHeight - 32),
-        railTop: stickyHeaderHeight + contentHeight / 2,
-      });
-    };
-    const bannerContainer = document.querySelector('[data-banner-container]');
-    const bannerObserver =
-      bannerContainer && 'ResizeObserver' in window ? new ResizeObserver(updateViewportLayout) : null;
-
-    updateViewportLayout();
-
-    if (bannerObserver && bannerContainer) bannerObserver.observe(bannerContainer);
-
-    window.addEventListener('resize', updateViewportLayout);
-    window.visualViewport?.addEventListener('resize', updateViewportLayout);
-
-    return () => {
-      bannerObserver?.disconnect();
-      window.removeEventListener('resize', updateViewportLayout);
-      window.visualViewport?.removeEventListener('resize', updateViewportLayout);
-    };
-  }, []);
 
   useEffect(() => {
     if (railOnly) return;
@@ -121,7 +92,6 @@ export function TableOfContentsMobile({
   return (
     <Popover.Root open={open} onOpenChange={setOpen} modal={false}>
       <Popover.Trigger
-        ref={triggerRef}
         aria-label="On this page"
         data-ph-capture-attribute-location="docs-toc"
         className={clsx(
@@ -132,7 +102,7 @@ export function TableOfContentsMobile({
         )}
         style={{
           left: railOnly ? MARGIN_RAIL_LEFT : undefined,
-          top: viewportLayout.railTop ?? 'calc(50dvh + (var(--banner-height) + var(--nav-h)) / 2)',
+          top: RAIL_TOP,
           transform: 'translateY(-50%)',
           cursor: 'pointer',
         }}
@@ -148,8 +118,8 @@ export function TableOfContentsMobile({
             const stripeStyle: RailStripeStyle = {
               '--w': `${width}px`,
               '--lg-w': `${largeWidth}px`,
-              '--h': `${railGeometry.stripeHeight}px`,
-              '--lg-h': `${largeRailGeometry.stripeHeight}px`,
+              '--h': railGeometry.stripeHeight,
+              '--lg-h': largeRailGeometry.stripeHeight,
             };
 
             return (
@@ -191,7 +161,7 @@ export function TableOfContentsMobile({
             )}
             style={{
               width: 'min(20rem, calc(100vw - 3rem))',
-              maxHeight: viewportLayout.availableHeight,
+              maxHeight: POPUP_MAX_HEIGHT,
             }}
           >
             <TableOfContentsDesktop headings={headings} activeId={activeId} onNavigate={handleNavigate} />

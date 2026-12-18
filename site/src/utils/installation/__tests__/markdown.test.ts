@@ -439,6 +439,20 @@ HTML next step
     expect(result?.body).not.toContain('--');
   });
 
+  it('points a React Native request at its hand-written guide', () => {
+    const result = renderInstallationMarkdownSelection(
+      markdown,
+      '/docs/guides/installation/shadcn',
+      new URLSearchParams({ framework: 'react-native' }),
+      '10.0.0-test'
+    );
+
+    expect(result).toMatchObject({ status: 400, privateResponse: true });
+    expect(result?.body).toMatch(
+      /^Invalid installation options:\n- framework: Expected one of: [^\n]+\. React Native is in alpha and has no generated installation guide, so these routes cannot render it\. Read its hand-written guide instead, which takes no query parameters: https:\/\/videojs\.org\/docs\/guides\/installation\/react-native\.md\n$/
+    );
+  });
+
   it('reports web query names in validation errors', () => {
     const packageManager = renderInstallationMarkdownSelection(
       markdown,

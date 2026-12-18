@@ -6,6 +6,7 @@ import ServerCode from '@/components/Code/ServerCode.astro';
 import CodeFrame from '@/components/typography/CodeFrame.astro';
 import MarkdownCode from '@/components/typography/MarkdownCode.astro';
 import P from '@/components/typography/P.astro';
+import { isValidFramework, type SupportedFramework } from '@/types/docs';
 import DocsLink from '../DocsLink.astro';
 import FrameworkCase from '../FrameworkCase.astro';
 
@@ -17,17 +18,40 @@ interface Props {
 const { feature } = Astro.props;
 const exportName = `${feature}Feature`;
 
-// Each framework documents createPlayer on its own reference page.
-const createPlayerSlug =
-  Astro.params.framework === 'react' ? 'reference/api/create-player' : 'reference/api/html-create-player';
+const { framework } = Astro.params;
+if (!framework || !isValidFramework(framework)) throw new Error(`Invalid or missing framework param.`);
+
+const presets = await getCollection('presetReference');
+
+// `@videojs/react-native` exports its features only as bundles. The generated preset references list what each holds.
+const reactNativeBundles = presets.flatMap((entry) => (entry.data.reactNative ? [entry.data.reactNative] : []));
+const reactNativeBundle = reactNativeBundles.find((bundle) =>
+  bundle.features.some((included) => included.name === feature)
+);
+// The import line is rendered for every framework, so it needs a name even on a page React Native never shows.
+const reactNativeBundleName = (reactNativeBundle ?? reactNativeBundles[0])?.featureBundle ?? 'nativeVideoFeatures';
+
+const isReactNative = framework === 'react-native';
+
+if (isReactNative && !reactNativeBundle) {
+  throw new Error(`No React Native feature bundle includes the "${feature}" feature, so it has no import.`);
+}
+
+// Each framework documents createPlayer on its own reference page; React Native shares React's.
+const CREATE_PLAYER_SLUGS: Record<SupportedFramework, string> = {
+  react: 'reference/api/create-player',
+  html: 'reference/api/html-create-player',
+  'react-native': 'reference/api/create-player',
+};
+const createPlayerSlug = CREATE_PLAYER_SLUGS[framework];
 
 // Membership comes from the generated preset references so the sentence tracks the real bundles.
-const bundles = (await getCollection('presetReference'))
+const bundles = presets
   .filter((entry) => entry.data.features.some((included) => included.name === feature))
   .map((entry) => entry.data.featureBundle)
   .sort();
 
-const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledLanguage }> = [
+const imports: Array<{ code: string; framework: SupportedFramework; lang: BundledLanguage }> = [
   {
     code: `import { ${exportName} } from '@videojs/react';`,
     framework: 'react',
@@ -37,6 +61,11 @@ const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledL
     code: `import { ${exportName} } from '@videojs/html';`,
     framework: 'html',
     lang: 'ts',
+  },
+  {
+    code: `import { ${reactNativeBundleName} } from '@videojs/react-native';`,
+    framework: 'react-native',
+    lang: 'tsx',
   },
 ];
 ---
@@ -53,7 +82,12 @@ const imports: Array<{ code: string; framework: 'react' | 'html'; lang: BundledL
 
 <P>
   {
-    bundles.length > 0 ? (
+    isReactNative ? (
+      <>
+        React Native exports its features together as <MarkdownCode>{reactNativeBundleName}</MarkdownCode>, which
+        includes this one. <MarkdownCode>{exportName}</MarkdownCode> has no export of its own.
+      </>
+    ) : bundles.length > 0 ? (
       <>
         The{' '}
         {bundles.map((bundle, index) => (

@@ -271,6 +271,13 @@ function checkPackageMetadata() {
 
 // ── Check 5: Release-please config ──────────────────────────────────────────
 
+/**
+ * Unstable packages: long-running projects versioned on their own prerelease line instead of the linked 10.x group.
+ * Every release-please package outside the group is treated as unstable, so list them here to keep a package from
+ * becoming one by accident. cd.yml publishes them in the `release-unstable` job.
+ */
+const UNSTABLE_PACKAGES = new Set(['@videojs/react-native']);
+
 function checkReleasePleaseConfig() {
   const warnings = [];
   const config = readJson(join(ROOT, '.github/release-please/release-please-config.json'));
@@ -290,7 +297,11 @@ function checkReleasePleaseConfig() {
       warnings.push(`${pkg.name}: missing from release-please packages`);
     }
 
-    if (!components.has(pkg.name)) {
+    if (UNSTABLE_PACKAGES.has(pkg.name)) {
+      if (components.has(pkg.name)) {
+        warnings.push(`${pkg.name}: unstable; remove it from release-please linked-versions components`);
+      }
+    } else if (!components.has(pkg.name)) {
       warnings.push(`${pkg.name}: missing from release-please linked-versions components`);
     }
   }

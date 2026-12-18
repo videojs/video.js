@@ -123,12 +123,13 @@ export function renderDiscoveryMarkdown(discovery: InstallationDiscovery): strin
   const decisions = discovery.decisionOrder
     .map(({ title, guidance }, index) => `${index + 1}. **${title}.** ${guidance}`)
     .join('\n');
+  const projectNotice = discovery.projectNotice ? `> ${discovery.projectNotice}\n\n` : '';
 
   return `# Video.js installation instruction options
 
 Package: \`${discovery.package}@${discovery.packageVersion}\`
 
-${discovery.notice}
+${projectNotice}${discovery.notice}
 
 ${SKILLS_POINTER}
 

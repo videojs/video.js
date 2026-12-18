@@ -3,6 +3,7 @@ package org.videojs
 import android.content.Context
 import android.os.Handler
 import android.util.Base64
+import android.util.Size
 import android.os.Looper
 import android.view.SurfaceView
 import androidx.annotation.MainThread
@@ -23,6 +24,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import kotlin.math.roundToInt
 
 /** Mirrors `PlayerEvent['type']` in `src/media/NativeEngineStore.ts`. */
 internal enum class PlayerEventType(val jsName: String) {
@@ -104,8 +106,8 @@ internal data class PlayerEvent(
 interface PlayerSurface {
   val surfaceView: SurfaceView
 
-  /** Displayed width over height, or 0 while unknown. */
-  fun onVideoAspectRatioChanged(aspectRatio: Float)
+  /** Displayed size in pixels, or 0×0 while unknown. */
+  fun onVideoSizeChanged(size: Size)
 }
 
 private const val TRACK_UNSELECTED = -1
@@ -173,7 +175,7 @@ internal class PlayerEngine(
 
   // Pushed to every surface, not only the rendering one, so a fallback is
   // already sized when it takes over. Main thread.
-  private var videoAspectRatio = 0f
+  private var videoSize = Size(0, 0)
 
   // The last `paused` reported through `play`/`pause` events.
   private var paused = true
@@ -287,9 +289,9 @@ internal class PlayerEngine(
           syncContentData()
         }
 
-        override fun onVideoSizeChanged(videoSize: VideoSize) {
-          videoAspectRatio = aspectRatioOf(videoSize)
-          surfaces.forEach { it.onVideoAspectRatioChanged(videoAspectRatio) }
+        override fun onVideoSizeChanged(size: VideoSize) {
+          videoSize = displaySizeOf(size)
+          surfaces.forEach { it.onVideoSizeChanged(videoSize) }
         }
 
         // Also follows a selection: an override reselects tracks.
@@ -464,7 +466,7 @@ internal class PlayerEngine(
   fun attachSurface(surface: PlayerSurface) {
     surfaces.remove(surface)
     surfaces.addLast(surface)
-    surface.onVideoAspectRatioChanged(videoAspectRatio)
+    surface.onVideoSizeChanged(videoSize)
     exo.setVideoSurfaceView(surface.surfaceView)
   }
 
@@ -827,8 +829,9 @@ private fun audioTrackKind(format: Format): String =
 
 // Rotation needs no handling: a SurfaceView gets frames the decoder has
 // already rotated, so `unappliedRotationDegrees` is always 0.
-private fun aspectRatioOf(videoSize: VideoSize): Float {
-  if (videoSize.width == 0 || videoSize.height == 0) return 0f
+// Non-square pixels are widened, so the size is in square display pixels.
+private fun displaySizeOf(videoSize: VideoSize): Size {
+  if (videoSize.width == 0 || videoSize.height == 0) return Size(0, 0)
 
-  return videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
+  return Size((videoSize.width * videoSize.pixelWidthHeightRatio).roundToInt(), videoSize.height)
 }

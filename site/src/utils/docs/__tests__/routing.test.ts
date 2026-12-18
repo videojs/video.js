@@ -56,6 +56,7 @@ describe('routing utilities', () => {
   // Test fixtures - comprehensive mock sidebar for testing
   const guideForEveryone: Guide = {
     slug: 'concepts/everyone',
+    frameworks: ['html', 'react'],
     // No restrictions - visible to all
   };
 
@@ -72,21 +73,25 @@ describe('routing utilities', () => {
   // Guide with no own restrictions, but lives inside a react-only section
   const guideInReactSection: Guide = {
     slug: 'components/react-hook',
+    frameworks: ['html', 'react'],
   };
 
   // Guide with no own restrictions, but lives inside an html-only section
   const guideInHtmlSection: Guide = {
     slug: 'components/html-controller',
+    frameworks: ['html', 'react'],
   };
 
   const mockSidebar: Sidebar = [
     {
       sidebarLabel: 'Getting started',
       contents: [guideForEveryone],
+      frameworks: ['html', 'react'],
     },
     {
       sidebarLabel: 'Concepts',
       contents: [guideReactOnly],
+      frameworks: ['html', 'react'],
     },
     {
       sidebarLabel: 'Hooks',

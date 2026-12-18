@@ -7,6 +7,7 @@ description: Loading indicator that displays when the video player is buffering 
 
 import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
 import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
 import FrameworkCase from "@/components/docs/FrameworkCase.astro";
 import StyleCase from "@/components/docs/StyleCase.astro";
 import Demo from "@/components/docs/demos/Demo.astro";
@@ -40,13 +41,51 @@ import basicUsageHtmlTs from "@/components/docs/demos/buffering-indicator/html/c
 ```
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+```tsx
+<BufferingIndicator />
+```
+
+`BufferingIndicator` reads the player from context, so render it inside `VideoPlayer`; it throws without a player. It renders nothing when the player has no <DocsLink slug="reference/api/feature-playback">playback feature</DocsLink>.
+</FrameworkCase>
+
 ## Behavior
 
+<FrameworkCase frameworks={["react", "html"]}>
 Shows a loading indicator when the media is waiting to buffer and not paused, or while media with `autoplay` is trying to start, but only after a configurable `delay` (default 500ms). This delay prevents the indicator from flickering during brief stalls. The indicator hides immediately when buffering ends, or when the browser refuses the autoplay.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Shows a spinner when the media is waiting for data and not paused, but only after a configurable `delay` (default 500ms). This delay keeps the spinner from flashing during brief stalls. The spinner hides immediately when the wait ends, and the component renders nothing while it is hidden.
+
+The spinner turns once a second in eight steps. It holds still when the device's Reduce Motion setting is on.
+</FrameworkCase>
 
 ## Styling
 
+<FrameworkCase frameworks={["react", "html"]}>
 Hide and show the indicator based on the `data-visible` attribute.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+`BufferingIndicator` renders a `View` that fills its parent with `position: 'absolute'` and centers a white spinner, 48 points across. It takes no `children`, so the spinner can't be replaced.
+
+Your `style` applies after the defaults and can override them. Other `View` props pass through:
+
+```tsx
+<BufferingIndicator style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
+```
+
+The view ignores touches, so controls beneath it stay usable.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+
+## Accessibility
+
+The indicator is decorative. It is hidden from assistive technology with `aria-hidden`.
+
+</FrameworkCase>
 
 ## Examples
 
@@ -73,6 +112,26 @@ Hide and show the indicator based on the `data-visible` attribute.
       <BasicUsageDemoHtml />
     </Demo>
   </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Place `BufferingIndicator` beside `Video` inside `Container`, which is its positioning parent. <DocsLink slug="reference/components/video-skin">`VideoSkin`</DocsLink> already includes one.
+
+```tsx title="Player.tsx"
+import { StyleSheet } from 'react-native';
+import { BufferingIndicator, Container, Video, VideoPlayer } from '@videojs/react-native';
+
+export function Player() {
+  return (
+    <VideoPlayer>
+      <Container style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+        <BufferingIndicator delay={250} />
+      </Container>
+    </VideoPlayer>
+  );
+}
+```
 </FrameworkCase>
 
 <ComponentReference component="BufferingIndicator" />

@@ -26,13 +26,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Unstable packages can release without the 10.x group. The root and site
+      # changelogs follow @videojs/core, so leave them alone when core's version
+      # matches main: regenerating them against its existing tag would rewrite
+      # that release's published site changelog.
       - name: Read version from manifest
         id: version
         run: |
-          VERSION=$(jq -r '."packages/core"' .github/release-please/.release-please-manifest.json)
+          MANIFEST=.github/release-please/.release-please-manifest.json
+          VERSION=$(jq -r '."packages/core"' "$MANIFEST")
+          RELEASED=$(git show "origin/main:$MANIFEST" | jq -r '."packages/core"')
           echo "tag=@videojs/core@${VERSION}" >> "$GITHUB_OUTPUT"
 
+          if [ "$VERSION" = "$RELEASED" ]; then
+            echo "Core stays at $VERSION in this release; skipping the changelogs"
+            echo 'releasing=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'releasing=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v5
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
@@ -41,12 +55,14 @@ jobs:
       # (history/v8-tip), and Video.js 8 and earlier from origin/8.x. fetch-depth: 0
       # fetches that branch and the release tags. Runs git-cliff via npx.
       - name: Update root changelog
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: node build/scripts/generate-changelog.mjs --tag "$TAG"
         env:
           TAG: ${{ steps.version.outputs.tag }}
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Extract changelog for site
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: |
           # Find first versioned release heading (skip [Unreleased])
           HEADING=$(grep -n '^## \[@videojs/core@' CHANGELOG.md | head -1) || true
@@ -113,6 +129,7 @@ jobs:
           echo "Wrote $OUTFILE (version=$VERSION, date=$DATE, prerelease=$PRERELEASE, breaking=$BREAKING)"
 
       - name: Commit root changelog
+        if: ${{ steps.version.outputs.releasing == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -171,5 +188,55 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
             -f state="$state" \
             -f context='npm trusted publishing' \
+            -f description="$description" \
+            -f target_url="$RUN_URL"
+
+  # Unstable packages (release-please packages outside the linked 10.x group) can
+  # release without the group. Their workspace dependencies publish as the last
+  # released versions, so flag the release PR when one of those has unreleased
+  # changes that no releasable commit put in this release.
+  unstable-release:
+    needs: changelog
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    permissions:
+      contents: read
+      statuses: write
+
+    steps:
+      # Same as trusted-publishing: check the branch tip the changelog job pushed
+      # and report on it with a commit status. Fetch history and tags to diff each
+      # dependency against its last release tag.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+
+      - name: Check unstable packages depend only on released code
+        id: check
+        run: node build/scripts/check-unstable-release.mjs --base origin/main
+
+      - name: Report status on the release PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$OUTCOME" = 'success' ]; then
+            state=success
+            description='Unstable packages depend only on released code'
+          else
+            state=failure
+            description='An unstable package depends on unreleased changes; see details'
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+            -f state="$state" \
+            -f context='unstable package dependencies' \
             -f description="$description" \
             -f target_url="$RUN_URL"

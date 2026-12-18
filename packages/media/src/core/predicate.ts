@@ -10,6 +10,7 @@ import type {
   MediaContentDataCapability,
   MediaErrorCapability,
   MediaLiveCapability,
+  MediaPlayedCapability,
   MediaPauseCapability,
   MediaPictureInPictureCapability,
   MediaPlaybackRateCapability,
@@ -22,6 +23,8 @@ import type {
   MediaVideoRenditionCapability,
   MediaVolumeCapability,
 } from './types';
+
+export { isQuerySelectorAllCapable, type NodeListLike } from '@videojs/utils/predicate';
 
 export function hasMetadata(media: Pick<MediaSourceCapability, 'readyState'>): boolean {
   return media.readyState >= MediaReadyState.HAVE_METADATA;
@@ -142,6 +145,15 @@ export function isMediaBufferCapable(value: unknown): value is MediaBufferCapabi
   return !isUndefined(media.buffered) && !isUndefined(media.seekable);
 }
 
+/** @internal */
+export function isMediaPlayedCapable(value: unknown): value is MediaPlayedCapability {
+  if (!isObject(value)) return false;
+
+  const media = value as Record<string, unknown>;
+
+  return !isUndefined(media.played);
+}
+
 export function isMediaErrorCapable(value: unknown): value is MediaErrorCapability {
   if (!isObject(value)) return false;
 
@@ -211,27 +223,6 @@ export function isMediaLiveCapable(value: unknown): value is MediaLiveCapability
   const media = value as Record<string, unknown>;
 
   return !isUndefined(media.liveEdgeStart) && !isUndefined(media.targetLiveWindow);
-}
-
-/**
- * Framework-agnostic `NodeList`-like shape returned by `querySelectorAll`.
- *
- * @internal
- */
-export interface NodeListLike<Element> {
-  readonly length: number;
-  readonly [index: number]: Element;
-  item(index: number): Element | null;
-  [Symbol.iterator](): Iterator<Element>;
-}
-
-/** @internal */
-export function isQuerySelectorAllCapable<Element = unknown>(
-  value: unknown
-): value is { querySelectorAll: (selectors: string) => NodeListLike<Element> } {
-  return (
-    isObject(value) && 'querySelectorAll' in value && isFunction((value as Record<string, unknown>).querySelectorAll)
-  );
 }
 
 /**

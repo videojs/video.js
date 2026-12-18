@@ -3,6 +3,7 @@ import { createMachineReactor } from '../../core/reactors/create-machine-reactor
 import { computed, peek, type ReadonlySignal, type Signal, update } from '../../core/signals/primitives';
 import type { SvtaError } from '../../media/errors';
 import { isResolvedPresentation, type MaybeResolvedPresentation } from '../../media/types';
+import type { ExhaustedFetch } from '../primitives/failover-fetch';
 import type { SelectionRule } from '../primitives/selection-rules';
 
 export interface CollectErrorsState {
@@ -44,6 +45,42 @@ export function emitError(state: ErrorEmitterState, error: SvtaError): void {
   if (!state.errors) return;
 
   update(state.errors, (errors) => [...(errors ?? []), error]);
+}
+
+/** The config key every loading behavior reads, declared once so it carries one meaning. */
+export interface HaltLoadingConfig {
+  /**
+   * Reported codes after which the source loads nothing more: no new segment loads and no media-playlist reloads, the
+   * way a media element stops fetching once it reports a fatal error. The adapter supplies the codes it surfaces as
+   * fatal. A new source loads again, since `collectErrors` clears the reported sequence. Absent: loading never halts.
+   */
+  haltLoadingOn?: ReadonlySet<number>;
+}
+
+/** Whether `errors` holds a code from `codes`. Reads through the optional `errors` signal, so it tracks it. */
+export function hasReported(
+  errors: ReadonlySignal<SvtaError[] | undefined> | undefined,
+  codes: ReadonlySet<number> | undefined
+): boolean {
+  return !!codes && !!errors?.get()?.some((error) => codes.has(error.code));
+}
+
+/**
+ * A `failoverFetch` `onExhausted` handler that reports `code`: a request whose retries are spent, with no other CDN
+ * left to move to. `data` carries what a consumer needs to tell which request it was and why it failed.
+ */
+export function reportExhaustedFetch<S extends object>(
+  // Generic so a behavior's own typed slice passes as is: the `errors` signal is present at runtime only when
+  // `collectErrors` is composed, and `emitError` no-ops without it.
+  state: S & ErrorEmitterState,
+  code: number
+): (failure: ExhaustedFetch) => void {
+  return ({ track, url, error }) =>
+    emitError(state, {
+      code,
+      message: error instanceof Error ? error.message : String(error),
+      data: { url, trackType: track.type, cause: error },
+    });
 }
 
 /**

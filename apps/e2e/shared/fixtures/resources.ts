@@ -11,6 +11,13 @@ export const MEDIA = {
     poster: 'https://image.mux.com/VcmKA6aqzIzlg3MayLJDnbF55kX00mds028Z65QxvBYaA/thumbnail.jpg',
     storyboard: 'https://image.mux.com/VcmKA6aqzIzlg3MayLJDnbF55kX00mds028Z65QxvBYaA/storyboard.vtt',
   },
+  /**
+   * A Mux live stream that runs 24/7: low-latency CMAF, demuxed audio, 2 s segments, a PDT on every segment, and a ~20
+   * s window. Also the installer's default live source.
+   */
+  hlsLive: {
+    url: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
+  },
   /** HLS with fMP4/CMAF segments (Dancing Dude via Mux). */
   hlsFmp4: {
     url: 'https://stream.mux.com/lhnU49l1VGi3zrTAZhDm9LUUxSjpaPW9BL4jY25Kwo4.m3u8',

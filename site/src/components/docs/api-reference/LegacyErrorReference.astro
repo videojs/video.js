@@ -12,6 +12,7 @@ import A from '@/components/typography/A.astro';
 import CodeFrame from '@/components/typography/CodeFrame.astro';
 import H2 from '@/components/typography/H2.astro';
 import P from '@/components/typography/P.astro';
+import { isWebFramework } from '@/types/docs';
 import { renderInlineMarkdown } from '@/utils/docs/renderInlineMarkdown';
 
 interface Props {
@@ -20,7 +21,14 @@ interface Props {
 
 const { code } = Astro.props;
 const record = getLegacyErrorRecord(code);
-const equivalent = Astro.params.framework === 'react' ? record.react : record.html;
+const { framework } = Astro.params;
+
+// A legacy error record holds a Video.js 10 equivalent for React and for HTML only.
+if (!isWebFramework(framework)) {
+  throw new Error(`<LegacyErrorReference> supports React and HTML only; got framework "${framework}".`);
+}
+
+const equivalent = framework === 'react' ? record.react : record.html;
 ---
 
 <P set:html={renderInlineMarkdown(record.summary)} />

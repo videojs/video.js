@@ -2,11 +2,14 @@ import { HTMLVideoAdapter } from '@videojs/media/dom';
 import type { MuxSourceBase } from '@videojs/mux';
 import { HlsVideoMpegTsAdapter } from '@videojs/spf/adapters/hls-video-mpeg-ts';
 
+import { createEngine } from './engine';
 import { MUX_ALTERNATIVE_MEDIA_SUGGESTION, MuxMixin } from './mixin';
 import { type SpfPlaybackProps, type SpfPlaybackSource, SpfPlaybackMixin } from './playback';
 
 /** The SPF Media `SpfVideoAdapter` plays through, with the Mux error copy pointing at the hls.js-backed flavor. */
 class SpfVideoDelegate extends HlsVideoMpegTsAdapter {
+  static override readonly createEngine = createEngine;
+
   static override get alternativeMediaSuggestion(): string | undefined {
     return MUX_ALTERNATIVE_MEDIA_SUGGESTION;
   }

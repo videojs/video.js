@@ -12,7 +12,7 @@ Resolves what is playing into two values your UI can render: `title` and `poster
 
 `title` and `poster` each resolve independently through the same two tiers: the value you set, then the value the media reports. The first tier that holds a value wins; when neither does, the resolved value is an empty string. Because the tiers stay separate, clearing the value you set reveals the media's, and a source that reports a poster but no title contributes to one while leaving the other empty.
 
-<FrameworkCase frameworks={["react"]}>
+<FrameworkCase frameworks={["react", "react-native"]}>
 An empty string counts as a value and stops the chain: set `title` to `''` and the resolved title is `''`. Pass `null` to clear your value.
 </FrameworkCase>
 
@@ -20,17 +20,49 @@ An empty string counts as a value and stops the chain: set `title` to `''` and t
 An empty string counts as a value and stops the chain: `content-title=""` resolves the title to `''`. Remove the attribute to clear your value.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react", "html"]}>
 The metadata feature is included by the `videoFeatures`, `audioFeatures`, `liveVideoFeatures`, and `liveAudioFeatures` <DocsLink slug="guides/presets">presets</DocsLink>; apps that build a custom preset can compose it in directly.
+</FrameworkCase>
 
 ## Import
 
 <FeatureImports feature="metadata" />
 
-<FeatureReference feature="metadata" />
+<FeatureReference
+  feature="metadata"
+  descriptions={{
+    "react-native": {
+      state: {
+        poster:
+          "The resolved poster URL. It can be a `data:` URI when the poster is artwork embedded in the media. Set it through the player, not through the store.",
+      },
+    },
+  }}
+/>
 
 ### Selector
 
+<FrameworkCase frameworks={["react", "html"]}>
 To just show the name of what is playing, drop in the <DocsLink slug="reference/components/title">Title component</DocsLink> — it reads this feature for you. Reach for the selector when building your own UI.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+Pass `selectMetadata` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to metadata state. Returns `undefined` if the metadata feature is not configured.
+
+```tsx title="ContentTitle.tsx"
+import { Text } from 'react-native';
+import { selectMetadata, usePlayer } from '@videojs/react-native';
+
+function ContentTitle() {
+  const metadata = usePlayer(selectMetadata);
+  if (!metadata?.title) return null;
+
+  return <Text>{metadata.title}</Text>;
+}
+```
+
+`VideoSkin` shows the title and the poster through its <DocsLink slug="reference/components/title">`Title`</DocsLink> and <DocsLink slug="reference/components/poster">`Poster`</DocsLink> components, which read this feature for you. Reach for the selector when building your own UI.
+</FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
 Pass `selectMetadata` to <DocsLink slug="reference/api/use-player">`usePlayer`</DocsLink> to subscribe to metadata state. Returns `undefined` if the metadata feature is not configured.
@@ -89,6 +121,27 @@ function App({ episode }: { episode: { title: string | null; art: string | null 
 Passing `null` clears your value, so `title={null}` falls through to the title the media reports.
 </FrameworkCase>
 
+<FrameworkCase frameworks={["react-native"]}>
+Every input is a prop on `VideoPlayer`, and on the `Player` that `createPlayer` returns. A player built without the metadata feature has none of them, and none is forwarded.
+
+```tsx title="App.tsx"
+import { StyleSheet } from 'react-native';
+import { Video, VideoPlayer, VideoSkin } from '@videojs/react-native';
+
+function App({ episode }: { episode: { title: string | null; art: string | null } }) {
+  return (
+    <VideoPlayer title={episode.title} poster={episode.art}>
+      <VideoSkin style={{ width: 320, height: 180 }}>
+        <Video src="https://stream.mux.com/BV3YZtogl89mg9VcNBhhnHm02Y34zI1nlMuMQfAbl3dM.m3u8" style={StyleSheet.absoluteFill} />
+      </VideoSkin>
+    </VideoPlayer>
+  );
+}
+```
+
+Passing `null` clears your value, so `title={null}` falls through to the title the media reports.
+</FrameworkCase>
+
 <FrameworkCase frameworks={["html"]}>
 Every input is an attribute on <DocsLink slug="reference/components/player">`<video-player>`</DocsLink>, each with a matching property. A player built without the metadata feature observes none of them.
 
@@ -118,6 +171,14 @@ The flow between an attribute and its property runs one way: an attribute change
 
 The media tier comes from media that reports content data and announces changes to it, and it covers `title` and `poster`. A media reports only the keys it can vouch for, so either may be absent while the other arrives. A key that never arrives means that tier never contributes, and the resolved value is whatever you set. Detaching the media clears its values; the values you set survive and apply to the next source.
 
+<FrameworkCase frameworks={["react", "html"]}>
 `poster` is the feature's own resolved value, not the media component's `poster` attribute. Setting one does not set the other.
 
 A low-resolution stand-in to show while the poster loads is not part of this feature. The <DocsLink slug="reference/components/poster">poster</DocsLink> renders an `<img>` you control, so give it a `background-image` and that shows until the poster itself paints over it. <DocsLink slug="guides/poster">Add a poster and loading placeholder</DocsLink> walks through that technique for each framework.
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react-native"]}>
+The React Native media reports the `title` and `poster` that the content itself carries. `Video` has no `poster` prop.
+
+The player keeps the same media for as long as it is mounted, so detaching happens only on unmount. Loading a new source clears the media's values instead, until the new source reports its own.
+</FrameworkCase>

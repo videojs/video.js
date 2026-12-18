@@ -18,9 +18,9 @@
  * Four states encode the load-gating policy directly:
  *
  * - `'preconditions-unmet'` — no loader actor in context, or the selected track hasn't resolved.
- * - `'dormant'` — loading disabled by policy: an observed `loadingSuspended` or `segmentLoadingBlocked` (highest
- *   precedence) or `preload === 'none' && !loadActivated`. Nothing fires; already-queued loader work drains.
- *   Auto-resumes into the derived state when the policy lifts.
+ * - `'dormant'` — loading disabled by policy: an observed `loadingSuspended` or `segmentLoadingBlocked`, or a reported
+ *   `haltLoadingOn` code (highest precedence), or `preload === 'none' && !loadActivated`. Nothing fires; already-queued
+ *   loader work drains. Auto-resumes into the derived state when the policy lifts.
  * - `'metadata-only'` — `!loadActivated && preload !== 'auto' && preload !== 'none'`. Fires one `load` message **once on
  *   entry**, for what surfaces metadata: the init segment alone, or, for a track that carries its init in its media
  *   segments (`carriesInitInSegments`), the one segment at `currentTime`. Text's actor no-ops on the rangeless
@@ -38,6 +38,7 @@ import {
   type ForwardBufferConfig,
   segmentStartForTime,
 } from '../../../media/buffer/forward-buffer';
+import type { SvtaError } from '../../../media/errors';
 import type { MaybeResolvedPresentation, ResolvedTrack, Segment } from '../../../media/types';
 import {
   carriesInitInSegments,
@@ -49,6 +50,7 @@ import type { BufferState, SegmentLoaderActor, SourceBufferState } from '../../a
 import type { TextTrackSegmentLoaderActor } from '../../actors/text-track-segment-loader';
 import type { CreateLoadStart } from '../../primitives/load-start';
 import { AUDIO_TYPE_CONFIG, TEXT_TYPE_CONFIG, VIDEO_TYPE_CONFIG } from '../../primitives/track-types';
+import { type HaltLoadingConfig, hasReported } from '../collect-errors';
 
 // Re-export buffer state types for consumers that import them from this module.
 export type { BufferState, SourceBufferState };
@@ -155,6 +157,8 @@ function setupSegmentLoading<
   state: SegmentLoadingStateMap<K> & {
     loadingSuspended?: ReadonlySignal<SegmentLoadingState['loadingSuspended']>;
     segmentLoadingBlocked?: ReadonlySignal<SegmentLoadingState['segmentLoadingBlocked']>;
+    // Observed, like the gates above: present where `collectErrors` is composed.
+    errors?: ReadonlySignal<SvtaError[] | undefined>;
   };
   context: { [P in L]: ReadonlySignal<SegmentLoaderLike<Track> | undefined> };
   config: {
@@ -171,16 +175,18 @@ function setupSegmentLoading<
      * Omit to start every load at the playhead.
      */
     createLoadStart?: CreateLoadStart;
-  };
+  } & HaltLoadingConfig;
 }): Reactor<SegmentLoadingFsmState | 'destroying' | 'destroyed'> {
   const { selectedKey, loaderKey, findResolvedTrack } = config;
   const bufferDuration = config.forwardBuffer?.bufferDuration ?? DEFAULT_FORWARD_BUFFER_CONFIG.bufferDuration;
 
   // The `'dormant'` policy, read in three places: the derived state, and both
   // dispatching handlers, which re-read it against the concurrent-rise window
-  // described on `'metadata-only'`. Either gate holding forbids a dispatch;
-  // an absent signal never gates.
-  const isLoadingDormant = () => !!(state.loadingSuspended?.get() || state.segmentLoadingBlocked?.get());
+  // described on `'metadata-only'`. Either gate holding, or a halting error
+  // having been reported, forbids a dispatch; an absent signal never gates.
+  const isLoadingDormant = () =>
+    !!(state.loadingSuspended?.get() || state.segmentLoadingBlocked?.get()) ||
+    hasReported(state.errors, config.haltLoadingOn);
 
   const selectedTrack = computed<Track | undefined>(() =>
     findResolvedTrack(state.presentation.get(), state[selectedKey].get())
@@ -321,7 +327,7 @@ const TEXT_SEGMENT_LOADING_CONFIG = {
  * The video variant: dispatches `'load'` messages to `videoSegmentLoaderActor` for the selected video track, under the
  * four load modes.
  *
- * @observes loadingSuspended segmentLoadingBlocked
+ * @observes loadingSuspended segmentLoadingBlocked errors
  */
 export const loadVideoSegments = defineBehavior({
   stateKeys: ['presentation', 'preload', 'currentTime', 'loadActivated', 'selectedVideoTrackId'],
@@ -342,7 +348,7 @@ export const loadVideoSegments = defineBehavior({
        * segment at the playhead begins after it. Omit to load from the playhead.
        */
       createLoadStart?: CreateLoadStart;
-    };
+    } & HaltLoadingConfig;
   }) =>
     setupSegmentLoading({
       state,
@@ -355,7 +361,7 @@ export const loadVideoSegments = defineBehavior({
  * The audio variant of {@link loadVideoSegments}: dispatches `'load'` messages to `audioSegmentLoaderActor` for the
  * selected audio track, under the same four load modes.
  *
- * @observes loadingSuspended segmentLoadingBlocked
+ * @observes loadingSuspended segmentLoadingBlocked errors
  */
 export const loadAudioSegments = defineBehavior({
   stateKeys: ['presentation', 'preload', 'currentTime', 'loadActivated', 'selectedAudioTrackId'],
@@ -376,7 +382,7 @@ export const loadAudioSegments = defineBehavior({
        * segment at the playhead begins after it. Omit to load from the playhead.
        */
       createLoadStart?: CreateLoadStart;
-    };
+    } & HaltLoadingConfig;
   }) =>
     setupSegmentLoading({
       state,
@@ -390,7 +396,7 @@ export const loadAudioSegments = defineBehavior({
  * selected text track, under the same four load modes; in `'metadata-only'` the text loader no-ops, since text has no
  * init segment.
  *
- * @observes loadingSuspended segmentLoadingBlocked
+ * @observes loadingSuspended segmentLoadingBlocked errors
  */
 export const loadTextTrackSegments = defineBehavior({
   stateKeys: ['presentation', 'preload', 'currentTime', 'loadActivated', 'selectedTextTrackId'],
@@ -404,7 +410,7 @@ export const loadTextTrackSegments = defineBehavior({
     context: {
       textTrackSegmentLoaderActor: ReadonlySignal<SegmentLoadingContext['textTrackSegmentLoaderActor']>;
     };
-    config?: object;
+    config?: HaltLoadingConfig;
   }) =>
     setupSegmentLoading({
       state,

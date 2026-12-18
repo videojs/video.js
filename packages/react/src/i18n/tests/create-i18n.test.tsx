@@ -1,10 +1,12 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import * as coreI18n from '@videojs/core/i18n';
-import { type FlatTranslations, registerI18n, resetI18nRegistry } from '@videojs/core/i18n';
+import { type FlatTranslations, registerI18n, resetI18nRegistry, type Translations } from '@videojs/core/i18n';
 import { createRef, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { createI18n, I18nProvider as DefaultI18nProvider } from '../create-i18n';
+import { useTranslator } from '../context';
+import { createI18n } from '../create-i18n';
+import { I18nProvider as DefaultI18nProvider } from '../provider';
 
 describe('createI18n', () => {
   afterEach(() => {
@@ -12,6 +14,114 @@ describe('createI18n', () => {
     resetI18nRegistry();
     document.documentElement.removeAttribute('lang');
     vi.restoreAllMocks();
+  });
+
+  function PlayProbe(): ReactElement {
+    const t = useTranslator();
+
+    return <span data-testid="label">{t('buttons.play')}</span>;
+  }
+
+  function renderPlay(
+    I18nProvider: ReturnType<typeof createI18n>['I18nProvider'],
+    locale: string,
+    translations?: Partial<Translations>
+  ): void {
+    render(
+      <I18nProvider locale={locale} {...(translations ? { translations } : {})}>
+        <PlayProbe />
+      </I18nProvider>
+    );
+  }
+
+  function packWarnings(warn: { mock: { calls: unknown[][] } }): unknown[] {
+    return warn.mock.calls.map(([message]) => message).filter((message) => String(message).includes('createI18n()'));
+  }
+
+  it('does not load built-in locale packs without a loader', async () => {
+    vi.spyOn(coreI18n, 'getBrowserTranslations').mockResolvedValue({});
+    const loadLocale = vi.spyOn(coreI18n, 'loadLocale');
+    const { I18nProvider } = createI18n();
+
+    renderPlay(I18nProvider, 'fr');
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+
+    expect(loadLocale).not.toHaveBeenCalled();
+  });
+
+  it('uses registered locales without a loader', async () => {
+    registerI18n('fr', { 'buttons.play': 'Lire' });
+    const { I18nProvider } = createI18n();
+
+    renderPlay(I18nProvider, 'fr');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('label').textContent).toBe('Lire');
+    });
+  });
+
+  it('warns once in development when a built-in pack is not loaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { I18nProvider } = createI18n();
+
+    renderPlay(I18nProvider, 'nb');
+    renderPlay(I18nProvider, 'nb');
+
+    await waitFor(() => {
+      expect(packWarnings(warn)).toEqual([expect.stringContaining('"nb"')]);
+    });
+  });
+
+  it('warns when the translations prop leaves labels missing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { I18nProvider } = createI18n();
+
+    renderPlay(I18nProvider, 'da', { buttons: { play: 'Afspil' } });
+
+    await waitFor(() => {
+      expect(packWarnings(warn)).toEqual([expect.stringContaining('"da"')]);
+    });
+  });
+
+  it('does not warn when the translations prop covers every label', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { I18nProvider } = createI18n();
+
+    renderPlay(I18nProvider, 'sv', coreI18n.translations);
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+
+    expect(packWarnings(warn)).toEqual([]);
+  });
+
+  it('does not warn when a loader is passed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { I18nProvider } = createI18n({ loader: async () => undefined });
+
+    renderPlay(I18nProvider, 'nn');
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+
+    expect(packWarnings(warn)).toEqual([]);
+  });
+
+  it('loads built-in locale packs with loadLocale', async () => {
+    const loadLocale = vi.spyOn(coreI18n, 'loadLocale').mockResolvedValue({ 'buttons.play': 'Lire' });
+    const { I18nProvider } = createI18n({ loader: coreI18n.loadLocale });
+
+    renderPlay(I18nProvider, 'fr');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('label').textContent).toBe('Lire');
+    });
+    expect(loadLocale).toHaveBeenCalledWith('fr');
   });
 
   it('uses explicit locale for translations', async () => {

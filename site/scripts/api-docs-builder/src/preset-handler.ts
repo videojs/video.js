@@ -26,16 +26,31 @@
  *   Audio → `audio`), so every preset framework pair reports the same default media
  *
  * Feature resolution: packages/core/src/dom/store/features/presets.ts
+ *
+ * React Native: `@videojs/react-native` has no preset subpaths, so it is not part of discovery. Its root entry exports
+ * `native<Name>Features` bundles instead, and each one attaches to the web preset of the same name as `reactNative`
+ * (`nativeVideoFeatures` → `video`). The bundle's features are read from its own array, wherever the entry re-exports
+ * it from. Each member is named by the `name` its definition declares, because a feature React Native implements itself
+ * is exported under another identifier (`nativeControlsFeature` is the `controls` feature).
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+import type { Expression } from 'oxc-parser';
 import { parseSync } from 'oxc-parser';
 
 import { featureDocsSlug } from './feature-handler.js';
 import type { SourceFile } from './oxc-project.js';
-import { getJSDocDescription, staticName, unwrapExpression } from './oxc-project.js';
+import {
+  getJSDocDescription,
+  literalValue,
+  OxcProject,
+  staticName,
+  unwrapExpression,
+  unwrapObjectExpression,
+} from './oxc-project.js';
 import type { PresetFeatureRef, PresetReference, PresetSkinDef } from './types.js';
+import { log, pascalToKebab } from './utils.js';
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -379,6 +394,51 @@ function resolveFeatureRef(name: string, monorepoRoot: string): PresetFeatureRef
   return { name, slug, hasReference: featureReferenceExists(monorepoRoot, slug) };
 }
 
+/**
+ * Feature names from a bundle's array literal: `[playbackFeature, volumeFeature]` → `['playback', 'volume']`.
+ *
+ * `declaredName` looks up the name a member's definition declares. Without one, or when it finds none, the name is the
+ * identifier without its `Feature` suffix.
+ */
+function featureNamesFromArray(
+  init: Expression,
+  declaredName?: (identifier: string) => string | undefined
+): string[] | undefined {
+  const initializer = unwrapExpression(init);
+  if (initializer.type !== 'ArrayExpression') return undefined;
+
+  const features: string[] = [];
+
+  for (const element of initializer.elements) {
+    if (element?.type !== 'Identifier') continue;
+
+    features.push(declaredName?.(element.name) ?? element.name.replace(/Feature$/, ''));
+  }
+
+  return features;
+}
+
+/** The `name` a feature definition declares: `defineFeature({ name: 'controls', … })` → `'controls'`. */
+function declaredFeatureName(project: OxcProject, filePath: string, identifier: string): string | undefined {
+  const resolved = project.resolveName(filePath, identifier);
+  if (resolved?.declaration.type !== 'VariableDeclarator' || !resolved.declaration.init) return undefined;
+
+  const initializer = unwrapExpression(resolved.declaration.init);
+  if (initializer.type !== 'CallExpression') return undefined;
+
+  const argument = initializer.arguments[0];
+  if (!argument || argument.type === 'SpreadElement') return undefined;
+
+  const nameProperty = unwrapObjectExpression(argument)?.properties.find(
+    (property) => property.type === 'Property' && property.kind === 'init' && staticName(property.key) === 'name'
+  );
+  if (nameProperty?.type !== 'Property') return undefined;
+
+  const name = literalValue(nameProperty.value);
+
+  return typeof name === 'string' ? name : undefined;
+}
+
 function parseFeatureBundles(presetsFilePath: string): Map<string, string[]> {
   const map = new Map<string, string[]>();
 
@@ -394,25 +454,48 @@ function parseFeatureBundles(presetsFilePath: string): Map<string, string[]> {
       const name = staticName(decl.id);
       if (!name?.endsWith('Features') || !decl.init) continue;
 
-      const initializer = unwrapExpression(decl.init);
+      const features = featureNamesFromArray(decl.init);
 
-      if (initializer.type === 'ArrayExpression') {
-        const features: string[] = [];
-
-        for (const element of initializer.elements) {
-          if (element?.type === 'Identifier') {
-            const featureName = element.name.replace(/Feature$/, '');
-
-            features.push(featureName);
-          }
-        }
-
-        map.set(name, features);
-      }
+      if (features) map.set(name, features);
     }
   }
 
   return map;
+}
+
+// ─── React Native Bundles ───────────────────────────────────────────
+
+interface ReactNativeBundle {
+  featureBundle: string;
+  features: string[];
+}
+
+const REACT_NATIVE_BUNDLE = /^native([A-Z]\w*)Features$/;
+
+/** Bundles exported from the React Native root entry, keyed by the web preset name each one corresponds to. */
+function discoverReactNativeBundles(monorepoRoot: string): Map<string, ReactNativeBundle> {
+  const bundles = new Map<string, ReactNativeBundle>();
+  const entryPath = path.join(monorepoRoot, 'packages/react-native/src/index.tsx');
+  if (!fs.existsSync(entryPath)) return bundles;
+
+  const project = new OxcProject(monorepoRoot);
+
+  for (const name of parseBarrelExportNames(entryPath)) {
+    const match = REACT_NATIVE_BUNDLE.exec(name);
+    if (!match) continue;
+
+    const resolved = project.resolveExport(entryPath, name);
+    if (resolved?.declaration.type !== 'VariableDeclarator' || !resolved.declaration.init) continue;
+
+    const bundleFile = resolved.file.filePath;
+    const features = featureNamesFromArray(resolved.declaration.init, (identifier) =>
+      declaredFeatureName(project, bundleFile, identifier)
+    );
+
+    if (features) bundles.set(pascalToKebab(match[1]!), { featureBundle: name, features });
+  }
+
+  return bundles;
 }
 
 // ─── Description Extraction ─────────────────────────────────────────
@@ -511,6 +594,7 @@ const NATIVE_MEDIA_TAGS: Record<string, string> = {
 function buildPresetReference(
   preset: PresetInfo,
   featureBundleMap: Map<string, string[]>,
+  reactNativeBundles: Map<string, ReactNativeBundle>,
   monorepoRoot: string
 ): PresetResult | null {
   // Find feature bundle name from barrel files (try both frameworks)
@@ -550,6 +634,15 @@ function buildPresetReference(
 
   if (description) ref.description = description;
 
+  const reactNative = reactNativeBundles.get(preset.name);
+
+  if (reactNative) {
+    ref.reactNative = {
+      featureBundle: reactNative.featureBundle,
+      features: reactNative.features.map((name) => resolveFeatureRef(name, monorepoRoot)),
+    };
+  }
+
   return { name: preset.name, reference: ref };
 }
 
@@ -562,12 +655,19 @@ export function generatePresetReferences(monorepoRoot: string): PresetResult[] {
   const presets = discoverPresets(monorepoRoot);
   if (presets.length === 0) return [];
 
+  const reactNativeBundles = discoverReactNativeBundles(monorepoRoot);
   const results: PresetResult[] = [];
 
   for (const preset of presets) {
-    const result = buildPresetReference(preset, featureBundleMap, monorepoRoot);
+    const result = buildPresetReference(preset, featureBundleMap, reactNativeBundles, monorepoRoot);
 
     if (result) results.push(result);
+  }
+
+  for (const [name, bundle] of reactNativeBundles) {
+    if (!results.some((result) => result.name === name)) {
+      log.warn(`React Native bundle ${bundle.featureBundle} matches no "${name}" preset and was left out.`);
+    }
   }
 
   return results;

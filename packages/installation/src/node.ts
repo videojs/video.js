@@ -3,6 +3,7 @@ import { dirname, join, parse, relative, resolve } from 'node:path';
 
 import { isPlainObject, isString } from '@videojs/utils/predicate';
 
+import { REACT_NATIVE_INSTALLATION_GUIDE_URL } from './defaults';
 import {
   renderArgumentErrors,
   renderDiscoveryMarkdown,
@@ -25,6 +26,8 @@ import {
   installationReproduceInput,
   installationSelectedOptions,
   PLAYER_PACKAGES,
+  reactNativeProjectNotice,
+  type InstallationDiscoveryDefaults,
   type InstallationPlan,
   type PlayerPackage,
 } from './plan';
@@ -267,10 +270,35 @@ function errorResult(json: boolean, errors: readonly SelectionError[]): AgentsIn
   return { exitCode: 2, stdout: '', stderr: `${renderSelectionErrors(errors)}\n` };
 }
 
+/**
+ * Stop instead of defaulting a React Native project to a web framework. The arguments are valid, so this is not the
+ * usage error that exits 2: the command cannot write instructions for this project.
+ */
+function reactNativeResult(json: boolean, source: string): AgentsInitResult {
+  const message = reactNativeProjectNotice(source);
+  const hint = `For a web target in the same project, pass \`--framework\`, such as \`${installationCommand({ framework: 'react' })}\`.`;
+
+  return {
+    exitCode: 1,
+    stdout: json
+      ? jsonDocument({
+          schemaVersion: 1,
+          kind: 'error',
+          error: 'unsupported_project',
+          message,
+          hint,
+          guide: REACT_NATIVE_INSTALLATION_GUIDE_URL,
+          guideMarkdown: `${REACT_NATIVE_INSTALLATION_GUIDE_URL}.md`,
+        })
+      : '',
+    stderr: json ? '' : `${message}\n\nNo installation instructions were printed. ${hint}\n`,
+  };
+}
+
 /** Player package versions found in a project, keyed by the player package that owns them. */
 export type InstalledPlayerVersions = Partial<Record<PlayerOwner, string>>;
 
-export interface AgentsInitDefaults extends InstallationSelectionDefaults {
+export interface AgentsInitDefaults extends InstallationDiscoveryDefaults {
   /** Used to flag instructions generated for another release than the project's player. */
   installedVersions?: InstalledPlayerVersions;
 }
@@ -305,6 +333,11 @@ export function runAgentsInit(
           : renderDiscoveryMarkdown(discovery),
         stderr: '',
       };
+    }
+
+    // An explicit framework is a deliberate choice, such as a web target beside the React Native app.
+    if (defaults.reactNative && parsed.value.input.framework === undefined) {
+      return reactNativeResult(json, defaults.reactNative.source);
     }
 
     const resolved = resolveInstallationSelection(parsed.value.input, packageVersion, defaults);
@@ -517,8 +550,11 @@ export function runAgentsCli(packageVersion: string, args = process.argv.slice(2
     installedVersions: detectInstalledPlayerVersions(cwd),
   };
   const framework = detectFramework(cwd);
+  const reactNative = detectReactNative(cwd);
 
   if (framework) defaults.framework = framework;
+
+  if (reactNative) defaults.reactNative = reactNative;
 
   defaults.template = detectTemplate(cwd);
 
@@ -542,7 +578,10 @@ interface PackageManagerEnvironment {
 
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies'] as const;
 
-type DependencyField = (typeof DEPENDENCY_FIELDS)[number];
+// Libraries declare React Native as a peer, so only its detection reads peerDependencies.
+const REACT_NATIVE_DEPENDENCY_FIELDS = [...DEPENDENCY_FIELDS, 'peerDependencies'] as const;
+
+type DependencyField = (typeof REACT_NATIVE_DEPENDENCY_FIELDS)[number];
 
 interface PackageManifest {
   packageManager: string | null;
@@ -576,6 +615,7 @@ function readPackageManifest(path: string): PackageManifest | null {
     dependencies: {
       dependencies: stringEntries(value.dependencies),
       devDependencies: stringEntries(value.devDependencies),
+      peerDependencies: stringEntries(value.peerDependencies),
     },
   };
 }
@@ -637,6 +677,27 @@ export function detectFramework(cwd: string): NonNullable<InstallationSelectionD
       if (dependencies.some((dependency) => declared?.has(dependency))) {
         return { value: framework, source: `package.json ${field}` };
       }
+    }
+  }
+
+  return null;
+}
+
+const REACT_NATIVE_DEPENDENCIES = ['react-native', 'expo'] as const;
+
+/**
+ * Detect a React Native or Expo app from the nearest project manifest. These projects also depend on `react`, so
+ * `runAgentsInit` checks this before the framework default and points to the React Native guide instead of printing a
+ * web installation. Remove it when React Native becomes an installation framework.
+ */
+export function detectReactNative(cwd: string): NonNullable<AgentsInitDefaults['reactNative']> | null {
+  const manifest = nearestProjectManifest(readProjectManifests(cwd));
+
+  for (const field of REACT_NATIVE_DEPENDENCY_FIELDS) {
+    const declared = manifest?.dependencies[field];
+
+    if (REACT_NATIVE_DEPENDENCIES.some((dependency) => declared?.has(dependency))) {
+      return { source: `package.json ${field}` };
     }
   }
 

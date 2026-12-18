@@ -243,6 +243,25 @@ export function formatProperties(project: OxcProject, props: readonly ResolvedMe
 }
 
 /**
+ * A branded (nominal) alias such as `number & { readonly [BRAND]: true }`: an intersection with an object type whose
+ * members are all keyed by a computed name. The alias name is the type's whole meaning, so it is printed unexpanded.
+ */
+function isBrandedType(type: TSType): boolean {
+  const node = unwrapType(type);
+  if (node.type !== 'TSIntersectionType') return false;
+
+  return node.types.some((member) => {
+    const literal = unwrapType(member);
+
+    return (
+      literal.type === 'TSTypeLiteral' &&
+      literal.members.length > 0 &&
+      literal.members.every((entry) => entry.type === 'TSPropertySignature' && entry.computed)
+    );
+  });
+}
+
+/**
  * Format a type into a human-readable string, expanding type aliases when possible.
  *
  * Resolves referenced declarations through the OXC project so aliases like `TimeType` expand to their underlying union
@@ -277,6 +296,9 @@ export function formatDetailedType(
 
         const displayType = displayTypeHint(declaration);
         if (displayType) return formatDisplayType(displayType, resolved.substitutions, rootContext(project));
+
+        // A brand has nothing to show once expanded: its one member is keyed by a symbol no reader can name.
+        if (isBrandedType(resolved.type)) return formatTypeReference(project, type, node);
 
         if (declaration?.declaration.type === 'TSInterfaceDeclaration') {
           if (!expandInterfaces) return formatTypeReference(project, type, node);

@@ -25,6 +25,8 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+    outputs:
+      unstable_releases: ${{ steps.unstable.outputs.releases }}
 
     steps:
       # release-please needs a token other than GITHUB_TOKEN so the release
@@ -48,11 +50,34 @@ jobs:
           config-file: .github/release-please/release-please-config.json
           manifest-file: .github/release-please/.release-please-manifest.json
 
+      # Unstable packages are the release-please packages outside the linked 10.x
+      # group, versioned on their own prerelease line. List the ones this run
+      # released for release-unstable. The job has no checkout yet, so read the
+      # config through the API at the commit this run started from.
+      - name: List released unstable packages
+        id: unstable
+        if: ${{ inputs.recover_version == '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_OUTPUTS: ${{ toJSON(steps.release.outputs) }}
+        run: |
+          releases=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/release-please/release-please-config.json?ref=$GITHUB_SHA" --jq '.content | @base64d' \
+            | jq -c --argjson outputs "$RELEASE_OUTPUTS" '
+                (.plugins[] | select(.type == "linked-versions") | .components) as $linked
+                | [.packages | to_entries[]
+                    | select(.value.component as $component | $linked | index($component) | not)
+                    | select($outputs["\(.key)--release_created"] == "true")
+                    | { name: .value.component, sha: $outputs["\(.key)--sha"] }]')
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+          echo "Released unstable packages: $releases"
+
       - name: Select release to publish
         id: target
         env:
           RECOVER_VERSION: ${{ inputs.recover_version }}
-          RELEASE_CREATED: ${{ steps.release.outputs.releases_created }}
+          # Unstable packages can release without the CDN; release-unstable
+          # publishes them.
+          RELEASE_CREATED: ${{ steps.release.outputs['packages/cdn--release_created'] }}
           RELEASE_SHA: ${{ steps.release.outputs['packages/cdn--sha'] }}
           RELEASE_VERSION: ${{ steps.release.outputs['packages/cdn--version'] }}
           RELEASE_TAG: ${{ steps.release.outputs['packages/cdn--tag_name'] }}
@@ -191,14 +216,19 @@ jobs:
       - name: Publish
         if: ${{ steps.target.outputs.released == 'true' }}
         # Stable versions go to `latest`; prereleases go to `next` so they never
-        # become the default install. npm authenticates through trusted
-        # publishing (OIDC), so no token is needed.
+        # become the default install. Unstable packages are left to
+        # release-unstable. npm authenticates through trusted publishing (OIDC),
+        # so no token is needed.
         run: |
           tag=latest
           if [[ "$VERSION" == *-* ]]; then
             tag=next
           fi
-          pnpm --fail-if-no-match -r publish --filter "./packages/**" --access public --provenance --no-git-checks --tag "$tag"
+          mapfile -t exclude < <(jq -r '
+            (.plugins[] | select(.type == "linked-versions") | .components) as $linked
+            | .packages[] | .component | select(. as $component | $linked | index($component) | not)
+            | "--filter=!\(.)"' .github/release-please/release-please-config.json)
+          pnpm --fail-if-no-match -r publish --filter "./packages/**" "${exclude[@]}" --access public --provenance --no-git-checks --tag "$tag"
         env:
           VERSION: ${{ steps.target.outputs.version }}
 
@@ -226,3 +256,52 @@ jobs:
       - name: Update site/v10 branch
         if: ${{ steps.target.outputs.released == 'true' }}
         run: git push origin HEAD:refs/heads/site/v10 --force
+
+  # One job per unstable package released in this run. Each waits for the 10.x
+  # publish, so a release of both never leaves an unstable package depending on
+  # 10.x versions that aren't on npm yet, and is skipped when that publish fails.
+  release-unstable:
+    name: release-unstable (${{ matrix.package.name }})
+    needs: release
+    if: ${{ needs.release.outputs.unstable_releases != '' && needs.release.outputs.unstable_releases != '[]' }}
+    # npm trusted publishing requires a GitHub-hosted runner, and each package's
+    # trusted publisher names this workflow and environment.
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.release.outputs.unstable_releases) }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.package.sha }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install
+        run: pnpm i --frozen-lockfile
+
+      - name: Build
+        run: pnpm exec vp run --fail-if-no-match --filter="${NAME}..." build
+        env:
+          NAME: ${{ matrix.package.name }}
+
+      # Unstable packages have no stable line to protect, so their prereleases go
+      # to `latest` and a plain install gets the newest one. A recursive publish
+      # skips a version already on npm, so re-running a job after a partial
+      # failure doesn't fail on it.
+      - name: Publish
+        run: pnpm --fail-if-no-match -r publish --filter "$NAME" --access public --provenance --no-git-checks --tag latest
+        env:
+          NAME: ${{ matrix.package.name }}

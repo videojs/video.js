@@ -57,7 +57,7 @@ class NativeAudioTrack implements AudioTrackLike {
 export class NativeAudioTrackList extends EventTarget implements AudioTrackListLike {
   [index: number]: AudioTrackLike;
 
-  #tracks: NativeAudioTrack[] = [];
+  #tracks: AudioTrackLike[] = [];
   readonly #read: () => readonly PlayerAudioTrack[];
   readonly #select: (index: number) => void;
 

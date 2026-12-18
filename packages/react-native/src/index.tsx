@@ -1,15 +1,8 @@
-// The type only. `toEngineHandle` stays internal on purpose — exporting a blessed `number` -> handle
-// cast would hand consumers the escape hatch the brand exists to close.
-export type { NativeEngineHandle } from './media/engine-store';
-export type { NativeEvents, NativeMedia } from './media/native-capability';
-export { type PlayerSurface, PlayerSurfaceHost } from './media/player-surface-host';
-export { ReactNativeMedia, type ReactNativeMediaProps, reactNativeMediaDefaultProps } from './media/react-native-media';
-export { Video, type VideoProps } from './media/video';
-export { Container, type ContainerProps } from './player/container';
-export type { NativePlayerContextValue } from './player/context';
+export { ReactNativeMedia, type ReactNativeMediaProps } from './media/react-native-media';
+export { Video, type VideoProps, type VideoStyle } from './media/video';
+export type { Breakpoint, BreakpointSheet } from './player/breakpoints';
+export { Container, type ContainerProps, defaultBreakpoints } from './player/container';
 export {
-  type AnyNativeFeature,
-  type AnyNativePlayerStore,
   createPlayer,
   type CreatePlayerConfig,
   type CreatePlayerResult,
@@ -27,8 +20,9 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './player/video-player';
-export { ProtoVideoSkin, type ProtoVideoSkinProps } from './skins/proto-video-skin';
-export { VideoSkin, type VideoSkinProps } from './skins/video-skin';
+export { VideoSkin, type VideoSkinProps } from './skins/default';
+export { NeutralVideoSkin, type NeutralVideoSkinProps } from './skins/neutral';
+export { ScaffoldVideoSkin, type ScaffoldVideoSkinProps } from './skins/scaffold';
 export type { NativePlayerTarget } from './store/native-player-target';
 export {
   selectBuffer,
@@ -38,6 +32,8 @@ export {
   selectPlayback,
   selectPlaybackRate,
   selectTime,
+  selectQuality,
+  selectAudioTrack,
 } from './store/selectors';
 export { BufferingIndicator, type BufferingIndicatorProps } from './ui/buffering-indicator';
 export { Controls, type ControlsProps } from './ui/controls';
@@ -45,7 +41,12 @@ export { InlineError, type InlineErrorProps } from './ui/inline-error';
 export { PlayButton, type PlayButtonProps } from './ui/play-button';
 export { Poster, type PosterProps } from './ui/poster';
 export { SeekButton, type SeekButtonProps } from './ui/seek-button';
+export {
+  SettingsButton as ContextMenuButton,
+  type SettingsButtonProps as ContextMenuButtonProps,
+} from './ui/settings/settings-button';
 export { Time } from './ui/time';
 export type { PlayerTheme } from './ui/theme/resolve-theme';
 export { TimeSlider, type TimeSliderProps } from './ui/time-slider';
 export { Title, type TitleProps } from './ui/title';
+export type { ObjectFit, ResizeMode } from './utils/object-fit';

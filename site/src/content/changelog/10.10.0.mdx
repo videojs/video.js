@@ -1,0 +1,34 @@
+---
+description: "Adds Vidyard playback, configurable control timing, React Native alpha support, and more reliable streaming."
+date: 2026-12-17
+version: "10.10.0"
+prerelease: false
+breaking: false
+compareUrl: "https://github.com/videojs/video.js/compare/@videojs/core@10.9.0...@videojs/core@10.10.0"
+---
+
+Video.js 10.10.0 adds a Vidyard provider, gives you more control over when player controls hide, and expands the React Native alpha.
+
+## Play Vidyard videos
+
+The new [Vidyard video component](/docs/reference/components/vidyard-video) lets HTML and React players control Vidyard playback through a Video.js skin, including playlists, captions, seeking, volume, and playback rate. You can also keep Vidyard's own UI with `controls` ([#9856](https://github.com/videojs/video.js/pull/9856)). `resolveAdapterType` and the Vidstack migration guide now recognize Vidyard URLs and the `vidyard/<uuid>` shorthand ([#10020](https://github.com/videojs/video.js/pull/10020)).
+
+## Set the controls idle delay
+
+Configure how long controls stay visible during playback with `idleDelay` in React or `idle-delay` in HTML. The default remains 2 seconds; see [Automatically show and hide controls](/docs/guides/controls/) for the control behavior ([#9884](https://github.com/videojs/video.js/pull/9884)).
+
+## Expand the React Native alpha
+
+React Native now has an alpha documentation framework and announcement ([#9848](https://github.com/videojs/video.js/pull/9848), [#10028](https://github.com/videojs/video.js/pull/10028)). Native video players now report source state, and `<Video>` supports `objectFit` and `resizeMode` ([#10012](https://github.com/videojs/video.js/pull/10012), [#9995](https://github.com/videojs/video.js/pull/9995)).
+
+The alpha also adds Scaffold and Neutral skins, removes `ProtoVideoSkin`, and includes native build and packaging fixes, including packaged icons ([#9998](https://github.com/videojs/video.js/pull/9998), [#10001](https://github.com/videojs/video.js/pull/10001), [#10024](https://github.com/videojs/video.js/pull/10024), [#10025](https://github.com/videojs/video.js/pull/10025)).
+
+## Strengthen playback and integrations
+
+SPF retries failed network requests before failing over, keeps the final CDN available until it can report a real network error, and identifies Mux CDNs correctly. This makes single-CDN playback and redundant Mux streams more resilient ([#9979](https://github.com/videojs/video.js/pull/9979)).
+
+Mux Data now reports the actual source URL for SPF and other engines without a Mux Data integration, so those views can be identified correctly ([#9840](https://github.com/videojs/video.js/pull/9840)). React players no longer read time or randomness during rendering, allowing Next.js Cache Components to prerender them ([#9953](https://github.com/videojs/video.js/pull/9953)). YouTube embeds that begin autoplaying before their state listener registers now update playback state and hide the poster correctly ([#10023](https://github.com/videojs/video.js/pull/10023)).
+
+## Documentation updates
+
+The seek-button examples now use their fixed `seconds` direction directly, making custom control examples easier to follow ([#9800](https://github.com/videojs/video.js/pull/9800)). The [Poster reference](/docs/reference/components/poster) also explains how to style a poster in a packaged skin with a slotted image ([#10008](https://github.com/videojs/video.js/pull/10008)).

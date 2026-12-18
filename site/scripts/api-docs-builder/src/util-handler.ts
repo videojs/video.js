@@ -4,16 +4,19 @@ import * as path from 'node:path';
 import type {
   BindingPattern,
   CallExpression,
+  Expression,
   Class,
   ArrowFunctionExpression,
   Function as OxcFunction,
   MethodDefinition,
   ParamPattern,
+  TSCallSignatureDeclaration,
   TSFunctionType,
   TSType,
   TSTypeParameterDeclaration,
 } from 'oxc-parser';
 
+import type { SupportedFramework } from '../../../src/types/docs.js';
 import type {
   ParamDef,
   ReturnValue,
@@ -21,10 +24,11 @@ import type {
   UtilReference,
   UtilTypeParameter,
 } from '../../../src/types/util-reference.js';
-import { utilReferenceSlug } from '../../../src/utils/utilReferenceSlug.js';
+import { frameworkUtilReferenceSlug, utilReferenceSlug } from '../../../src/utils/utilReferenceSlug.js';
 import { abbreviateType, formatDetailedType, formatType, isConstantKeyed } from './formatter.js';
-import type { NamedDeclaration, ResolvedType, SourceFile } from './oxc-project.js';
+import type { JSDoc, NamedDeclaration, ResolvedDeclaration, ResolvedType, SourceFile } from './oxc-project.js';
 import {
+  destructuredBindings,
   getJSDoc,
   isOptionalParameter,
   OxcProject,
@@ -39,7 +43,8 @@ import { log } from './utils.js';
 export interface UtilEntry {
   slug: string;
   data: UtilReference;
-  framework: 'react' | 'html' | null;
+  /** The framework whose package owns the util, or `null` when every framework shares it. */
+  framework: SupportedFramework | null;
 }
 
 interface EntryPoint {
@@ -60,6 +65,9 @@ const UTIL_ENTRY_POINTS: EntryPoint[] = [
   { index: 'packages/core/src/core/text-track/read.ts', framework: null },
   { index: 'packages/media/src/core/source/adapter-type.ts', framework: null },
   { index: 'packages/store/src/core/selector.ts', framework: null },
+  // Last on purpose. The first entry point to produce a slug keeps it bare, and React Native repeats names the web
+  // packages already claim (`createPlayer`, `usePlayer`, `selectPlayback`), so its files are `react-native-*`.
+  { index: 'packages/react-native/src/index.tsx', framework: 'react-native' },
 ];
 
 /** Discover and extract the public utility API using Oxc syntax trees. */
@@ -85,18 +93,24 @@ export function getUtilEntries(monorepoRoot: string): UtilEntry[] {
       if (entryPoint.framework && !resolved.file.filePath.startsWith(`${ownerRoot}${path.sep}`)) continue;
 
       const key = `${entryPoint.framework}:${name}`;
-      if (seenKeys.has(key) || !isUtil(name, resolved.file, resolved.declaration)) continue;
+      if (seenKeys.has(key)) continue;
+
+      const bound = resolved.binding ? extractBoundMember(project, resolved) : undefined;
+      const included = resolved.binding
+        ? bound !== undefined && isBoundUtil(name, bound)
+        : isUtil(name, resolved.file, resolved.declaration);
+      if (!included) continue;
 
       const displayName = name.startsWith('create') && name.includes('Mixin') ? name.slice('create'.length) : name;
       const slug = resolveSlugCollision(utilReferenceSlug(displayName), entryPoint.framework, seenSlugs);
-      const overloads = extractOverloads(project, resolved.file, resolved.declaration, name);
+      const overloads = bound?.overloads ?? extractOverloads(project, resolved.file, resolved.declaration, name);
 
       if (overloads.length === 0) {
         log.warn(`No overloads extracted for ${name}, skipping`);
         continue;
       }
 
-      const documentation = getJSDoc(resolved.file, resolved.declaration);
+      const documentation = bound ? bound.documentation : getJSDoc(resolved.file, resolved.declaration);
       const description = documentation?.description || documentation?.tags.get('public')?.at(-1) || undefined;
       const data: UtilReference = { name: displayName, overloads };
 
@@ -139,6 +153,8 @@ function collectVisibleExportNames(filePath: string, project: OxcProject, visite
 
     if (statement.declaration) {
       for (const name of declarationNames(statement.declaration)) names.add(name);
+
+      for (const binding of destructuredBindings(statement.declaration)) names.add(binding.name);
     }
 
     if (statement.source && !statement.source.value.startsWith('.')) continue;
@@ -230,10 +246,23 @@ function memberFunctionType(
   const owner = project.resolveName(file.filePath, object.name);
   if (owner?.declaration.type !== 'VariableDeclarator' || !owner.declaration.init) return undefined;
 
-  const call = unwrapExpression(owner.declaration.init);
+  const member = factoryResultMember(project, owner.file, owner.declaration.init, property.name);
+  const annotation = member?.type.type;
+
+  return member && annotation?.type === 'TSFunctionType' ? { file: member.type.file, type: annotation } : undefined;
+}
+
+/** A property of the declared return type of the factory that `initializer` calls. */
+function factoryResultMember(
+  project: OxcProject,
+  file: SourceFile,
+  initializer: Expression,
+  property: string
+): { type: ResolvedType; documentation: JSDoc | undefined } | undefined {
+  const call = unwrapExpression(initializer);
   if (call.type !== 'CallExpression' || call.callee.type !== 'Identifier') return undefined;
 
-  const factory = project.resolveName(owner.file.filePath, call.callee.name);
+  const factory = project.resolveName(file.filePath, call.callee.name);
   const fn =
     factory &&
     (isFunctionDeclaration(factory.declaration) ? factory.declaration : variableFunction(factory.declaration));
@@ -242,33 +271,107 @@ function memberFunctionType(
 
   const resolved = project
     .interfaceMembers({ file: factory.file, type: returnType })
-    .find(({ member }) => member.type === 'TSPropertySignature' && staticName(member.key) === property.name);
+    .find(({ member }) => member.type === 'TSPropertySignature' && staticName(member.key) === property);
   const annotation =
     resolved?.member.type === 'TSPropertySignature' ? resolved.member.typeAnnotation?.typeAnnotation : undefined;
+  if (!resolved || !annotation) return undefined;
 
-  return resolved && annotation?.type === 'TSFunctionType' ? { file: resolved.file, type: annotation } : undefined;
+  return {
+    type: {
+      file: resolved.file,
+      type: annotation,
+      ...(resolved.substitutions ? { substitutions: resolved.substitutions } : {}),
+    },
+    documentation: getJSDoc(resolved.file, resolved.member),
+  };
+}
+
+interface BoundMember {
+  overloads: UtilOverload[];
+  documentation: JSDoc | undefined;
+}
+
+/**
+ * The API of a name destructured from a factory result, such as `usePlayer` in `export const { usePlayer } =
+ * createPlayer(...)`. The factory's declared return type supplies the member's type: a function type is one overload,
+ * and a callable type contributes one overload per call signature. The type arguments the result type was written with
+ * are substituted, so `UsePlayerHook<Store>` reads as the store the factory returns.
+ */
+function extractBoundMember(project: OxcProject, resolved: ResolvedDeclaration): BoundMember | undefined {
+  const { binding, file } = resolved;
+  if (!binding?.declarator.init) return undefined;
+
+  const member = factoryResultMember(project, file, binding.declarator.init, binding.property);
+  if (!member) return undefined;
+
+  // JSDoc written on the binding describes this export; the member's describes every result of the factory.
+  const own = getJSDoc(file, binding.node);
+  const documentation = own?.description ? own : member.documentation;
+  const { substitutions } = member.type;
+
+  if (member.type.type.type === 'TSFunctionType') {
+    const overload = buildFunctionOverload(project, member.type.file, member.type.type, documentation, substitutions);
+
+    return { overloads: [overload], documentation };
+  }
+
+  const overloads = project.interfaceMembers(member.type).flatMap((signature) => {
+    if (signature.member.type !== 'TSCallSignatureDeclaration') return [];
+
+    return [
+      buildFunctionOverload(
+        project,
+        signature.file,
+        signature.member,
+        getJSDoc(signature.file, signature.member),
+        signature.substitutions
+      ),
+    ];
+  });
+
+  return { overloads, documentation };
+}
+
+/** A destructured name is a util when it is callable and follows a naming convention, or its binding is `@public`. */
+function isBoundUtil(name: string, member: BoundMember): boolean {
+  if (member.overloads.length === 0) return false;
+
+  if ((name.startsWith('use') && isUpper(name[3])) || name.startsWith('create')) return true;
+
+  return member.documentation?.tags.has('public') ?? false;
 }
 
 function buildFunctionOverload(
   project: OxcProject,
   file: SourceFile,
-  fn: OxcFunction | ArrowFunctionExpression | TSFunctionType,
-  documentation = getJSDoc(file, fn)
+  fn: OxcFunction | ArrowFunctionExpression | TSFunctionType | TSCallSignatureDeclaration,
+  documentation = getJSDoc(file, fn),
+  substitutions?: ResolvedType['substitutions']
 ): UtilOverload {
   const parameters: Record<string, ParamDef> = {};
+  const scope = substitutions ? { substitutions } : {};
 
   for (const parameter of fn.params) {
-    const definition = buildParameter(project, file, parameter, documentation?.params);
+    const definition = buildParameter(project, file, parameter, documentation?.params, substitutions);
 
     if (definition) parameters[definition.name] = definition.value;
   }
 
   const returnType = fn.returnType?.typeAnnotation;
+  const formattedReturn = returnType ? formatType({ file, type: returnType, ...scope }, false, project) : 'unknown';
+  let returnValue: ReturnValue = { type: formattedReturn };
+
+  // A return type that is itself a substituted type argument, such as `Store` in `UsePlayerHook<Store>`, is printed
+  // by name. Its argument can still name the factory's own type parameters, which expanding it can't resolve.
+  if (returnType && !isSubstitutedParameter(returnType, substitutions)) {
+    returnValue = buildReturnValue(project, { file, type: returnType, ...scope });
+  }
+
   const overload: UtilOverload = {
     typeParameters: buildTypeParameters(project, file, fn.typeParameters),
-    returnType: returnType ? formatType({ file, type: returnType }, false, project) : 'unknown',
+    returnType: formattedReturn,
     parameters,
-    returnValue: returnType ? buildReturnValue(project, { file, type: returnType }) : { type: 'unknown' },
+    returnValue,
   };
   const label = documentation?.tags.get('label')?.at(-1);
 
@@ -277,6 +380,12 @@ function buildFunctionOverload(
   if (documentation?.description) overload.description = documentation.description;
 
   return overload;
+}
+
+function isSubstitutedParameter(type: TSType, substitutions: ResolvedType['substitutions']): boolean {
+  if (!substitutions || type.type !== 'TSTypeReference' || type.typeName.type !== 'Identifier') return false;
+
+  return substitutions.has(type.typeName.name);
 }
 
 function buildTypeParameters(
@@ -304,7 +413,8 @@ function buildParameter(
   project: OxcProject,
   file: SourceFile,
   parameter: ParamPattern,
-  descriptions?: ReadonlyMap<string, string>
+  descriptions?: ReadonlyMap<string, string>,
+  substitutions?: ResolvedType['substitutions']
 ): { name: string; value: ParamDef } | undefined {
   const pattern = parameterPattern(parameter);
   const name = bindingName(pattern);
@@ -312,7 +422,9 @@ function buildParameter(
 
   const annotation = parameterTypeAnnotation(parameter);
   const optional = isOptionalParameter(parameter);
-  const type = annotation ? formatDetailedType(project, { file, type: annotation }, optional) : 'unknown';
+  const type = annotation
+    ? formatDetailedType(project, { file, type: annotation, ...(substitutions ? { substitutions } : {}) }, optional)
+    : 'unknown';
   const abbreviated = abbreviateType(name, type);
   const value: ParamDef = { type: abbreviated ?? type };
 
@@ -587,7 +699,7 @@ function resolveSlugCollision(slug: string, framework: UtilEntry['framework'], s
   if (seen.has(slug)) {
     if (!framework) log.error(`Framework-agnostic slug collision: ${slug}`);
 
-    slug = `${framework}-${slug}`;
+    if (framework) slug = frameworkUtilReferenceSlug(slug, framework);
   }
 
   seen.add(slug);

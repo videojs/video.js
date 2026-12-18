@@ -35,6 +35,11 @@ class VideoJSPlayerViewManager internal constructor(
     view.setHandle(value.takeIf { it != 0 })
   }
 
+  @ReactProp(name = "objectFit")
+  override fun setObjectFit(view: VideoJSPlayerView, value: String?) {
+    view.setObjectFit(ObjectFit.fromJs(value))
+  }
+
   override fun onDropViewInstance(view: VideoJSPlayerView) {
     view.setHandle(null)
     super.onDropViewInstance(view)

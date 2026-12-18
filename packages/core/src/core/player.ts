@@ -13,7 +13,8 @@ export interface PlayerMediaTarget {
   container: unknown | null;
 }
 
-type ConfigValue = string | readonly number[] | null | undefined;
+/** Value types a player config input can take. */
+export type PlayerConfigValue = string | number | readonly number[] | null | undefined;
 
 type ActionInput<Action> = Action extends (...args: infer Arguments) => unknown
   ? Arguments extends [infer Value]
@@ -23,13 +24,13 @@ type ActionInput<Action> = Action extends (...args: infer Arguments) => unknown
 
 /**
  * Actions accepting text, including narrower unions such as a string enum, so a feature keeps its own value type on the
- * provider input. A list input must accept text too, because an HTML attribute only ever delivers text. `null |
- * undefined` stays mandatory because that is how a provider clears an absent input.
+ * provider input. A number or list input must accept text too, because an HTML attribute only ever delivers text. `null
+ * | undefined` stays mandatory because that is how a provider clears an absent input.
  */
 type ConfigActionKey<State> = [State] extends [never]
   ? PropertyKey
   : {
-      [Key in keyof State]-?: [ActionInput<State[Key]>] extends [ConfigValue]
+      [Key in keyof State]-?: [ActionInput<State[Key]>] extends [PlayerConfigValue]
         ? [null | undefined] extends [ActionInput<State[Key]>]
           ? [Extract<ActionInput<State[Key]>, string>] extends [never]
             ? never

@@ -36,8 +36,6 @@ export interface ResolvedTheme {
   text: ThemeTextStyle;
   /** Icon size of the controls, in points. Mirrors `--media-icon-size`. */
   iconSize: number;
-  /** Player width breakpoints, measured against the `Container` like the web's `media-root` container queries. */
-  breakpoints: Readonly<Record<Breakpoint, number>>;
   /** Opaque surface color. Mirrors `--media-background`. */
   background: string;
   /**
@@ -88,24 +86,6 @@ export interface ThemeEnvironment {
   parseColor: (color: string) => number | undefined;
 }
 
-/** Player width breakpoints. Mirrors the web skin's `--container-media-*` sizes. */
-export type Breakpoint = '5xs' | '4xs' | '3xs' | '2xs' | 'xs' | '360' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-
-/** Breakpoint widths in points: the web's rem values at a 16px root font size. */
-export const BREAKPOINTS = {
-  '5xs': 160,
-  '4xs': 200,
-  '3xs': 240,
-  '2xs': 280,
-  xs: 320,
-  '360': 360,
-  sm: 384,
-  md: 448,
-  lg: 512,
-  xl: 576,
-  '2xl': 672,
-} satisfies Readonly<Record<Breakpoint, number>>;
-
 /** Default icon size, in points. Twice the 18-point icon grid, so strokes stay crisp. */
 export const DEFAULT_ICON_SIZE = 36;
 
@@ -133,7 +113,6 @@ export function resolveTheme(theme: PlayerTheme, env: ThemeEnvironment): Resolve
     foreground: FOREGROUND,
     text: isUndefined(fontFamily) ? { color: FOREGROUND } : { color: FOREGROUND, fontFamily },
     iconSize: DEFAULT_ICON_SIZE,
-    breakpoints: BREAKPOINTS,
     background: BACKGROUND,
     backdrop: opaque ? () => BACKGROUND : withAlpha(BACKDROP, env),
     popover: opaque ? BACKGROUND : 'rgba(255, 255, 255, 0.1)',

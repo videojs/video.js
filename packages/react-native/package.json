@@ -1,7 +1,6 @@
 {
   "name": "@videojs/react-native",
-  "version": "10.8.0",
-  "private": true,
+  "version": "0.1.0-alpha.1",
   "description": "video.js for react-native",
   "keywords": [
     "android",
@@ -11,7 +10,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/videojs/v10",
+    "url": "https://github.com/videojs/video.js",
     "directory": "packages/react-native"
   },
   "files": [
@@ -47,15 +46,18 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bob build",
     "clean": "rimraf --glob lib types android/build ios/build '*.tsbuildinfo'",
     "typecheck": "tsc",
-    "test": "vp test run"
+    "test": "vp test run",
+    "vendor-icons": "node --import tsx scripts/vendor-icons.ts"
   },
   "dependencies": {
     "@videojs/core": "workspace:*",
-    "@videojs/icons": "workspace:*",
     "@videojs/media": "workspace:*",
     "@videojs/store": "workspace:*",
     "@videojs/utils": "workspace:*"
@@ -66,14 +68,16 @@
     "@react-native/babel-preset": "0.86.2",
     "@react-native/metro-config": "0.86.2",
     "@types/react": "^19.2.0",
+    "@videojs/icons": "workspace:*",
     "react": "19.2.8",
     "react-native": "0.86.2",
     "react-native-builder-bob": "^0.43.0",
+    "tsx": "^4.23.1",
     "typescript": "^6.0.3",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0",
+    "react": "^19.0.0",
     "react-native": ">=0.86.0",
     "react-native-safe-area-context": "^5.11.1",
     "react-native-svg": "^15.16.0"
@@ -115,6 +119,13 @@
         "typescript",
         {
           "project": "tsconfig.build.json"
+        }
+      ],
+      [
+        "custom",
+        {
+          "script": "vendor-icons",
+          "clean": "lib/vendor"
         }
       ]
     ]

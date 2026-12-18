@@ -29,9 +29,9 @@ Two sub-features, mapping onto the two rule kinds in that model:
    removes the CDN once a cooldown lapses (the *expiry*) and the scope returns
    to it. This is the *failed-CDN constraint* the model lists. It shipped
    **self-contained** — a cooldown timer, *not*
-   [network-resilience](./network-resilience.md)'s circuit-breaker. Retries are
-   a future refinement that would sit *below* the trip (so it sees post-retry
-   terminal failures), not a prerequisite.
+   [network-resilience](./network-resilience.md)'s circuit-breaker. Requests
+   are retried *below* the trip (`retryFetch`), so it sees only post-retry
+   failures, and the last CDN video or audio can play from is never tripped.
 
 A **Media-src feature** for sources that genuinely require failover, with
 a **Player feature** surface at the failover tier (customer-customizable
@@ -51,14 +51,24 @@ ambiguity reflects that split.
   for segments in `setup-buffer-actors`); `setupFailoverMonitor` owns `failedCdns`
   and removes each CDN once its cooldown lapses.
 - **Definition depth:** implemented.
-- **Detection (self-contained, no hard prerequisite):** a CDN trips on the
-  **first terminal fetch failure** (network error or non-OK status); cooldown
-  is the only back-off. `setupFailoverMonitor` is a per-source cooldown timer,
-  *not* a circuit-breaker imported from
-  [network-resilience](./network-resilience.md). Retries are a future
-  refinement *below* the trip (so it would observe only post-retry terminal
-  failures), not a dependency — this feature ships without
-  `network-resilience` existing.
+- **Detection:** a CDN trips on the **first fetch failure that survives
+  retries** (`retryFetch` under the engine's `retry` config: network errors,
+  request timeouts (`timeoutFetch` under the engine's `requestTimeoutMs`) and
+  5xx are retried; a 4xx trips at once); cooldown is
+  the only back-off after that. `setupFailoverMonitor` is a per-source cooldown
+  timer, *not* a circuit-breaker imported from
+  [network-resilience](./network-resilience.md).
+- **Last CDN:** `failoverFetch` never trips a CDN when that would leave video
+  or audio with no CDN to play from. The failure is reported instead —
+  `SVTA_SECONDARY_MANIFEST_LOAD_ERROR` (2017) for a media playlist,
+  `SVTA_SEGMENT_LOAD_ERROR` (2029) for a segment — and the video and audio
+  adapters treat both as fatal. A single-CDN source always takes this path.
+  Each adapter passes its fatal codes as the engine's `haltLoadingOn`, so once
+  one is reported no new segment loads or playlist reloads start for the source.
+- **CDN identity for Mux:** the Mux adapters set `getCdnId` to
+  `getMuxCdnId` (playlist origin + `cdn` param). A Mux redundant manifest
+  lists every (playlist host × segment CDN) pair; keying on either half alone
+  turns one kind of outage into "nothing playable".
 - **Governing model:** [track-switching-model.md](../track-switching-model.md)
   — multi-CDN is the canonical *constraint + scope* feature there. Both halves
   are now built: the active-CDN scope (soft filter in the rule chain) and the
@@ -153,9 +163,9 @@ tracks, plus a fetch decorator that records failures into `failedCdns`.
 - **Constraints pre-pass (now built).** The failed-CDN constraint runs in
   `setupTrackSwitching`'s `applyConstraints` pre-pass — the `constraints`
   config slot, applied to `candidateSet` before the rule chain.
-  capability-probing can reuse it. One piece is deliberately *not* built: a
-  terminal "everything pruned" state — today an all-CDNs-failed candidate set
-  is empty and the prior pick is left in place (see *Follow-up candidates*).
+  capability-probing can reuse it. Failover can't empty a type's candidate
+  set: the last CDN is never tripped, and its failure is reported as a load
+  error.
 - **Live + multi-CDN.** During live playback the reload loop re-resolves
   the presentation; `deriveCdnPriority` re-publishes only when the CDN set
   changes (idempotent for a stable manifest). Cross-feature with
@@ -186,15 +196,13 @@ tracking as a future effort:
 - **Flapping.** A flaky-but-not-dead CDN can oscillate — trip → cooldown lapses →
   re-preferred (it's `cdnPriority[0]`) → fails again. No hysteresis or
   growing back-off on repeated trips.
-- **All-CDNs-down has no terminal state.** When every CDN is pruned the candidate
-  set is empty and the prior pick is silently left in place; a distinct "nothing
-  playable" state is unmodeled (shared with the constraints-pre-pass work).
-- **HTTP-status classification is coarse.** The trip fires on a thrown fetch or a
-  non-OK media-playlist status; finer classification (5xx-with-body vs 4xx,
-  segment-side status codes) is deferred to `network-resilience`.
-- **Retries below the trip.** `network-resilience` retry/backoff would sit under
-  the fetch sites so the trip sees only post-retry terminal failures (fewer false
-  trips). A refinement, not a dependency.
+- **HTTP-status classification is coarse.** Retries cover network errors,
+  request timeouts and 5xx; anything else trips at once. Finer classification
+  (`Retry-After`, 408 / 429) is deferred to `network-resilience`.
+- **Failure attribution.** The trip keys on the selected track's playlist URL, so
+  a segment-CDN outage is charged to the (playlist host, segment CDN) pair and
+  can take one trip per playlist host before playback settles on a working
+  segment CDN.
 - **`switchAudioTrack` config tidiness (cosmetic).** Audio spreads `...config`, so
   video-only ABR fields ride into the shared ranker harmlessly (audio has no
   `bandwidthState`). A cross-cutting-only shared config type would keep them out.
@@ -230,9 +238,17 @@ tracking as a future effort:
 - **`playback/behaviors/setup-failover-monitor.ts`** — `setupFailoverMonitor`
   owns `failedCdns`; per-source, watches the set and schedules a cooldown
   removal per CDN, clears on src unload. Config `failover?: { cooldownMs }`.
+- **`playback/primitives/failover-fetch.ts`** — `failoverFetch` decorates a
+  fetch: a failed request adds the selected track's CDN to `failedCdns`, or,
+  when that would leave video or audio with no CDN, calls `onExhausted`.
+- **`network/retry.ts`** — `retryFetch` decorates the same fetches below
+  `failoverFetch`, under the engine's `retry` config.
+- **`network/timeout-fetch.ts`** — `timeoutFetch` decorates the same fetches
+  below `retryFetch`, aborting a request that outlasts the engine's
+  `requestTimeoutMs`.
 - **`playback/behaviors/resolve-track.ts`** — `failoverFetch(state, config)`
   decorates the media-playlist fetch (`fetchResolvableText`); a failed/non-OK
-  fetch adds the CDN to `failedCdns` via `addFailedCdn`.
+  fetch adds the CDN to `failedCdns` via `addFailedCdn`, or reports 2017.
 - **`playback/behaviors/dom/setup-buffer-actors.ts`** — `failoverFetchBytes`
   decorates the per-type segment fetch (`trackedFetch` / `fetchStream`) the same way.
 - **`playback/behaviors/track-switching.ts`** — `preferActiveCdn` scope +
@@ -271,6 +287,13 @@ sites, read by the `excludeFailedCdns` constraint).
   falls over to the backup, no external write); a **custom `getCdnId`** (keyed on
   a query param) honored across `cdnPriority`, the trip, and the constraint/scope
   end-to-end.
+- `playback/primitives/tests/failover-fetch.test.ts` — the last CDN is never
+  tripped (alone, with every other CDN already failed, or when audio has no
+  other CDN) and its failure goes to `onExhausted`.
+- `playback/engines/tests/hls-video.test.ts` — `redundant streams`: a 3×3
+  Mux-shaped manifest keeps playing through a segment-CDN outage and a
+  playlist-host outage, and a single-CDN segment failure reports 2029 without
+  tripping.
 - `playback/engines/tests/failover-smoke.test.ts` — **gated live smoke test**
   (behind `VITE_FAILOVER_SMOKE`) against a real Mux `?redundant_streams=true`
   source: block one origin → trip → failover → recovery. Skipped by default.

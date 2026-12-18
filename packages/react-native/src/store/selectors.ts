@@ -33,16 +33,8 @@ export const selectPlaybackRate = createSelector(playbackRateFeature);
 /** Select controls visibility state from a react-native player store. */
 export const selectControls = createSelector(nativeControlsFeature);
 
-/**
- * Select quality state from a react-native player store. `undefined` until the player composes `qualityFeature`.
- *
- * @internal
- */
+/** Select quality state from a react-native player store. */
 export const selectQuality = createSelector(qualityFeature);
 
-/**
- * Select audio-track state from a react-native player store. `undefined` until the player composes `audioTrackFeature`.
- *
- * @internal
- */
+/** Select audio-track state from a react-native player store. */
 export const selectAudioTrack = createSelector(audioTrackFeature);

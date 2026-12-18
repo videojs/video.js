@@ -1,5 +1,19 @@
 # Changelog
 
+## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.9.0...@videojs/utils@10.10.0) (2026-12-17)
+
+
+### Code Refactoring
+
+* **utils:** share isQuerySelectorAllCapable from utils/predicate ([#9974](https://github.com/videojs/video.js/issues/9974)) ([32d8cfb](https://github.com/videojs/video.js/commit/32d8cfbb81d3ee5e6ad88ea4420780624bb0e04a))
+
+## [10.9.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.8.0...@videojs/utils@10.9.0) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **@videojs/utils:** Synchronize videojs versions
+
 ## [10.8.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.7.1...@videojs/utils@10.8.0) (2026-12-05)
 
 

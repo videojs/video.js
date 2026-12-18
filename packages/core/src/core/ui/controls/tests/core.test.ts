@@ -62,26 +62,28 @@ describe('ControlsCore', () => {
       const core = new ControlsCore();
 
       core.setMedia(createControlsState());
-      core.setPlayback({ started: false, autoplaying: false });
+      core.setPlayback({ started: false });
       expect(core.getState()?.started).toBe(false);
 
-      core.setPlayback({ started: true, autoplaying: false });
+      core.setPlayback({ started: true });
       expect(core.getState()?.started).toBe(true);
     });
 
-    it('reports a pending autoplay as started', () => {
+    it('does not report a pending autoplay as started', () => {
       const core = new ControlsCore();
 
-      core.setMedia(createControlsState());
-      core.setPlayback({ started: false, autoplaying: true });
+      const playback = { started: false, autoplaying: true };
 
-      expect(core.getState()?.started).toBe(true);
+      core.setMedia(createControlsState());
+      core.setPlayback(playback);
+
+      expect(core.getState()?.started).toBe(false);
     });
 
     it('reports started without controls state in always mode', () => {
       const core = new ControlsCore({ visibility: 'always' });
 
-      core.setPlayback({ started: true, autoplaying: false });
+      core.setPlayback({ started: true });
 
       expect(core.getState()).toEqual({ visible: true, userActive: true, started: true });
     });

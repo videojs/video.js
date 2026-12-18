@@ -65,7 +65,7 @@ const cells = colspan + (toggleColumn ? 1 : 0);
               <div class="mb-4 grid gap-4 rounded-md border border-line bg-surface-raised p-4 corner-squircle">
                 {
                   description && (
-                    <div data-apiref-description>
+                    <div class="min-w-0" data-apiref-description>
                       <div class="mb-1 text-p4 font-bold uppercase tracking-wide text-muted" data-llms-ignore>
                         Description
                       </div>
@@ -77,7 +77,7 @@ const cells = colspan + (toggleColumn ? 1 : 0);
                 }
                 {
                   detailedType && (
-                    <div data-apiref-type>
+                    <div class="min-w-0" data-apiref-type>
                       <div class="mb-1.5 text-p4 font-bold uppercase tracking-wide text-muted" data-llms-ignore>
                         Type
                       </div>
