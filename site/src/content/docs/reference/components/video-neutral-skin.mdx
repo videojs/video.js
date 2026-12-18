@@ -86,20 +86,20 @@ Before playback starts, the skin shows only the large center play button. The ot
 The skin's context menu has a **Send feedback** item. It opens the [Video.js feedback form](/feedback) in a new tab, filled in with details about the player such as the Video.js version, the playback state, and any error code. These details stay in the browser until the viewer submits the form to the Video.js maintainers. See the [privacy notice](/privacy#information-collected-when-you-send-feedback) for what the form collects.
 
 <FrameworkCase frameworks={["react"]}>
-Set `feedback={false}` to remove the item.
+Add `disableFeedback` to hide the item.
 
 ```tsx
-<NeutralVideoSkin feedback={false}>
+<NeutralVideoSkin disableFeedback>
   <Video />
 </NeutralVideoSkin>
 ```
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-Set `feedback="false"` to remove the item.
+Add `disable-feedback` to hide the item.
 
 ```html
-<video-neutral-skin feedback="false">
+<video-neutral-skin disable-feedback>
   <video></video>
 </video-neutral-skin>
 ```

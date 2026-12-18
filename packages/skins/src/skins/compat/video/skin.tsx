@@ -18,18 +18,9 @@ export interface VideoSkinProps extends Omit<PropsOf<typeof $.Container>, 'child
   children?: VjscNode;
   renderPoster?: PropsOf<typeof $.Poster.Image>['children'];
   renderThumbnail?: PropsOf<typeof $.Slider.Thumbnail.Image>['children'];
-  /** Whether the context menu shows the item that opens the Video.js feedback form. */
-  feedback?: boolean;
 }
 
-export function VideoSkin({
-  children,
-  className,
-  renderPoster,
-  renderThumbnail,
-  feedback,
-  ...props
-}: VideoSkinProps = {}) {
+export function VideoSkin({ children, className, renderPoster, renderThumbnail, ...props }: VideoSkinProps = {}) {
   return (
     <$.Container
       className={['media-skin', containerStyles.root, containerStyles.video, className]}
@@ -50,7 +41,7 @@ export function VideoSkin({
       <Indicators>
         <SeekIndicator />
       </Indicators>
-      <ContextMenu feedback={feedback} />
+      <ContextMenu />
     </$.Container>
   );
 }

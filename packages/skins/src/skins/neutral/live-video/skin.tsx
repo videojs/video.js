@@ -16,11 +16,9 @@ import { NeutralLiveVideoControls } from './layout/controls';
 export interface LiveVideoSkinProps extends Omit<PropsOf<typeof Container>, 'children'> {
   children?: VjscNode;
   renderPoster?: PropsOf<typeof Poster>['renderImage'];
-  /** Whether the context menu shows the item that opens the Video.js feedback form. */
-  feedback?: boolean;
 }
 
-export function LiveVideoSkin({ children, className, renderPoster, feedback, ...props }: LiveVideoSkinProps = {}) {
+export function LiveVideoSkin({ children, className, renderPoster, ...props }: LiveVideoSkinProps = {}) {
   return (
     <Container className={[videoSkinStyles.root, className]} data-theme="neutral" data-preset="live-video" {...props}>
       <Slot>{children}</Slot>
@@ -32,7 +30,7 @@ export function LiveVideoSkin({ children, className, renderPoster, feedback, ...
       <LiveVideoHotkeys />
       <LiveVideoGestures />
       <LiveVideoStatusIndicators />
-      <ContextMenu feedback={feedback} />
+      <ContextMenu />
     </Container>
   );
 }

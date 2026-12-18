@@ -1,10 +1,7 @@
-import { registerI18n, resetI18nRegistry } from '@videojs/core/i18n';
 import { createTemplate } from '@videojs/utils/dom';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import '../../define/i18n';
 import '../../define/ui/feedback-params';
-import { I18nProviderElement } from '../../i18n/provider-element';
 import { UIElement } from '../../ui/ui-element';
 import { SkinElement } from '../skin';
 
@@ -31,7 +28,6 @@ function createSkin(template: HTMLTemplateElement | null = null): SkinElement {
 
 afterEach(() => {
   vi.useRealTimers();
-  resetI18nRegistry();
   document.body.replaceChildren();
   document.getElementById('__media-styles')?.remove();
 });
@@ -48,7 +44,7 @@ describe('SkinElement', () => {
 
     const player = document.createElement('div');
     const skin = createSkin(createTemplate(`<${controlTag}></${controlTag}>`));
-    const control = skin.shadowRoot!.querySelector<UIElement>(controlTag)!;
+    const control = skin.shadowRoot!.querySelector(controlTag) as UIElement;
 
     player.setAttribute('keep-alive', '');
     player.append(skin);
@@ -62,80 +58,54 @@ describe('SkinElement', () => {
     expect(control.destroyed).toBe(false);
   });
 
-  describe('feedback', () => {
+  describe('disable-feedback', () => {
     const template = () =>
       createTemplate(
-        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params><media-text token="menu.feedback">Send feedback</media-text></a><a href="https://videojs.org/" role="menuitem">About</a></div>'
+        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params>Send feedback</a></div>'
       );
-    const feedbackItem = (skin: SkinElement) => skin.shadowRoot!.querySelector('a[href$="/feedback"]');
+    const availability = (skin: SkinElement) =>
+      skin.shadowRoot!.querySelector('a[href$="/feedback"]')!.getAttribute('data-availability');
 
-    it('keeps the feedback item by default', async () => {
+    async function settle(skin: SkinElement): Promise<void> {
+      await skin.updateComplete;
+      await skin.shadowRoot!.querySelector<UIElement>('media-feedback-params')!.updateComplete;
+    }
+
+    it('leaves the feedback item available by default', async () => {
       const skin = createSkin(template());
 
       document.body.append(skin);
-      await skin.updateComplete;
+      await settle(skin);
 
-      expect(feedbackItem(skin)).not.toBeNull();
+      expect(availability(skin)).toBe('available');
     });
 
-    it('removes the feedback item when feedback="false"', async () => {
+    it('marks the feedback item unavailable with disable-feedback', async () => {
       const skin = createSkin(template());
 
-      skin.setAttribute('feedback', 'false');
+      skin.setAttribute('disable-feedback', '');
       document.body.append(skin);
-      await skin.updateComplete;
+      await settle(skin);
 
-      expect(feedbackItem(skin)).toBeNull();
-      expect(skin.shadowRoot!.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
+      expect(availability(skin)).toBe('unavailable');
     });
 
-    it('restores the original fallback text when the locale changes with feedback disabled', async () => {
-      registerI18n('fr', { 'menu.feedback': 'Votre avis' });
-      const provider = new I18nProviderElement();
+    it('makes the feedback item available again when disable-feedback is removed', async () => {
       const skin = createSkin(template());
 
-      provider.lang = 'fr';
-      provider.append(skin);
-      document.body.append(provider);
-      await skin.updateComplete;
-      expect(feedbackItem(skin)?.textContent).toBe('Votre avis');
-
-      skin.setAttribute('feedback', 'false');
-      await skin.updateComplete;
-      provider.lang = 'en';
-      await provider.updateComplete;
-      skin.removeAttribute('feedback');
-      await skin.updateComplete;
-
-      expect(feedbackItem(skin)?.textContent).toBe('Send feedback');
-    });
-
-    it('puts the feedback item back in place when feedback is no longer "false"', async () => {
-      const skin = createSkin(template());
-
-      skin.setAttribute('feedback', 'false');
+      skin.setAttribute('disable-feedback', '');
       document.body.append(skin);
-      await skin.updateComplete;
+      await settle(skin);
+      skin.removeAttribute('disable-feedback');
+      await settle(skin);
 
-      // Leave the item detached long enough for its original controls to be destroyed.
-      await new Promise(requestAnimationFrame);
-      await new Promise(requestAnimationFrame);
-      skin.removeAttribute('feedback');
-      await skin.updateComplete;
-
-      const params = skin.shadowRoot!.querySelector<UIElement>('media-feedback-params')!;
-
-      expect(params.destroyed).toBe(false);
-
-      const items = [...skin.shadowRoot!.querySelectorAll('[role="menuitem"]')];
-
-      expect(items.map((item) => item.textContent)).toEqual(['Send feedback', 'About']);
+      expect(availability(skin)).toBe('available');
     });
   });
 
   it('destroys the controls in its shadow root on destroy()', () => {
     const skin = createSkin(createTemplate(`<${controlTag}></${controlTag}>`));
-    const control = skin.shadowRoot!.querySelector<UIElement>(controlTag)!;
+    const control = skin.shadowRoot!.querySelector(controlTag) as UIElement;
 
     skin.destroy();
 

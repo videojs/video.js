@@ -50,14 +50,17 @@ describe('VideoSkin', () => {
   it('shows the feedback item in the context menu by default', () => {
     const { container } = render(<VideoSkin />, { wrapper: wrapper() });
 
-    expect(container.querySelector('a[href="https://videojs.org/feedback"]')).not.toBeNull();
+    expect(container.querySelector('a[href^="https://videojs.org/feedback"]')?.getAttribute('data-availability')).toBe(
+      'available'
+    );
   });
 
-  it('leaves the feedback item out of the context menu when feedback is false', () => {
-    const { container } = render(<VideoSkin feedback={false} />, { wrapper: wrapper() });
+  it('marks the feedback item unavailable with disableFeedback', () => {
+    const { container } = render(<VideoSkin disableFeedback />, { wrapper: wrapper() });
 
-    expect(container.querySelector('a[href="https://videojs.org/feedback"]')).toBeNull();
-    expect(container.querySelector('a[href^="https://videojs.org/?utm_source=player"]')).not.toBeNull();
+    expect(container.querySelector('a[href^="https://videojs.org/feedback"]')?.getAttribute('data-availability')).toBe(
+      'unavailable'
+    );
   });
 
   it('draws its own poster image', () => {

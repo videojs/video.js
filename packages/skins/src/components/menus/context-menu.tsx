@@ -31,11 +31,9 @@ const FEEDBACK_URL = 'https://videojs.org/feedback';
 
 export interface ContextMenuProps extends CoreProps {
   className?: ClassNameValue;
-  /** Whether to show the item that opens the Video.js feedback form. */
-  feedback?: boolean | undefined;
 }
 
-export function ContextMenu({ children, className, feedback = true, ...props }: PropsWithChildren<ContextMenuProps>) {
+export function ContextMenu({ children, className, ...props }: PropsWithChildren<ContextMenuProps>) {
   return (
     <$.ContextMenu.Root {...props}>
       <$.ContextMenu.Popup
@@ -95,19 +93,17 @@ export function ContextMenu({ children, className, feedback = true, ...props }: 
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
           {children}
-          {feedback && (
-            <Link
-              href={FEEDBACK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              role="menuitem"
-              className={[menuStyles.item, styles.item, styles.linkItem]}
-            >
-              <FeedbackIcon className={styles.icon} />
-              <Text token={feedbackText.key}>{feedbackText.text}</Text>
-              <$.FeedbackParams />
-            </Link>
-          )}
+          <Link
+            href={FEEDBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            className={[menuStyles.item, styles.item, styles.linkItem]}
+          >
+            <FeedbackIcon className={styles.icon} />
+            <Text token={feedbackText.key}>{feedbackText.text}</Text>
+            <$.FeedbackParams />
+          </Link>
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link
             href={ABOUT_URL}

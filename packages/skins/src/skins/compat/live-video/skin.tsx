@@ -16,11 +16,9 @@ import { LiveVideoControls } from './controls';
 export interface LiveVideoSkinProps extends Omit<PropsOf<typeof $.Container>, 'children'> {
   children?: VjscNode;
   renderPoster?: PropsOf<typeof $.Poster.Image>['children'];
-  /** Whether the context menu shows the item that opens the Video.js feedback form. */
-  feedback?: boolean;
 }
 
-export function LiveVideoSkin({ children, className, renderPoster, feedback, ...props }: LiveVideoSkinProps = {}) {
+export function LiveVideoSkin({ children, className, renderPoster, ...props }: LiveVideoSkinProps = {}) {
   return (
     <$.Container
       className={['media-skin', containerStyles.root, containerStyles.video, className]}
@@ -39,7 +37,7 @@ export function LiveVideoSkin({ children, className, renderPoster, feedback, ...
       <LiveVideoGestures />
       <StatusAnnouncer />
       <Indicators />
-      <ContextMenu feedback={feedback} />
+      <ContextMenu />
     </$.Container>
   );
 }

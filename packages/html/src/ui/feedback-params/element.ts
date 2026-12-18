@@ -1,5 +1,5 @@
-import { createFeedbackHref } from '@videojs/core';
-import { selectError, selectPlayback, selectSource, selectTime } from '@videojs/core/dom';
+import { createFeedbackHref, FeedbackParamsDataAttrs } from '@videojs/core';
+import { applyStateDataAttrs, selectError, selectPlayback, selectSource, selectTime } from '@videojs/core/dom';
 import type { PropertyValues } from '@videojs/element';
 import { ContextConsumer } from '@videojs/element/context';
 import { getMediaEngineName } from '@videojs/media/dom';
@@ -11,11 +11,13 @@ import { PlayerController } from '../../player/controller';
 import { VERSION } from '../../version';
 import { menuContext } from '../menu/context';
 import { UIElement } from '../ui-element';
+import { feedbackContext } from './context';
 
 /**
  * Adds details about the player to the link it's in, for an item that opens the Video.js feedback form. It refreshes
  * them each time the menu it's in opens, and when the link is hovered, focused, or followed, so they describe the
- * player as it was when the viewer chose to send feedback. Renders nothing.
+ * player as it was when the viewer chose to send feedback. Marks the link `unavailable` when the skin it's in has
+ * `disable-feedback`, so the menu hides it and skips it. Renders nothing.
  *
  * @internal
  */
@@ -23,6 +25,7 @@ export class FeedbackParamsElement extends UIElement {
   static readonly tagName = 'media-feedback-params';
 
   readonly #menu = new ContextConsumer(this, { context: menuContext, subscribe: true });
+  readonly #feedback = new ContextConsumer(this, { context: feedbackContext, subscribe: true });
   readonly #media = new ContextConsumer(this, { context: mediaContext, subscribe: true });
   readonly #player = new PlayerController(this, playerContext);
   readonly #i18n = new I18nController(this, i18nContext);
@@ -60,6 +63,14 @@ export class FeedbackParamsElement extends UIElement {
     // A menu reopened while it's still closing goes from `ending` straight to `starting`, with `open` true throughout.
     const open = !!state?.open && state.status !== 'ending';
     const link = this.closest('a');
+
+    if (link) {
+      applyStateDataAttrs(
+        link,
+        { availability: this.#feedback.value?.disabled ? 'unavailable' : 'available' },
+        FeedbackParamsDataAttrs
+      );
+    }
 
     if (open && !this.#open && link) this.#apply(link);
 

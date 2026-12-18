@@ -22,6 +22,9 @@ describe('createReactPackageSkins', () => {
 
     expect(files.get('packages/react/src/presets/video/skin.tsx')).toContain('export interface VideoSkinProps');
     expect(files.get('packages/react/src/presets/video/skin.tsx')).toContain('<Skin {...props} />');
+    expect(files.get('packages/react/src/presets/video/skin.tsx')).toContain(
+      '<FeedbackContextProvider value={{ disabled: disableFeedback }}>'
+    );
     expect(files.get('packages/react/src/internal/skins/default-video/skin.tsx')).toContain(
       "from '../shared/components/button'"
     );

@@ -1,22 +1,20 @@
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
+import { ContextProvider } from '@videojs/element/context';
 import {
   applyShadowStyles,
-  cloneTemplateRoot,
   createShadowStyle,
   ensureGlobalStyle,
   renderTemplate,
   type ShadowStyle,
 } from '@videojs/utils/dom';
 
+import { feedbackContext } from '../ui/feedback-params/context';
 import { UIElement } from '../ui/ui-element';
 
 import globalStyles from '../define/global.css?inline';
 import shadowStyles from '../define/shadow.css?inline';
 
 const STYLES_ID = '__media-styles';
-
-/** Marks the context menu item that opens the Video.js feedback form; the item is the link around it. */
-const FEEDBACK_PARAMS_TAG = 'media-feedback-params';
 const shadowSheet = createShadowStyle(shadowStyles);
 
 /**
@@ -29,23 +27,22 @@ export class SkinElement extends UIElement {
   static styles?: ShadowStyle;
   static template?: HTMLTemplateElement | null;
 
-  static override properties: PropertyDeclarationMap = {
-    feedback: { type: String },
-  };
+  static override properties = {
+    disableFeedback: { type: Boolean, attribute: 'disable-feedback' },
+  } satisfies PropertyDeclarationMap<'disableFeedback'>;
 
   /**
-   * Set to `"false"` to remove the "Send feedback" item from the context menu. By default, the item opens the Video.js
-   * feedback form with details about the player.
+   * Hides the "Send feedback" item from the context menu. By default, the item opens the Video.js feedback form with
+   * details about the player.
    *
    * @example
    *   ```html
-   *   <video-skin feedback="false"></video-skin>
+   *   <video-skin disable-feedback></video-skin>
    *   ```;
    */
-  feedback: string | null = null;
+  disableFeedback = false;
 
-  /** Each marker holds the place of a feedback item from the skin template. */
-  readonly #removedFeedbackItems = new Map<Comment, HTMLElement>();
+  readonly #feedbackProvider = new ContextProvider(this, { context: feedbackContext });
 
   constructor() {
     super();
@@ -53,7 +50,7 @@ export class SkinElement extends UIElement {
     ensureGlobalStyle(STYLES_ID, globalStyles);
 
     if (!this.shadowRoot) {
-      const ctor = new.target;
+      const ctor = this.constructor as typeof SkinElement;
 
       this.attachShadow(ctor.shadowRootOptions);
 
@@ -73,36 +70,6 @@ export class SkinElement extends UIElement {
 
   protected override update(changed: PropertyValues): void {
     super.update(changed);
-
-    if (changed.has('feedback')) this.#syncFeedback();
-  }
-
-  #syncFeedback(): void {
-    const root = this.shadowRoot;
-    if (!root) return;
-
-    if (this.feedback !== 'false') {
-      for (const [marker, item] of this.#removedFeedbackItems) {
-        marker.replaceWith(cloneTemplateRoot(item, this.ownerDocument));
-      }
-
-      this.#removedFeedbackItems.clear();
-      return;
-    }
-
-    // Restore from the template so translated labels never become the new fallback text.
-    // SAFETY: Each skin inherits the static template from SkinElement or supplies its own.
-    const template = (this.constructor as typeof SkinElement).template;
-    const originals = template?.content.querySelectorAll(FEEDBACK_PARAMS_TAG);
-
-    for (const [index, params] of root.querySelectorAll(FEEDBACK_PARAMS_TAG).entries()) {
-      const item = params.closest('a');
-      if (!item) continue;
-
-      const marker = document.createComment(' feedback ');
-
-      item.replaceWith(marker);
-      this.#removedFeedbackItems.set(marker, originals?.[index]?.closest('a') ?? item);
-    }
+    this.#feedbackProvider.setValue({ disabled: this.disableFeedback });
   }
 }
