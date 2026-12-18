@@ -127,6 +127,7 @@ interface MockPlayerLike {
   setVolume: ReturnType<typeof vi.fn>;
   setMuted: ReturnType<typeof vi.fn>;
   setCurrentTime: ReturnType<typeof vi.fn>;
+  getCurrentTime: ReturnType<typeof vi.fn>;
   setPlaybackRate: ReturnType<typeof vi.fn>;
   setLoop: ReturnType<typeof vi.fn>;
   loadVideo: ReturnType<typeof vi.fn>;
@@ -836,6 +837,98 @@ describe('VimeoAdapter', () => {
     expect(player.setMuted).toHaveBeenCalledWith(true);
     expect(player.setPlaybackRate).toHaveBeenCalledWith(1.5);
     expect(player.setLoop).toHaveBeenCalledWith(true);
+  });
+
+  it('keeps the duration from `durationchange` when `timeupdate` reports another', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('durationchange', { duration: 61.853 });
+    player.emit('timeupdate', { seconds: 1, duration: 61.867 });
+
+    expect(media.duration).toBe(61.853);
+  });
+
+  it('reports no error when a method call is rejected', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'RangeError', message: 'Seconds out of range.', method: 'setCurrentTime' });
+
+    expect(error).not.toHaveBeenCalled();
+    expect(media.error).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('reports an error when a source change fails to load', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    media.src = '22439234';
+    player.emit('error', { name: 'PrivacyError', message: 'The video is private.', method: 'loadVideo' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+    await media.play();
+  });
+
+  it('reports no error when a source change loads a password-protected video', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    media.addEventListener('error', error);
+    media.src = '22439234';
+    player.emit('error', { name: 'PasswordError', message: 'The video is password-protected.', method: 'loadVideo' });
+
+    expect(error).not.toHaveBeenCalled();
+    expect(media.error).toBeNull();
+    await media.play();
+  });
+
+  it('reports an error when Vimeo refuses to play a private video', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'PrivacyError', message: 'The video is private.', method: 'play' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+  });
+
+  it('reports a playback error', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const error = vi.fn();
+
+    media.addEventListener('error', error);
+    player.emit('error', { name: 'Error', message: 'Playback failed.' });
+
+    expect(error).toHaveBeenCalledOnce();
+    expect(media.error).not.toBeNull();
+  });
+
+  it('settles a rejected seek at the time the embed reports', async () => {
+    const media = new VimeoAdapter();
+    const { player } = await attachAndLoad(media);
+    const seeked = vi.fn();
+
+    player.setCurrentTime.mockRejectedValueOnce(new RangeError('Seconds out of range.'));
+    player.getCurrentTime.mockResolvedValueOnce(12);
+    media.addEventListener('seeked', seeked);
+    media.currentTime = 70;
+    await vi.waitFor(() => expect(seeked).toHaveBeenCalledOnce());
+
+    expect(media.currentTime).toBe(12);
+    expect(media.seeking).toBe(false);
   });
 
   it('calls loadVideo when src changes after attach', async () => {
