@@ -35,10 +35,18 @@ import { PosterElement } from '../../ui/poster/element';
 import { QualityRadioGroupElement } from '../../ui/quality-radio-group/element';
 import { SeekButtonElement } from '../../ui/seek-button/element';
 import { ShowControlsButtonElement } from '../../ui/show-controls-button/element';
+import { StatsButtonElement } from '../../ui/stats-button/element';
+import { StatsPanelElement } from '../../ui/stats-panel/element';
+import { StatsCopyElement } from '../../ui/stats/copy';
+import { StatsDiagnosticsElement } from '../../ui/stats/diagnostics';
+import { StatsGraphElement } from '../../ui/stats/graph';
+import { StatsItemElement } from '../../ui/stats/item';
+import { StatsLabelElement } from '../../ui/stats/label';
+import { StatsValueElement } from '../../ui/stats/value';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
+import '../i18n';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
-import '../i18n';
 
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -77,5 +85,13 @@ safeDefine(PosterElement);
 safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
 safeDefine(ShowControlsButtonElement);
+safeDefine(StatsButtonElement);
+safeDefine(StatsPanelElement);
+safeDefine(StatsItemElement);
+safeDefine(StatsLabelElement);
+safeDefine(StatsValueElement);
+safeDefine(StatsGraphElement);
+safeDefine(StatsCopyElement);
+safeDefine(StatsDiagnosticsElement);
 safeDefine(LoopButtonElement);
 safeDefine(VideoJsVersionElement);
