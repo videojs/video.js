@@ -1,6 +1,7 @@
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import {
   applyShadowStyles,
+  cloneTemplateRoot,
   createShadowStyle,
   ensureGlobalStyle,
   renderTemplate,
@@ -43,8 +44,8 @@ export class SkinElement extends UIElement {
    */
   feedback: string | null = null;
 
-  /** Feedback items taken out of the shadow root, each with the marker that holds its place. */
-  readonly #removedFeedbackItems = new Map<HTMLElement, Comment>();
+  /** Each marker holds the place of a feedback item from the skin template. */
+  readonly #removedFeedbackItems = new Map<Comment, HTMLElement>();
 
   constructor() {
     super();
@@ -52,7 +53,7 @@ export class SkinElement extends UIElement {
     ensureGlobalStyle(STYLES_ID, globalStyles);
 
     if (!this.shadowRoot) {
-      const ctor = this.constructor as typeof SkinElement;
+      const ctor = new.target;
 
       this.attachShadow(ctor.shadowRootOptions);
 
@@ -81,22 +82,27 @@ export class SkinElement extends UIElement {
     if (!root) return;
 
     if (this.feedback !== 'false') {
-      // Disconnected controls are destroyed after two frames. A fresh copy reconnects to the current player and locale.
-      for (const [item, marker] of this.#removedFeedbackItems) marker.replaceWith(item.cloneNode(true));
+      for (const [marker, item] of this.#removedFeedbackItems) {
+        marker.replaceWith(cloneTemplateRoot(item, this.ownerDocument));
+      }
 
       this.#removedFeedbackItems.clear();
       return;
     }
 
-    // Removed rather than hidden, so the item also leaves the menu's keyboard navigation.
-    for (const params of root.querySelectorAll(FEEDBACK_PARAMS_TAG)) {
+    // Restore from the template so translated labels never become the new fallback text.
+    // SAFETY: Each skin inherits the static template from SkinElement or supplies its own.
+    const template = (this.constructor as typeof SkinElement).template;
+    const originals = template?.content.querySelectorAll(FEEDBACK_PARAMS_TAG);
+
+    for (const [index, params] of root.querySelectorAll(FEEDBACK_PARAMS_TAG).entries()) {
       const item = params.closest('a');
-      if (!item || this.#removedFeedbackItems.has(item)) continue;
+      if (!item) continue;
 
       const marker = document.createComment(' feedback ');
 
       item.replaceWith(marker);
-      this.#removedFeedbackItems.set(item, marker);
+      this.#removedFeedbackItems.set(marker, originals?.[index]?.closest('a') ?? item);
     }
   }
 }

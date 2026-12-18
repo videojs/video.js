@@ -1,7 +1,10 @@
+import { registerI18n, resetI18nRegistry } from '@videojs/core/i18n';
 import { createTemplate } from '@videojs/utils/dom';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import '../../define/i18n';
 import '../../define/ui/feedback-params';
+import { I18nProviderElement } from '../../i18n/provider-element';
 import { UIElement } from '../../ui/ui-element';
 import { SkinElement } from '../skin';
 
@@ -28,6 +31,7 @@ function createSkin(template: HTMLTemplateElement | null = null): SkinElement {
 
 afterEach(() => {
   vi.useRealTimers();
+  resetI18nRegistry();
   document.body.replaceChildren();
   document.getElementById('__media-styles')?.remove();
 });
@@ -44,7 +48,7 @@ describe('SkinElement', () => {
 
     const player = document.createElement('div');
     const skin = createSkin(createTemplate(`<${controlTag}></${controlTag}>`));
-    const control = skin.shadowRoot!.querySelector(controlTag) as UIElement;
+    const control = skin.shadowRoot!.querySelector<UIElement>(controlTag)!;
 
     player.setAttribute('keep-alive', '');
     player.append(skin);
@@ -61,7 +65,7 @@ describe('SkinElement', () => {
   describe('feedback', () => {
     const template = () =>
       createTemplate(
-        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params>Send feedback</a><a href="https://videojs.org/" role="menuitem">About</a></div>'
+        '<div role="menu"><a href="https://videojs.org/feedback" role="menuitem"><media-feedback-params></media-feedback-params><media-text token="menu.feedback">Send feedback</media-text></a><a href="https://videojs.org/" role="menuitem">About</a></div>'
       );
     const feedbackItem = (skin: SkinElement) => skin.shadowRoot!.querySelector('a[href$="/feedback"]');
 
@@ -83,6 +87,27 @@ describe('SkinElement', () => {
 
       expect(feedbackItem(skin)).toBeNull();
       expect(skin.shadowRoot!.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
+    });
+
+    it('restores the original fallback text when the locale changes with feedback disabled', async () => {
+      registerI18n('fr', { 'menu.feedback': 'Votre avis' });
+      const provider = new I18nProviderElement();
+      const skin = createSkin(template());
+
+      provider.lang = 'fr';
+      provider.append(skin);
+      document.body.append(provider);
+      await skin.updateComplete;
+      expect(feedbackItem(skin)?.textContent).toBe('Votre avis');
+
+      skin.setAttribute('feedback', 'false');
+      await skin.updateComplete;
+      provider.lang = 'en';
+      await provider.updateComplete;
+      skin.removeAttribute('feedback');
+      await skin.updateComplete;
+
+      expect(feedbackItem(skin)?.textContent).toBe('Send feedback');
     });
 
     it('puts the feedback item back in place when feedback is no longer "false"', async () => {
@@ -110,7 +135,7 @@ describe('SkinElement', () => {
 
   it('destroys the controls in its shadow root on destroy()', () => {
     const skin = createSkin(createTemplate(`<${controlTag}></${controlTag}>`));
-    const control = skin.shadowRoot!.querySelector(controlTag) as UIElement;
+    const control = skin.shadowRoot!.querySelector<UIElement>(controlTag)!;
 
     skin.destroy();
 
