@@ -68,11 +68,13 @@ export class FeedbackParamsElement extends UIElement {
 
   #apply(link: HTMLAnchorElement): void {
     const state = this.#player.value?.state;
+    const media = this.#media.value?.media;
 
     link.href = createFeedbackHref(link.href, {
       version: VERSION,
       platform: 'html',
-      engine: getMediaEngineName(this.#media.value?.media),
+      media,
+      engine: getMediaEngineName(media),
       currentSrc: state && selectSource(state)?.currentSrc,
       playback: state && selectPlayback(state),
       time: state && selectTime(state),

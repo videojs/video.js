@@ -26,8 +26,8 @@ describe('feedbackFormOrigin', () => {
 describe('retargetFeedbackHref', () => {
   it('keeps the details the player added', () => {
     expect(
-      retargetFeedbackHref('https://videojs.org/feedback?source=player&version=10.9.0', 'http://localhost:4321')
-    ).toBe('http://localhost:4321/feedback?source=player&version=10.9.0');
+      retargetFeedbackHref('https://videojs.org/feedback#source=player&version=10.9.0', 'http://localhost:4321')
+    ).toBe('http://localhost:4321/feedback#source=player&version=10.9.0');
   });
 
   it('leaves other links alone', () => {

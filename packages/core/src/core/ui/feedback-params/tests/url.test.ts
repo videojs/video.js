@@ -5,7 +5,7 @@ import { createFeedbackHref, type FeedbackDetails } from '../url';
 const FORM = 'https://videojs.org/feedback';
 
 function params(href: string): Record<string, string> {
-  return Object.fromEntries(new URL(href).searchParams);
+  return Object.fromEntries(new URLSearchParams(new URL(href).hash.slice(1)));
 }
 
 describe('createFeedbackHref', () => {
@@ -22,7 +22,10 @@ describe('createFeedbackHref', () => {
       origin: 'https://publisher.example',
     };
 
-    expect(params(createFeedbackHref(FORM, details))).toEqual({
+    const href = createFeedbackHref(FORM, details);
+
+    expect(new URL(href).search).toBe('');
+    expect(params(href)).toEqual({
       source: 'player',
       version: '10.2.0',
       platform: 'html',
@@ -52,10 +55,12 @@ describe('createFeedbackHref', () => {
       version: '10.2.0',
       platform: 'html',
       playback: { paused: true, ended: false, waiting: false },
-      error: { code: 4, message: 'x'.repeat(600) },
+      error: { code: 4, message: 'Failed to load https://stream.example/video?token=secret' },
     });
 
-    expect(params(href)).toMatchObject({ state: 'error', error: '4', errorMessage: 'x'.repeat(500) });
+    expect(params(href)).toMatchObject({ state: 'error', error: '4' });
+    expect(href).not.toContain('secret');
+    expect(params(href)).not.toHaveProperty('errorMessage');
   });
 
   it.each([
@@ -95,7 +100,8 @@ describe('createFeedbackHref', () => {
     });
     const second = createFeedbackHref(first, { version: '10.2.0', platform: 'html' });
 
-    expect(params(second)).toEqual({ ref: 'menu', source: 'player', version: '10.2.0', platform: 'html' });
+    expect(new URL(second).search).toBe('?ref=menu');
+    expect(params(second)).toEqual({ source: 'player', version: '10.2.0', platform: 'html' });
   });
 
   it('returns a relative URL unchanged', () => {

@@ -46,7 +46,9 @@ function Link() {
 }
 
 function params(): Record<string, string> {
-  return Object.fromEntries(new URL(screen.getByTestId<HTMLAnchorElement>('link').href).searchParams);
+  return Object.fromEntries(
+    new URLSearchParams(new URL(screen.getByTestId<HTMLAnchorElement>('link').href).hash.slice(1))
+  );
 }
 
 describe('FeedbackParams', () => {
@@ -88,6 +90,20 @@ describe('FeedbackParams', () => {
     });
   });
 
+  it('omits the live edge stored as a finite duration', () => {
+    const { Wrapper, value } = createPlayerWrapper(createState());
+    const video = document.createElement('video');
+
+    Object.defineProperty(video, 'duration', { value: Number.POSITIVE_INFINITY });
+    value.media = video;
+
+    render(<Link />, { wrapper: Wrapper });
+    fireEvent.focus(screen.getByTestId('link'));
+
+    expect(params().time).toBe('42');
+    expect(params()).not.toHaveProperty('duration');
+  });
+
   it('refreshes the details when the link is hovered, focused, or followed', () => {
     const state = createState();
     const { Wrapper } = createPlayerWrapper(state);
@@ -109,6 +125,6 @@ describe('FeedbackParams', () => {
     state.error = { code: 4, message: 'Not supported' };
     link.addEventListener('click', (event) => event.preventDefault());
     fireEvent.click(link);
-    expect(params()).toMatchObject({ time: '60', state: 'error', error: '4', errorMessage: 'Not supported' });
+    expect(params()).toMatchObject({ time: '60', state: 'error', error: '4' });
   });
 });

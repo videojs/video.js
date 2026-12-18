@@ -42,6 +42,7 @@ export const FeedbackParams = forwardRef<HTMLSpanElement, FeedbackParamsProps>(f
     link.href = createFeedbackHref(link.href, {
       version: VERSION,
       platform: 'react',
+      media,
       engine: getMediaEngineName(media),
       currentSrc: selectSource(state)?.currentSrc,
       playback: selectPlayback(state),

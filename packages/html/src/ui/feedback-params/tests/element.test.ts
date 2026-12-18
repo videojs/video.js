@@ -79,7 +79,7 @@ async function createPlayer(html: string): Promise<TestPlayerElement> {
 }
 
 function params(player: HTMLElement): Record<string, string> {
-  return Object.fromEntries(new URL(player.querySelector('a')!.href).searchParams);
+  return Object.fromEntries(new URLSearchParams(new URL(player.querySelector('a')!.href).hash.slice(1)));
 }
 
 afterEach(() => {
@@ -125,7 +125,7 @@ describe('FeedbackParamsElement', () => {
     menu.openMenu();
     await settle();
 
-    expect(params(player)).toMatchObject({ state: 'error', error: '4', errorMessage: 'Not supported', time: '90' });
+    expect(params(player)).toMatchObject({ state: 'error', error: '4', time: '90' });
   });
 
   it('refreshes the details when the link is hovered, focused, or followed', async () => {

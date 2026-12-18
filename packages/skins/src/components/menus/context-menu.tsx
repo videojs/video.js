@@ -96,7 +96,7 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
           <Link
             href={FEEDBACK_URL}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             role="menuitem"
             className={[menuStyles.item, styles.item, styles.linkItem]}
           >

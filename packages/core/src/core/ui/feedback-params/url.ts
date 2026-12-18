@@ -1,4 +1,13 @@
-import { type ErrorLike, type MediaPlaybackState, type MediaTimeState, resolveMimeType } from '@videojs/media';
+import {
+  type ErrorLike,
+  isMediaSeekCapable,
+  isMediaStreamTypeCapable,
+  type Media,
+  MediaStreamTypes,
+  type MediaPlaybackState,
+  type MediaTimeState,
+  resolveMimeType,
+} from '@videojs/media';
 import { isString } from '@videojs/utils/predicate';
 
 /**
@@ -15,6 +24,8 @@ export interface FeedbackDetails {
   engine?: string | undefined;
   /** The source URL. Only the MIME type its extension implies is sent, never the URL. */
   currentSrc?: string | undefined;
+  /** The original media, since the store substitutes the live edge for an infinite duration. */
+  media?: Media | null | undefined;
   playback?: Pick<MediaPlaybackState, 'paused' | 'ended' | 'waiting'> | undefined;
   time?: Pick<MediaTimeState, 'currentTime' | 'duration'> | undefined;
   error?: ErrorLike | null | undefined;
@@ -24,12 +35,9 @@ export interface FeedbackDetails {
   origin?: string | undefined;
 }
 
-/** The longest error message a link carries, matching what the feedback form accepts. */
-const MAX_ERROR_MESSAGE_LENGTH = 500;
-
 /**
- * Adds the player's details to a feedback form's URL, as the query parameters the Video.js feedback form reads. Any
- * query the URL already has is kept, and parameters it shares with the details are replaced.
+ * Puts player details in a fresh URL fragment so the browser never requests them from the site. Preserves the form's
+ * own query parameters.
  *
  * @param href - The feedback form's absolute URL.
  * @returns `href` unchanged when it isn't an absolute URL.
@@ -44,17 +52,22 @@ export function createFeedbackHref(href: string, details: FeedbackDetails): stri
     return href;
   }
 
+  const params = new URLSearchParams();
+
   for (const [name, value] of Object.entries(getFeedbackParams(details))) {
-    if (value === undefined) url.searchParams.delete(name);
-    else url.searchParams.set(name, value);
+    if (value !== undefined) params.set(name, value);
   }
 
+  url.hash = params.toString();
   return url.href;
 }
 
 function getFeedbackParams(details: FeedbackDetails) {
-  const { playback, time, error } = details;
-  const duration = time && Number.isFinite(time.duration) && time.duration > 0 ? time.duration : undefined;
+  const { playback, time, error, media } = details;
+  const live =
+    (isMediaStreamTypeCapable(media) && media.streamType === MediaStreamTypes.LIVE) ||
+    (isMediaSeekCapable(media) && media.duration === Number.POSITIVE_INFINITY);
+  const duration = !live && time && Number.isFinite(time.duration) && time.duration > 0 ? time.duration : undefined;
 
   return {
     source: 'player',
@@ -65,8 +78,8 @@ function getFeedbackParams(details: FeedbackDetails) {
     state: playback && getPlaybackState(playback, error),
     time: time && Number.isFinite(time.currentTime) ? formatSeconds(time.currentTime) : undefined,
     duration: duration === undefined ? undefined : formatSeconds(duration),
+    // Adapter messages can contain signed source URLs.
     error: error ? String(error.code) : undefined,
-    errorMessage: error?.message ? error.message.slice(0, MAX_ERROR_MESSAGE_LENGTH) : undefined,
     locale: details.locale || undefined,
     site: getSite(details.origin),
   };
