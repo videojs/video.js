@@ -33,12 +33,13 @@ describe('maskPrivateParameters', () => {
     ).toBe('https://videojs.org/docs/guides/installation/html?source-url=<masked>&skin=minimal');
   });
 
-  it("drops the feedback form's query string, which carries the reader's player details", () => {
+  it('drops feedback fragments and legacy queries', () => {
     expect(
       maskPrivateParameters(
         'https://videojs.org/feedback?source=player&site=https%3A%2F%2Fpublisher.example&error=4#form'
       )
-    ).toBe('https://videojs.org/feedback#form');
+    ).toBe('https://videojs.org/feedback');
+    expect(maskPrivateParameters('a:href="/feedback#source=player&site=private"')).toBe('a:href="/feedback"');
     expect(maskPrivateParameters('a:href="/feedback?page=%2Fdocs"')).toBe('a:href="/feedback"');
     expect(maskPrivateParameters('/docs/feedback-guide?skin=video')).toBe('/docs/feedback-guide?skin=video');
   });
@@ -100,6 +101,13 @@ describe('maskPrivateEvent', () => {
       $set: { $current_url: masked },
       $set_once: { $initial_current_url: masked },
     });
+  });
+
+  it('drops feedback clicks containing diagnostic text after the fragment is cleared', () => {
+    history.replaceState(null, '', '/feedback');
+
+    expect(maskPrivateEvent({ properties: { $el_text: 'https://publisher.example' } })).toBeNull();
+    expect(maskPrivateEvent({ properties: { reason: 'network' } })).not.toBeNull();
   });
 
   it('masks the current source URL where the page renders it as text', () => {

@@ -9,7 +9,7 @@ type Props = {
 const { filePath } = Astro.props;
 const editUrl = `${GITHUB_REPO_URL}edit/main/${filePath}`;
 // The form records which page the reader came from, so feedback on the docs arrives with its page.
-const feedbackUrl = `/feedback?${new URLSearchParams({ page: Astro.url.pathname })}`;
+const feedbackUrl = `/feedback#${new URLSearchParams({ page: Astro.url.pathname })}`;
 ---
 
 <div class="mx-auto flex w-full max-w-3xl flex-wrap gap-x-5 gap-y-2">

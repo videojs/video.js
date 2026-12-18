@@ -89,7 +89,7 @@ To take React Native out of alpha, which ends the exception:
 
 PostHog loads only in production builds for videojs.org and the pre-release site (main.videojs.org), not deploy previews, from `src/components/Posthog.astro`; its config lives in `src/utils/analytics.ts`. It runs cookieless, so there is no durable person: never call `identify`, `alias`, or a person-property API. Add page context in `withPageContext`, which stamps each event as it is sent; registered super properties go stale across view transitions.
 
-- `/feedback` links carry details about the reader's player and the site they came from, so `maskPrivateParameters` drops that page's whole query string from every event. Keep it that way if the form's parameters change.
+- `/feedback` links carry details about the reader's player and the site they came from, so `maskPrivateParameters` drops that page's whole query string and fragment from every event. Keep it that way if the form's parameters change.
 - Mark any installation query parameter that can carry reader data as `private` in `@videojs/installation`. The config masks private parameters, and their current values wherever the page renders them, everywhere in outgoing events. Keep session replay off: it records page text outside `before_send`.
 - Autocaptured clicks carry `data-ph-capture-attribute-{location,cta,destination}` as event properties. Put `location` on a container (the closest ancestor wins) and `cta` or `destination` on the anchor or button. Use kebab-case and reuse existing values.
 - `src/components/typography/linkDestination.ts` classifies off-site hrefs for `destination`; `A.astro` and `renderInlineMarkdown` apply it to content links.

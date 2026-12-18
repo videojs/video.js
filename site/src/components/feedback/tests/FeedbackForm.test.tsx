@@ -6,8 +6,9 @@ import FeedbackForm from '../FeedbackForm';
 
 const ENDPOINT = 'https://feedback.example/v1/feedback';
 
-function openWith(search: string) {
-  window.history.replaceState(null, '', `/feedback${search}`);
+function openWith(fragment: string) {
+  window.history.replaceState(null, '', '/feedback');
+  window.feedbackParams = fragment;
 }
 
 function stubPostHog() {
@@ -30,11 +31,12 @@ describe('FeedbackForm', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     delete window.posthog;
+    delete window.feedbackParams;
     window.history.replaceState(null, '', '/');
   });
 
   it('sends the message with the player details the reader kept', async () => {
-    openWith('?source=player&version=10.2.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example');
+    openWith('source=player&version=10.2.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example');
     const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
     const user = userEvent.setup();
 
@@ -55,8 +57,24 @@ describe('FeedbackForm', () => {
     });
   });
 
+  it('shows error zero and sends neither hidden duration nor raw error text', async () => {
+    openWith('source=player&duration=600&error=0&errorMessage=private');
+    const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    expect(screen.getByText('0').closest('.ph-no-capture')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Remove error' }));
+    await user.type(screen.getByLabelText('Your message'), 'Playback failed');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    await screen.findByText('Thanks for your feedback');
+    expect(sentBody(fetch).diagnostics).toEqual({});
+  });
+
   it('sends docs feedback with the page it came from', async () => {
-    openWith('?page=%2Fdocs%2Fguides%2Fskins');
+    openWith('page=%2Fdocs%2Fguides%2Fskins');
     const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
     const user = userEvent.setup();
 
@@ -78,7 +96,7 @@ describe('FeedbackForm', () => {
   });
 
   it('leaves the page out when the reader removes it', async () => {
-    openWith('?page=%2Fdocs%2Fguides%2Fskins');
+    openWith('page=%2Fdocs%2Fguides%2Fskins');
     const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));
     const user = userEvent.setup();
 
@@ -177,7 +195,7 @@ describe('FeedbackForm', () => {
   });
 
   it('reports failed sends to analytics without the message', async () => {
-    openWith('?source=player&version=10.2.0');
+    openWith('source=player&version=10.2.0');
     const posthog = stubPostHog();
 
     mockFetch(Response.json({ error: 'unavailable' }, { status: 503 }));

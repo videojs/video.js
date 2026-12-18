@@ -44,7 +44,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const noticeId = useId();
   // The form renders only in the browser (`client:only`), so the link can be read on the first render.
-  const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.location.search, window.location.origin));
+  const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.feedbackParams ?? '', window.location.origin));
   const [details, setDetails] = useState<FeedbackDetails>(link.details);
   const [pageUrl, setPageUrl] = useState(link.pageUrl);
   const [category, setCategory] = useState<FeedbackCategory>(link.source === 'player' ? 'problem' : 'other');
@@ -136,7 +136,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
   return (
     <form
       onSubmit={submit}
-      className="grid gap-6"
+      className="ph-no-capture grid gap-6"
       aria-describedby={noticeId}
       data-ph-capture-attribute-location="feedback-form"
     >

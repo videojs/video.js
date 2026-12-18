@@ -1,7 +1,7 @@
 /**
- * Reads the link that opens `/feedback`. A player's "Send feedback" links put details about the player in the query
- * string; docs pages pass the page the reader came from. The parameters and limits match the feedback service's schema
- * (github.com/muxinc/videojs-feedback, `src/payload.ts`), so anything read here is accepted there.
+ * Reads the link that opens `/feedback`. A player's "Send feedback" links put details about the player in the URL
+ * fragment; docs pages pass the page the reader came from. The parameters and limits match the feedback service's
+ * schema (github.com/muxinc/videojs-feedback, `src/payload.ts`), so anything read here is accepted there.
  */
 
 import { z } from 'zod/mini';
@@ -18,7 +18,7 @@ export interface FeedbackDetails {
   playbackState?: string;
   currentTime?: number;
   duration?: number;
-  error?: { code?: number | string; message?: string };
+  error?: { code: number | string };
   locale?: string;
   site?: string;
 }
@@ -49,11 +49,11 @@ function text(max: number) {
   return z.string().check(z.trim(), z.minLength(1), z.maxLength(max));
 }
 
-const seconds = z.pipe(z.string().check(z.regex(/^\d+(\.\d+)?$/)), z.transform(Number));
+const seconds = z.pipe(z.string().check(z.regex(/^\d+(\.\d+)?$/)), z.coerce.number());
 
 /** Only the site's origin is kept, even if a player sends more. */
 const site = z.pipe(
-  z.url({ protocol: /^https?$/ }),
+  z.url({ protocol: /^https?$/ }).check(z.maxLength(2048)),
   z.transform((value) => new URL(value).origin)
 );
 
@@ -71,35 +71,24 @@ const playerLink = z.object({
   time: optional(seconds),
   duration: optional(seconds),
   error: optional(errorCode),
-  errorMessage: optional(text(500)),
   locale: optional(text(35)),
   site: optional(site),
 });
 
 /** Only paths on this site, so the link can't make the form record somewhere else. */
-function pageOn(origin: string) {
-  const resolved = z.pipe(
-    z.string().check(z.regex(/^\/(?!\/)/)),
-    z.transform((value) => new URL(value, origin))
-  );
-  // A path like `/\evil.example` still resolves to another host, so the origin is checked after resolving.
-  const sameOrigin = z.pipe(
-    resolved,
-    z.custom<URL>((url) => url instanceof URL && url.origin === origin)
-  );
+function pageOn(path: string | undefined, origin: string): string | undefined {
+  if (!path?.startsWith('/') || path.startsWith('//') || !URL.canParse(path, origin)) return undefined;
 
-  return z.pipe(
-    sameOrigin,
-    z.transform((url) => `${url.origin}${url.pathname}`)
-  );
+  // A backslash after the leading slash can still change the host.
+  const url = new URL(path, origin);
+  const page = url.origin + url.pathname;
+
+  return url.origin === origin && page.length <= 2048 ? page : undefined;
 }
 
-export function readFeedbackLink(search: string, origin: string): FeedbackLink {
-  const params = Object.fromEntries(new URLSearchParams(search));
-
-  if (params.source !== 'player') {
-    return { source: 'docs', details: {}, pageUrl: optional(pageOn(origin)).parse(params.page) };
-  }
+export function readFeedbackLink(fragment: string, origin: string): FeedbackLink {
+  const params = Object.fromEntries(new URLSearchParams(fragment));
+  if (params.source !== 'player') return { source: 'docs', details: {}, pageUrl: pageOn(params.page, origin) };
 
   const link = playerLink.parse(params);
 
@@ -110,13 +99,13 @@ export function readFeedbackLink(search: string, origin: string): FeedbackLink {
     sourceType: link.type,
     playbackState: link.state,
     currentTime: link.time,
-    duration: link.duration,
-    error: { code: link.error, message: link.errorMessage },
+    duration: link.time === undefined ? undefined : link.duration,
+    error: link.error === undefined ? undefined : { code: link.error },
     locale: link.locale,
     site: link.site,
   };
 
-  return { source: 'player', details: withoutEmpty(details) };
+  return { source: 'player', details: withoutUndefined(details) };
 }
 
 export function detailRows(details: FeedbackDetails): FeedbackDetailRow[] {
@@ -128,7 +117,7 @@ export function detailRows(details: FeedbackDetails): FeedbackDetailRow[] {
     row('sourceType', 'Source type', details.sourceType),
     row('playbackState', 'Playback state', details.playbackState),
     row('currentTime', 'Position', formatPosition(details.currentTime, details.duration)),
-    row('error', 'Error', details.error && [details.error.code, details.error.message].filter(Boolean).join(': ')),
+    row('error', 'Error', details.error && String(details.error.code)),
     row('locale', 'Language', details.locale),
   ];
 
@@ -163,12 +152,6 @@ function formatTime(seconds: number): string {
   const secs = String(whole % 60).padStart(2, '0');
 
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${secs}` : `${minutes}:${secs}`;
-}
-
-function withoutEmpty(details: FeedbackDetails): FeedbackDetails {
-  const error = details.error && withoutUndefined(details.error);
-
-  return withoutUndefined({ ...details, error: error && Object.keys(error).length ? error : undefined });
 }
 
 function withoutUndefined<T extends object>(value: T): T {
