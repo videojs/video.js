@@ -9,8 +9,11 @@ declare const __REGISTRY_SKINS__: boolean;
 declare const __SANDBOX_BRANCH__: string;
 declare const __SANDBOX_COMMIT__: string;
 
-/** The pull request a Vercel preview was built for, so feedback links can open its docs site preview; empty elsewhere. */
-declare const __SANDBOX_PULL_REQUEST__: string;
+/**
+ * The docs site the feedback links open, from `feedbackFormOrigin` in `shared/feedback-links.ts`; empty for
+ * videojs.org.
+ */
+declare const __SANDBOX_FEEDBACK_ORIGIN__: string;
 
 declare module '*.css';
 

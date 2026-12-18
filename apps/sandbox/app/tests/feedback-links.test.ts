@@ -3,19 +3,23 @@ import { describe, expect, it } from 'vite-plus/test';
 import { feedbackFormOrigin, retargetFeedbackHref } from '../shared/feedback-links';
 
 describe('feedbackFormOrigin', () => {
-  it('opens the local docs site in development', () => {
-    expect(feedbackFormOrigin({ hostname: 'localhost', pullRequest: '' })).toBe('http://localhost:4321');
-    expect(feedbackFormOrigin({ hostname: '127.0.0.1', pullRequest: '' })).toBe('http://localhost:4321');
+  it('opens the local docs site on the dev server', () => {
+    expect(feedbackFormOrigin({ command: 'serve' })).toBe('http://localhost:4321');
   });
 
-  it("opens the pull request's docs site preview on a Vercel preview", () => {
-    expect(feedbackFormOrigin({ hostname: 'videojs-sandbox-git-x-mux.vercel.app', pullRequest: '10030' })).toBe(
+  it('opens a local docs site on another port when asked', () => {
+    expect(feedbackFormOrigin({ command: 'serve', docsOrigin: 'http://localhost:4399' })).toBe('http://localhost:4399');
+  });
+
+  it("opens the pull request's docs site preview on a Vercel preview build", () => {
+    expect(feedbackFormOrigin({ command: 'build', pullRequest: '10030' })).toBe(
       'https://deploy-preview-10030--vjs10-site.netlify.app'
     );
   });
 
-  it('keeps videojs.org anywhere else', () => {
-    expect(feedbackFormOrigin({ hostname: 'sandbox.videojs.org', pullRequest: '' })).toBeUndefined();
+  it('keeps videojs.org for any other build', () => {
+    expect(feedbackFormOrigin({ command: 'build', pullRequest: '' })).toBe('');
+    expect(feedbackFormOrigin({ command: 'build' })).toBe('');
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * Players link to the feedback form on videojs.org. In the sandbox, those links go to the docs site that matches where
- * the sandbox runs instead, so the whole flow can be tried before it ships: the local docs site in development, and the
- * same pull request's docs site preview on a Vercel preview. Anywhere else, the links are left alone.
+ * the sandbox runs instead, so the whole flow can be tried before it ships: the local docs site on the dev server, and
+ * the same pull request's docs site preview on a Vercel preview. Anywhere else, the links are left alone.
  *
  * The docs site does the same for its own pages in `site/src/utils/feedback-links.ts`. Change both together.
  */
@@ -11,21 +11,25 @@ const PRODUCTION_FORM = new URL('https://videojs.org/feedback');
 /** `pnpm dev` serves the docs site here. */
 const LOCAL_DOCS_ORIGIN = 'http://localhost:4321';
 
-const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-export interface SandboxLocation {
-  hostname: string;
+export interface SandboxBuild {
+  /** Vite's command: `serve` for the dev server, `build` for a build. */
+  command: 'serve' | 'build';
   /** The pull request a Vercel preview was built for, or empty. */
-  pullRequest: string;
+  pullRequest?: string | undefined;
+  /** `SANDBOX_DOCS_ORIGIN`, for a local docs site on another port or host. */
+  docsOrigin?: string | undefined;
 }
 
-/** The docs site whose form the sandbox's feedback links should open, or `undefined` to keep videojs.org. */
-export function feedbackFormOrigin({ hostname, pullRequest }: SandboxLocation): string | undefined {
-  if (LOCAL_HOSTNAMES.has(hostname)) return LOCAL_DOCS_ORIGIN;
+/**
+ * The docs site whose form the sandbox's feedback links should open, or empty to keep videojs.org. Worked out by
+ * `vite.config.ts` and given to the page as `__SANDBOX_FEEDBACK_ORIGIN__`.
+ */
+export function feedbackFormOrigin({ command, pullRequest, docsOrigin }: SandboxBuild): string {
+  if (command === 'serve') return docsOrigin || LOCAL_DOCS_ORIGIN;
 
-  if (/^\d+$/.test(pullRequest)) return `https://deploy-preview-${pullRequest}--vjs10-site.netlify.app`;
+  if (pullRequest && /^\d+$/.test(pullRequest)) return `https://deploy-preview-${pullRequest}--vjs10-site.netlify.app`;
 
-  return undefined;
+  return '';
 }
 
 /** `href` on `origin` instead, keeping the details the player added, when it's a link to the videojs.org form. */
@@ -48,7 +52,7 @@ export function retargetFeedbackHref(href: string, origin: string): string | und
  * followed, after the player has added its details.
  */
 export function initializeFeedbackLinks(): void {
-  const origin = feedbackFormOrigin({ hostname: location.hostname, pullRequest: __SANDBOX_PULL_REQUEST__ });
+  const origin = __SANDBOX_FEEDBACK_ORIGIN__;
   if (!origin) return;
 
   const retarget = (event: Event) => {
