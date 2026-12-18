@@ -71,9 +71,15 @@ const PRIVATE_PARAMETER_PATTERN = new RegExp(
   'g'
 );
 
-/** Replace the value of every private installation query parameter in `text`, wherever a URL appears in it. */
+// Autocapture can record the feedback link on the page that opens the form.
+const FEEDBACK_PARAMS_PATTERN = /(\/feedback\/?)[?#][^\s"'<>]*/g;
+
+/**
+ * Replace the value of every private installation query parameter in `text`, and drop the feedback form's query and
+ * fragment, wherever a URL appears in it.
+ */
 export function maskPrivateParameters(text: string): string {
-  return text.replace(PRIVATE_PARAMETER_PATTERN, `$1${MASKED}`);
+  return text.replace(FEEDBACK_PARAMS_PATTERN, '$1').replace(PRIVATE_PARAMETER_PATTERN, `$1${MASKED}`);
 }
 
 // Shorter values could match ordinary page text.
@@ -130,6 +136,9 @@ function maskProperties(properties: EventProperties, values: readonly string[]):
  */
 export function maskPrivateEvent<E extends AnalyticsEvent>(event: E | null): E | null {
   if (!event) return event;
+
+  // A dead click can include a rendered diagnostic even after the fragment has been cleared.
+  if (/^\/feedback\/?$/.test(globalThis.location?.pathname) && event.properties?.$el_text) return null;
 
   const values = currentPrivateValues();
 

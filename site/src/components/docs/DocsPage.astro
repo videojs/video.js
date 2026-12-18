@@ -7,7 +7,7 @@ import CopyMarkdownButton from '@/components/CopyMarkdownButton';
 import Aside from '@/components/Aside.astro';
 import ApiStabilityBadge from '@/components/docs/ApiStabilityBadge.astro';
 import DocsNavigation from '@/components/docs/DocsNavigation.astro';
-import EditPageButton from '@/components/docs/EditPageButton.astro';
+import DocsPageLinks from '@/components/docs/DocsPageLinks.astro';
 import { TableOfContents } from '@/components/docs/TableOfContents';
 import JsonLd from '@/components/JsonLd.astro';
 import defaultMarkdownComponents from '@/components/typography/defaultMarkdownComponents';
@@ -168,7 +168,7 @@ const jsonLdSchema = createTechArticleSchema({
       </article>
       <footer class="mb-18 grid gap-5">
         <DocsNavigation prev={prev} next={next} framework={framework} docTitles={docTitles} />
-        <EditPageButton filePath={`site/src/content/docs/${doc.id}.mdx`} />
+        <DocsPageLinks filePath={`site/src/content/docs/${doc.id}.mdx`} />
       </footer>
     </div>
   </main>

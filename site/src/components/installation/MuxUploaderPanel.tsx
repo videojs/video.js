@@ -10,6 +10,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import CloudUpload from '@/assets/icons/cloud-upload.svg?react';
 import MuxLogo from '@/assets/logos/mux-small.svg?react';
+import Button from '@/components/Button';
 import { MUX_URL } from '@/consts';
 import { muxPlaybackId, media, sourceUrl } from '@/stores/installation';
 import { ANALYTICS_EVENTS, failureReason, trackEvent } from '@/utils/analytics-events';
@@ -255,13 +256,7 @@ export default function MuxUploaderPanel() {
           or
         </span>
         <MuxUploaderFileSelect muxUploader="mux-uploader">
-          <button
-            type="button"
-            data-ph-capture-attribute-cta="mux-select-file"
-            className="bg-faded-black text-manila-light dark:bg-manila-light dark:text-faded-black text-p3 intent:bg-accent intent:text-faded-black corner-squircle inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold shadow-sm transition select-none"
-          >
-            Select a file
-          </button>
+          <Button data-ph-capture-attribute-cta="mux-select-file">Select a file</Button>
         </MuxUploaderFileSelect>
         <MuxUploaderStatus muxUploader="mux-uploader" className="text-p3" />
         <MuxUploaderRetry muxUploader="mux-uploader" className="text-p3" />

@@ -9,6 +9,7 @@
 import type { AnySupportedStyle, SupportedFramework } from '@/types/docs';
 import type { EventProperties } from '@/utils/analytics';
 import { getWebFrameworkPreferenceClient } from '@/utils/docs/preferences';
+import type { FeedbackSource } from '@/utils/feedback';
 import { installationContextForUrl } from '@/utils/installation/analytics-context';
 
 export const ANALYTICS_EVENTS = {
@@ -25,6 +26,7 @@ export const ANALYTICS_EVENTS = {
   muxUploadReady: 'mux_upload_ready',
   muxUploadFailed: 'mux_upload_failed',
   muxUploadRetried: 'mux_upload_retried',
+  feedbackSendFailed: 'feedback_send_failed',
 } as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
@@ -45,6 +47,9 @@ export function isAgentHandoffMethod(cta: string | undefined): cta is AgentHando
   return AGENT_HANDOFF_METHODS.some((method) => method === cta);
 }
 
+/** Why the feedback form couldn't send. `network` covers offline readers and origins the service doesn't allow. */
+export type FeedbackFailureReason = 'network' | 'timeout' | 'rate_limited' | 'rejected' | 'unavailable';
+
 export interface AnalyticsEventProperties {
   docs_preference_changed:
     | { preference: 'framework'; value: SupportedFramework; previous: SupportedFramework }
@@ -63,6 +68,8 @@ export interface AnalyticsEventProperties {
   /** Never carries upload IDs, playback IDs, or tokens: only the step and a short reason. */
   mux_upload_failed: { stage: 'create_upload' | 'upload' | 'processing'; reason: string };
   mux_upload_retried: undefined;
+  /** Never carries the message or diagnostics: only why it failed, the HTTP status if there was one, and the source. */
+  feedback_send_failed: { reason: FeedbackFailureReason; status?: number; source: FeedbackSource };
 }
 
 type EventArguments<E extends AnalyticsEventName> = AnalyticsEventProperties[E] extends undefined
