@@ -1,4 +1,4 @@
-import { ContextEvent } from '@videojs/element/context';
+import { attachDocumentContextRoot, ContextEvent } from '@videojs/element/context';
 import type { Media } from '@videojs/media/dom';
 import type { CustomElement } from '@videojs/utils/dom';
 import type { AnyConstructor, Constructor } from '@videojs/utils/types';
@@ -29,6 +29,9 @@ export function createMediaAttachMixin(context: MediaContext): MediaAttachMixin 
 
       override connectedCallback() {
         super.connectedCallback?.();
+
+        // Raw requests do not go through ContextConsumer, so attach the late-provider replay before dispatching.
+        attachDocumentContextRoot(this.ownerDocument);
 
         this.dispatchEvent(
           new ContextEvent(
