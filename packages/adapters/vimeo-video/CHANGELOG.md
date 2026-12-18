@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.10.1](https://github.com/videojs/video.js/compare/@videojs/vimeo-video@10.10.0...@videojs/vimeo-video@10.10.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **vimeo-video:** take the duration from durationchange only ([#9992](https://github.com/videojs/video.js/issues/9992)) ([5dda423](https://github.com/videojs/video.js/commit/5dda4237694d5c9c9205aadff75f1065b77d3cb9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.1
+    * @videojs/utils bumped to 10.10.1
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/vimeo-video@10.9.0...@videojs/vimeo-video@10.10.0) (2026-12-17)
 
 

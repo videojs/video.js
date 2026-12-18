@@ -1,5 +1,23 @@
 # Changelog
 
+## [10.10.1](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.10.0...@videojs/mux-video@10.10.1) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* **@videojs/mux-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/hlsjs-video bumped to 10.10.1
+    * @videojs/media bumped to 10.10.1
+    * @videojs/native-hls-video bumped to 10.10.1
+    * @videojs/spf bumped to 10.10.1
+    * @videojs/utils bumped to 10.10.1
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/mux-video@10.9.0...@videojs/mux-video@10.10.0) (2026-12-17)
 
 
