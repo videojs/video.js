@@ -44,7 +44,11 @@ const scopedCss = cssFile && scopeId ? `@scope ([data-demo-scope="${scopeId}"]) 
 >
   {scopedCss && <style is:inline set:html={scopedCss} />}
   {/* The demo sits inside a padded surface so it reads as a component being previewed, like the installation preview. */}
-  <div class="relative z-20 p-5 sm:p-8" data-llms-ignore>
+  {/*
+    An open page-level dialog drops this stacking context so its own z-index can lift it above the sticky banner and
+    header. Inside the context, Safari would also clip the dialog's fixed layers to this surface.
+  */}
+  <div class="relative z-20 p-5 has-[[data-scope=document][data-open]]:z-auto sm:p-8" data-llms-ignore>
     <div
       class:list={[clip && 'overflow-hidden rounded-2xl']}
       style={controlsBeforeStart ? '--media-controls-before-start: visible' : undefined}
