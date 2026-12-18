@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
 
 import X from '@/assets/icons/x.svg?react';
@@ -234,7 +233,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       </p>
 
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={sending} className={clsx(sending && 'cursor-progress')}>
+        <Button type="submit" loading={sending}>
           {sending ? 'Sending…' : 'Send feedback'}
         </Button>
         <p role="alert" className="text-p3">
