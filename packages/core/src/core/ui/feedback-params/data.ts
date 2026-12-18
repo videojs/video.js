@@ -2,7 +2,11 @@ import type { MediaFeatureAvailability } from '@videojs/media';
 
 import type { StateAttrMap } from '../types';
 
-/** State the feedback item reflects onto its link. */
+/**
+ * State the feedback item reflects onto its link.
+ *
+ * @internal
+ */
 export interface FeedbackParamsState {
   /** `unavailable` when the skin turns the item off, so menus hide it and skip it, as they do other unavailable items. */
   availability: MediaFeatureAvailability;
