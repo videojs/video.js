@@ -135,6 +135,9 @@ export function checkAnchors(distDirectory: string): BrokenAnchor[] {
         continue;
       }
 
+      // The feedback form reads the originating docs path from the fragment.
+      if (rawPath === '/feedback' && fragment.startsWith('page=/')) continue;
+
       if (targetPages.some((targetPage) => !idsByPage.get(targetPage)?.has(fragment))) {
         broken.push({ page, href, reason: 'missing-anchor' });
       }
