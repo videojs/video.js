@@ -603,7 +603,8 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
     this.#currentTime = 0;
     this.#duration = Number.NaN;
     this.#muted = false;
-    this.#paused = !this.#autoplay;
+    // Even under `autoplay`: as on a media element, the media is paused until playback starts and fires `play`.
+    this.#paused = true;
     this.#ended = false;
     this.#playbackRate = 1;
     this.#progress = 0;
@@ -688,6 +689,10 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       emit('seeked');
     });
     on('pause', () => {
+      // As on a media element, `pause` announces leaving playback. A load already reset to paused, so the outgoing
+      // video stopping has nothing to announce.
+      if (this.#paused) return;
+
       this.#paused = true;
       emit('pause');
     });

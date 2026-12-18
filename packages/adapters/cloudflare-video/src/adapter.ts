@@ -42,6 +42,8 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
   #pendingLoad = false;
   // Barrier for the load in progress; its identity is the load's identity, letting a late response check ownership.
   #loadComplete = createPublicPromise<void>();
+  // Aborted when a different `src` replaces the current one, failing the plays still waiting on its load.
+  #srcAbort = new AbortController();
   // Guards async player creation across attach/detach cycles.
   #attachId = 0;
   // The SDK has no teardown, so its listeners are unbound one by one.
@@ -271,7 +273,8 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
       this.#wake();
     }
 
-    await this.#loadComplete;
+    // A play waiting on a load that a different `src` replaces is rejected, as a media element's load algorithm does.
+    await Promise.race([this.#loadComplete, rejectOnAbort(this.#srcAbort.signal)]);
 
     // The embed still holds the previous video, so playing it would resume a source that is no longer reported.
     if (!this.#hasSource) return;
@@ -432,6 +435,8 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
 
     this.#source = source;
     this.#src = src;
+
+    if (srcChanged) this.#abortPlayback();
 
     if (srcChanged || engineChanged) void this.load();
 
@@ -633,11 +638,26 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
     };
   }
 
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. A player that exists is swapped or rebuilt by the
+  // load straight after, which stops the old video; one still being created reloads once it exists. Like the load
+  // algorithm, this dispatches no `pause`.
+  #abortPlayback() {
+    this.#srcAbort.abort(new DOMException('The play() request was interrupted by a new load request.', 'AbortError'));
+    this.#srcAbort = new AbortController();
+    this.#paused = true;
+    this.#ended = false;
+    this.#seeking = false;
+    this.#currentTime = 0;
+    this.#readyState = READY_STATE_HAVE_NOTHING;
+  }
+
   #resetState() {
     this.#currentTime = 0;
     this.#duration = Number.NaN;
     this.#muted = this.#nextMuted;
-    this.#paused = !this.#autoplay;
+    // Paused until the embed reports playback, even under autoplay, as a media element is until it starts.
+    this.#paused = true;
     this.#ended = false;
     this.#playbackRate = 1;
     this.#progress = 0;
@@ -717,8 +737,12 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
       this.#readyState = READY_STATE_HAVE_FUTURE_DATA;
       this.#paused = false;
     });
-    on('pause', () => {
+    listen('pause', () => {
+      // Only a change is announced, as on a media element: a new source has already reported the old video paused.
+      if (this.#paused) return;
+
       this.#paused = true;
+      this.dispatchEvent(new Event('pause'));
     });
     on('ended', () => {
       this.#paused = true;
@@ -781,6 +805,13 @@ const PASSTHROUGH_EVENTS = [
   'stream-adend',
   'stream-adtimeout',
 ];
+
+// Reject once the signal aborts, with the reason it was aborted for.
+function rejectOnAbort(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+}
 
 /** The embed reports `0` until it knows the duration; `HTMLMediaElement` reports `NaN`. */
 function toDuration(duration: number) {

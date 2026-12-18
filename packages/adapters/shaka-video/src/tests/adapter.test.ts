@@ -164,6 +164,21 @@ function loadTracks(engine: MockEngine, videoTracks = VIDEO_TRACKS, audioTracks 
   engine.emit('trackschanged');
 }
 
+/** Jsdom implements no playback: stand in for an element playing a loaded source, which `pause()` stops. */
+function stubPlayback(video: HTMLVideoElement) {
+  let paused = false;
+
+  Object.defineProperty(video, 'paused', { get: () => paused, configurable: true });
+  Object.defineProperty(video, 'readyState', { value: 4, configurable: true });
+  Object.defineProperty(video, 'currentTime', { value: 10, configurable: true, writable: true });
+
+  const pause = vi.spyOn(video, 'pause').mockImplementation(() => {
+    paused = true;
+  });
+
+  return { pause };
+}
+
 function shakaError(overrides: Record<string, unknown> = {}) {
   return { severity: 2, category: 1, code: 1001, data: [], message: 'Bad HTTP status', ...overrides };
 }
@@ -418,6 +433,67 @@ describe('ShakaAdapter', () => {
 
       expect(sourcechange).toHaveBeenCalledTimes(1);
       expect(media.source).toEqual({ src: MANIFEST });
+    });
+
+    it('reports the reset before the setter returns when src changes during playback', async () => {
+      const { media, video, engine } = setup();
+
+      media.src = MANIFEST;
+      await flush();
+
+      const playing = stubPlayback(video);
+      const pauseEvent = vi.fn();
+
+      media.addEventListener('pause', pauseEvent);
+
+      media.src = OTHER_MANIFEST;
+
+      expect(playing.pause).toHaveBeenCalledOnce();
+      expect(engine.load).toHaveBeenLastCalledWith(OTHER_MANIFEST, undefined, undefined);
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+
+      // Shaka's unload has not emptied the element yet, so the queued `pause` still arrives.
+      video.dispatchEvent(new Event('pause'));
+      expect(pauseEvent).not.toHaveBeenCalled();
+
+      video.dispatchEvent(new Event('emptied'));
+      expect(media.readyState).toBe(4);
+      expect(media.currentTime).toBe(10);
+
+      video.dispatchEvent(new Event('pause'));
+      expect(pauseEvent).toHaveBeenCalledOnce();
+    });
+
+    it('ends the reset when playback is asked for before the element empties', async () => {
+      const { media, video } = setup();
+
+      media.src = MANIFEST;
+      await flush();
+      stubPlayback(video);
+
+      media.src = OTHER_MANIFEST;
+      video.dispatchEvent(new Event('play'));
+
+      expect(media.readyState).toBe(4);
+    });
+
+    it('does not reset for the same src or a configuration change', async () => {
+      const { media, video } = setup();
+
+      media.src = MANIFEST;
+      await flush();
+
+      const playing = stubPlayback(video);
+
+      media.src = MANIFEST;
+      media.source = { ...media.source, engine: { shaka: { streaming: { bufferingGoal: 30 } } } };
+
+      expect(playing.pause).not.toHaveBeenCalled();
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(4);
+      expect(media.currentTime).toBe(10);
     });
   });
 
