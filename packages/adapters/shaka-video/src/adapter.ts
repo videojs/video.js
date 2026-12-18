@@ -101,7 +101,7 @@ const defaultShakaConfig: ShakaConfig = {
   // The Shaka spelling of what the hls.js media ships (`capLevelToPlayerSize`): adaptation stays within renditions no
   // larger than the element rendering them.
   abr: { restrictToElementSize: true },
-  // Fires `mediaqualitychanged` for the rendition at the playhead, which `activeVideoRendition` follows.
+  // Fires `mediaqualitychanged`, which `activeVideoRendition` follows.
   streaming: { observeQualityChanges: true },
 };
 

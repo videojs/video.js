@@ -582,7 +582,6 @@ describe('ShakaAdapter', () => {
       loadTracks(engine);
       await flush();
 
-      // Shaka's `active` track is the one it downloads, which can be a buffer ahead of the picture.
       expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, false]);
 
       engine.emit('mediaqualitychanged', { mediaQuality: mediaQuality(VIDEO_TRACKS[1]!) });

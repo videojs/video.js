@@ -133,7 +133,6 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       }
 
       this.#setActiveRendition(videoTracks);
-
       // Audio tracks arrive with the asset, and Shaka announces them separately
       // only when they change after that.
       this.#onAudioTracksChanged();
@@ -275,8 +274,6 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
       return this.engine?.getConfiguration().abr?.enabled !== false;
     }
 
-    // Until Shaka reports a quality, no rendition is marked, so the player
-    // matches one from the video's dimensions.
     #setActiveRendition(videoTracks: shaka.extern.VideoTrack[]) {
       const activeIndex = this.#renderedQuality ? findRenderedTrack(videoTracks, this.#renderedQuality) : -1;
 
@@ -324,14 +321,12 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
  * track id, and its bandwidth is 0 when the manifest gives none per stream, so bandwidth only breaks ties.
  */
 function findRenderedTrack(tracks: shaka.extern.VideoTrack[], quality: shaka.extern.MediaQualityInfo) {
-  const matches = tracks
-    .map((track, index) => ({ track, index }))
-    .filter(
-      ({ track }) => track.width === quality.width && track.height === quality.height && track.codecs === quality.codecs
-    );
-  const narrowed = matches.length > 1 ? matches.filter(({ track }) => track.bandwidth === quality.bandwidth) : matches;
+  const matches = tracks.filter(
+    (track) => track.width === quality.width && track.height === quality.height && track.codecs === quality.codecs
+  );
+  const narrowed = matches.length > 1 ? matches.filter((track) => track.bandwidth === quality.bandwidth) : matches;
 
-  return narrowed.length === 1 ? narrowed[0]!.index : -1;
+  return narrowed.length === 1 ? tracks.indexOf(narrowed[0]!) : -1;
 }
 
 function videoTracksKey(tracks: shaka.extern.VideoTrack[]) {
