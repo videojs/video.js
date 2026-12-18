@@ -23,7 +23,14 @@ const feedbackUrl = `/feedback#${new URLSearchParams({ page: Astro.url.pathname 
   >
     Edit page
   </a>
-  <a href={feedbackUrl} data-ph-capture-attribute-cta="send-feedback" class="text-p3 underline intent:decoration-gold">
+  {/* Use native navigation so Astro's fetch can't send private installation parameters in the referrer. */}
+  <a
+    href={feedbackUrl}
+    rel="noreferrer"
+    data-astro-reload
+    data-ph-capture-attribute-cta="send-feedback"
+    class="text-p3 underline intent:decoration-gold"
+  >
     Send feedback
   </a>
 </div>
