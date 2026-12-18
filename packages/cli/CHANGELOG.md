@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.10.1](https://github.com/videojs/video.js/compare/@videojs/cli@10.10.0...@videojs/cli@10.10.1) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* **@videojs/cli:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.10.1
+    * @videojs/installation bumped to 10.10.1
+    * @videojs/utils bumped to 10.10.1
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/cli@10.9.0...@videojs/cli@10.10.0) (2026-12-17)
 
 

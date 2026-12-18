@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [@videojs/core@10.10.1] - 2026-12-18
+
+### 🐛 Bug Fixes
+- *(docs)* React Native install guide table formatting is wrong ([#10044](https://github.com/videojs/video.js/pull/10044)) by [@daytime-em](https://github.com/daytime-em)
+- *(vimeo-video)* Take the duration from durationchange only ([#9992](https://github.com/videojs/video.js/pull/9992)) by [@spuppo-mux](https://github.com/spuppo-mux)
+
+### 📚 Documentation
+- *(site)* Add changelog prose for 10.10.0 ([#10041](https://github.com/videojs/video.js/pull/10041)) by [@github-actions[bot]](https://github.com/github-actions[bot])
+
 ## [@videojs/core@10.10.0] - 2026-12-17
 
 ### 🚀 Features
@@ -2720,6 +2729,7 @@ All notable changes to this project will be documented in this file.
 * @decepulis made their first contribution in [#118](https://github.com/videojs/v10/pull/118)
 * @heff made their first contribution
 
+[@videojs/core@10.10.1]: https://github.com/videojs/video.js/compare/@videojs/core@10.10.0...@videojs/core@10.10.1
 [@videojs/core@10.10.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.9.0...@videojs/core@10.10.0
 [@videojs/core@10.9.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.8.0...@videojs/core@10.9.0
 [@videojs/core@10.8.0]: https://github.com/videojs/video.js/compare/@videojs/core@10.7.1...@videojs/core@10.8.0

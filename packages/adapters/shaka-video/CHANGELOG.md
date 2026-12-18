@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.10.1](https://github.com/videojs/video.js/compare/@videojs/shaka-video@10.10.0...@videojs/shaka-video@10.10.1) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* **@videojs/shaka-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.10.1
+    * @videojs/utils bumped to 10.10.1
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/shaka-video@10.9.0...@videojs/shaka-video@10.10.0) (2026-12-17)
 
 
