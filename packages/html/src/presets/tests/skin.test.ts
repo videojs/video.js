@@ -1,6 +1,7 @@
 import { createTemplate } from '@videojs/utils/dom';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import '../../define/ui/feedback-params';
 import { UIElement } from '../../ui/ui-element';
 import { SkinElement } from '../skin';
 
@@ -91,8 +92,15 @@ describe('SkinElement', () => {
       document.body.append(skin);
       await skin.updateComplete;
 
+      // Leave the item detached long enough for its original controls to be destroyed.
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
       skin.removeAttribute('feedback');
       await skin.updateComplete;
+
+      const params = skin.shadowRoot!.querySelector<UIElement>('media-feedback-params')!;
+
+      expect(params.destroyed).toBe(false);
 
       const items = [...skin.shadowRoot!.querySelectorAll('[role="menuitem"]')];
 

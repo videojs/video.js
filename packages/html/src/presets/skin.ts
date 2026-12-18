@@ -81,7 +81,8 @@ export class SkinElement extends UIElement {
     if (!root) return;
 
     if (this.feedback !== 'false') {
-      for (const [item, marker] of this.#removedFeedbackItems) marker.replaceWith(item);
+      // Disconnected controls are destroyed after two frames. A fresh copy reconnects to the current player and locale.
+      for (const [item, marker] of this.#removedFeedbackItems) marker.replaceWith(item.cloneNode(true));
 
       this.#removedFeedbackItems.clear();
       return;
