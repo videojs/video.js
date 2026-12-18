@@ -809,6 +809,27 @@ describe('MuxVideoAdapter', () => {
       media.destroy();
     });
 
+    it('waits for an attached element before loading the source and its metadata', async () => {
+      vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+      const fetchMock = stubFetch();
+      const media = new MuxVideoAdapter();
+
+      media.source = { playbackId: 'abc123' };
+      await flushLoad();
+
+      expect(media.engine).toBeNull();
+      expect(metadataRequests(fetchMock)).toEqual([]);
+
+      media.attach(document.createElement('video'));
+      await flushLoad();
+
+      expect(media.engine?.url).toBe('https://stream.mux.com/abc123.m3u8');
+      expect(metadataRequests(fetchMock)).toEqual(['https://stream.mux.com/abc123/metadata.json']);
+
+      media.destroy();
+    });
+
     it('loads the metadata with the source, over native playback, with the playback token', async () => {
       const fetchMock = stubFetch();
       const media = new MuxVideoAdapter();

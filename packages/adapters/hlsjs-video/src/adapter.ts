@@ -187,6 +187,7 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
   #streamType: StreamType = HlsJsAdapter.defaultProps.streamType;
   #isUserStreamType = false;
   #loadRequested?: Promise<void> | null;
+  #loadOnAttach = false;
   #prevEngineConfigKey?: Record<string, any> | null;
   /**
    * The author's `disableRemotePlayback`, not the element's current value. Tracked because engines (hls.js or SPF) may
@@ -205,6 +206,8 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
     this.#mediaElement = target;
     super.attach(target);
     this.#delegate?.attach(target);
+
+    if (this.#loadOnAttach) this.#requestLoad();
   }
 
   detach() {
@@ -393,6 +396,7 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
 
   async load() {
     this.#loadRequested = null;
+    this.#loadOnAttach = false;
 
     if (this.remote?.state === 'connected') {
       this.dispatchEvent(new HlsMediaEvent('loadstart'));
@@ -518,6 +522,13 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
 
     await (this.#loadRequested = Promise.resolve());
     this.#loadRequested = null;
+
+    // Nothing to load into yet — `attach()` loads what is waiting.
+    if (!this.#mediaElement) {
+      this.#loadOnAttach = true;
+      return;
+    }
+
     this.load();
   }
 
