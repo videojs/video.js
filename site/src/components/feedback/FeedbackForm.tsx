@@ -142,7 +142,13 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
     >
       <fieldset className="grid gap-2">
         <legend className="mb-2 font-semibold">What kind of feedback is it?</legend>
-        <SegmentedControl value={category} onChange={setCategory} options={CATEGORIES} aria-label="Feedback type" />
+        <SegmentedControl
+          disabled={sending}
+          value={category}
+          onChange={setCategory}
+          options={CATEGORIES}
+          aria-label="Feedback type"
+        />
       </fieldset>
 
       <div className="grid gap-2">
@@ -153,6 +159,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
         <textarea
           id={messageId}
           ref={messageRef}
+          disabled={sending}
           required
           rows={6}
           maxLength={MAX_MESSAGE_LENGTH}
@@ -186,6 +193,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
               <span className="min-w-0 flex-1 break-words">{row.value}</span>
               <button
                 type="button"
+                disabled={sending}
                 onClick={row.remove}
                 aria-label={`Remove ${row.label.toLowerCase()}`}
                 className="corner-squircle text-muted intent:bg-hover intent:text-current flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
@@ -209,6 +217,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
           <input
             type="text"
             tabIndex={-1}
+            disabled={sending}
             autoComplete="off"
             value={website}
             onChange={(event) => setWebsite(event.target.value)}

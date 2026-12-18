@@ -129,6 +129,36 @@ describe('FeedbackForm', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Try again in 5 minutes');
   });
 
+  it('locks the submission while sending and allows edits again on failure', async () => {
+    openWith('source=player&media=hls');
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockReturnValue(pending);
+    const user = userEvent.setup();
+
+    render(<FeedbackForm endpoint={ENDPOINT} />);
+
+    const message = screen.getByLabelText('Your message');
+    const category = screen.getByRole('button', { name: 'Suggestion' });
+    const remove = screen.getByRole('button', { name: 'Remove media' });
+
+    await user.type(message, 'Captions drift');
+    await user.click(screen.getByRole('button', { name: 'Send feedback' }));
+
+    expect(message).toBeDisabled();
+    expect(category).toBeDisabled();
+    expect(remove).toBeDisabled();
+
+    finish(new Response(null, { status: 503 }));
+    await screen.findByText(/couldn't send your feedback/);
+    expect(message).toBeEnabled();
+    expect(category).toBeEnabled();
+    expect(remove).toBeEnabled();
+  });
+
   it('keeps the message when sending fails', async () => {
     openWith('');
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
