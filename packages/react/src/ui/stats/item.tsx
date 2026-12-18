@@ -8,7 +8,7 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { StatsContext, StatsDiagnosticContext, StatsItemContext } from './context';
 
-/** @internal */
+/** @experimental */
 export interface StatsItemProps extends UIComponentProps<'div', StatsItemCoreProps>, StatsItemCoreProps {}
 
 /**
@@ -16,7 +16,7 @@ export interface StatsItemProps extends UIComponentProps<'div', StatsItemCorePro
  * renders nothing while the stats don't have its figure, as for a live latency on demand. Without a `stat`, it shows
  * the label and value its parts are given, as for a figure the app provides.
  *
- * @internal
+ * @experimental
  */
 export const StatsItem = forwardRef(function StatsItem(
   componentProps: StatsItemProps,
@@ -41,7 +41,7 @@ export const StatsItem = forwardRef(function StatsItem(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsItem {
   export type Props = StatsItemProps;
 }
