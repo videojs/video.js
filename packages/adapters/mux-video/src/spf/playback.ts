@@ -55,6 +55,7 @@ export interface SpfAdapterLike extends EventTarget {
   disableRemotePlayback: boolean;
   streamType: MediaStreamType;
   readonly engine: unknown;
+  readonly bandwidthEstimate?: number | undefined;
   readonly error: ErrorLike | null;
   readonly liveEdgeStart: number;
   readonly targetLiveWindow: number;
@@ -84,6 +85,12 @@ export interface SpfPlaybackAPI<Spf extends SpfAdapterLike> extends Omit<SpfPlay
    */
   readonly engineName: string | undefined;
   readonly error: Spf['error'] | null;
+  /**
+   * SPF's estimate of download bandwidth, in bits per second, while SPF plays the source.
+   *
+   * @internal
+   */
+  readonly bandwidthEstimate: number | undefined;
   /** Presentation time marking the start of the live edge window; `NaN` when nothing plays or the stream isn't live. */
   readonly liveEdgeStart: number;
   /**
@@ -200,6 +207,10 @@ export function SpfPlaybackMixin<Base extends Constructor<AnyHTMLMediaAdapter>, 
 
     get error(): Spf['error'] | NativeHlsAdapter['error'] {
       return this.#delegate?.error ?? null;
+    }
+
+    get bandwidthEstimate(): number | undefined {
+      return this.#delegate instanceof SpfAdapter ? this.#delegate.bandwidthEstimate : undefined;
     }
 
     /** Populated only while SPF plays; otherwise `undefined`. */
