@@ -75,6 +75,22 @@ describe('installation workspace contract', () => {
     }
   });
 
+  it('links renderer notes to the site page whose examples they repeat', () => {
+    for (const [renderer, definition] of Object.entries(INSTALLATION_RENDERERS)) {
+      if (!('notes' in definition)) continue;
+
+      const page = resolve(workspaceRoot, `site/src/content/docs/${definition.notes.reference}.mdx`);
+
+      expect(existsSync(page), `${renderer} notes reference`).toBe(true);
+
+      const content = readFileSync(page, 'utf8');
+
+      for (const note of [...definition.notes.html, ...definition.notes.react]) {
+        for (const example of note.examples ?? []) expect(content, `${renderer} example`).toContain(example.code);
+      }
+    }
+  });
+
   it('keeps generated extensions available from both facades', () => {
     const html = manifests.get('@videojs/html')!.manifest;
     const react = manifests.get('@videojs/react')!.manifest;

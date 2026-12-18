@@ -8,6 +8,7 @@ import DocsLinkCards from '@/components/docs/DocsLinkCards.astro';
 import ContentWidth from '@/components/frames/ContentWidth.astro';
 import CdnCodeBlock from '@/components/installation/CdnCodeBlock.astro';
 import CdnMediaSourcePicker from '@/components/installation/CdnMediaSourcePicker.astro';
+import MediaSourceNotes from '@/components/installation/MediaSourceNotes.astro';
 import ExtensionPicker from '@/components/installation/ExtensionPicker';
 import HTMLUsageCodeBlock from '@/components/installation/HTMLUsageCodeBlock';
 import InstallationAgentStart from '@/components/installation/InstallationAgentStart.astro';
@@ -74,6 +75,8 @@ Choose what the player will play. The CDN page only shows sources with a browser
 <ContentWidth margins="lg">
   <CdnMediaSourcePicker />
 </ContentWidth>
+
+<MediaSourceNotes />
 
 ## Choose your extensions
 
