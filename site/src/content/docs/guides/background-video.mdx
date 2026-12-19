@@ -21,11 +21,11 @@ Add a decorative video behind your page content. Start with an MP4 or WebM file,
 ## Recommended approach
 
 <FrameworkCase frameworks={["react"]}>
-Use <DocsLink slug="reference/components/background-video">BackgroundVideo</DocsLink> with an MP4 or WebM URL. Put the video and poster inside a wrapper with `aria-hidden="true"` because both are decorative. Keep the heading, links, and other page content outside that wrapper.
+Use <DocsLink slug="reference/components/background-video">BackgroundVideo</DocsLink> with an MP4 or WebM URL, inside the `BackgroundVideoPlayer` and `BackgroundVideoSkin` from the <DocsLink slug="reference/api/preset-background">background preset</DocsLink>. Put the player inside a wrapper with `aria-hidden="true"` because the video and poster are decorative. Keep the heading, links, and other page content outside that wrapper.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-Use <DocsLink slug="reference/components/background-video">`<background-video>`</DocsLink> with an MP4 or WebM URL. Put the video and poster inside a wrapper with `aria-hidden="true"` because both are decorative. Keep the heading, links, and other page content outside that wrapper.
+Use <DocsLink slug="reference/components/background-video">`<background-video>`</DocsLink> with an MP4 or WebM URL, inside the `<background-video-player>` and `<background-video-skin>` from the <DocsLink slug="reference/api/preset-background">background preset</DocsLink>. Put the player inside a wrapper with `aria-hidden="true"` because the video and poster are decorative. Keep the heading, links, and other page content outside that wrapper.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["react"]}>
@@ -54,11 +54,11 @@ Use <DocsLink slug="reference/components/background-video">`<background-video>`<
 ## How it works
 
 <FrameworkCase frameworks={["react"]}>
-BackgroundVideo renders a native `<video>` with muted, looping, inline playback. The example disables its default autoplay with `autoPlay={false}` and starts playback after checking the motion preference. The decorative wrapper contains the video and an empty-alt poster; it is hidden from assistive technology and ignores pointer input.
+BackgroundVideo renders a native `<video>` with muted, looping, inline playback. The player and skin add no controls. The skin fills the wrapper and layers the video over an empty-alt poster. The example disables its default autoplay with `autoPlay={false}` and starts playback after checking the motion preference. The decorative wrapper is hidden from assistive technology and ignores pointer input.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-`<background-video>` renders a native `<video>` with muted, looping, inline playback. The example disables its default autoplay with `noautoplay` and starts playback after checking the motion preference. Its `target` property exposes the native video for `play()` and `pause()`. The decorative wrapper contains the video and an empty-alt poster; it is hidden from assistive technology and ignores pointer input.
+`<background-video>` renders a native `<video>` with muted, looping, inline playback. The player and skin add no controls. The skin fills the wrapper and layers the video over an empty-alt poster. The example disables its default autoplay with `noautoplay` and starts playback after checking the motion preference. Its `target` property exposes the native video for `play()` and `pause()`. The decorative wrapper is hidden from assistive technology and ignores pointer input.
 </FrameworkCase>
 
 The page defines the hero's size. The video fills that space with `--media-object-fit: cover`, while the poster stays behind it. The motion button pauses and hides the video, revealing the poster. It sits outside the decorative wrapper so keyboard and screen-reader users can operate it.
