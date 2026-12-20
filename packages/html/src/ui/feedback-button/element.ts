@@ -26,8 +26,6 @@ import { UIElement } from '../ui-element';
  *
  * Doesn't extend `MediaButtonElement` because that base couples a button to a single feature selector, and subscribes
  * to it. This button reads several features once, when pressed.
- *
- * @experimental
  */
 export class FeedbackButtonElement extends UIElement {
   static readonly tagName = 'media-feedback-button';
