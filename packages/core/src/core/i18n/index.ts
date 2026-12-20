@@ -20,6 +20,7 @@ export {
   findLocaleKeys,
   getLocaleKey,
   getI18nTranslations,
+  getI18nTranslationsSnapshot,
   hasRegisteredLocale,
   onI18nRegistryChange,
   registerI18n,

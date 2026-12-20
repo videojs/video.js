@@ -166,6 +166,45 @@ export function getI18nTranslations(locale: Locale): FlatTranslations {
   return mergeI18nTranslations(findLocaleKeys(locale));
 }
 
+interface TranslationsSnapshot {
+  readonly chain: Locale[];
+  readonly sources: (Partial<FlatTranslations> | undefined)[];
+  readonly merged: FlatTranslations;
+}
+
+/**
+ * Module-scoped because each entry is validated against the realm-global layers, not invalidated by `notify()`: a
+ * duplicate module instance can replace a layer without knowing this cache exists.
+ */
+const snapshots = new Map<Locale, TranslationsSnapshot>();
+
+function isCurrentSnapshot(snapshot: TranslationsSnapshot): boolean {
+  const { layers } = getRegistry();
+
+  return snapshot.chain.every((tag, i) => layers.get(tag) === snapshot.sources[i]);
+}
+
+/**
+ * Like `getI18nTranslations`, but returns the same frozen object until a layer in the locale's lookup chain changes, as
+ * `useSyncExternalStore` requires of a snapshot. `registerI18n` always replaces a layer rather than mutating it, so
+ * comparing layer identities detects changes made through any module instance.
+ *
+ * @param locale - BCP 47 tag to resolve.
+ * @internal
+ */
+export function getI18nTranslationsSnapshot(locale: Locale): FlatTranslations {
+  const cached = snapshots.get(locale);
+  if (cached && isCurrentSnapshot(cached)) return cached.merged;
+
+  const { layers } = getRegistry();
+  const chain = cached?.chain ?? findLocaleKeys(locale);
+  const sources = chain.map((tag) => layers.get(tag));
+  const merged = Object.freeze(mergeI18nTranslations(chain));
+
+  snapshots.set(locale, { chain, sources, merged });
+  return merged;
+}
+
 /**
  * Subscribe to global registry mutations (for example after `registerI18n` or browser translation prefetch).
  *

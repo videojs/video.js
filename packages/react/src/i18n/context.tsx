@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  createTranslator,
-  DEFAULT_LOCALE,
-  getI18nTranslations,
-  type Locale,
-  onI18nRegistryChange,
-  type Translations,
-  type Translator,
-} from '@videojs/core/i18n';
-import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
+import { createTranslator, DEFAULT_LOCALE, type Locale, type Translations, type Translator } from '@videojs/core/i18n';
+import { createContext, useContext, useMemo } from 'react';
+
+import { useRegistryTranslations } from './use-registry-translations';
 
 export type AddLocaleRoot = () => () => void;
 
@@ -38,16 +32,8 @@ export const LocaleRootContext = createContext<AddLocaleRoot | undefined>(undefi
  */
 export function useTranslator(): Translator {
   const ctx = useContext(I18nContext);
-  const [registryEpoch, invalidateRegistry] = useReducer((epoch: number) => epoch + 1, 0);
-
-  useEffect(() => {
-    return onI18nRegistryChange(() => invalidateRegistry());
-  }, []);
-
-  const fallback = useMemo(() => {
-    void registryEpoch;
-    return createTranslator(getI18nTranslations(DEFAULT_LOCALE), DEFAULT_LOCALE);
-  }, [registryEpoch]);
+  const registryLayer = useRegistryTranslations(DEFAULT_LOCALE);
+  const fallback = useMemo(() => createTranslator(registryLayer, DEFAULT_LOCALE), [registryLayer]);
 
   if (!ctx) {
     return fallback;
