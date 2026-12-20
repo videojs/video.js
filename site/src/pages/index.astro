@@ -3,6 +3,7 @@ import Footer from '@/components/Footer.astro';
 import Built from '@/components/home/Built/BuiltSection.astro';
 import GetStartedBanner from '@/components/home/GetStartedBanner.astro';
 import Header from '@/components/home/Header.astro';
+import Logos from '@/components/home/Logos.astro';
 import Sponsors from '@/components/home/Sponsors.astro';
 import NavBar from '@/components/NavBar/NavBar.astro';
 import { SITE_DESCRIPTION, SITE_TITLE, VJS10_DEMO_VIDEO } from '@/consts';
@@ -29,6 +30,7 @@ const poster = `${VJS10_DEMO_VIDEO.poster}?time=${posterTime}&width=2400`;
   <main id="main-content">
     <Header poster={poster} />
     <GetStartedBanner />
+    <Logos />
     <Built />
     <Sponsors />
   </main>

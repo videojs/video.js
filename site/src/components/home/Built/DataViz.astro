@@ -17,23 +17,14 @@ const v10Seconds = (v10Kb / KB_PER_SECOND).toFixed(2);
 const v10Width = `${((v10Kb / v8Kb) * 100).toFixed(2)}%`;
 ---
 
-<AnimatedBars
-  className="rounded-lg corner-squircle border border-manila-dark bg-faded-black p-5 md:p-10 lg:p-15"
-  client:idle
->
-  <header class="text-p2">
-    <h3 class="font-bold text-manila-light">Download speeds</h3>
-    <span class="whitespace-nowrap text-manila-dark"
-      >(based on slow 4G connection)</span
-    >
-  </header>
+<AnimatedBars client:idle>
   <p
-    class="mt-6 inline-block items-center rounded-full border border-manila-light bg-faded-black px-8 py-0.5 text-center font-display text-h5 font-bold text-manila-light uppercase md:hidden"
+    class="inline-block items-center rounded-full border border-manila-light bg-faded-black px-8 py-0.5 text-center font-display text-h5 font-bold text-manila-light uppercase md:hidden"
   >
     VJS 8
   </p>
   <div
-    class="mt-4 mb-2 data-bar w-full md:mt-5 md:mb-2.5"
+    class="mt-4 mb-2 data-bar w-full md:mt-0 md:mb-2.5"
     style={`--data-bar-width: 100%; --data-bar-duration: ${v8Seconds}s;`}
   >
   </div>

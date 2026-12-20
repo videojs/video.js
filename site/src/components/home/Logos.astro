@@ -1,0 +1,60 @@
+---
+import AdobeLogo from '@/assets/logos/adobe.svg?react';
+import AmazonLogo from '@/assets/logos/amazon.svg?react';
+import AwgeLogo from '@/assets/logos/awge.svg?react';
+import CNNLogo from '@/assets/logos/cnn.svg?react';
+import ConsumerReportsLogo from '@/assets/logos/consumer-reports.svg?react';
+import CourseraLogo from '@/assets/logos/coursera.svg?react';
+import DropboxLogo from '@/assets/logos/dropbox.svg?react';
+import LinkedinLogo from '@/assets/logos/linkedin.svg?react';
+import SAPLogo from '@/assets/logos/sap.svg?react';
+import TheOnionLogo from '@/assets/logos/the-onion.svg?react';
+import UdemyLogo from '@/assets/logos/udemy.svg?react';
+import ZoomLogo from '@/assets/logos/zoom.svg?react';
+
+/*
+ * Scales even out each mark's ink area: measured from its aspect ratio and how much of its box it fills, then softened
+ * so the outliers don't swing too far. Solid marks (SAP, CNN) read heavier than their ink, so they sit a little lower.
+ */
+const LOGOS = [
+  { Logo: AdobeLogo, scale: 0.83 },
+  { Logo: LinkedinLogo, scale: 0.94 },
+  { Logo: UdemyLogo, scale: 1.31 },
+  { Logo: AmazonLogo, scale: 1.04 },
+  { Logo: AwgeLogo, scale: 1.1 },
+  { Logo: ZoomLogo, scale: 0.83 },
+  { Logo: CourseraLogo, scale: 0.67 },
+  { Logo: CNNLogo, scale: 0.95 },
+  { Logo: ConsumerReportsLogo, scale: 1.12 },
+  { Logo: TheOnionLogo, scale: 0.79 },
+  { Logo: SAPLogo, scale: 1.05 },
+  { Logo: DropboxLogo, scale: 0.95 },
+];
+---
+
+<div
+  class="mx-auto my-12 max-w-305 overflow-hidden text-manila-75 motion-safe:mask-(--fade) lg:my-16 dark:text-warm-gray"
+  style="--fade: linear-gradient(to right, transparent, black 20% 80%, transparent)"
+>
+  {/* One copy scrolls in as the other scrolls out. With reduced motion, show one static list. */}
+  <div class="py-2 motion-safe:flex motion-safe:w-max motion-safe:animate-marquee motion-reduce:px-5">
+    {
+      [false, true].map((copy) => (
+        <ul
+          class:list={[
+            "motion-safe:flex motion-safe:gap-14 motion-safe:pr-14",
+            copy ? "hidden" : "grid grid-cols-2 gap-6 xs:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6",
+          ]}
+          aria-hidden={copy || undefined}
+          aria-label="Sites using Video.js"
+        >
+          {LOGOS.map(({ Logo, scale }) => (
+            <li class="flex h-6 items-center justify-center lg:h-7">
+              <Logo className="w-auto" style={{ height: `${scale * 100}%` }} />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
