@@ -11,13 +11,6 @@ const description = 'Tell the Video.js team about a problem with the player or t
 ---
 
 <Base title="Feedback" description={description}>
-  <script is:inline slot="priority-head">
-    // Keep the fragment in memory for the form and clear it before analytics initializes.
-    if (location.hash) {
-      window.feedbackParams = location.hash.slice(1);
-      history.replaceState(history.state, '', location.pathname + location.search);
-    }
-  </script>
   <NavBar />
   <main id="main-content" class="vt-page mt-10 px-6 pb-24 md:mt-20 md:px-10" data-ph-capture-attribute-location="feedback-page">
     <div class="mx-auto max-w-2xl text-p2">

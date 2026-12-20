@@ -137,7 +137,7 @@ function maskProperties(properties: EventProperties, values: readonly string[]):
 export function maskPrivateEvent<E extends AnalyticsEvent>(event: E | null): E | null {
   if (!event) return event;
 
-  // A dead click can include a rendered diagnostic even after the fragment has been cleared.
+  // A dead click can include a diagnostic the form renders, which masking the URL doesn't reach.
   if (/^\/feedback\/?$/.test(globalThis.location?.pathname) && event.properties?.$el_text) return null;
 
   const values = currentPrivateValues();

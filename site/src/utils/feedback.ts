@@ -108,20 +108,40 @@ export function readFeedbackLink(fragment: string, origin: string): FeedbackLink
   return { source: 'player', details: withoutUndefined(details) };
 }
 
-export function detailRows(details: FeedbackDetails): FeedbackDetailRow[] {
-  const rows: (FeedbackDetailRow | undefined)[] = [
-    row('site', 'Website', details.site),
-    row('playerVersion', 'Video.js version', details.playerVersion),
-    row('platform', 'Platform', details.platform && { html: 'HTML', react: 'React' }[details.platform]),
-    row('media', 'Media', details.media),
-    row('sourceType', 'Source type', details.sourceType),
-    row('playbackState', 'Playback state', details.playbackState),
-    row('currentTime', 'Position', formatPosition(details.currentTime, details.duration)),
-    row('error', 'Error', details.error && String(details.error.code)),
-    row('locale', 'Language', details.locale),
-  ];
+/**
+ * The details the form lists, in order, with the link parameter each comes from. The loading skeleton reads this too,
+ * so its rows match the form's.
+ */
+export const DETAIL_ROWS = [
+  { key: 'site', param: 'site', label: 'Website' },
+  { key: 'playerVersion', param: 'version', label: 'Video.js version' },
+  { key: 'platform', param: 'platform', label: 'Platform' },
+  { key: 'media', param: 'media', label: 'Media' },
+  { key: 'sourceType', param: 'type', label: 'Source type' },
+  { key: 'playbackState', param: 'state', label: 'Playback state' },
+  { key: 'currentTime', param: 'time', label: 'Position' },
+  { key: 'error', param: 'error', label: 'Error' },
+  { key: 'locale', param: 'locale', label: 'Language' },
+] as const satisfies readonly { key: keyof FeedbackDetails; param: string; label: string }[];
 
-  return rows.filter((entry) => entry !== undefined);
+export function detailRows(details: FeedbackDetails): FeedbackDetailRow[] {
+  const values = {
+    site: details.site,
+    playerVersion: details.playerVersion,
+    platform: details.platform && { html: 'HTML', react: 'React' }[details.platform],
+    media: details.media,
+    sourceType: details.sourceType,
+    playbackState: details.playbackState,
+    currentTime: formatPosition(details.currentTime, details.duration),
+    error: details.error && String(details.error.code),
+    locale: details.locale,
+  } satisfies Record<(typeof DETAIL_ROWS)[number]['key'], string | undefined>;
+
+  return DETAIL_ROWS.flatMap(({ key, label }) => {
+    const value = values[key];
+
+    return value ? [{ key, label, value }] : [];
+  });
 }
 
 /** Removing the position also removes the duration, since the form shows them as one row. */
@@ -133,10 +153,6 @@ export function removeDetail(details: FeedbackDetails, key: keyof FeedbackDetail
   if (key === 'currentTime') delete rest.duration;
 
   return rest;
-}
-
-function row(key: keyof FeedbackDetails, label: string, value: string | undefined): FeedbackDetailRow | undefined {
-  return value ? { key, label, value } : undefined;
 }
 
 function formatPosition(time: number | undefined, duration: number | undefined): string | undefined {
