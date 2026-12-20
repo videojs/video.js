@@ -12,7 +12,7 @@ export { ContextMenu } from '../ui/context-menu';
 export { Controls } from '../ui/controls';
 export { ShowControlsButton } from '../ui/show-controls-button';
 export { ErrorDialog } from '../ui/error-dialog';
-export { FeedbackParams } from '../ui/feedback-params';
+export { FeedbackButton } from '../ui/feedback-button';
 export { FullscreenButton } from '../ui/fullscreen-button';
 export { Gesture } from '../ui/gesture';
 export { Hotkey } from '../ui/hotkey';

@@ -21,6 +21,7 @@ export * from './ui/context-menu/context-menu';
 export * from './ui/dialog';
 export * from './ui/dismiss-layer';
 export * from './ui/event';
+export * from './ui/feedback';
 export * from './ui/input-action';
 export * from './ui/menu/accessibility';
 export * from './ui/menu/button';

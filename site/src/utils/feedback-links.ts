@@ -3,7 +3,7 @@ import { PRODUCTION_URL } from '@/consts';
 const FEEDBACK_PATH = '/feedback';
 
 /**
- * Players link to the feedback form on videojs.org. Returns the same link on `origin` instead, keeping the details the
+ * Players open the feedback form on videojs.org. Returns the same link on `origin` instead, keeping the details the
  * player added, so previews and local development open their own copy of the form. Returns `undefined` for any other
  * link, or when `origin` is videojs.org already.
  *
@@ -26,24 +26,14 @@ export function localFeedbackHref(href: string, origin: string): string | undefi
   return `${origin}${url.pathname}${url.search}${url.hash}`;
 }
 
-function pointAtThisSite(event: Event): void {
-  // Players can render their menus in shadow DOM, so look along the event's whole path for the link.
-  const link = event.composedPath().find((target) => target instanceof HTMLAnchorElement);
-  if (!link) return;
-
-  const href = localFeedbackHref(link.href, location.origin);
-
-  if (href) link.href = href;
-}
-
 /**
- * Sends the players' feedback links on this page to this site's form. Runs before the link is shown, focused or
- * followed, after the player has added its details.
+ * Sends the players' feedback buttons on this page to this site's form. Players open the form with `window.open`, so
+ * this wraps it.
  */
 export function initializeFeedbackLinks(): void {
   if (location.origin === PRODUCTION_URL.origin) return;
 
-  for (const type of ['pointerover', 'focusin', 'click', 'auxclick']) {
-    document.addEventListener(type, pointAtThisSite, { capture: true });
-  }
+  const open = window.open.bind(window);
+
+  window.open = (url, ...rest) => open((url && localFeedbackHref(String(url), location.origin)) ?? url, ...rest);
 }

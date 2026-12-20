@@ -1,7 +1,7 @@
 /**
- * Players link to the feedback form on videojs.org. In the sandbox, those links go to the docs site that matches where
- * the sandbox runs instead, so the whole flow can be tried before it ships: the local docs site on the dev server, and
- * the same pull request's docs site preview on a Vercel preview. Anywhere else, the links are left alone.
+ * Players open the feedback form on videojs.org. In the sandbox, the form opens on the docs site that matches where the
+ * sandbox runs instead, so the whole flow can be tried before it ships: the local docs site on the dev server, and the
+ * same pull request's docs site preview on a Vercel preview. Anywhere else, it opens on videojs.org.
  *
  * The docs site does the same for its own pages in `site/src/utils/feedback-links.ts`. Change both together.
  */
@@ -48,24 +48,14 @@ export function retargetFeedbackHref(href: string, origin: string): string | und
 }
 
 /**
- * Sends the players' feedback links on this page to the matching docs site. Runs before a link is shown, focused or
- * followed, after the player has added its details.
+ * Sends the players' feedback buttons on this page to the matching docs site. Players open the form with `window.open`,
+ * so this wraps it.
  */
 export function initializeFeedbackLinks(): void {
   const origin = __SANDBOX_FEEDBACK_ORIGIN__;
   if (!origin) return;
 
-  const retarget = (event: Event) => {
-    // Skins render their menus in shadow DOM, so look along the event's whole path for the link.
-    const link = event.composedPath().find((target) => target instanceof HTMLAnchorElement);
-    if (!link) return;
+  const open = window.open.bind(window);
 
-    const href = retargetFeedbackHref(link.href, origin);
-
-    if (href) link.href = href;
-  };
-
-  for (const type of ['pointerover', 'focusin', 'click', 'auxclick']) {
-    document.addEventListener(type, retarget, { capture: true });
-  }
+  window.open = (url, ...rest) => open((url && retargetFeedbackHref(String(url), origin)) ?? url, ...rest);
 }

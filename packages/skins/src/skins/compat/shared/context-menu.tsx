@@ -24,9 +24,6 @@ import menuStyles from './menu.styles';
 /** Where the about item links, tagged so videojs.org can tell visits from the player apart. */
 const ABOUT_URL = 'https://videojs.org/?utm_source=player&utm_medium=context-menu&utm_campaign=vjs10';
 
-/** The Video.js feedback form. `FeedbackParams` adds details about the player to the link each time the menu opens. */
-const FEEDBACK_URL = 'https://videojs.org/feedback';
-
 export function ContextMenu() {
   return (
     <$.ContextMenu.Root>
@@ -80,17 +77,10 @@ export function ContextMenu() {
               <MinusIcon className={[styles.checkIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
-          <Link
-            href={FEEDBACK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            role="menuitem"
-            className={[menuStyles.item, styles.item, styles.linkItem]}
-          >
+          <$.FeedbackButton role="menuitem" className={[menuStyles.item, styles.item]}>
             <FeedbackIcon className={styles.icon} />
             <Text token={feedbackText.key}>{feedbackText.text}</Text>
-            <$.FeedbackParams />
-          </Link>
+          </$.FeedbackButton>
           <$.ContextMenu.Separator className={menuStyles.separator} />
           <Link
             href={ABOUT_URL}

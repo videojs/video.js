@@ -11,7 +11,7 @@ import {
 import { isString } from '@videojs/utils/predicate';
 
 /**
- * The player details a feedback link carries, read when the link is about to be used.
+ * The player details a feedback link carries, read when the viewer chooses to send feedback.
  *
  * @internal
  */
