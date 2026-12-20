@@ -19,11 +19,18 @@ const MAX_MESSAGE_LENGTH = 5000;
 // Long enough for a slow connection, short enough that nobody is left watching "Sending…".
 const SEND_TIMEOUT_MS = 15_000;
 
-const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
+export const CATEGORIES: { value: FeedbackCategory; label: string }[] = [
   { value: 'problem', label: 'Problem' },
   { value: 'suggestion', label: 'Suggestion' },
   { value: 'other', label: 'Other' },
 ];
+
+/** The line above the diagnostics list, shared with the skeleton so it wraps the same way. */
+export const DIAGNOSTICS_HINTS = {
+  player: "Details from the player you came from, to help us find the problem. Remove any you'd rather not send.",
+  docs: "Remove any details you'd rather not send.",
+  browser: 'Your browser always sends its name and version.',
+};
 
 type Status = { state: 'idle' } | { state: 'sending' } | { state: 'sent' } | { state: 'failed'; message: string };
 
@@ -116,7 +123,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
     return (
       <div className="corner-squircle border-line rounded-lg border p-6" role="status">
         <h2 className="font-display text-h3 mb-2 uppercase">Thanks for your feedback</h2>
-        <p className="mb-5">It's on its way to the Video.js maintainers.</p>
+        <p className="mb-5">It's on its way to the Video.js team.</p>
         <Button
           onClick={() => {
             setMessage('');
@@ -178,11 +185,8 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       <div className="grid gap-2">
         <h2 className="font-semibold">Diagnostics</h2>
         <p className="text-p3">
-          {rows.length > 0 &&
-            (link.source === 'player'
-              ? "Details from the player you came from, to help us find the problem. Remove any you'd rather not send. "
-              : "Remove any details you'd rather not send. ")}
-          Your browser always sends its name and version.
+          {rows.length > 0 && `${DIAGNOSTICS_HINTS[link.source]} `}
+          {DIAGNOSTICS_HINTS.browser}
         </p>
         <ul className="corner-squircle border-line divide-line divide-y rounded-lg border">
           {rows.map((row) => (
@@ -223,14 +227,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
         </label>
       </div>
 
-      <p id={noticeId} className="text-p3">
-        Your feedback goes to the Video.js maintainers, not the website you were on. Please don't include personal
-        information. See our{' '}
-        <a href="/privacy#information-collected-when-you-send-feedback" className="intent:decoration-gold underline">
-          privacy notice
-        </a>
-        .
-      </p>
+      <PrivacyNotice id={noticeId} />
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" loading={sending}>
@@ -241,6 +238,20 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
         </p>
       </div>
     </form>
+  );
+}
+
+/** How submitted feedback is used, shown above the form and its loading placeholder. */
+export function PrivacyNotice({ id }: { id?: string }) {
+  return (
+    <p id={id} className="text-p3">
+      We use your feedback and any included diagnostic information to help improve Video.js, which is the video player
+      only. Please don't include personal or sensitive information. See our{' '}
+      <a href="/privacy" className="intent:decoration-gold underline">
+        Privacy Notice
+      </a>
+      .
+    </p>
   );
 }
 
