@@ -1,6 +1,8 @@
 ---
+import ArrowRight from '@/assets/icons/arrow-right.svg?react';
 import MuxLogoSmall from '@/assets/logos/mux-small.svg?react';
 import HeroVideo from '@/components/home/HeroVideo';
+import GetStartedLink from '@/components/NavBar/GetStartedLink';
 import { MUX_URL } from '@/consts';
 import { withMuxAttribution } from '@/utils/mux/attribution';
 
@@ -14,23 +16,39 @@ const { poster } = Astro.props;
 <header
   data-hero-reveal
   data-ph-capture-attribute-location="hero"
-  class="relative mx-auto mb-16 grid w-full max-w-305 grid-cols-1 px-5 pt-19 [grid-template-areas:var(--grid-template-areas)] md:mb-25 md:pt-6 md:pb-0 md:[grid-template-areas:var(--md-grid-template-areas)]"
+  class="relative mx-auto mb-16 grid w-full max-w-305 grid-cols-1 px-5 pt-8 [grid-template-areas:var(--grid-template-areas)] md:mb-0 md:pt-6 md:pb-0 md:[grid-template-areas:var(--md-grid-template-areas)]"
   style="--grid-template-areas: 'title' 'description' 'video' 'mux'; --md-grid-template-areas: 'video' 'mux' 'description'"
 >
-  <h1
-    data-hero-title
-    class="pointer-events-none z-10 mb-5 w-full self-center justify-self-center text-center font-display text-h2 text-balance uppercase [grid-area:var(--grid-area)] md:mb-0 md:px-5 md:text-h15 md:text-manila-light md:[grid-area:var(--md-grid-area)] lg:text-h1"
+  <div
+    data-hero-overlay
+    class="pointer-events-none z-10 flex flex-col items-center gap-6 self-center [grid-area:var(--grid-area)] md:gap-7 md:px-5 md:[grid-area:var(--md-grid-area)]"
     style="--grid-area: title; --md-grid-area: video;"
   >
-    The Open Source Player <br class="lg:hidden" /><span
-      data-hero-title-outline
-      class="text-stroke-faded-black md:text-stroke-manila-light dark:text-stroke-manila-light"
-      >for the Web</span
+    <h1
+      data-hero-title
+      class="text-center font-display text-h2 text-balance uppercase md:text-h15 md:text-manila-light lg:text-h1"
     >
-  </h1>
+      The Open Source Player <br class="lg:hidden" /><span
+        data-hero-title-outline
+        class="text-stroke-faded-black md:text-stroke-manila-light dark:text-stroke-manila-light"
+        >for the Web</span
+      >
+    </h1>
+    <GetStartedLink
+      client:idle
+      data-ph-capture-attribute-cta="get-started"
+      className="group pointer-events-auto inline-flex h-12 items-center gap-3.5 rounded-full bg-orange px-6 font-display text-h4 tracking-tight text-faded-black uppercase transition-colors intent:bg-faded-black intent:text-manila-light dark:intent:bg-manila-light dark:intent:text-faded-black"
+    >
+      Get started
+      <ArrowRight
+        className="size-4.5 motion-safe:transition-transform motion-safe:group-intent:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </GetStartedLink>
+  </div>
   {/* the additional px-5 is intentional */}
   <p
-    class="mx-auto mb-8 w-full max-w-195 px-5 text-center text-p2 text-balance text-warm-gray md:mb-0 lg:text-p1 dark:text-manila-light"
+    class="mx-auto mt-5 mb-6 w-full max-w-195 px-5 text-center text-p2 text-balance text-warm-gray md:mt-16 md:mb-20 lg:text-p1 dark:text-manila-light"
     style="grid-area:description"
   >
     For over 15 years, Video.js has been the world's web video player. Now
@@ -44,9 +62,10 @@ const { poster } = Astro.props;
   >
     <HeroVideo client:load className="absolute inset-0" poster={poster} />
   </div>
+  {/* On wider screens the credit sits in the gap without pushing the introduction down. */}
   <p
-    class="flex items-center justify-center gap-1.5 text-p3 md:mb-20 md:justify-end md:gap-2 md:pr-6 md:font-display md:text-(length:--md-text) md:uppercase"
-    style="grid-area:mux;--md-text:0.6875rem;"
+    class="flex items-center justify-center gap-1.5 text-p3 md:absolute md:top-0 md:right-6 md:gap-2 md:text-p4"
+    style="grid-area:mux"
   >
     Video hosting sponsored by <a
       class="relative inline-flex w-11 items-center justify-center md:w-12.5"
@@ -96,6 +115,15 @@ const { poster } = Astro.props;
    * on top of it. Hide them there; the control bar and a click on the video still start playback.
    */
   @media (width >= 48rem) {
+    /* Clear the footage even when paused. Keep the heading accessible and the hidden link out of the tab order. */
+    [data-hero-reveal]:has(:global(.media-play-button[data-started]:not([data-ended]))) [data-hero-overlay] {
+      opacity: 0;
+
+      :global(a) {
+        visibility: hidden;
+      }
+    }
+
     [data-hero-video] :global(.video-controls-center),
     [data-hero-video] :global(.media-playback-status-indicator) {
       display: none;
@@ -103,7 +131,7 @@ const { poster } = Astro.props;
   }
 
   /*
-   * Title-first reveal. The headline paints alone on the page colour, then the video fades in beneath it while the
+   * Title-first reveal. The headline and link appear first, then the video fades in beneath them while the
    * headline turns light to sit on the footage. Only where the title overlays the video (md and up), and only for
    * people who have not asked for reduced motion.
    */
