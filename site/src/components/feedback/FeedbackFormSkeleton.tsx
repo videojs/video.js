@@ -19,6 +19,8 @@ export default function FeedbackFormSkeleton() {
         Loading the feedback form…
       </p>
 
+      <PrivacyNotice />
+
       <fieldset disabled className="grid gap-2">
         <legend className="mb-2 font-semibold">What kind of feedback is it?</legend>
         <SegmentedControl pending value={null} onChange={() => {}} options={CATEGORIES} aria-label="Feedback type" />
@@ -57,8 +59,6 @@ export default function FeedbackFormSkeleton() {
           </li>
         </ul>
       </div>
-
-      <PrivacyNotice />
 
       <div>
         <Button loading>Send feedback</Button>
