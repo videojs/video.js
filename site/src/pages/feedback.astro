@@ -1,12 +1,13 @@
 ---
 import FeedbackForm from '@/components/feedback/FeedbackForm';
+import FeedbackFormSkeleton from '@/components/feedback/FeedbackFormSkeleton';
 import Footer from '@/components/Footer.astro';
 import NavBar from '@/components/NavBar/NavBar.astro';
 import { FEEDBACK_ENDPOINT } from '@/consts';
 import Base from '@/layouts/Base.astro';
 
 const endpoint = import.meta.env.PUBLIC_FEEDBACK_ENDPOINT || FEEDBACK_ENDPOINT;
-const description = 'Tell the Video.js maintainers about a problem with the player or the docs, or suggest an improvement.';
+const description = 'Tell the Video.js team about a problem with the player or the docs, or suggest an improvement.';
 ---
 
 <Base title="Feedback" description={description}>
@@ -22,11 +23,15 @@ const description = 'Tell the Video.js maintainers about a problem with the play
     <div class="mx-auto max-w-2xl text-p2">
       <header class="mb-10 border-y border-faded-black py-10 dark:border-manila-light">
         <h1 class="mb-2 font-display text-h2 leading-tight uppercase sm:text-h15">Feedback</h1>
-        <p>{description}</p>
+        {/* Most readers arrive from a player on another website and may never have heard of Video.js. */}
+        <p>
+          Video.js is the open-source video player many websites use. Tell us about a problem with the player or our
+          docs, or suggest an improvement. For anything else, contact the website you were on.
+        </p>
       </header>
       {/* Rendered in the browser only: it reads the link the reader arrived with, and needs JavaScript to submit. */}
       <FeedbackForm client:only="react" endpoint={endpoint}>
-        <p slot="fallback" class="text-p3">Loading the feedback form…</p>
+        <div slot="fallback"><FeedbackFormSkeleton /></div>
       </FeedbackForm>
     </div>
   </main>
