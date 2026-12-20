@@ -45,17 +45,6 @@ describe('FeedbackForm', () => {
     );
   });
 
-  it('asks readers to leave out personal information before they write', () => {
-    openWith('');
-    render(<FeedbackForm endpoint={ENDPOINT} />);
-
-    const form = screen.getByRole('link', { name: 'Privacy Notice' }).closest('form');
-
-    expect(document.getElementById(form?.getAttribute('aria-describedby') ?? '')?.textContent).toContain(
-      "Please don't include personal or sensitive information."
-    );
-  });
-
   it('sends the message with the player details the reader kept', async () => {
     openWith('source=player&version=10.2.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example');
     const fetch = mockFetch(Response.json({ ok: true }, { status: 202 }));

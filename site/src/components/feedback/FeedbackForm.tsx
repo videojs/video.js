@@ -145,6 +145,8 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
       aria-describedby={noticeId}
       data-ph-capture-attribute-location="feedback-form"
     >
+      <PrivacyNotice id={noticeId} />
+
       <fieldset className="grid gap-2">
         <legend className="mb-2 font-semibold">What kind of feedback is it?</legend>
         <SegmentedControl
@@ -227,8 +229,6 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
         </label>
       </div>
 
-      <PrivacyNotice id={noticeId} />
-
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" loading={sending}>
           {sending ? 'Sending…' : 'Send feedback'}
@@ -241,7 +241,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
   );
 }
 
-/** How submitted feedback is used, shown above the form and its loading placeholder. */
+/** How submitted feedback is used, shown at the top of the form and its loading placeholder. */
 export function PrivacyNotice({ id }: { id?: string }) {
   return (
     <p id={id} className="text-p3">
