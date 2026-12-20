@@ -1,16 +1,16 @@
 ---
-import AdobeLogo from '@/assets/logos/adobe.svg?react';
-import AmazonLogo from '@/assets/logos/amazon.svg?react';
-import AwgeLogo from '@/assets/logos/awge.svg?react';
-import CNNLogo from '@/assets/logos/cnn.svg?react';
-import ConsumerReportsLogo from '@/assets/logos/consumer-reports.svg?react';
-import CourseraLogo from '@/assets/logos/coursera.svg?react';
-import DropboxLogo from '@/assets/logos/dropbox.svg?react';
-import LinkedinLogo from '@/assets/logos/linkedin.svg?react';
-import SAPLogo from '@/assets/logos/sap.svg?react';
-import TheOnionLogo from '@/assets/logos/the-onion.svg?react';
-import UdemyLogo from '@/assets/logos/udemy.svg?react';
-import ZoomLogo from '@/assets/logos/zoom.svg?react';
+import AdobeLogo from '@/assets/logos/adobe.svg';
+import AmazonLogo from '@/assets/logos/amazon.svg';
+import AwgeLogo from '@/assets/logos/awge.svg';
+import CNNLogo from '@/assets/logos/cnn.svg';
+import ConsumerReportsLogo from '@/assets/logos/consumer-reports.svg';
+import CourseraLogo from '@/assets/logos/coursera.svg';
+import DropboxLogo from '@/assets/logos/dropbox.svg';
+import LinkedinLogo from '@/assets/logos/linkedin.svg';
+import SAPLogo from '@/assets/logos/sap.svg';
+import TheOnionLogo from '@/assets/logos/the-onion.svg';
+import UdemyLogo from '@/assets/logos/udemy.svg';
+import ZoomLogo from '@/assets/logos/zoom.svg';
 
 /*
  * Scales even out each mark's ink area: measured from its aspect ratio and how much of its box it fills, then softened
@@ -36,7 +36,7 @@ const LOGOS = [
   class="mx-auto my-12 max-w-305 overflow-hidden text-manila-75 motion-safe:mask-(--fade) lg:my-16 dark:text-warm-gray"
   style="--fade: linear-gradient(to right, transparent, black 20% 80%, transparent)"
 >
-  {/* One copy scrolls in as the other scrolls out. With reduced motion, show one static list. */}
+  {/* Reuse the first set of paths for the loop. With reduced motion, show one static list. */}
   <div class="py-2 motion-safe:flex motion-safe:w-max motion-safe:animate-marquee motion-reduce:px-5">
     {
       [false, true].map((copy) => (
@@ -48,9 +48,11 @@ const LOGOS = [
           aria-hidden={copy || undefined}
           aria-label="Sites using Video.js"
         >
-          {LOGOS.map(({ Logo, scale }) => (
+          {LOGOS.map(({ Logo, scale }, index) => (
             <li class="flex h-6 items-center justify-center lg:h-7">
-              <Logo className="w-auto" style={{ height: `${scale * 100}%` }} />
+              <svg role="presentation" viewBox={`0 0 ${Logo.width} ${Logo.height}`} height={`${scale * 100}%`}>
+                {copy ? <use href={`#site-logo-${index}`} /> : <Logo id={`site-logo-${index}`} overflow="visible" />}
+              </svg>
             </li>
           ))}
         </ul>
