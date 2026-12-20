@@ -32,6 +32,8 @@ export type {
   DialogProps,
   DialogScope,
   DialogState,
+  FeedbackButtonProps,
+  FeedbackButtonState,
   FullscreenButtonProps,
   FullscreenButtonState,
   GestureProps,

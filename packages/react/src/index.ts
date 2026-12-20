@@ -27,6 +27,7 @@ export type {
   DialogProps,
   DialogScope,
   DialogState,
+  FeedbackButtonState,
   FullscreenButtonState,
   HlsDateRangeAttribute,
   HlsMetadataCue,

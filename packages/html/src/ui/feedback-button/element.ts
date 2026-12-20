@@ -27,7 +27,7 @@ import { UIElement } from '../ui-element';
  * Doesn't extend `MediaButtonElement` because that base couples a button to a single feature selector, and subscribes
  * to it. This button reads several features once, when pressed.
  *
- * @internal
+ * @experimental
  */
 export class FeedbackButtonElement extends UIElement {
   static readonly tagName = 'media-feedback-button';
@@ -40,6 +40,7 @@ export class FeedbackButtonElement extends UIElement {
   disabled = false;
   label: Text | string = '';
 
+  /** @internal */
   protected readonly core = new FeedbackButtonCore();
 
   // Without a selector, the controller returns the store and doesn't re-render the button as the player changes.

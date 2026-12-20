@@ -19,7 +19,7 @@ import { useButton } from '../hooks/use-button';
 
 const DISPLAY_NAME = 'FeedbackButton';
 
-/** @internal */
+/** @experimental */
 export interface FeedbackButtonProps extends UIComponentProps<'button', FeedbackButtonState>, CoreFeedbackButtonProps {}
 
 /**
@@ -30,7 +30,7 @@ export interface FeedbackButtonProps extends UIComponentProps<'button', Feedback
  * Doesn't go through `createMediaButton`, which subscribes to a single feature. This button reads several features
  * once, when pressed, so it doesn't re-render as the player changes.
  *
- * @internal
+ * @experimental
  */
 export const FeedbackButton = forwardRef<HTMLButtonElement, FeedbackButtonProps>(
   function FeedbackButton(componentProps, forwardedRef): ReactNode {
@@ -81,7 +81,7 @@ export const FeedbackButton = forwardRef<HTMLButtonElement, FeedbackButtonProps>
 
 FeedbackButton.displayName = DISPLAY_NAME;
 
-/** @internal */
+/** @experimental */
 export namespace FeedbackButton {
   export type Props = FeedbackButtonProps;
   export type State = FeedbackButtonState;

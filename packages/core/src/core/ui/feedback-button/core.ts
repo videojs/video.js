@@ -11,6 +11,7 @@ import { createFeedbackHref, type FeedbackDetails } from './url';
 /** The Video.js feedback form. */
 const FEEDBACK_FORM_URL = 'https://videojs.org/feedback';
 
+/** @experimental */
 export interface FeedbackButtonProps {
   /** Custom label for the button. */
   label?: Text | string | ((state: FeedbackButtonState) => Text | string) | undefined;
@@ -18,6 +19,7 @@ export interface FeedbackButtonProps {
   disabled?: boolean | undefined;
 }
 
+/** @experimental */
 export interface FeedbackButtonState extends ButtonState {
   /** Non-interactive but still focusable (mirrors `aria-disabled`). */
   disabled: boolean;
