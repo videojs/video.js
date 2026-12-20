@@ -13,12 +13,12 @@ function runInlineScript(container: HTMLElement) {
 }
 
 function visibleRows(container: HTMLElement) {
-  return [...container.querySelectorAll<HTMLElement>('[data-detail-row]')].filter((row) => !row.hidden).length;
+  return [...container.querySelectorAll<HTMLElement>('[data-param]')].filter((row) => !row.hidden).length;
 }
 
 describe('FeedbackFormSkeleton', () => {
   afterEach(() => {
-    delete window.feedbackParams;
+    history.replaceState(null, '', '/');
   });
 
   it('shows the privacy notice and nothing that can be used yet', () => {
@@ -35,26 +35,32 @@ describe('FeedbackFormSkeleton', () => {
   });
 
   it('shows a row for each detail a player link carries, and the browser', () => {
-    window.feedbackParams = 'source=player&version=10.10.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example';
+    history.replaceState(
+      null,
+      '',
+      '/feedback#source=player&version=10.10.0&media=hls&error=4&site=https%3A%2F%2Fpublisher.example'
+    );
     const { container } = render(<FeedbackFormSkeleton />);
 
     runInlineScript(container);
 
     expect(visibleRows(container)).toBe(4);
+    expect(container.querySelector('[data-param="site"] [data-value]')!.textContent).toBe('https://publisher.example');
     expect(container.querySelector<HTMLElement>('[data-hint="player"]')!.hidden).toBe(false);
     expect(container.querySelector('[data-browser]')!.textContent).toBe(navigator.userAgent);
   });
 
   it('shows one row for a docs link and none when opened directly', () => {
-    window.feedbackParams = 'page=%2Fdocs%2Fguides%2Fskins';
+    history.replaceState(null, '', '/feedback#page=%2Fdocs%2Fguides%2Fskins');
     const docs = render(<FeedbackFormSkeleton />);
 
     runInlineScript(docs.container);
     expect(visibleRows(docs.container)).toBe(1);
+    expect(docs.container.querySelector('[data-param="page"] [data-value]')!.textContent).toBe('/docs/guides/skins');
     expect(docs.container.querySelector<HTMLElement>('[data-hint="docs"]')!.hidden).toBe(false);
     docs.unmount();
 
-    window.feedbackParams = '';
+    history.replaceState(null, '', '/feedback#');
     const direct = render(<FeedbackFormSkeleton />);
 
     runInlineScript(direct.container);

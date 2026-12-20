@@ -51,7 +51,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const noticeId = useId();
   // The form renders only in the browser (`client:only`), so the link can be read on the first render.
-  const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.feedbackParams ?? '', window.location.origin));
+  const [link] = useState<FeedbackLink>(() => readFeedbackLink(window.location.hash.slice(1), window.location.origin));
   const [details, setDetails] = useState<FeedbackDetails>(link.details);
   const [pageUrl, setPageUrl] = useState(link.pageUrl);
   const [category, setCategory] = useState<FeedbackCategory>(link.source === 'player' ? 'problem' : 'other');
@@ -192,7 +192,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
           {rows.map((row) => (
             <li key={row.key} className="text-p3 flex items-center gap-3 px-3 py-2">
               <span className="w-32 shrink-0 font-semibold">{row.label}</span>
-              <span className="min-w-0 flex-1 break-words">{row.value}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{row.value}</span>
               <button
                 type="button"
                 disabled={sending}
@@ -207,7 +207,7 @@ export default function FeedbackForm({ endpoint }: FeedbackFormProps) {
           {/* The browser sends this with every request, so it can't be removed. */}
           <li className="text-p3 flex items-center gap-3 px-3 py-2">
             <span className="w-32 shrink-0 font-semibold">Browser</span>
-            <span className="min-w-0 flex-1 break-words">{navigator.userAgent}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">{navigator.userAgent}</span>
           </li>
         </ul>
       </div>

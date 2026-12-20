@@ -103,8 +103,8 @@ describe('maskPrivateEvent', () => {
     });
   });
 
-  it('drops feedback clicks containing diagnostic text after the fragment is cleared', () => {
-    history.replaceState(null, '', '/feedback');
+  it('drops feedback clicks containing diagnostic text', () => {
+    history.replaceState(null, '', '/feedback#source=player&site=https%3A%2F%2Fpublisher.example');
 
     expect(maskPrivateEvent({ properties: { $el_text: 'https://publisher.example' } })).toBeNull();
     expect(maskPrivateEvent({ properties: { reason: 'network' } })).not.toBeNull();

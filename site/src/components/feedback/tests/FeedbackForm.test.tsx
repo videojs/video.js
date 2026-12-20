@@ -7,8 +7,7 @@ import FeedbackForm from '../FeedbackForm';
 const ENDPOINT = 'https://feedback.example/v1/feedback';
 
 function openWith(fragment: string) {
-  window.history.replaceState(null, '', '/feedback');
-  window.feedbackParams = fragment;
+  window.history.replaceState(null, '', `/feedback#${fragment}`);
 }
 
 function stubPostHog() {
@@ -31,7 +30,6 @@ describe('FeedbackForm', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     delete window.posthog;
-    delete window.feedbackParams;
     window.history.replaceState(null, '', '/');
   });
 
