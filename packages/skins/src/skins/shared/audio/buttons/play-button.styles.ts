@@ -8,7 +8,11 @@ export default styles({
       utilities: 'relative inline-flex',
     },
     bufferingIndicator: {
-      utilities: ['z-20 rounded-media-control text-inherit! before:hidden', 'data-visible:bg-media-controls'],
+      // The audio controls surface is translucent, so hide the play button's icon rather than painting over it.
+      utilities: [
+        'z-20 rounded-media-control text-inherit! before:hidden',
+        'data-visible:[&~*_.media-button-icon]:invisible',
+      ],
     },
   },
 });
