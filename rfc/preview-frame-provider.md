@@ -37,7 +37,7 @@ Non-goals:
 - Replacing storyboards or the thumbnails track, which stay the cheaper path.
 - Caching policy. Each provider knows what is cheap to keep.
 - A standalone `Thumbnail.Root` with a `time` asks no provider; only a thumbnail inside a slider does.
-- Painting the preview over the video while dragging and seeking on release, the "trick play during drag" that [v10#1293](https://github.com/videojs/v10/issues/1293) left as future work. A later RFC could build it, and swipe to scrub (#9428), on this contract.
+- Painting the preview over the video while dragging and seeking on release, the "Trick play / storyboard preview thumbnails during drag" that [v10#1293](https://github.com/videojs/v10/issues/1293) left as future work. A later RFC could build it, and swipe to scrub (#9428), on this contract.
 
 ## Options considered
 
@@ -97,7 +97,7 @@ The queue and aborts live in the thumbnail's DOM layer, as the drag seek throttl
 - **Ranges suppress requests.** Only the on-screen frame's range and cached negative ranges do, since frames are closed after drawing; the optional, synchronous `getPreviewFrameRange(time)` lets the thumbnail skip a request matching the frame on screen or in flight. Cached ranges are discarded on `previewframeschange`, `invalidate()`, a provider change and a source change.
 - **Only seekable times.** Times outside `seekable`, as in DVR windows, are hidden without a request, and so is a frame on screen that `seekable` stops including.
 
-Presses and key steps commit one seek each, and since #9510 a drag also seeks every `changeThrottle` (100 ms). Request volume while scrubbing worried v10#1293 and discussion #8607; a provider adds at most one request in flight, though one sharing a connection with playback, such as Media over QUIC, may see contention.
+Presses and key steps commit one seek each, and since #9510 a drag also seeks every `changeThrottle` (100 ms). Request volume while scrubbing worried discussion #8607; a provider adds at most one request in flight, though one sharing a connection with playback, such as Media over QUIC, may see contention.
 
 ### Store
 
