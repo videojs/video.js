@@ -8,7 +8,7 @@ import {
   parseMuxVideoURL,
   toMuxContentData,
 } from '@videojs/mux';
-import { omit, shallowEqual } from '@videojs/utils/object';
+import { deepEqual, omit, shallowEqual } from '@videojs/utils/object';
 import type { Constructor } from '@videojs/utils/types';
 
 import { createMuxDrmSystems } from '../drm';
@@ -123,9 +123,8 @@ export function MuxMixin<Base extends Constructor<any>, Source extends MuxSource
 
     set source(value: MuxSourceBase | null) {
       const source = value ?? null;
-      // Changing anything takes a new object, so handing the same one back costs
-      // nothing.
-      if (source === this.#source) return;
+      // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+      if (deepEqual(source, this.#source)) return;
 
       this.#source = source;
       this.#metadata.reset(source);

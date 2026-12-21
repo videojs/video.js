@@ -10,7 +10,7 @@ import {
   parseMuxVideoURL,
   toMuxContentData,
 } from '@videojs/mux';
-import { shallowEqual } from '@videojs/utils/object';
+import { deepEqual, shallowEqual } from '@videojs/utils/object';
 
 import { createMuxDrmSystems } from './drm';
 
@@ -110,9 +110,8 @@ export class MuxVideoAdapter extends HlsJsAdapter implements MuxVideoAdapterProp
 
   set source(value: MuxSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs
-    // nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     this.#source = source;
     this.#metadata.reset(source);

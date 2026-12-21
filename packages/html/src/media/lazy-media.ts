@@ -7,6 +7,7 @@ import {
   resolveLazySource,
 } from '@videojs/media';
 import { nativeHlsSupport } from '@videojs/utils/dom';
+import { deepEqual } from '@videojs/utils/object';
 
 /** A media element `<lazy-video>` or `<lazy-audio>` can render: which sources it plays, and the element that plays them. */
 export interface LazyMediaDefinition extends LazyMediaMatcher {
@@ -99,9 +100,10 @@ export class LazyMediaElement extends HTMLElementBase {
   }
 
   set source(value: LazyMediaSource | null) {
-    if (value === this.#source) return;
+    const source = value ?? null;
+    if (deepEqual(source, this.#source)) return;
 
-    this.#source = value ?? null;
+    this.#source = source;
     this.#queueUpdate();
   }
 

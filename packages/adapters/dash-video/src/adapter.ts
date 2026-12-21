@@ -120,15 +120,13 @@ class DashAdapterCore
 
   set source(value: DashSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs
-    // nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
 
-    // Assigning is always a source change, so it is always announced. Only the
-    // engine calls are guarded, so re-assigning an equivalent source — an inline
-    // React prop, say — never disturbs what is already playing.
+    // Engine settings and loading are decided separately, so each runs only for
+    // the part of the source that changed.
     const configChanged = !deepEqual(this.#source?.engine?.dashJs ?? null, source?.engine?.dashJs ?? null);
     const srcChanged = this.#src !== src;
 

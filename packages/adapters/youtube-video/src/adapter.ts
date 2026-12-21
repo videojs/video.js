@@ -460,8 +460,8 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
   }
   set source(value: YouTubeSource | null) {
     const source = value ?? null;
-    // Any change takes a new object, so handing the same one back is a no-op.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     const srcChanged = this.#src !== src;
@@ -515,7 +515,6 @@ export class YouTubeAdapter extends MediaPlayedRangesMixin(EventTarget) implemen
       void this.load();
     }
 
-    // Assigning is always a source change, so it is always announced.
     this.dispatchEvent(new Event('sourcechange'));
   }
 
