@@ -1381,4 +1381,51 @@ describe('HlsJsAdapter', () => {
       expect(video.disableRemotePlayback).toBe(true);
     });
   });
+
+  describe('sideloaded tracks', () => {
+    /**
+     * A `<track>` that finished loading while disabled. Jsdom implements no `HTMLTrackElement.track`, so it is stubbed
+     * with what a browser reports: a disabled track exposes `cues` as `null`.
+     */
+    function appendLoadedDisabledTrack(video: HTMLVideoElement, kind: 'chapters' | 'metadata') {
+      const trackEl = document.createElement('track');
+      const track = { kind, label: '', mode: 'disabled', cues: null };
+
+      trackEl.kind = kind;
+      trackEl.src = `https://example.com/${kind}.vtt`;
+      Object.defineProperty(trackEl, 'readyState', { value: HTMLTrackElement.LOADED });
+      Object.defineProperty(trackEl, 'track', { value: track });
+      video.appendChild(trackEl);
+
+      return trackEl;
+    }
+
+    it.each(['chapters', 'metadata'] as const)(
+      'keeps a loaded, disabled %s track element when hls.js attaches',
+      (kind) => {
+        vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
+
+        const video = document.createElement('video');
+        const trackEl = appendLoadedDisabledTrack(video, kind);
+
+        const textTracks = Object.assign(new EventTarget(), {
+          getTrackById: () => null,
+          [Symbol.iterator]: () => [trackEl.track][Symbol.iterator](),
+        });
+
+        Object.defineProperty(video, 'textTracks', { configurable: true, value: textTracks });
+        document.body.appendChild(video);
+
+        const media = new HlsJsAdapter();
+
+        media.attach(video);
+        media.source = { src: 'https://example.com/master.m3u8', type: ContentTypes.M3U8 };
+        media.load();
+        media.engine!.trigger(Hls.Events.MEDIA_ATTACHED, { media: video } as any);
+
+        expect(video.querySelectorAll('track')).toHaveLength(1);
+        expect(video.querySelector('track')).toBe(trackEl);
+      }
+    );
+  });
 });
