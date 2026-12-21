@@ -88,7 +88,9 @@ export { getSlottedElement, querySlot } from './slotted';
 export {
   addAnchorName,
   applyStyles,
+  applyStylesWithoutTransition,
   getAnchorNames,
+  hasStyleChanges,
   type InlineStyleSnapshot,
   type InlineStyleSnapshotEntry,
   type ReadCSSLengthOptions,
@@ -104,6 +106,7 @@ export {
   supportsAnimationFrame,
   supportsConstructableStyleSheets,
   supportsIdleCallback,
+  supportsIntersectionObserver,
   supportsMediaSource,
   supportsPopoverAPI,
 } from './supports';
@@ -119,6 +122,8 @@ export {
 export { serializeTimeRanges } from '../time/ranges';
 export { containsComposed } from './tree';
 export type { CustomElement, CustomElementCallbacks } from './types';
+export { type VisibilityWatcher, type WatchVisibilityOptions, watchVisibility } from './visibility';
+export { createVisibleStyles, type VisibleStyles } from './visible-styles';
 export { type WalkAncestorsOptions, walkAncestors } from './walk-ancestors';
 export {
   isWebKitAirPlayCapable,
