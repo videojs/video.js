@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   findLocaleKeys,
   getI18nTranslations,
+  getI18nTranslationsSnapshot,
   hasRegisteredLocale,
   onI18nRegistryChange,
   registerI18n,
@@ -103,6 +104,43 @@ describe('i18n registry', () => {
   });
 });
 
+describe('getI18nTranslationsSnapshot', () => {
+  beforeEach(() => {
+    resetI18nRegistry();
+  });
+
+  it('returns the same frozen object while the lookup chain is unchanged', () => {
+    registerI18n('es', { 'buttons.play': 'Ir' });
+    const snapshot = getI18nTranslationsSnapshot('es-MX');
+
+    registerI18n('fr', { 'buttons.play': 'Lire' });
+
+    expect(getI18nTranslationsSnapshot('es-MX')).toBe(snapshot);
+    expect(Object.isFrozen(snapshot)).toBe(true);
+    expect(snapshot['buttons.play']).toBe('Ir');
+  });
+
+  it('returns a new object when a layer in the lookup chain changes', () => {
+    const before = getI18nTranslationsSnapshot('es-MX');
+
+    registerI18n('es', { 'buttons.play': 'Ir' });
+    const after = getI18nTranslationsSnapshot('es-MX');
+
+    expect(after).not.toBe(before);
+    expect(after['buttons.play']).toBe('Ir');
+  });
+
+  it('returns a new object after the registry is reset', () => {
+    registerI18n('es', { 'buttons.play': 'Ir' });
+    const before = getI18nTranslationsSnapshot('es');
+
+    resetI18nRegistry();
+
+    expect(getI18nTranslationsSnapshot('es')).not.toBe(before);
+    expect(getI18nTranslationsSnapshot('es')['buttons.play']).toBeUndefined();
+  });
+});
+
 /**
  * A page can end up with more than one copy of this module — separately loaded CDN bundles, a pinned and an unpinned
  * URL for the same file, or two bundlers' output. Registry state is realm-global so those copies still agree; these
@@ -159,5 +197,15 @@ describe('i18n registry shared across module instances', () => {
     off();
     second.registerI18n('fr', { buttons: { pause: 'Pause' } });
     expect(spy).toHaveBeenCalledOnce();
+  });
+
+  it('refreshes a snapshot when another instance replaces a layer', async () => {
+    const { first, second } = await loadTwoInstances();
+    const before = first.getI18nTranslationsSnapshot('es');
+
+    second.registerI18n('es', { buttons: { play: 'Reproducir' } });
+
+    expect(first.getI18nTranslationsSnapshot('es')).not.toBe(before);
+    expect(first.getI18nTranslationsSnapshot('es')['buttons.play']).toBe('Reproducir');
   });
 });

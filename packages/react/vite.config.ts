@@ -56,6 +56,7 @@ const createPackConfig = (mode: PackageBuildMode): PackUserConfig => ({
 });
 
 export default defineConfig({
+  plugins: process.env.VITEST ? [reactCompilerPlugin({ include: /\/packages\/react\/src\/.*\.tsx?$/ })] : [],
   run: {
     tasks: {
       build: {
