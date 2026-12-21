@@ -193,6 +193,30 @@ describe('TimeSliderRoot', () => {
     vi.unstubAllGlobals();
   });
 
+  it('holds the fill while the slider is hidden and writes it once the slider shows', () => {
+    vi.useFakeTimers();
+    let visible = true;
+    const { Wrapper, update } = createPlayerWrapper();
+    const ref = createRef<HTMLDivElement>();
+
+    render(
+      <Wrapper>
+        <TimeSliderRoot ref={ref} />
+      </Wrapper>
+    );
+    ref.current!.checkVisibility = () => visible;
+    expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+
+    visible = false;
+    update({ currentTime: 60 });
+    expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+
+    visible = true;
+    act(() => vi.advanceTimersByTime(250));
+    expect(ref.current!.style.getPropertyValue('--media-slider-fill')).toBe('50.000%');
+    vi.useRealTimers();
+  });
+
   it('updates playback styling when only the seekable range changes', () => {
     mockTimeState.duration = 0;
     mockBufferState.seekable = [];

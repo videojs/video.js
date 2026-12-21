@@ -377,6 +377,35 @@ describe('TimeSliderElement', () => {
     vi.unstubAllGlobals();
   });
 
+  it('holds the fill while the slider is hidden and writes it once the slider shows', async () => {
+    vi.useFakeTimers();
+    let visible = true;
+    const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
+    const slider = createElement(TimeSliderElement);
+    // SAFETY: the test store's `set` accepts any time-state patch.
+    const setTime = player.setTime as (patch: { currentTime: number }) => void;
+
+    slider.checkVisibility = () => visible;
+    player.append(slider);
+    document.body.append(player);
+    setTime({ currentTime: 30 });
+    flush();
+    await slider.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+
+    visible = false;
+    setTime({ currentTime: 60 });
+    flush();
+    await slider.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('25.000%');
+
+    visible = true;
+    vi.advanceTimersByTime(250);
+    await slider.updateComplete;
+    expect(slider.style.getPropertyValue('--media-slider-fill')).toBe('50.000%');
+    vi.useRealTimers();
+  });
+
   it('sets data-orientation to horizontal by default', async () => {
     const player = document.createElement('test-time-only-player') as TestTimeOnlyPlayerProviderElement;
     const slider = createElement(TimeSliderElement);
