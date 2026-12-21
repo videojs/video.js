@@ -12,7 +12,7 @@ Code references point to [`5dda42376`](https://github.com/videojs/video.js/tree/
 
 Slider previews come from cues that exist before the hover. `Slider.Thumbnail` sets `time` from the slider's `pointerValue` (`packages/html/src/ui/slider/thumbnail.ts:23`), and `ThumbnailCore` picks the last cue at or before it (`packages/core/src/core/ui/thumbnail/core.ts:49-51`), each an image URL (`packages/core/src/core/ui/thumbnail/types.ts:8-15`). As the guide says, "the player doesn't extract frames from the video itself" (`site/src/content/docs/guides/thumbnails.mdx:110`).
 
-That covers storyboards, whose images load on demand (`thumbnails.mdx:113`), and cues an app builds in memory since #9908. It does not cover sources that must fetch and decode a frame for each time:
+That covers storyboards, whose images load on demand (`thumbnails.mdx:113`), and cues an app builds in memory since #9908. Video.js has no way to ask a media for a frame at the hovered time, which sources like these need:
 
 - A secondary low-resolution `<video>`, which seeks to the previewed time, as #9427 asks.
 - Media over QUIC, where every group starts with a keyframe that can be fetched and decoded alone.
