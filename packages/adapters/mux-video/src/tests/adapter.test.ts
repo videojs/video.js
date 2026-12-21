@@ -477,17 +477,16 @@ describe('MuxVideoAdapter', () => {
     expect(onSourceChange).not.toHaveBeenCalled();
   });
 
-  it('announces a new source object even when it is equal', () => {
+  it('ignores an equivalent source object', () => {
     const media = new MuxVideoAdapter();
+    const handler = vi.fn();
 
-    media.source = { playbackId: 'abc123' };
+    media.addEventListener('sourcechange', handler);
 
-    const onSourceChange = vi.fn();
+    media.source = { playbackId: 'abc123', playback: { maxResolution: '720p' } };
+    media.source = { playbackId: 'abc123', playback: { maxResolution: '720p' } };
 
-    media.addEventListener('sourcechange', onSourceChange);
-    media.source = { playbackId: 'abc123' };
-
-    expect(onSourceChange).toHaveBeenCalledOnce();
+    expect(handler).toHaveBeenCalledOnce();
   });
 
   it('fires sourcechange when a Mux stream src is parsed', () => {

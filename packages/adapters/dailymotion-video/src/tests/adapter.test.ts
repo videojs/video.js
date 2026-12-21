@@ -659,7 +659,7 @@ describe('DailymotionAdapter', () => {
       expect(player.destroy).not.toHaveBeenCalled();
     });
 
-    it('announces an equal source without reloading, and ignores the same object', async () => {
+    it('ignores an equal source or the same object without reloading', async () => {
       const media = new DailymotionAdapter();
       const current = source();
 
@@ -675,7 +675,7 @@ describe('DailymotionAdapter', () => {
       media.source = source();
       await flush();
 
-      expect(sourcechange).toHaveBeenCalledOnce();
+      expect(sourcechange).not.toHaveBeenCalled();
       expect(emptied).not.toHaveBeenCalled();
       expect(createPlayer).toHaveBeenCalledOnce();
     });

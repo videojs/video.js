@@ -68,6 +68,20 @@ describe('HlsAudioAdapterCore', () => {
       expect(media.engine.state.presentation.get()?.url).toBe(new URL('stream.m3u8', document.baseURI).href);
     });
 
+    it('ignores an equivalent source object', () => {
+      class EventfulMedia extends HlsAudioMixin(EventTarget) {}
+      const media = new EventfulMedia();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: 'https://example.com/v.m3u8', drm: { 'com.widevine.alpha': { licenseUrl: 'https://l' } } };
+      media.source = { src: 'https://example.com/v.m3u8', drm: { 'com.widevine.alpha': { licenseUrl: 'https://l' } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+      media.destroy();
+    });
+
     it('returns empty string before any src is set', () => {
       const media = new HlsAudioAdapterCore();
 

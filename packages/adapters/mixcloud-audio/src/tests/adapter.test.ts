@@ -880,6 +880,18 @@ describe('MixcloudAdapter', () => {
       expect(assign).toHaveBeenCalledTimes(1);
     });
 
+    it('ignores an equivalent source object', () => {
+      const media = new MixcloudAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: SHOW, engine: { mixcloud: { light: true } } };
+      media.source = { src: SHOW, engine: { mixcloud: { light: true } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
     it('reloads the widget for another show', async () => {
       const { media, widget } = await createReadyMedia();
       const events = recordEvents(media, ['emptied', 'loadstart']);

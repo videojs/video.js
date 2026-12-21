@@ -156,6 +156,24 @@ describe('createLazyVideoElement', () => {
     expect(element.querySelector<SourceVideo>('test-source-video')!.source).toBeNull();
   });
 
+  it('ignores an equivalent source object', async () => {
+    const src = 'https://video.acme.com/1';
+    const element = create(define([{ ...acmeVideo, tag: 'test-source-video' }]), src) as HTMLElement & {
+      source: unknown;
+    };
+    const source = { src, engine: { hlsJs: { maxBufferLength: 30 } } };
+
+    element.source = source;
+    await flush();
+
+    const media = element.querySelector<SourceVideo>('test-source-video')!;
+
+    element.source = { src, engine: { hlsJs: { maxBufferLength: 30 } } };
+    await flush();
+
+    expect(media.source).toBe(source);
+  });
+
   it('only plays the sources its media do', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const element = create(define([video]), 'https://www.youtube.com/watch?v=aqz-KE-bpKQ');

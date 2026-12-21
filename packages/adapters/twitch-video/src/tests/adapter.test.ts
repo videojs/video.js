@@ -772,6 +772,18 @@ describe('TwitchAdapter source', () => {
     expect(sourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new TwitchAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: VOD_SRC, engine: { twitch: { time: '0h1m0s' } } };
+    media.source = { src: VOD_SRC, engine: { twitch: { time: '0h1m0s' } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('re-derives source from src, carrying Twitch embed parameters over', () => {
     const media = new TwitchAdapter();
 

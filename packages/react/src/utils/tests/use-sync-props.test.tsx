@@ -105,6 +105,44 @@ describe('useSyncProps', () => {
     expect(target.volume).toBe(0.5);
   });
 
+  it('does not rewrite a NaN prop that did not change', () => {
+    const write = vi.fn();
+    let volume: number | undefined = 1;
+    const target = {
+      src: '',
+      get volume() {
+        return volume;
+      },
+      set volume(value) {
+        write(value);
+        volume = value;
+      },
+    };
+
+    const { rerender } = renderHook(({ props }) => useSyncProps(target, props, defaults), {
+      initialProps: { props: { volume: Number.NaN } },
+    });
+
+    rerender({ props: { volume: Number.NaN } });
+
+    expect(write).toHaveBeenCalledOnce();
+  });
+
+  it('hands an equivalent new object to the target, which decides whether it changed', () => {
+    const objectDefaults: { source: { src: string } | null } = { source: null };
+    const target = { ...objectDefaults };
+
+    const { rerender } = renderHook(({ props }) => useSyncProps(target, props, objectDefaults), {
+      initialProps: { props: { source: { src: 'video.mp4' } } },
+    });
+
+    const next = { src: 'video.mp4' };
+
+    rerender({ props: { source: next } });
+
+    expect(target.source).toBe(next);
+  });
+
   it('configures the target on the first render, before ref callbacks attach it', () => {
     const target: TargetProps = { ...defaults };
     let srcAtAttach: string | undefined;

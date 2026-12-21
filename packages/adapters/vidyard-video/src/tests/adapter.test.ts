@@ -741,7 +741,7 @@ describe('VidyardAdapter', () => {
   });
 
   describe('source', () => {
-    it('announces every source change, and loads only for a new player or parameters', async () => {
+    it('announces a source change, and loads only for a new player or parameters', async () => {
       const media = new VidyardAdapter();
 
       await attachAndReady(media);
@@ -754,7 +754,7 @@ describe('VidyardAdapter', () => {
       media.source = { src: SRC, engine: { vidyard: { quality: '720p' } } };
       await flush();
 
-      expect(sourceChanges).toEqual(['sourcechange', 'sourcechange']);
+      expect(sourceChanges).toEqual(['sourcechange']);
       expect(renderPlayer).toHaveBeenCalledTimes(2);
       expect(renderPlayer.mock.calls[1]![0]).toMatchObject({ quality: '720p' });
     });

@@ -4,7 +4,9 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
+
+import { DashAdapter } from '../server';
 
 const execFileAsync = promisify(execFile);
 
@@ -37,5 +39,25 @@ describe('@videojs/dash-video server package imports', () => {
     const entry = await resolveBrowserPackageEntry('@videojs/dash-video');
 
     expect(entry).toMatch(/\/dist\/default\/index\.js$/);
+  });
+});
+
+describe('DashAdapter', () => {
+  it('ignores an equivalent source object', () => {
+    const media = new DashAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = {
+      src: 'https://example.com/manifest.mpd',
+      engine: { dashJs: { streaming: { abandonLoadTimeout: 1000 } } },
+    };
+    media.source = {
+      src: 'https://example.com/manifest.mpd',
+      engine: { dashJs: { streaming: { abandonLoadTimeout: 1000 } } },
+    };
+
+    expect(handler).toHaveBeenCalledOnce();
   });
 });

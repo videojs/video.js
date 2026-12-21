@@ -1308,6 +1308,18 @@ describe('YouTubeAdapter source', () => {
     expect(sourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new YouTubeAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: 'aqz-KE-bpKQ', engine: { youtube: { cc_load_policy: 1 } } };
+    media.source = { src: 'aqz-KE-bpKQ', engine: { youtube: { cc_load_policy: 1 } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('re-derives source from src, carrying YouTube player parameters over', () => {
     const media = new YouTubeAdapter();
 

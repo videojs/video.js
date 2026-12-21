@@ -793,6 +793,18 @@ describe('PlayerJsAdapter', () => {
       expect(media.readyState).toBe(1);
     });
 
+    it('ignores an equivalent source object', () => {
+      const media = new PlayerJsAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: EMBED_SRC, engine: { playerJs: { disable_player_controls: true } } };
+      media.source = { src: EMBED_SRC, engine: { playerJs: { disable_player_controls: true } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
     it('keeps the frame when only the URL hash changes, since no new document loads to report ready', async () => {
       const media = new PlayerJsAdapter();
       const { iframe } = await attachAndReady(media);

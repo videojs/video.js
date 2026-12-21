@@ -956,6 +956,20 @@ https://example.com/video-360p.m3u8`;
       media.destroy();
     });
 
+    it('ignores an equivalent source object', () => {
+      class EventfulMedia extends HlsVideoMixin(EventTarget) {}
+      const media = new EventfulMedia();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: 'https://example.com/a.m3u8', drm: { 'com.widevine.alpha': { licenseUrl: 'https://l' } } };
+      media.source = { src: 'https://example.com/a.m3u8', drm: { 'com.widevine.alpha': { licenseUrl: 'https://l' } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+      media.destroy();
+    });
+
     it('replaces the source when a bare src is assigned, dropping its licensing', () => {
       const media = new HlsVideoAdapterCore();
 

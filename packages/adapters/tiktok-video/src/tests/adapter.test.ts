@@ -1252,6 +1252,18 @@ describe('TikTokAdapter source', () => {
     expect(sourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new TikTokAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: VIDEO_ID, engine: { tiktok: { description: 0 } } };
+    media.source = { src: VIDEO_ID, engine: { tiktok: { description: 0 } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('re-derives source from src, carrying TikTok player parameters over', () => {
     const media = new TikTokAdapter();
 
