@@ -67,4 +67,24 @@ test.describe('relative source', () => {
     expect(manifestURL.origin).toBe(origin);
     await waitForProgress(page, 'shaka-video');
   });
+
+  test('dash-video plays it without logging an error', async ({ page, baseURL }) => {
+    const errors: string[] = [];
+
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await serveSameOrigin(page, new URL(baseURL!).origin);
+    await open(page, 'dash-video');
+
+    await page.locator('dash-video').evaluate((element, src) => {
+      Object.assign(element, { src });
+    }, SRC);
+
+    await waitForProgress(page, 'dash-video');
+
+    expect(errors).toEqual([]);
+  });
 });

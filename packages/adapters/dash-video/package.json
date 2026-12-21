@@ -46,7 +46,7 @@
   "dependencies": {
     "@videojs/media": "workspace:*",
     "@videojs/utils": "workspace:*",
-    "dashjs": "5.2.0"
+    "dashjs": "5.3.0"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
