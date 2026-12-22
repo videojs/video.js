@@ -11,8 +11,8 @@ import {
   selectControls,
 } from '@videojs/core/dom';
 import { useSnapshot } from '@videojs/store/react';
-import { applyStyles } from '@videojs/utils/dom';
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { applyStyles, createDeferredStyles, type DeferredStyles } from '@videojs/utils/dom';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useOptionalPlayer } from '../../player/context';
 import { useForceRender } from '../../utils/use-force-render';
@@ -43,6 +43,11 @@ export interface UseSliderOptions<State extends SliderState = SliderState> exten
   getCSSVars: (state: State) => Record<string, string>;
   /** Round the fill to whole device pixels, for a slider that playback moves every frame. */
   snapToPixels?: boolean | undefined;
+  /**
+   * Write the CSS variables to the root from the hook, and skip writes while the user can't see the slider and isn't
+   * interacting with it. The root must not also render `cssVars` in its `style`.
+   */
+  pauseWhenHidden?: boolean | undefined;
 }
 
 export interface UseSliderReturnValue<State extends SliderState = SliderState> {
@@ -54,6 +59,8 @@ export interface UseSliderReturnValue<State extends SliderState = SliderState> {
   rootProps: SliderRootProps;
   rootStyle: SliderRootStyle;
   thumbProps: SliderThumbProps;
+  /** Whether `pauseWhenHidden` is holding back the latest `cssVars`. */
+  stylesPaused: boolean;
 }
 
 /**
@@ -79,8 +86,25 @@ export function useSlider<State extends SliderState = SliderState>(
   useEffect(() => releaseControlsLock, [releaseControlsLock]);
 
   const rootElementRef = useRef<HTMLElement | null>(null);
+  const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
+  const [deferredStyles, setDeferredStyles] = useState<DeferredStyles | null>(null);
+  const deferredStylesRef = useLatestRef(deferredStyles);
+  const pauseWhenHidden = !!options.pauseWhenHidden;
   const thumbElementRef = useRef<HTMLElement | null>(null);
   const forceRender = useForceRender();
+
+  useLayoutEffect(() => {
+    if (!rootElement || !pauseWhenHidden) return;
+
+    const styles = createDeferredStyles(rootElement, forceRender);
+
+    setDeferredStyles(styles);
+
+    return () => {
+      styles.destroy();
+      setDeferredStyles(null);
+    };
+  }, [rootElement, pauseWhenHidden, forceRender]);
 
   // Lazy-init the slider handle. Stable across re-renders.
   const slider = useInstance<SliderApi>(() => {
@@ -136,6 +160,15 @@ export function useSlider<State extends SliderState = SliderState>(
   const styleState = options.getStyleState?.(state) ?? state;
   const cssVars = options.getCSSVars(slider.adjustForAlignment(styleState));
 
+  // Restyling a slider nobody can see still costs memory on iOS WebKit, so playback updates wait until it shows.
+  // A projected style state is a seek finishing, which must reach the DOM to complete.
+  const stylesPaused = !!deferredStyles && !state.interactive && styleState === state && !deferredStyles.isVisible();
+
+  useLayoutEffect(() => {
+    if (stylesPaused) deferredStyles?.defer(cssVars);
+    else deferredStyles?.apply(cssVars);
+  });
+
   const syncStyles = useCallback(
     (element = rootElementRef.current) => {
       if (!element) return;
@@ -149,7 +182,10 @@ export function useSlider<State extends SliderState = SliderState>(
       const next = optionsRef.current.snapToPixels ? slider.snapToPixels(computed) : computed;
       const visual = optionsRef.current.getStyleState?.(next) ?? next;
 
-      applyStyles(element, optionsRef.current.getCSSVars(slider.adjustForAlignment(visual)));
+      const styles = optionsRef.current.getCSSVars(slider.adjustForAlignment(visual));
+
+      if (deferredStylesRef.current) deferredStylesRef.current.apply(styles);
+      else applyStyles(element, styles);
     },
     [slider]
   );
@@ -163,6 +199,7 @@ export function useSlider<State extends SliderState = SliderState>(
   const rootRef = useCallback(
     (element: HTMLElement | null) => {
       rootElementRef.current = element;
+      setRootElement(element);
       syncStyles(element);
     },
     [syncStyles]
@@ -181,6 +218,7 @@ export function useSlider<State extends SliderState = SliderState>(
     rootProps: slider.rootProps,
     rootStyle: slider.rootStyle,
     thumbProps: slider.thumbProps,
+    stylesPaused,
   };
 }
 

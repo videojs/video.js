@@ -64,6 +64,35 @@ export function applyStyles(element: HTMLElement, styles: Record<string, string 
 }
 
 /**
+ * Whether applying the styles would change any inline value.
+ *
+ * @internal
+ */
+export function hasStyleChanges(element: HTMLElement, styles: Record<string, string | undefined>): boolean {
+  return Object.entries(styles).some(
+    ([prop, value]) => isString(value) && element.style.getPropertyValue(normalizeStyleProperty(prop)) !== value
+  );
+}
+
+/**
+ * Apply styles without starting CSS transitions, so the element jumps to the new values instead of animating to them.
+ *
+ * @internal
+ */
+export function applyStylesWithoutTransition(element: HTMLElement, styles: Record<string, string | undefined>): void {
+  const value = element.style.getPropertyValue('transition');
+  const priority = element.style.getPropertyPriority('transition');
+
+  element.style.setProperty('transition', 'none', 'important');
+  applyStyles(element, styles);
+  // Reading a computed value restyles the element while transitions are off.
+  void getComputedStyle(element).transitionProperty;
+
+  if (value) element.style.setProperty('transition', value, priority);
+  else element.style.removeProperty('transition');
+}
+
+/**
  * Capture authored inline values and priorities for the selected properties.
  *
  * @internal

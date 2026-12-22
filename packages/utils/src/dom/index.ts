@@ -17,6 +17,7 @@ export {
   getComposedChildren,
   getElementChildren,
 } from './children';
+export { createDeferredStyles, type DeferredStyles } from './deferred-styles';
 export { getDevicePixelRatio, watchDevicePixelRatio } from './device-pixel-ratio';
 export { isRTL } from './direction';
 export { type OnEventOptions, onEvent, resolveEventTarget } from './event';
@@ -88,7 +89,9 @@ export { getSlottedElement, querySlot } from './slotted';
 export {
   addAnchorName,
   applyStyles,
+  applyStylesWithoutTransition,
   getAnchorNames,
+  hasStyleChanges,
   type InlineStyleSnapshot,
   type InlineStyleSnapshotEntry,
   type ReadCSSLengthOptions,
@@ -104,6 +107,7 @@ export {
   supportsAnimationFrame,
   supportsConstructableStyleSheets,
   supportsIdleCallback,
+  supportsIntersectionObserver,
   supportsMediaSource,
   supportsPopoverAPI,
 } from './supports';
@@ -119,6 +123,7 @@ export {
 export { serializeTimeRanges } from '../time/ranges';
 export { containsComposed } from './tree';
 export type { CustomElement, CustomElementCallbacks } from './types';
+export { type VisibilityWatcher, type WatchVisibilityOptions, watchVisibility } from './visibility';
 export { type WalkAncestorsOptions, walkAncestors } from './walk-ancestors';
 export {
   isWebKitAirPlayCapable,

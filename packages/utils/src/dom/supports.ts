@@ -9,6 +9,11 @@ export function supportsAnimationFrame(): boolean {
 }
 
 /** @internal */
+export function supportsIntersectionObserver(): boolean {
+  return typeof IntersectionObserver === 'function';
+}
+
+/** @internal */
 export function supportsAnchorPositioning(): boolean {
   return typeof CSS !== 'undefined' && CSS.supports('anchor-name: --a');
 }
