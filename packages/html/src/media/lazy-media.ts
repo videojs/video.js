@@ -99,6 +99,7 @@ export class LazyMediaElement extends HTMLElementBase {
   }
 
   set source(value: LazyMediaSource | null) {
+    // Compared by identity, the deep comparison stays in the media's lazy chunk instead of this entry.
     if (value === this.#source) return;
 
     this.#source = value ?? null;

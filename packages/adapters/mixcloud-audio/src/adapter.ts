@@ -388,7 +388,7 @@ export class MixcloudAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
   }
   set source(value: MixcloudSource | null) {
     const source = value ?? null;
-    if (source === this.#source) return;
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     const srcChanged = this.#src !== src;

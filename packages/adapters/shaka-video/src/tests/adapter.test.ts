@@ -285,7 +285,7 @@ describe('ShakaAdapter', () => {
 
       expect(engine.load).not.toHaveBeenCalled();
       expect(engine.configure).not.toHaveBeenCalled();
-      expect(sourcechange).toHaveBeenCalledTimes(1);
+      expect(sourcechange).not.toHaveBeenCalled();
     });
 
     it('does not reload the manifest when only shaka configuration changes', async () => {

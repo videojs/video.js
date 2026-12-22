@@ -1018,6 +1018,18 @@ describe('SpotifyAdapter source', () => {
     expect(sourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new SpotifyAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: TRACK_URL, engine: { spotify: { theme: 0 } } };
+    media.source = { src: TRACK_URL, engine: { spotify: { theme: 0 } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('re-derives source from src, carrying Spotify embed options over', () => {
     const media = new SpotifyAdapter();
 

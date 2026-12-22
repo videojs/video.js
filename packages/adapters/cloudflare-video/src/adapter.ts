@@ -422,8 +422,8 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
   }
   set source(value: CloudflareSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     const srcChanged = this.#src !== src;
@@ -435,7 +435,6 @@ export class CloudflareAdapter extends MediaPlayedRangesMixin(EventTarget) imple
 
     if (srcChanged || engineChanged) void this.load();
 
-    // Assigning is always a source change, so it is always announced.
     this.dispatchEvent(new Event('sourcechange'));
   }
 

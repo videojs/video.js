@@ -62,6 +62,24 @@ describe('NativeHlsAdapter', () => {
       expect(media.source).toEqual({ src: MANIFEST, engine: DRM });
     });
 
+    it('ignores an equivalent source object', () => {
+      const { media } = setup();
+      const source: NativeHlsSource = {
+        src: MANIFEST,
+        engine: { nativeHls: { drmSystems: { 'com.apple.fps': { licenseUrl: 'https://license.test/fairplay' } } } },
+      };
+
+      media.source = source;
+      media.source = {
+        src: MANIFEST,
+        engine: { nativeHls: { drmSystems: { 'com.apple.fps': { licenseUrl: 'https://license.test/fairplay' } } } },
+      };
+
+      // No `sourcechange` here, so keeping the first object is what shows the
+      // assignment was ignored.
+      expect(media.source).toBe(source);
+    });
+
     it('loads a new URL and carries the engine options over', () => {
       const { media, loads } = setup();
 

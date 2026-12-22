@@ -322,6 +322,18 @@ describe('MuxVideoAdapter', () => {
     expect(onSourceChange).not.toHaveBeenCalled();
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new MuxVideoAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { playbackId: 'abc123', poster: { time: 5 } };
+    media.source = { playbackId: 'abc123', poster: { time: 5 } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('ignores a src that describes the current source, with or without .m3u8', () => {
     const media = new MuxVideoAdapter();
 

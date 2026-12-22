@@ -255,9 +255,9 @@ describe('DashAdapter', () => {
 
       media.source = { src: MANIFEST, engine: { dashJs: { streaming: { abandonLoadTimeout: 1000 } } } };
 
-      // Assigning is always announced, but nothing reaches dash.js, so an inline
-      // React prop cannot disturb what is already playing.
-      expect(sourcechange).toHaveBeenCalledOnce();
+      // Nothing reaches dash.js, so an inline React prop cannot disturb what is
+      // already playing.
+      expect(sourcechange).not.toHaveBeenCalled();
       expect(engine.attachSource).not.toHaveBeenCalled();
       expect(engine.updateSettings).not.toHaveBeenCalled();
       expect(engine.resetSettings).not.toHaveBeenCalled();
@@ -356,8 +356,7 @@ describe('DashAdapter', () => {
       engine.attachSource.mockClear();
       media.src = MANIFEST;
 
-      // Every assignment is announced, but the same URL is not re-attached.
-      expect(sourcechange).toHaveBeenCalledTimes(2);
+      expect(sourcechange).toHaveBeenCalledTimes(1);
       expect(engine.attachSource).not.toHaveBeenCalled();
     });
   });

@@ -221,6 +221,47 @@ describe('HlsJsAdapter', () => {
       expect(handler).toHaveBeenCalledTimes(2);
     });
 
+    it('ignores an equivalent source object', () => {
+      const media = new HlsJsAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { maxBufferLength: 30 } } };
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { maxBufferLength: 30 } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
+    it('announces a source that differs in a nested option', () => {
+      const media = new HlsJsAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { maxBufferLength: 30 } } };
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { maxBufferLength: 60 } } };
+
+      expect(handler).toHaveBeenCalledTimes(2);
+    });
+
+    it('compares callbacks in a source by identity', () => {
+      const media = new HlsJsAdapter();
+      const handler = vi.fn();
+      const xhrSetup = () => {};
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { xhrSetup } } };
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { xhrSetup } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+
+      media.source = { src: 'https://example.com/video.m3u8', engine: { hlsJs: { xhrSetup: () => {} } } };
+
+      expect(handler).toHaveBeenCalledTimes(2);
+    });
+
     it('recreates the engine when inferred content type changes', () => {
       vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
 

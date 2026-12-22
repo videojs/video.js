@@ -977,8 +977,7 @@ describe('VimeoAdapter', () => {
     media.source = { src: '76979871', engine: { vimeo: { autopause: true } } };
     await Promise.resolve();
 
-    // Assigning is always announced, but nothing reaches the Vimeo player.
-    expect(sourcechange).toHaveBeenCalledOnce();
+    expect(sourcechange).not.toHaveBeenCalled();
     expect(player.loadVideo).not.toHaveBeenCalled();
     expect(media.src).toBe('76979871');
   });
