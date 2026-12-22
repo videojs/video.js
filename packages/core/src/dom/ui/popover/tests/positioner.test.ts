@@ -274,6 +274,7 @@ describe('PopupPositioner', () => {
 
     expect(popup.style.bottom).toBe('calc(anchor(top) + var(--media-popover-side-offset, 0px))');
     expect(popup.style.left).toBe('calc(anchor(center) + var(--media-popover-align-offset, 0px))');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('--settings');
 
     wrapper.style.transform = 'translate(-50%, -50%)';
     positioner.sync(options);
@@ -281,8 +282,20 @@ describe('PopupPositioner', () => {
     expect(popup.style.bottom).toBe('calc(100% - 200px)');
     expect(popup.style.left).toBe('60px');
     expect(popup.style.translate).toBe('none');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('none');
 
+    wrapper.style.transform = '';
+    positioner.sync(options);
+
+    expect(popup.style.bottom).toBe('calc(anchor(top) + var(--media-popover-side-offset, 0px))');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('--settings');
+
+    wrapper.style.transform = 'translate(-50%, -50%)';
+    positioner.sync(options);
     positioner.cleanup();
+
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('');
+
     wrapper.remove();
   });
   it('falls back to manual coordinates once the anchored position goes stale', () => {
@@ -334,6 +347,7 @@ describe('PopupPositioner', () => {
 
     expect(popup.style.bottom).toBe('calc(100% - 200px)');
     expect(popup.style.left).toBe('60px');
+    expect(popup.style.getPropertyValue('position-anchor')).toBe('none');
 
     resolvedBottom = '400px';
     positioner.sync(options);
