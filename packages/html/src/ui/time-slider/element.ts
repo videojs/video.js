@@ -16,7 +16,7 @@ import { type Text, translateText } from '@videojs/core/i18n';
 import type { PropertyDeclarationMap, PropertyValues } from '@videojs/element';
 import { ContextProvider } from '@videojs/element/context';
 import { hasTimeRange, isMediaPlaying } from '@videojs/media';
-import { applyStyles, createVisibleStyles, type VisibleStyles } from '@videojs/utils/dom';
+import { applyStyles, createDeferredStyles, type DeferredStyles } from '@videojs/utils/dom';
 import { formatTime } from '@videojs/utils/time';
 
 import { i18nContext } from '../../i18n/context';
@@ -66,7 +66,7 @@ export class TimeSliderElement extends UIElement {
   #slider: SliderApi | null = null;
   #disconnect: AbortController | null = null;
   #releaseControlsLock: (() => void) | null = null;
-  #visibleStyles: VisibleStyles | null = null;
+  #deferredStyles: DeferredStyles | null = null;
   #writtenFillValue: number | undefined;
 
   override connectedCallback(): void {
@@ -147,7 +147,7 @@ export class TimeSliderElement extends UIElement {
     applyStyles(this, this.#slider.rootStyle);
     this.#slider.input.subscribe(() => this.requestUpdate(), { signal });
     this.#seek.state.subscribe(() => this.requestUpdate(), { signal });
-    this.#visibleStyles = createVisibleStyles(this, () => this.requestUpdate());
+    this.#deferredStyles = createDeferredStyles(this, () => this.requestUpdate());
 
     if (__DEV__ && !this.#timeState.value) {
       logMissingFeature(this.localName, this.#timeState.displayName!);
@@ -161,8 +161,8 @@ export class TimeSliderElement extends UIElement {
     super.disconnectedCallback();
     this.#disconnect?.abort();
     this.#disconnect = null;
-    this.#visibleStyles?.destroy();
-    this.#visibleStyles = null;
+    this.#deferredStyles?.destroy();
+    this.#deferredStyles = null;
   }
 
   override destroyCallback(): void {
@@ -239,18 +239,18 @@ export class TimeSliderElement extends UIElement {
     const fillValue = this.#core.rawValueFromPercent(state.fillPercent);
 
     // Restyling a slider nobody can see still costs memory on iOS WebKit, so playback updates wait until it shows.
-    if (state.interactive || percent !== undefined || (this.#visibleStyles?.isVisible() ?? true)) {
+    if (state.interactive || percent !== undefined || (this.#deferredStyles?.isVisible() ?? true)) {
       const styles = Object.fromEntries(
         Object.entries(cssVars).filter(([name, value]) => this.#cssVars[name] !== value)
       );
 
-      if (this.#visibleStyles) this.#visibleStyles.apply(styles);
+      if (this.#deferredStyles) this.#deferredStyles.apply(styles);
       else applyStyles(this, styles);
 
       this.#cssVars = cssVars;
       this.#writtenFillValue = fillValue;
     } else {
-      this.#visibleStyles?.hold(cssVars);
+      this.#deferredStyles?.defer(cssVars);
     }
 
     const thumbAttrs = this.#core.getAttrs(state);

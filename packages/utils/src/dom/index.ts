@@ -17,6 +17,7 @@ export {
   getComposedChildren,
   getElementChildren,
 } from './children';
+export { createDeferredStyles, type DeferredStyles } from './deferred-styles';
 export { getDevicePixelRatio, watchDevicePixelRatio } from './device-pixel-ratio';
 export { isRTL } from './direction';
 export { type OnEventOptions, onEvent, resolveEventTarget } from './event';
@@ -123,7 +124,6 @@ export { serializeTimeRanges } from '../time/ranges';
 export { containsComposed } from './tree';
 export type { CustomElement, CustomElementCallbacks } from './types';
 export { type VisibilityWatcher, type WatchVisibilityOptions, watchVisibility } from './visibility';
-export { createVisibleStyles, type VisibleStyles } from './visible-styles';
 export { type WalkAncestorsOptions, walkAncestors } from './walk-ancestors';
 export {
   isWebKitAirPlayCapable,

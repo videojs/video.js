@@ -11,7 +11,7 @@ import {
   selectControls,
 } from '@videojs/core/dom';
 import { useSnapshot } from '@videojs/store/react';
-import { applyStyles, createVisibleStyles, type VisibleStyles } from '@videojs/utils/dom';
+import { applyStyles, createDeferredStyles, type DeferredStyles } from '@videojs/utils/dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useOptionalPlayer } from '../../player/context';
@@ -87,8 +87,8 @@ export function useSlider<State extends SliderState = SliderState>(
 
   const rootElementRef = useRef<HTMLElement | null>(null);
   const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
-  const [visibleStyles, setVisibleStyles] = useState<VisibleStyles | null>(null);
-  const visibleStylesRef = useLatestRef(visibleStyles);
+  const [deferredStyles, setDeferredStyles] = useState<DeferredStyles | null>(null);
+  const deferredStylesRef = useLatestRef(deferredStyles);
   const pauseWhenHidden = !!options.pauseWhenHidden;
   const thumbElementRef = useRef<HTMLElement | null>(null);
   const forceRender = useForceRender();
@@ -96,13 +96,13 @@ export function useSlider<State extends SliderState = SliderState>(
   useLayoutEffect(() => {
     if (!rootElement || !pauseWhenHidden) return;
 
-    const styles = createVisibleStyles(rootElement, forceRender);
+    const styles = createDeferredStyles(rootElement, forceRender);
 
-    setVisibleStyles(styles);
+    setDeferredStyles(styles);
 
     return () => {
       styles.destroy();
-      setVisibleStyles(null);
+      setDeferredStyles(null);
     };
   }, [rootElement, pauseWhenHidden, forceRender]);
 
@@ -162,11 +162,11 @@ export function useSlider<State extends SliderState = SliderState>(
 
   // Restyling a slider nobody can see still costs memory on iOS WebKit, so playback updates wait until it shows.
   // A projected style state is a seek finishing, which must reach the DOM to complete.
-  const stylesPaused = !!visibleStyles && !state.interactive && styleState === state && !visibleStyles.isVisible();
+  const stylesPaused = !!deferredStyles && !state.interactive && styleState === state && !deferredStyles.isVisible();
 
   useLayoutEffect(() => {
-    if (stylesPaused) visibleStyles?.hold(cssVars);
-    else visibleStyles?.apply(cssVars);
+    if (stylesPaused) deferredStyles?.defer(cssVars);
+    else deferredStyles?.apply(cssVars);
   });
 
   const syncStyles = useCallback(
@@ -184,7 +184,7 @@ export function useSlider<State extends SliderState = SliderState>(
 
       const styles = optionsRef.current.getCSSVars(slider.adjustForAlignment(visual));
 
-      if (visibleStylesRef.current) visibleStylesRef.current.apply(styles);
+      if (deferredStylesRef.current) deferredStylesRef.current.apply(styles);
       else applyStyles(element, styles);
     },
     [slider]

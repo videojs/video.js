@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { createVisibleStyles } from '../visible-styles';
+import { createDeferredStyles } from '../deferred-styles';
 
 let visible = true;
 
@@ -20,10 +20,10 @@ function createElement(): HTMLElement {
   return element;
 }
 
-describe('createVisibleStyles', () => {
+describe('createDeferredStyles', () => {
   it('applies styles, transitioning as usual', () => {
     const element = createElement();
-    const styles = createVisibleStyles(element, vi.fn());
+    const styles = createDeferredStyles(element, vi.fn());
     const setProperty = vi.spyOn(element.style, 'setProperty');
 
     styles.apply({ '--fill': '50%' });
@@ -32,13 +32,13 @@ describe('createVisibleStyles', () => {
     expect(setProperty).not.toHaveBeenCalledWith('transition', 'none', 'important');
   });
 
-  it('holds styles without writing them and calls onVisible once the element shows', () => {
+  it('defers styles without writing them and calls onVisible once the element shows', () => {
     const element = createElement();
     const onVisible = vi.fn();
-    const styles = createVisibleStyles(element, onVisible);
+    const styles = createDeferredStyles(element, onVisible);
 
     visible = false;
-    styles.hold({ '--fill': '50%' });
+    styles.defer({ '--fill': '50%' });
     expect(element.style.getPropertyValue('--fill')).toBe('');
 
     visible = true;
@@ -46,12 +46,12 @@ describe('createVisibleStyles', () => {
     expect(onVisible).toHaveBeenCalledOnce();
   });
 
-  it('jumps to the latest styles after a hold instead of transitioning', () => {
+  it('jumps to the latest styles after a deferral instead of transitioning', () => {
     const element = createElement();
-    const styles = createVisibleStyles(element, vi.fn());
+    const styles = createDeferredStyles(element, vi.fn());
     const setProperty = vi.spyOn(element.style, 'setProperty');
 
-    styles.hold({ '--fill': '50%' });
+    styles.defer({ '--fill': '50%' });
     styles.apply({ '--fill': '60%' });
     styles.apply({ '--fill': '70%' });
 
@@ -59,14 +59,14 @@ describe('createVisibleStyles', () => {
     expect(setProperty.mock.calls.filter(([property]) => property === 'transition')).toHaveLength(1);
   });
 
-  it('ignores a hold that changes nothing', () => {
+  it('ignores a deferral that changes nothing', () => {
     const element = createElement();
     const onVisible = vi.fn();
-    const styles = createVisibleStyles(element, onVisible);
+    const styles = createDeferredStyles(element, onVisible);
 
     styles.apply({ '--fill': '50%' });
     visible = false;
-    styles.hold({ '--fill': '50%' });
+    styles.defer({ '--fill': '50%' });
     visible = true;
     vi.advanceTimersByTime(1000);
 

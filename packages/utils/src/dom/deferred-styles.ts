@@ -2,41 +2,41 @@ import { applyStyles, applyStylesWithoutTransition, hasStyleChanges } from './st
 import { watchVisibility } from './visibility';
 
 /** @internal */
-export interface VisibleStyles {
+export interface DeferredStyles {
   /** Whether the user can see the element. */
   isVisible(): boolean;
-  /** Write styles now. After held changes, the element jumps to them instead of transitioning. */
+  /** Write styles now. After deferred changes, the element jumps to them instead of transitioning. */
   apply(styles: Record<string, string>): void;
   /** Skip a write the user can't see, and call `onVisible` once the element may be visible again. */
-  hold(styles: Record<string, string>): void;
+  defer(styles: Record<string, string>): void;
   destroy(): void;
 }
 
 /**
- * Write inline styles only while the user can see the element. Callers decide per update whether to `apply` or `hold`,
+ * Write inline styles only while the user can see the element. Callers decide per update whether to `apply` or `defer`,
  * usually from `isVisible()`, and apply the latest styles again from `onVisible`.
  *
  * @internal
  */
-export function createVisibleStyles(element: HTMLElement, onVisible: () => void): VisibleStyles {
+export function createDeferredStyles(element: HTMLElement, onVisible: () => void): DeferredStyles {
   const watcher = watchVisibility(element, onVisible);
-  let held = false;
+  let deferred = false;
 
   return {
     isVisible: watcher.isVisible,
     apply(styles) {
-      if (!held) {
+      if (!deferred) {
         applyStyles(element, styles);
         return;
       }
 
-      held = false;
+      deferred = false;
       applyStylesWithoutTransition(element, styles);
     },
-    hold(styles) {
+    defer(styles) {
       if (!hasStyleChanges(element, styles)) return;
 
-      held = true;
+      deferred = true;
       watcher.waitUntilVisible();
     },
     destroy: watcher.destroy,
