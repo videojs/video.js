@@ -20,7 +20,6 @@ const { poster } = Astro.props;
   style="--grid-template-areas: 'title' 'description' 'video' 'mux'; --md-grid-template-areas: 'video' 'mux' 'description'"
 >
   <div
-    data-hero-overlay
     class="pointer-events-none z-10 flex flex-col items-center gap-6 self-center [grid-area:var(--grid-area)] md:gap-7 md:px-5 md:[grid-area:var(--md-grid-area)]"
     style="--grid-area: title; --md-grid-area: video;"
   >
@@ -115,15 +114,6 @@ const { poster } = Astro.props;
    * on top of it. Hide them there; the control bar and a click on the video still start playback.
    */
   @media (width >= 48rem) {
-    /* Clear the footage even when paused. Keep the heading accessible and the hidden link out of the tab order. */
-    [data-hero-reveal]:has(:global(.media-play-button[data-started]:not([data-ended]))) [data-hero-overlay] {
-      opacity: 0;
-
-      :global(a) {
-        visibility: hidden;
-      }
-    }
-
     [data-hero-video] :global(.video-controls-center),
     [data-hero-video] :global(.media-playback-status-indicator) {
       display: none;
