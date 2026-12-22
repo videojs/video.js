@@ -44,7 +44,7 @@
   "dependencies": {
     "@videojs/media": "workspace:*",
     "@videojs/utils": "workspace:*",
-    "shaka-player": "5.2.4"
+    "shaka-player": "5.2.22"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
