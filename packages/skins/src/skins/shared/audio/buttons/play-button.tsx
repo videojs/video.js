@@ -10,7 +10,7 @@ export function AudioPlayButton({ className, ...props }: Props = {}) {
     <Box className={[styles.root, className]} {...props}>
       <BufferingIndicator className={styles.bufferingIndicator} />
       <ButtonTooltip boundary="viewport" side="top">
-        <PlayButton />
+        <PlayButton iconClassName={styles.icon} />
       </ButtonTooltip>
     </Box>
   );
