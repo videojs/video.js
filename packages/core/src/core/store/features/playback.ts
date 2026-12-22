@@ -8,6 +8,7 @@ import {
   MediaReadyState,
 } from '@videojs/media';
 import { listen } from '@videojs/utils/events';
+import { isString } from '@videojs/utils/predicate';
 
 import { definePlayerFeature } from '../../feature';
 
@@ -51,7 +52,7 @@ export const playbackFeature = definePlayerFeature({
     },
   }),
 
-  attach({ target, signal, get, set }) {
+  attach({ target, signal, store, get, set }) {
     const { media } = target;
     if (!isMediaPauseCapable(media) || !isMediaSeekCapable(media) || !isMediaSourceCapable(media)) return;
 
@@ -111,9 +112,6 @@ export const playbackFeature = definePlayerFeature({
     // then is proof the browser had future data after all.
     let starvedAt: number | null = null;
 
-    // `undefined` until the first sync, so attaching counts as a source change.
-    let lastSource: string | undefined;
-
     // Embeds report an empty `[0, 0]` range before anything plays, so only a range with length counts.
     const hasPlayed = (): boolean => {
       if (!isMediaPlayedCapable(media)) return false;
@@ -127,46 +125,74 @@ export const playbackFeature = definePlayerFeature({
       return false;
     };
 
-    // Derived from how `src` and `paused` change, not from which event reported them. Media resets `paused` before a
-    // new `src` reads back, so a new source starts paused unless it is already playing again. Seeks don't start
-    // playback, since a start offset seeks too. Media attached after it played, such as on a remount, has played ranges.
-    const resolveStarted = (): boolean => {
-      // The source the app set, which adapters keep across their own swaps (AirPlay, for example) while `currentSrc`
-      // follows the underlying element. A `<video>` with `<source>` children has only a `currentSrc`.
-      const source = media.src || media.currentSrc;
-      const previous = lastSource;
+    // `started` follows how the store's `src` and `paused` change, never media events. Media resets `paused` before a
+    // new `src` reads back, so the store never holds a new source alongside the old one's playback.
+    //   1. No source: not started.
+    //   2. A different source: started only if it is already playing.
+    //   3. The same source: stays started, or starts as `paused` goes from true to false.
+    // Seeks don't start playback, since a start offset seeks too. Attaching reads the media once: `paused` can't tell
+    // "never played" from "played, then paused" on a remount, so played ranges settle it.
+    let lastSrc: string | undefined;
+    let lastPaused = true;
 
-      lastSource = source;
+    const resolveStarted = () => {
+      const { src: appSrc, currentSrc, paused } = store.state;
+      // The source the app set, which adapters keep across their own swaps (AirPlay, for example). A `<video>` with
+      // `<source>` children has only a `currentSrc`.
+      const src = (isString(appSrc) && appSrc) || (isString(currentSrc) && currentSrc) || '';
+      const isPaused = paused !== false;
+      const previousSrc = lastSrc;
+      const wasPaused = lastPaused;
 
-      if (!source) return false;
+      lastSrc = src;
+      lastPaused = isPaused;
 
-      if (previous === undefined) return !media.paused || hasPlayed();
+      let started: boolean;
 
-      if (source !== previous) return !media.paused;
+      if (!src) started = false;
+      else if (previousSrc === undefined) started = !isPaused || hasPlayed();
+      else if (src !== previousSrc) started = !isPaused;
+      else started = get().started || (wasPaused && !isPaused);
 
-      return get().started || (get().paused && !media.paused);
+      if (started === get().started) return;
+
+      // Only a new source starts an autoplay attempt, so starting playback ends it.
+      set(started ? { started, autoplaying: false } : { started });
     };
 
-    const sync = () => {
-      const starved = media.readyState < MediaReadyState.HAVE_FUTURE_DATA && !media.paused;
+    if (__DEV__ && !('src' in store.state)) {
+      console.warn('[vjs-core] the playback feature reports `started` only alongside the source feature');
+    }
+
+    // Resolved a microtask after the store notifies, so `started` publishes as its own change rather than inside the
+    // notification that reported `src` and `paused`.
+    const scheduleResolve = () =>
+      queueMicrotask(() => {
+        if (!signal.aborted) resolveStarted();
+      });
+
+    signal.addEventListener('abort', store.subscribe(scheduleResolve), { once: true });
+
+    // `paused` is what the triggering event reports, which can differ from what the media reads by then.
+    const write = (paused: boolean) => {
+      const starved = media.readyState < MediaReadyState.HAVE_FUTURE_DATA && !paused;
 
       if (!starved) starvedAt = null;
       else starvedAt ??= media.currentTime;
 
-      const started = resolveStarted();
-
       set({
-        paused: media.paused,
+        paused,
         ended: media.ended,
-        started,
         waiting: starved && starvedAt === media.currentTime,
         autoplay: autoplayEnabled(),
         // Media fires no event when `loop` changes, so each sync picks up a change made outside `setLoop()`.
         loop: media.loop,
         // Only a new source starts an attempt; events can only end one.
-        autoplaying: get().autoplaying && !started && !media.ended,
+        autoplaying: get().autoplaying && !get().started && !media.ended,
       });
     };
+
+    const sync = () => write(media.paused);
 
     // The browser reports running short of data; only an advancing `currentTime`
     // reports recovering from it.
@@ -175,17 +201,28 @@ export const playbackFeature = definePlayerFeature({
       sync();
     };
 
+    // `play` reports that `paused` went false, even when a `pause()` in the same task has already set it back. Taking
+    // the event's word keeps that transition in the store; the `pause` event that follows reports the reversal.
+    const reportPlay = () => {
+      starvedAt = media.currentTime;
+      write(false);
+    };
+
     startAutoplay();
     sync();
 
     listen(media, 'emptied', startAutoplay, { signal });
     listen(media, 'loadstart', startAutoplay, { signal });
+    // A media element's load algorithm resets `paused` without a `pause` event and queues `emptied`/`loadstart`, which
+    // the store already follows. Some adapters take a new `src` before their engine starts that load and announce it
+    // only with `sourcechange`; this bridges them until they queue the load events on assignment.
+    listen(media, 'sourcechange', sync, { signal });
     listen(media, 'loadstart', sync, { signal });
     listen(media, 'canplaythrough', checkAutoplay, { signal });
     listen(media, 'pause', refuseAutoplay, { signal });
     listen(media, 'error', refuseAutoplay, { signal });
     listen(media, 'emptied', starve, { signal });
-    listen(media, 'play', starve, { signal });
+    listen(media, 'play', reportPlay, { signal });
     listen(media, 'pause', sync, { signal });
     listen(media, 'ended', sync, { signal });
     listen(media, 'playing', sync, { signal });
