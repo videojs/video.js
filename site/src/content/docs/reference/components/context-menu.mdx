@@ -51,6 +51,7 @@ import basicUsageHtmlTs from "@/components/docs/demos/context-menu/html/css/Basi
           <ContextMenu.ItemIndicator />
         </ContextMenu.CheckboxItem>
         <ContextMenu.Item />
+        <FeedbackButton role="menuitem" />
         <ContextMenu.Separator />
         <a href="https://videojs.org" role="menuitem">
           Video.js <VideoJsVersion />
@@ -74,6 +75,7 @@ import basicUsageHtmlTs from "@/components/docs/demos/context-menu/html/css/Basi
         <media-menu-item-indicator></media-menu-item-indicator>
       </media-menu-checkbox-item>
       <media-menu-item></media-menu-item>
+      <media-feedback-button role="menuitem"></media-feedback-button>
       <media-menu-separator></media-menu-separator>
       <a href="https://videojs.org" role="menuitem">
         Video.js <videojs-version></videojs-version>
@@ -114,11 +116,11 @@ Inside a player container, the context menu joins the container's popup group, s
 ### Player buttons and links
 
 <FrameworkCase frameworks={["react"]}>
-Player buttons, such as `PlayButton` and `MuteButton`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">VideoJsVersion</DocsLink> renders the player version, such as `10.0.0`, for an about item.
+Player buttons, such as `PlayButton` and `MuteButton`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">VideoJsVersion</DocsLink> renders the player version, such as `10.0.0`, for an about item. <DocsLink slug="reference/components/feedback-button">FeedbackButton</DocsLink> opens the Video.js feedback form with details about the player filled in.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
-Player buttons, such as `<media-play-button>` and `<media-mute-button>`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">`<videojs-version>`</DocsLink> renders the player version, such as `10.0.0`, for an about item.
+Player buttons, such as `<media-play-button>` and `<media-mute-button>`, can be items: give each `role="menuitem"` for a command or `role="menuitemcheckbox"` for a toggle, which then reports its state as `aria-checked`. See <DocsLink slug="reference/components/menu">Menu</DocsLink>. To link out, place an `<a href role="menuitem">` in the content. <DocsLink slug="reference/components/videojs-version">`<videojs-version>`</DocsLink> renders the player version, such as `10.0.0`, for an about item. <DocsLink slug="reference/components/feedback-button">`<media-feedback-button>`</DocsLink> opens the Video.js feedback form with details about the player filled in.
 </FrameworkCase>
 
 ## Styling

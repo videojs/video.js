@@ -113,5 +113,6 @@ export default {
     autoWithLabel: '自動（{label}）',
     subtitles: '字幕',
     loop: '循環播放',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

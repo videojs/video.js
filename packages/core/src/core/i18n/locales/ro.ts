@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Automat ({label})',
     subtitles: 'Subtitrări',
     loop: 'Redare în buclă',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

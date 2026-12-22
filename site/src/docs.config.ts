@@ -337,6 +337,7 @@ export const sidebar: Sidebar = [
           { slug: 'reference/components/loop-button', frameworks: WEB },
           { slug: 'reference/components/show-controls-button', frameworks: WEB },
           { slug: 'reference/components/live-button', frameworks: WEB },
+          { slug: 'reference/components/feedback-button', frameworks: WEB },
           { slug: 'reference/components/airplay-button', frameworks: WEB },
           { slug: 'reference/components/cast-button', frameworks: WEB },
         ],

@@ -115,5 +115,6 @@ export default {
     autoWithLabel: 'Automatisch ({label})',
     subtitles: 'Untertitel',
     loop: 'Schleife',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

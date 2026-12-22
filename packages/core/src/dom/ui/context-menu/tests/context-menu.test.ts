@@ -155,6 +155,19 @@ describe('createContextMenu', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('keeps the browser menu for a right-click on a link inside its own popup', () => {
+    const link = document.createElement('a');
+
+    link.href = 'https://videojs.org/feedback';
+    const label = document.createElement('span');
+
+    link.append(label);
+    popup.append(link);
+
+    expect(rightClick(label).defaultPrevented).toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('leaves the browser menu alone while disabled', () => {
     disabled = true;
 

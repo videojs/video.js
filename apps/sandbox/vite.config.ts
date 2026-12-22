@@ -10,6 +10,7 @@ import browserslist from 'browserslist';
 import { browserslistToTargets, Features } from 'lightningcss';
 import { defineConfig, normalizePath, type Plugin, type PluginOption } from 'vite-plus';
 
+import { feedbackFormOrigin } from './app/shared/feedback-links';
 import { mirrorTemplatesToSrc } from './scripts/shared';
 
 // Locate @videojs/cdn through Node resolution rather than a workspace-relative
@@ -163,6 +164,26 @@ function cdnSandboxI18nPlugin(): Plugin {
 }
 
 /** Keep gitignored `src/` aligned with `templates/` so CDN i18n markup is never stale. */
+/**
+ * Tells the page which docs site its feedback links should open. The dev server opens the local docs site
+ * (`SANDBOX_DOCS_ORIGIN` if it runs on another port or host), and a Vercel preview build opens the same pull request's
+ * docs site preview. A plugin, because only its `config` hook knows whether this is the dev server or a build.
+ */
+function feedbackFormOriginPlugin(): Plugin {
+  return {
+    name: 'sandbox-feedback-form-origin',
+    config(_config, { command }) {
+      const origin = feedbackFormOrigin({
+        command,
+        pullRequest: process.env.VERCEL_GIT_PULL_REQUEST_ID,
+        docsOrigin: process.env.SANDBOX_DOCS_ORIGIN,
+      });
+
+      return { define: { __SANDBOX_FEEDBACK_ORIGIN__: JSON.stringify(origin) } };
+    },
+  };
+}
+
 function sandboxTemplateSyncPlugin(): Plugin {
   return {
     name: 'sandbox-template-sync',
@@ -466,6 +487,7 @@ export function createSandboxConfig(skinsSource?: SkinsSource) {
       environment: 'node',
     },
     plugins: [
+      feedbackFormOriginPlugin(),
       sandboxTemplateSyncPlugin(),
       cdnSandboxI18nPlugin(),
       ...(skinsSource?.plugins ?? []),

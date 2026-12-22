@@ -113,5 +113,6 @@ export default {
     autoWithLabel: 'Avtomatik ({label})',
     subtitles: 'Altyazılar',
     loop: 'Təkrarla',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

@@ -1,0 +1,102 @@
+---
+title: FeedbackButton
+frameworkTitle:
+  html: media-feedback-button
+description: Button that opens the Video.js feedback form with details about the player filled in
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+
+## Import
+
+<ComponentImports component="FeedbackButton" html="feedback-button" />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<FeedbackButton />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-feedback-button></media-feedback-button>
+```
+</FrameworkCase>
+
+## Behavior
+
+Opens the [Video.js feedback form](https://videojs.org/feedback) in a new tab, so viewers can report a problem with the player to the Video.js maintainers. The <DocsLink slug="reference/components/context-menu">context menu</DocsLink> in the built-in skins includes it as **Send feedback**.
+
+When pressed, the button reads the player's details at that moment and fills them in on the form. The viewer sees them before sending and can remove them:
+
+- the Video.js version, and whether the player is the HTML or React package
+- the playback engine, such as `browser`, `hlsjs`, or `youtube`
+- the source type, such as `video/mp4`, inferred from the source URL's extension
+- whether playback is playing, paused, buffering, ended, or failed, and the current position
+- the duration, for on-demand media
+- the error code, when playback has failed
+- the player's locale
+- the page's origin, such as `https://example.com`
+
+The button never sends the source URL, the page path, or the text of a playback error, which can contain signed media URLs. The details travel in the form's URL fragment, so they aren't part of the request for the form page.
+
+The form opens with `noopener` and `noreferrer`, so it can't reach the player's page and doesn't learn its address from the referrer.
+
+The button works in the control bar and as an item in a <DocsLink slug="reference/components/menu">Menu</DocsLink> or context menu. Give it `role="menuitem"` there, so pressing it closes the menu. See <DocsLink slug="reference/components/menu" anchor="media-buttons-as-items">Media buttons as items</DocsLink>.
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<ContextMenu.Popup>
+  <ContextMenu.Content>
+    <FeedbackButton role="menuitem">Send feedback</FeedbackButton>
+  </ContextMenu.Content>
+</ContextMenu.Popup>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-context-menu>
+  <media-menu-content>
+    <media-feedback-button role="menuitem">Send feedback</media-feedback-button>
+  </media-menu-content>
+</media-context-menu>
+```
+</FrameworkCase>
+
+## Styling
+
+| Attribute | Values | Description |
+|-----------|--------|-------------|
+| `data-disabled` | Present / absent | Present when the `disabled` prop is set |
+
+<FrameworkCase frameworks={["html"]}>
+```css
+media-feedback-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+React renders a `<button>` element. Add a `className` to style it:
+
+```css
+.feedback-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+```
+</FrameworkCase>
+
+## Accessibility
+
+The default English `aria-label` is "Send feedback". The `label` prop overrides it. As a menu item without a `label`, the button's text names it instead, so write text that matches the rest of the menu. When `disabled` is set, `aria-disabled="true"` is set and pressing it does nothing. The button supports keyboard activation with <kbd>Enter</kbd> or <kbd>Space</kbd>.
+
+<ComponentReference component="FeedbackButton" />

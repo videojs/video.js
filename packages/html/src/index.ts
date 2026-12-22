@@ -32,6 +32,8 @@ export type {
   DialogProps,
   DialogScope,
   DialogState,
+  FeedbackButtonProps,
+  FeedbackButtonState,
   FullscreenButtonProps,
   FullscreenButtonState,
   GestureProps,
@@ -372,6 +374,7 @@ export { DialogElement } from './ui/dialog/element';
 export { DialogPopupElement } from './ui/dialog/popup';
 export { DialogTitleElement } from './ui/dialog/title';
 export { ErrorDialogElement } from './ui/error-dialog/element';
+export { FeedbackButtonElement } from './ui/feedback-button/element';
 export { FullscreenButtonElement } from './ui/fullscreen-button/element';
 export { GestureElement } from './ui/gesture/element';
 export { AriaKeyShortcutsController } from './ui/hotkey/aria-key-shortcuts-controller';

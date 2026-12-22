@@ -77,4 +77,5 @@ export interface TranslationParams {
   'menu.autoWithLabel': { label: string | number };
   'menu.subtitles': never;
   'menu.loop': never;
+  'menu.feedback': never;
 }

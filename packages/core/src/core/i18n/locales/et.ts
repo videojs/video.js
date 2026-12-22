@@ -114,5 +114,6 @@ export default {
     autoWithLabel: 'Automaatne ({label})',
     subtitles: 'Subtiitrid',
     loop: 'Kordus',
+    feedback: 'Send feedback',
   },
 } as const satisfies Translations;

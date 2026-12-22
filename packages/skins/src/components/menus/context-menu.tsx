@@ -1,12 +1,13 @@
 import type { ContextMenuProps as CoreProps } from '@videojs/core';
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
 import { showText as showControlsText } from '@videojs/core/i18n/text/controls';
-import { loopText } from '@videojs/core/i18n/text/menu';
+import { feedbackText, loopText } from '@videojs/core/i18n/text/menu';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
   CheckIcon,
   ControlsIcon,
+  FeedbackIcon,
   FullscreenEnterIcon,
   LoopIcon,
   MinusIcon,
@@ -89,6 +90,10 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
           {children}
+          <$.FeedbackButton role="menuitem" className={[menuStyles.item, styles.item]}>
+            <FeedbackIcon className={styles.icon} />
+            <Text token={feedbackText.key}>{feedbackText.text}</Text>
+          </$.FeedbackButton>
           <$.ContextMenu.Separator className={[menuStyles.separator, styles.separator]} />
           <Link
             href={ABOUT_URL}
@@ -108,5 +113,5 @@ export function ContextMenu({ children, className, ...props }: PropsWithChildren
 
 export const meta = {
   title: 'Context Menu',
-  description: 'A right-click menu with playback toggles and an about link, opened at the pointer.',
+  description: 'A right-click menu with playback toggles, a feedback link and an about link, opened at the pointer.',
 } as const satisfies SkinComponentDescription;
