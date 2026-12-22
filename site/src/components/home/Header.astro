@@ -16,7 +16,7 @@ const { poster } = Astro.props;
 <header
   data-hero-reveal
   data-ph-capture-attribute-location="hero"
-  class="relative mx-auto mb-16 grid w-full max-w-305 grid-cols-1 px-5 pt-8 [grid-template-areas:var(--grid-template-areas)] md:mb-0 md:pt-6 md:pb-0 md:[grid-template-areas:var(--md-grid-template-areas)]"
+  class="relative mx-auto grid w-full max-w-305 grid-cols-1 px-5 pt-8 [grid-template-areas:var(--grid-template-areas)] md:pt-6 md:pb-0 md:[grid-template-areas:var(--md-grid-template-areas)]"
   style="--grid-template-areas: 'title' 'description' 'video' 'mux'; --md-grid-template-areas: 'video' 'mux' 'description'"
 >
   <div
@@ -47,7 +47,7 @@ const { poster } = Astro.props;
   </div>
   {/* the additional px-5 is intentional */}
   <p
-    class="mx-auto mt-5 mb-6 w-full max-w-195 px-5 text-center text-p2 text-balance text-warm-gray md:mt-16 md:mb-20 lg:text-p1 dark:text-manila-light"
+    class="mx-auto mt-5 mb-6 w-full max-w-195 px-5 text-center text-p2 text-balance text-warm-gray md:mt-16 md:mb-0 lg:text-p1 dark:text-manila-light"
     style="grid-area:description"
   >
     For over 15 years, Video.js has been the world's web video player. Now
