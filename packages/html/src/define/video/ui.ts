@@ -1,6 +1,7 @@
-// Registers the container and all video UI custom elements
-// without creating a skin element. Use this entry when building an ejected
-// (light DOM) player layout.
+// Registers the container and every video UI custom element, without
+// creating a skin element. Use this entry when building your own (light DOM)
+// player layout. It covers every element the packaged skins use, plus building
+// blocks such as menu groups that no skin uses yet.
 
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
@@ -39,7 +40,9 @@ import { ShowControlsButtonElement } from '../../ui/show-controls-button/element
 import { TextElement } from '../../ui/text/element';
 import { TimeSliderChapterTitleElement } from '../../ui/time-slider/chapter-title';
 import { TimeSliderChaptersElement } from '../../ui/time-slider/chapters';
+import { TitleElement } from '../../ui/title/element';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
+import { VolumePopoverElement } from '../../ui/volume-popover/element';
 
 // ── Registration (providers / parents first) ────────────────────────────
 
@@ -51,8 +54,6 @@ defineControls();
 defineErrorDialog();
 defineInputIndicators();
 defineSliders();
-safeDefine(TimeSliderChaptersElement);
-safeDefine(TimeSliderChapterTitleElement);
 defineTime();
 defineMenu();
 defineContextMenu();
@@ -79,6 +80,10 @@ safeDefine(PosterElement);
 safeDefine(QualityRadioGroupElement);
 safeDefine(SeekButtonElement);
 safeDefine(TextElement);
+safeDefine(TimeSliderChaptersElement);
+safeDefine(TimeSliderChapterTitleElement);
 safeDefine(ShowControlsButtonElement);
 safeDefine(LoopButtonElement);
 safeDefine(VideoJsVersionElement);
+safeDefine(TitleElement);
+safeDefine(VolumePopoverElement);
