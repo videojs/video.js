@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   addAnchorName,
   applyStyles,
+  applyStylesWithoutTransition,
   getAnchorNames,
+  hasStyleChanges,
   readCSSLength,
   resolveCSSLength,
   restoreInlineStyles,
@@ -88,6 +90,47 @@ describe('applyStyles', () => {
     applyStyles(element, { '--fill': '50%' });
 
     expect(element.style.getPropertyPriority('--fill')).toBe('');
+  });
+});
+
+describe('hasStyleChanges', () => {
+  it('reports whether any value differs from the inline style', () => {
+    const element = document.createElement('div');
+
+    element.style.setProperty('--fill', '50%');
+
+    expect(hasStyleChanges(element, { '--fill': '50%', width: undefined })).toBe(false);
+    expect(hasStyleChanges(element, { '--fill': '51%' })).toBe(true);
+    expect(hasStyleChanges(element, { pointerEvents: 'none' })).toBe(true);
+  });
+});
+
+describe('applyStylesWithoutTransition', () => {
+  it('writes the styles with transitions off, then restores the inline transition', () => {
+    const element = document.createElement('div');
+    const transitions: string[] = [];
+    const setProperty = element.style.setProperty.bind(element.style);
+
+    element.style.setProperty('transition', 'opacity 1s');
+    vi.spyOn(element.style, 'setProperty').mockImplementation((property, value, priority) => {
+      if (property === '--fill') transitions.push(element.style.getPropertyValue('transition'));
+
+      setProperty(property, value, priority);
+    });
+
+    applyStylesWithoutTransition(element, { '--fill': '50%' });
+
+    expect(transitions).toEqual(['none']);
+    expect(element.style.getPropertyValue('--fill')).toBe('50%');
+    expect(element.style.getPropertyValue('transition')).toBe('opacity 1s');
+  });
+
+  it('removes the transition it added when none was inline', () => {
+    const element = document.createElement('div');
+
+    applyStylesWithoutTransition(element, { '--fill': '50%' });
+
+    expect(element.style.getPropertyValue('transition')).toBe('');
   });
 });
 

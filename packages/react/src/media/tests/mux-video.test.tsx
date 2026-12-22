@@ -144,12 +144,13 @@ describe('MuxVideo', () => {
     expect(container.querySelector('track')).toBeNull();
   });
 
-  it('updates the storyboard track when the source changes without render-phase warnings', () => {
+  it('updates the storyboard track when the source changes without render-phase warnings', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const { container, rerender } = render(<MuxVideo source={{ playbackId: 'abc123' }} />);
 
     rerender(<MuxVideo source={{ playbackId: 'xyz789' }} />);
+    await act(async () => {});
 
     expect(container.querySelector('track')?.getAttribute('src')).toBe(
       'https://image.mux.com/xyz789/storyboard.vtt?format=webp'

@@ -107,7 +107,7 @@ If for some reason you need a bit more control, you can use the `src` param with
 />
 ```
 
-MuxVideo ignores the same source object when it is assigned again. A new object fires `sourcechange` even when its values are equal, although an equivalent playback source does not reload.
+MuxVideo compares sources by value, so assigning an equivalent object, whether the same one or a new one, does nothing: no `sourcechange` and no reload.
 </FrameworkCase>
 
 <FrameworkCase frameworks={["html"]}>
@@ -129,7 +129,7 @@ video.source = {
 };
 ```
 
-`<mux-video>` ignores the same source object when it is assigned again. A new object fires `sourcechange` even when its values are equal, although an equivalent playback source does not reload.
+`<mux-video>` compares sources by value, so assigning an equivalent object, whether the same one or a new one, does nothing: no `sourcechange` and no reload.
 </FrameworkCase>
 
 ## Posters and storyboards

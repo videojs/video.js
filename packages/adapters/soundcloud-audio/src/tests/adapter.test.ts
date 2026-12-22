@@ -300,6 +300,18 @@ describe('SoundCloudAdapter', () => {
       expect(media.readyState).toBe(4);
     });
 
+    it('ignores an equivalent source object', () => {
+      const media = new SoundCloudAdapter();
+      const handler = vi.fn();
+
+      media.addEventListener('sourcechange', handler);
+
+      media.source = { src: TRACK, engine: { soundcloud: { color: '#00cc66' } } };
+      media.source = { src: TRACK, engine: { soundcloud: { color: '#00cc66' } } };
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
     it('applies the referrerPolicy option to the iframe before it loads the widget', async () => {
       const media = new SoundCloudAdapter();
       const widget = new FakeWidget();

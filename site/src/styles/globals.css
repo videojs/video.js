@@ -192,13 +192,10 @@
   --text-code--font-weight: var(--font-weight-normal);
 
   /* animations */
-  --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee: marquee 60s linear infinite;
   @keyframes marquee {
-    from {
-      transform: translate3d(-50%, 0, 0);
-    }
     to {
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(-50%, 0, 0);
     }
   }
 }

@@ -140,6 +140,19 @@ describe('SpfVideoAdapter', () => {
     expect(onSourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    stubMediaSource();
+    const media = new SpfVideoAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: HLS_URL, drm: { 'com.widevine.alpha': { licenseUrl: 'https://license.example.com' } } };
+    media.source = { src: HLS_URL, drm: { 'com.widevine.alpha': { licenseUrl: 'https://license.example.com' } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('unloads the current engine when the source is cleared', () => {
     stubMediaSource();
     const media = new SpfVideoAdapter();

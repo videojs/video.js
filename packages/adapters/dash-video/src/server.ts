@@ -1,5 +1,6 @@
 import { HTMLVideoAdapter } from '@videojs/media/dom';
 import { MediaTracksMixin } from '@videojs/media/media-tracks';
+import { deepEqual } from '@videojs/utils/object';
 
 import type { DashAdapterProps, DashSource } from './adapter';
 
@@ -33,7 +34,7 @@ export class DashAdapter extends MediaTracksMixin(HTMLVideoAdapter) implements D
 
   set source(value) {
     const source = value ?? null;
-    if (source === this.#source) return;
+    if (deepEqual(source, this.#source)) return;
 
     this.#source = source;
     this.#src = source?.src ?? '';

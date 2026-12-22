@@ -105,65 +105,73 @@ export const TimeSliderRoot = forwardRef<HTMLDivElement, TimeSliderRootProps>(
       }
     };
 
-    const { state, input, cssVars, rootRef, thumbRef, rootProps, rootStyle, thumbProps } = useSlider<TimeSliderState>({
-      computeState: (input) => {
-        core.setInput(input);
+    const { state, input, rootRef, thumbRef, rootProps, rootStyle, thumbProps, stylesPaused } =
+      useSlider<TimeSliderState>({
+        computeState: (input) => {
+          core.setInput(input);
 
-        core.setMedia(
-          media ?? {
-            currentTime: 0,
-            duration: 0,
-            seeking: false,
-            seek: noopSeek,
-            buffered: [],
-            seekable: [],
-          }
-        );
+          core.setMedia(
+            media ?? {
+              currentTime: 0,
+              duration: 0,
+              seeking: false,
+              seek: noopSeek,
+              buffered: [],
+              seekable: [],
+            }
+          );
 
-        return core.getState();
-      },
-      getPercent: () => core.percentFromValue(time?.currentTime ?? 0),
-      getStepPercent: () => core.getStepPercent(),
-      getLargeStepPercent: () => core.getLargeStepPercent(),
-      orientation,
-      disabled: disabled || !media || !hasTimeRange(media),
-      changeThrottle,
-      adjustPercent: (rawPercent, thumbSize, trackSize) =>
-        core.adjustPercentForAlignment(rawPercent, thumbSize, trackSize),
-      getStyleState: (state) =>
-        target.percent === undefined || state.dragging || state.disabled
-          ? state
-          : { ...state, fillPercent: target.percent },
-      getCSSVars: getTimeSliderCSSVars,
-      snapToPixels: true,
-      // Seek on each (throttled) change while dragging so the frame follows the thumb.
-      // Presses and key steps seek once, on commit.
-      onValueChange: (percent) => {
-        if (!input.current.dragging || percent === dragSeekPercentRef.current) return;
+          return core.getState();
+        },
+        getPercent: () => core.percentFromValue(time?.currentTime ?? 0),
+        getStepPercent: () => core.getStepPercent(),
+        getLargeStepPercent: () => core.getLargeStepPercent(),
+        orientation,
+        disabled: disabled || !media || !hasTimeRange(media),
+        changeThrottle,
+        adjustPercent: (rawPercent, thumbSize, trackSize) =>
+          core.adjustPercentForAlignment(rawPercent, thumbSize, trackSize),
+        getStyleState: (state) =>
+          target.percent === undefined || state.dragging || state.disabled
+            ? state
+            : { ...state, fillPercent: target.percent },
+        getCSSVars: getTimeSliderCSSVars,
+        snapToPixels: true,
+        pauseWhenHidden: true,
+        // Seek on each (throttled) change while dragging so the frame follows the thumb.
+        // Presses and key steps seek once, on commit.
+        onValueChange: (percent) => {
+          if (!input.current.dragging || percent === dragSeekPercentRef.current) return;
 
-        dragSeekPercentRef.current = percent;
-        seekTo(percent);
-      },
-      onValueCommit: (percent) => {
-        // Skip the commit when the drag already sought this position.
-        if (percent !== dragSeekPercentRef.current) seekTo(percent);
+          dragSeekPercentRef.current = percent;
+          seekTo(percent);
+        },
+        onValueCommit: (percent) => {
+          // Skip the commit when the drag already sought this position.
+          if (percent !== dragSeekPercentRef.current) seekTo(percent);
 
-        dragSeekPercentRef.current = undefined;
-      },
-      onDragStart: () => {
-        core.startDrag(playbackRef.current);
-        onDragStart?.();
-      },
-      onDragEnd: () => {
-        core.endDrag(playbackRef.current);
-        onDragEnd?.();
-      },
-    });
+          dragSeekPercentRef.current = undefined;
+        },
+        onDragStart: () => {
+          core.startDrag(playbackRef.current);
+          onDragStart?.();
+        },
+        onDragEnd: () => {
+          core.endDrag(playbackRef.current);
+          onDragEnd?.();
+        },
+      });
 
     useLayoutEffect(() => {
       seek.update(!!time?.seeking, state.fillPercent, element.current);
     }, [seek, time?.seeking, state.fillPercent]);
     useEffect(() => () => seek.destroy(), [seek]);
+
+    // Chapters fill from this value, so they hold the last written position while the slider can't be seen.
+    const fillValue = core.rawValueFromPercent(state.fillPercent);
+    const [writtenFillValue, setWrittenFillValue] = useState(fillValue);
+
+    if (!stylesPaused && writtenFillValue !== fillValue) setWrittenFillValue(fillValue);
 
     const playing =
       isMediaPlaying(playback) && !state.disabled && !state.dragging && !time?.seeking && target.percent === undefined;
@@ -172,7 +180,7 @@ export const TimeSliderRoot = forwardRef<HTMLDivElement, TimeSliderRootProps>(
       () => ({
         state,
         pointerValue: core.rawValueFromPercent(state.pointerPercent),
-        fillValue: core.rawValueFromPercent(state.fillPercent),
+        fillValue: stylesPaused ? writtenFillValue : fillValue,
         input,
         getPointerValue: (percent) => core.rawValueFromPercent(percent),
         thumbRef,
@@ -193,7 +201,7 @@ export const TimeSliderRoot = forwardRef<HTMLDivElement, TimeSliderRootProps>(
         },
         formatValue: (value) => formatTime(value, state.duration, { locale }),
       }),
-      [state, input, core, thumbRef, thumbProps, translator, locale, label]
+      [state, stylesPaused, writtenFillValue, fillValue, input, core, thumbRef, thumbProps, translator, locale, label]
     );
 
     if (!time) {
@@ -211,11 +219,7 @@ export const TimeSliderRoot = forwardRef<HTMLDivElement, TimeSliderRootProps>(
             state,
             stateAttrMap: TimeSliderDataAttrs,
             ref: [forwardedRef, rootRef, element],
-            props: [
-              { 'data-playing': playing ? '' : undefined, style: { ...cssVars, ...rootStyle } },
-              rootProps,
-              elementProps,
-            ],
+            props: [{ 'data-playing': playing ? '' : undefined, style: rootStyle }, rootProps, elementProps],
           }
         )}
       </SliderProvider>

@@ -1,5 +1,6 @@
 import { type DrmSystemsConfig, type MediaStreamType, MediaStreamTypes } from '@videojs/media';
 import { HTMLVideoAdapter } from '@videojs/media/dom';
+import { deepEqual } from '@videojs/utils/object';
 
 import { NativeHlsChaptersMixin } from './chapters';
 import { NativeHlsDrmMixin } from './drm';
@@ -119,9 +120,8 @@ class NativeHlsAdapterCore extends HTMLVideoAdapter implements Omit<NativeHlsAda
 
   set source(value: NativeHlsSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs
-    // nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     // Assigning the element's `src` restarts the media load algorithm, even for

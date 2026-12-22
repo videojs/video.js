@@ -337,7 +337,7 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
     if (this.#currentTime === value) return;
 
     this.#currentTime = value;
-    this.#afterLoad((p) => p.setCurrentTime(value));
+    this.#afterLoad((p) => p.setCurrentTime(value).catch(() => this.#settleRejectedSeek(p)));
   }
 
   get duration() {
@@ -451,8 +451,8 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
   }
   set source(value: VimeoSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     const srcChanged = this.#src !== src;
@@ -464,7 +464,6 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
 
     if (srcChanged || engineChanged) void this.load();
 
-    // Assigning is always a source change, so it is always announced.
     this.dispatchEvent(new Event('sourcechange'));
   }
 
@@ -575,6 +574,13 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
 
     this.#beginLoad();
     this.#createPlayer();
+  }
+
+  /** A rejected seek leaves the embed where it was and sends no `seeked`, so settle it at the embed's time. */
+  async #settleRejectedSeek(player: VimeoPlayer) {
+    this.#currentTime = await player.getCurrentTime().catch(() => this.#currentTime);
+    this.#seeking = false;
+    this.dispatchEvent(new Event('seeked'));
   }
 
   // Defer a player call until the load settles, swallowing rejections.
@@ -708,11 +714,8 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       this.#duration = duration;
       emit('durationchange');
     });
-    on('timeupdate', ({ seconds, duration }) => {
+    on('timeupdate', ({ seconds }) => {
       this.#currentTime = seconds;
-
-      if (Number.isFinite(duration) && duration !== this.#duration) this.#duration = duration;
-
       emit('timeupdate');
     });
     on('progress', ({ seconds }) => {
@@ -736,7 +739,22 @@ export class VimeoAdapter extends MediaPlayedRangesMixin(EventTarget) implements
       this.#isPictureInPicture = false;
       emit('leavepictureinpicture');
     });
-    on('error', () => {
+    on('error', ({ method, name, message }) => {
+      // A rejected method call also arrives here; its promise already carries the failure. Two are fatal: a failed
+      // `loadVideo`, which `load()` relies on this event to report, and a `play()` refused for privacy, which no retry
+      // can get past. A password-protected video is not: the embed asks for the password itself.
+      const fatal =
+        (method === 'loadVideo' && name !== 'PasswordError') || (method === 'play' && name === 'PrivacyError');
+
+      if (method && !fatal) {
+        if (__DEV__) console.warn(`[vjs-vimeo] The Vimeo embed rejected ${method}(): ${name}: ${message}`);
+
+        // Settle the load all the same, so a `play()` waiting on it gets the embed's own rejection.
+        if (method === 'loadVideo') this.#loadComplete.resolve();
+
+        return;
+      }
+
       this.#error = { code: 1, message: 'Vimeo playback error' };
       emit('error');
       // Unblock callers awaiting load so play()/fullscreen/PiP don't hang.

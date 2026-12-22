@@ -1,5 +1,6 @@
 import { type MediaCrossOriginType, type MediaStreamType, MediaStreamTypes, toMediaCrossOrigin } from '@videojs/media';
 import { onEvent } from '@videojs/utils/dom';
+import { deepEqual } from '@videojs/utils/object';
 import type { Constructor, MixinReturn } from '@videojs/utils/types';
 
 import type { Composition } from '../../../core/composition/create-composition';
@@ -542,8 +543,7 @@ export function HlsVideoMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
     /**
      * Structured source: the manifest URL plus what a URL cannot carry, which today is the license servers for
-     * protected content. Setting it derives `src`. Assigning the same object back costs nothing — changing anything
-     * takes a new one.
+     * protected content. Setting it derives `src`. Assigning an equivalent object is not a change.
      *
      * @fires sourcechange - Fired when `source` changes. Read `source` for the new value.
      */
@@ -553,7 +553,7 @@ export function HlsVideoMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
     set source(value: HlsVideoSource | null) {
       const source = value ?? null;
-      if (source === this.#source) return;
+      if (deepEqual(source, this.#source)) return;
 
       this.#source = source;
       this.#applySrc(source?.src ?? '');

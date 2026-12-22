@@ -54,12 +54,13 @@ Stream formats are supported on a per-platform basis, and support comes directly
 
 Only VOD streams are explicitly supported in the alpha version. Live streams will play, but the skin's quality and audio track selectors may not update when the stream changes. A `live` preset is planned for the production release. 
 
-| Format | android | iOS |
-| HLS (cmaf and plain) | ✅ | ✅ |
-| DASH | ✅ | ❌ |
-| mp4 | ✅ | ✅ |
-| mkv | ✅ | ❌ |
-| webm| ✅ | ❌ |
+| Format               | Android | iOS |
+| -------------------- | ------- | --- |
+| HLS (CMAF and plain) | ✅      | ✅  |
+| DASH                 | ✅      | ❌  |
+| MP4                  | ✅      | ✅  |
+| MKV                  | ✅      | ❌  |
+| WebM                 | ✅      | ❌  |
 
 The example app plays HLS streams. iOS plays them with `AVPlayer`, and Android with Media3 ExoPlayer and its HLS module. Other formats are untested.
 

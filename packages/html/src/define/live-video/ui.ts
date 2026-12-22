@@ -1,6 +1,7 @@
-// Registers the container and all live video UI custom
-// elements without creating a skin element. Use this entry when building an
-// ejected (light DOM) player layout for live HLS / DASH streams.
+// Registers the container and every live video UI custom element, without
+// creating a skin element. Use this entry when building your own (light DOM)
+// player layout. It covers every element the packaged skins use, plus building
+// blocks such as menu groups that no skin uses yet.
 
 import { I18nProviderElement } from '../../i18n/provider-element';
 import { safeDefine } from '../../registration/safe-define';
@@ -15,6 +16,7 @@ import {
   defineTooltip,
 } from '../../registration/ui-compounds';
 import { AirPlayButtonElement } from '../../ui/airplay-button/element';
+import { AudioTrackRadioGroupElement } from '../../ui/audio-track-radio-group/element';
 import { BufferingIndicatorElement } from '../../ui/buffering-indicator/element';
 import { CaptionsButtonElement } from '../../ui/captions-button/element';
 import { CaptionsRadioGroupElement } from '../../ui/captions-radio-group/element';
@@ -31,9 +33,13 @@ import { PiPButtonElement } from '../../ui/pip-button/element';
 import { PlayButtonElement } from '../../ui/play-button/element';
 import { PopoverElement } from '../../ui/popover/element';
 import { PosterElement } from '../../ui/poster/element';
+import { QualityRadioGroupElement } from '../../ui/quality-radio-group/element';
 import { ShowControlsButtonElement } from '../../ui/show-controls-button/element';
 import { TextElement } from '../../ui/text/element';
+import { TitleElement } from '../../ui/title/element';
 import { VideoJsVersionElement } from '../../ui/videojs-version/element';
+import { VolumePopoverElement } from '../../ui/volume-popover/element';
+
 // ── Registration (providers / parents first) ────────────────────────────
 
 safeDefine(ContainerElement);
@@ -69,3 +75,7 @@ safeDefine(ShowControlsButtonElement);
 safeDefine(LoopButtonElement);
 safeDefine(FeedbackButtonElement);
 safeDefine(VideoJsVersionElement);
+safeDefine(AudioTrackRadioGroupElement);
+safeDefine(QualityRadioGroupElement);
+safeDefine(TitleElement);
+safeDefine(VolumePopoverElement);

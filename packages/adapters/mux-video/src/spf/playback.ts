@@ -11,6 +11,7 @@ import {
 import { type AnyHTMLMediaAdapter, getMediaEngineName } from '@videojs/media/dom';
 import { NativeHlsAdapter } from '@videojs/native-hls-video';
 import { supportsMediaSource } from '@videojs/utils/dom';
+import { deepEqual } from '@videojs/utils/object';
 import type { Constructor } from '@videojs/utils/types';
 
 /** How a source plays: through SPF over Media Source Extensions, or the browser's own HLS support. */
@@ -251,7 +252,7 @@ export function SpfPlaybackMixin<Base extends Constructor<AnyHTMLMediaAdapter>, 
 
     /**
      * Structured source: what to play (`src`, an optional `type`) plus how to play it (`preferPlayback`, `drm`).
-     * Assigning it derives `src`. Assigning the same object back costs nothing — changing anything takes a new one.
+     * Assigning it derives `src`. Assigning an equivalent object is not a change.
      */
     get source(): SpfPlaybackSource | null {
       return this.#source;
@@ -259,7 +260,7 @@ export function SpfPlaybackMixin<Base extends Constructor<AnyHTMLMediaAdapter>, 
 
     set source(value: SpfPlaybackSource | null) {
       const source = value ?? null;
-      if (source === this.#source) return;
+      if (deepEqual(source, this.#source)) return;
 
       this.#source = source;
       this.#syncDelegate();

@@ -383,7 +383,7 @@ export class SoundCloudAdapter extends MediaPlayedRangesMixin(EventTarget) imple
   }
   set source(value: SoundCloudSource | null) {
     const source = value ?? null;
-    if (source === this.#source) return;
+    if (deepEqual(source, this.#source)) return;
 
     const src = source?.src ?? '';
     const srcChanged = this.#src !== src;

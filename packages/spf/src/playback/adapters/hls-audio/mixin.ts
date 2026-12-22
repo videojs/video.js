@@ -1,5 +1,6 @@
 import { type MediaCrossOriginType, type MediaStreamType, MediaStreamTypes, toMediaCrossOrigin } from '@videojs/media';
 import { onEvent } from '@videojs/utils/dom';
+import { deepEqual } from '@videojs/utils/object';
 import type { Constructor, MixinReturn } from '@videojs/utils/types';
 
 import type { Composition } from '../../../core/composition/create-composition';
@@ -461,7 +462,7 @@ export function HlsAudioMixin<Base extends Constructor<any>>(BaseClass: Base) {
 
     set source(value: HlsVideoSource | null) {
       const source = value ?? null;
-      if (source === this.#source) return;
+      if (deepEqual(source, this.#source)) return;
 
       this.#source = source;
       this.#applySrc(source?.src ?? '');

@@ -1195,6 +1195,18 @@ describe('CloudflareAdapter source', () => {
     expect(sourceChange).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores an equivalent source object', () => {
+    const media = new CloudflareAdapter();
+    const handler = vi.fn();
+
+    media.addEventListener('sourcechange', handler);
+
+    media.source = { src: VIDEO_ID, engine: { cloudflare: { primaryColor: '#ff0000' } } };
+    media.source = { src: VIDEO_ID, engine: { cloudflare: { primaryColor: '#ff0000' } } };
+
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('re-derives source from src, carrying Cloudflare embed parameters over', () => {
     const media = new CloudflareAdapter();
 

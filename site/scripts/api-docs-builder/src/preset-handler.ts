@@ -526,9 +526,7 @@ function scanHtmlDirectory(scanDir: string): { skins: PresetSkinDef[]; mediaElem
 
   if (!fs.existsSync(scanDir)) return { skins };
 
-  const files = fs
-    .readdirSync(scanDir)
-    .filter((f) => f.endsWith('.ts') && !isTailwindFile(f) && f !== 'ui.ts' && f !== 'neutral-ui.ts');
+  const files = fs.readdirSync(scanDir).filter((f) => f.endsWith('.ts') && !isTailwindFile(f) && f !== 'ui.ts');
 
   for (const file of files) {
     const filePath = path.join(scanDir, file);

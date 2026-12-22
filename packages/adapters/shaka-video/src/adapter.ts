@@ -302,13 +302,11 @@ class ShakaAdapterCore
 
   set source(value: ShakaSource | null) {
     const source = value ?? null;
-    // Changing anything takes a new object, so handing the same one back costs
-    // nothing.
-    if (source === this.#source) return;
+    // Compared by value, so an equivalent new object, such as an inline React prop, is not a change.
+    if (deepEqual(source, this.#source)) return;
 
-    // Assigning is always a source change, so it is always announced. Only the
-    // engine calls are guarded, so re-assigning an equivalent source — an inline
-    // React prop, say — never disturbs what is already playing.
+    // Engine settings and loading are decided separately, so each runs only for
+    // the part of the source that changed.
     const configChanged = !deepEqual(engineConfigKey(this.#source), engineConfigKey(source));
     const loadChanged = this.#src !== (source?.src ?? '') || this.#source?.type !== source?.type;
 

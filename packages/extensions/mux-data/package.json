@@ -47,7 +47,7 @@
     "mux-embed": "5.17.10"
   },
   "devDependencies": {
-    "dashjs": "5.2.0",
+    "dashjs": "5.3.0",
     "hls.js": "1.7.4",
     "jsdom": "^26.1.0",
     "vite-plus": "catalog:"

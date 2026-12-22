@@ -30,7 +30,7 @@ export function useSyncProps<Props extends object, Rest extends Record<string, u
     const synced = new Set<string>();
 
     const sync = (key: string, value: unknown) => {
-      if (target[key as keyof Props] !== value) target[key as keyof Props] = value as Props[keyof Props];
+      if (!Object.is(target[key as keyof Props], value)) target[key as keyof Props] = value as Props[keyof Props];
     };
 
     // Reset props the consumer stopped passing (or passed as `undefined`) back to
