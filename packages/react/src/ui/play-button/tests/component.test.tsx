@@ -68,4 +68,35 @@ describe('PlayButton', () => {
 
     expect(screen.getByTestId('play').getAttribute('aria-label')).toBe('Custom play');
   });
+
+  it('does not submit an enclosing form when clicked', () => {
+    const play = vi.fn();
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+    const { Wrapper } = createPlayerWrapper({
+      paused: true,
+      ended: false,
+      started: false,
+      waiting: false,
+      play,
+      pause: vi.fn(),
+    });
+
+    render(
+      <Wrapper>
+        <form onSubmit={onSubmit}>
+          <PlayButton data-testid="play" />
+        </form>
+      </Wrapper>
+    );
+
+    const button = screen.getByTestId('play');
+
+    expect(button.getAttribute('type')).toBe('button');
+
+    button.click();
+
+    expect(play).toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

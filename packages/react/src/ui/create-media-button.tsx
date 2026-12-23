@@ -225,7 +225,7 @@ export function createMediaButton<Core extends Required<MediaButtonComponent>, P
         state,
         stateAttrMap,
         ref: [forwardedRef, buttonRef],
-        props: [getButtonProps(), resolvedAttrs, elementProps],
+        props: [{ type: 'button' as const }, getButtonProps(), resolvedAttrs, elementProps],
       }
     );
   });
