@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { getPlaylistSegmentFormat } from '../utils';
+import { getPlaylistSegmentFormat, isHls, isHlsContentType } from '../utils';
 
 function stubPlaylists(playlists: Record<string, string>) {
   const fetch = vi.fn(async (input: string | URL) => {
@@ -129,5 +129,56 @@ describe('getPlaylistSegmentFormat', () => {
       audioFormat: undefined,
     });
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('isHlsContentType', () => {
+  it.each([
+    'application/x-mpegURL',
+    'application/vnd.apple.mpegurl',
+    'audio/mpegurl',
+    'application/vnd.apple.mpegurl; charset=utf-8',
+    ' Application/X-MpegURL ',
+  ])('matches %j', (contentType) => {
+    expect(isHlsContentType(contentType)).toBe(true);
+  });
+
+  it.each(['video/mp4', 'application/dash+xml', '', null, undefined])('does not match %j', (contentType) => {
+    expect(isHlsContentType(contentType)).toBe(false);
+  });
+});
+
+describe('isHls', () => {
+  function stubHead(contentType: string | null) {
+    const fetch = vi.fn(
+      async () => new Response(null, { headers: contentType ? { 'Content-Type': contentType } : {} })
+    );
+
+    vi.stubGlobal('fetch', fetch);
+    return fetch;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('detects a playlist URL without a request', async () => {
+    const fetch = stubHead(null);
+
+    await expect(isHls('https://example.com/stream.m3u8?token=1')).resolves.toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('sends the HEAD request past the HTTP cache', async () => {
+    const fetch = stubHead('application/vnd.apple.mpegurl; charset=utf-8');
+
+    await expect(isHls('https://example.com/stream')).resolves.toBe(true);
+    expect(fetch).toHaveBeenCalledWith('https://example.com/stream', { method: 'HEAD', cache: 'no-store' });
+  });
+
+  it('is false for a non-HLS content type', async () => {
+    stubHead('video/mp4');
+
+    await expect(isHls('https://example.com/video')).resolves.toBe(false);
   });
 });
