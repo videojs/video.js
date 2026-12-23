@@ -9,6 +9,7 @@ import { ContextMenu } from '../shared/context-menu';
 import { ErrorDialog } from '../shared/error-dialog';
 import { Indicators } from '../shared/indicators';
 import { SeekIndicator } from '../shared/seek-indicator';
+import { StatsPanel } from '../shared/stats-panel';
 import { StatusAnnouncer } from '../shared/status-announcer';
 import { Poster } from '../shared/video-feedback';
 import { VideoControls } from './controls';
@@ -38,6 +39,7 @@ export function VideoSkin({ children, className, renderPoster, renderThumbnail, 
       <Indicators>
         <SeekIndicator />
       </Indicators>
+      <StatsPanel />
       <ContextMenu />
     </$.Container>
   );

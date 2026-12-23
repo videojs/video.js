@@ -174,7 +174,8 @@
 
   .media-skin:fullscreen {
     --media-object-fit: contain;
-    --media-video-border-radius: 0;
+    /* A length rather than a bare `0`, so radii calculated from it stay valid. */
+    --media-video-border-radius: 0px;
   }
 
   @media (min-width: 1280px) {
