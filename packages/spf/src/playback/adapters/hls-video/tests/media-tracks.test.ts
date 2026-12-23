@@ -12,6 +12,7 @@ function createEngine() {
   return {
     state: {
       presentation: signal<any>(undefined),
+      playingVideoTrackId: signal<string | undefined>(undefined),
       selectedVideoTrackId: signal<string | undefined>(undefined),
       selectedAudioTrackId: signal<string | undefined>(undefined),
       userVideoTrackSelection: signal<any>(undefined),
@@ -144,7 +145,7 @@ describe('HlsVideoMediaTracksMixin', () => {
     expect(host.audioTracks[1].enabled).toBe(false);
   });
 
-  it('reflects the resolved video selection as active', async () => {
+  it('reflects the video track at the playhead as active', async () => {
     engine.state.presentation.set(
       presentation([
         vTrack({ id: 'hi', width: 1920, height: 1080, bandwidth: 5_000_000 }),
@@ -153,13 +154,47 @@ describe('HlsVideoMediaTracksMixin', () => {
     );
     await flush();
 
-    engine.state.selectedVideoTrackId.set('lo');
+    engine.state.playingVideoTrackId.set('lo');
     await flush();
 
     expect([...host.videoRenditions].map((r: any) => r.active)).toEqual([false, true]);
   });
 
-  it('reflects active by properties, so a non-primary CDN resolved id still lights up its rendition', async () => {
+  it('marks the selected rendition active until a segment reaches the playhead', async () => {
+    engine.state.presentation.set(
+      presentation([
+        vTrack({ id: 'hi', width: 1920, height: 1080, bandwidth: 5_000_000 }),
+        vTrack({ id: 'lo', width: 640, height: 360, bandwidth: 800_000 }),
+      ])
+    );
+    engine.state.selectedVideoTrackId.set('hi');
+    await flush();
+
+    expect([...host.videoRenditions].map((r: any) => r.active)).toEqual([true, false]);
+
+    engine.state.playingVideoTrackId.set('lo');
+    await flush();
+
+    expect([...host.videoRenditions].map((r: any) => r.active)).toEqual([false, true]);
+  });
+
+  it('does not mark the rendition selected to load next as active', async () => {
+    engine.state.presentation.set(
+      presentation([
+        vTrack({ id: 'hi', width: 1920, height: 1080, bandwidth: 5_000_000 }),
+        vTrack({ id: 'lo', width: 640, height: 360, bandwidth: 800_000 }),
+      ])
+    );
+    engine.state.playingVideoTrackId.set('lo');
+    await flush();
+
+    engine.state.selectedVideoTrackId.set('hi');
+    await flush();
+
+    expect([...host.videoRenditions].map((r: any) => r.active)).toEqual([false, true]);
+  });
+
+  it('reflects active by properties, so a non-primary CDN playing id still lights up its rendition', async () => {
     engine.state.presentation.set(
       presentation([
         vTrack({ id: 'a-1080', width: 1920, height: 1080, bandwidth: 5_000_000, url: 'https://a/v.m3u8' }),
@@ -169,10 +204,10 @@ describe('HlsVideoMediaTracksMixin', () => {
     );
     await flush();
 
-    // The DOM rendition kept the first copy's id ('a-1080'); the engine resolved
-    // the second-CDN copy (as on failover). Property-based reflection still marks
-    // the collapsed rendition active.
-    engine.state.selectedVideoTrackId.set('b-1080');
+    // The DOM rendition kept the first copy's id ('a-1080'); the playhead is in
+    // a segment of the second-CDN copy (as on failover). Property-based
+    // reflection still marks the collapsed rendition active.
+    engine.state.playingVideoTrackId.set('b-1080');
     await flush();
 
     expect([...host.videoRenditions].map((r: any) => r.id)).toEqual(['a-1080', 'a-720']);
@@ -257,7 +292,7 @@ describe('HlsVideoMediaTracksMixin', () => {
 
     engine.state.presentation.set(presentation(tracks));
     await flush();
-    engine.state.selectedVideoTrackId.set('lo');
+    engine.state.playingVideoTrackId.set('lo');
     await flush();
 
     const mainTrack = host.videoTracks[0];

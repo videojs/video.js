@@ -7,6 +7,7 @@ import {
   getSegmentsToLoad,
   isTimeRangeCovered,
   mergeTimeRanges,
+  segmentAtTime,
 } from '../forward-buffer';
 
 // Helper to create test segments
@@ -92,6 +93,29 @@ describe('isTimeRangeCovered', () => {
         { start: 30, end: 40 },
       ])
     ).toBe(false);
+  });
+});
+
+describe('segmentAtTime', () => {
+  it('returns the segment containing the time', () => {
+    const segments = [createSegment(0, 4), createSegment(4, 4)];
+
+    expect(segmentAtTime(segments, 3.9)).toBe(segments[0]);
+    expect(segmentAtTime(segments, 4)).toBe(segments[1]);
+  });
+
+  it('returns undefined in a gap or past the end', () => {
+    const segments = [createSegment(0, 4), createSegment(8, 4)];
+
+    expect(segmentAtTime(segments, 5)).toBeUndefined();
+    expect(segmentAtTime(segments, 12)).toBeUndefined();
+  });
+
+  it('prefers the segment appended last where segments overlap', () => {
+    const older = createSegment(4, 4);
+    const newer = createSegment(3.98, 4);
+
+    expect(segmentAtTime([older, newer], 5)).toBe(newer);
   });
 });
 
