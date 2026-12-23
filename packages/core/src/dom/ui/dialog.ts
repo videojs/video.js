@@ -70,7 +70,7 @@ const TOP_LAYER_STYLE_ID = '__media-dialog-styles';
 // Clears the browser's `[popover]` styles from parts in the top layer, such as `inset: 0` with `margin: auto` and
 // `width: fit-content`, so styles written for a dialog in the page still apply. The selector has no specificity and the
 // layer is declared before any other, so every page, skin, and layer rule overrides it.
-const TOP_LAYER_CSS = `@layer media-dialog-top-layer {
+const TOP_LAYER_CSS = `@layer {
   :where([popover][data-scope="document"]) {
     inset: auto;
     width: auto;
