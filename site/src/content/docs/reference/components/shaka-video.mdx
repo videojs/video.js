@@ -105,6 +105,7 @@ For the parts of Shaka's DRM configuration this doesn't cover, configure Shaka d
 ## Behavior
 
 - Adaptation stays within renditions no larger than the element rendering them, through Shaka's `abr.restrictToElementSize`. Override it under `source.engine.shaka`.
+- The active video rendition is the one at the playhead, which Shaka reports through `streaming.observeQualityChanges`. With that turned off under `source.engine.shaka`, the <DocsLink slug="reference/api/feature-quality">quality feature</DocsLink> matches it from the video's dimensions instead.
 - `preload="none"` defers the load until playback is asked for; `autoplay` or a `play()` counts as asking.
 - `preload="metadata"` loads, then holds Shaka's buffering goals down to a second until `preload` rises to `auto`.
 - `streamType` is detected from the manifest, so a player skin renders live and on-demand content correctly without being told which it is.
