@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.0-alpha.2](https://github.com/videojs/video.js/compare/@videojs/react-native@0.1.0-alpha.1...@videojs/react-native@0.1.0-alpha.2) (2026-12-23)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.11.0
+    * @videojs/media bumped to 10.11.0
+    * @videojs/store bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+  * devDependencies
+    * @videojs/icons bumped to 10.11.0
+
 ## [0.1.0-alpha.1](https://github.com/videojs/video.js/compare/@videojs/react-native@0.1.0-alpha.0...@videojs/react-native@0.1.0-alpha.1) (2026-12-17)
 
 

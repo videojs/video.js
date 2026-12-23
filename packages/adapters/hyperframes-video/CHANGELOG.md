@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/hyperframes-video@10.10.0...@videojs/hyperframes-video@10.11.0) (2026-12-23)
+
+
+### Miscellaneous Chores
+
+* **@videojs/hyperframes-video:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/hyperframes-video@10.9.0...@videojs/hyperframes-video@10.10.0) (2026-12-17)
 
 

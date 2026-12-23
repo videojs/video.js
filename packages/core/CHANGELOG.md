@@ -1,5 +1,29 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/core@10.10.0...@videojs/core@10.11.0) (2026-12-23)
+
+
+### Features
+
+* **skin:** add a send feedback item to the context menu ([#10030](https://github.com/videojs/video.js/issues/10030)) ([82af76f](https://github.com/videojs/video.js/commit/82af76f886e36ef260bfd653049060bc6fffa282))
+
+
+### Bug Fixes
+
+* **core:** clear the popup's default anchor when positioning manually ([#10064](https://github.com/videojs/video.js/issues/10064)) ([5683a97](https://github.com/videojs/video.js/commit/5683a97edcde0e09a6ae05e3d1815c3b48f323c1))
+* **core:** open document-scoped dialogs in the top layer ([#10066](https://github.com/videojs/video.js/issues/10066)) ([48c929d](https://github.com/videojs/video.js/commit/48c929df49cb044780c3e427abe2a56e44cc834d))
+* **react:** read i18n registry translations through a snapshot store ([#10053](https://github.com/videojs/video.js/issues/10053)) ([1ecb8a1](https://github.com/videojs/video.js/commit/1ecb8a192d6866c7ebdd5a4c44a5599ceb03f6fa))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.11.0
+    * @videojs/store bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+    * video.js bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/core@10.9.0...@videojs/core@10.10.0) (2026-12-17)
 
 

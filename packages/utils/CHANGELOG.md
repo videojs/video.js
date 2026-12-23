@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.10.0...@videojs/utils@10.11.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* **core:** open document-scoped dialogs in the top layer ([#10066](https://github.com/videojs/video.js/issues/10066)) ([48c929d](https://github.com/videojs/video.js/commit/48c929df49cb044780c3e427abe2a56e44cc834d))
+* **packages:** pause time slider updates while the slider is hidden ([#10060](https://github.com/videojs/video.js/issues/10060)) ([d56fe13](https://github.com/videojs/video.js/commit/d56fe13a13842f803720c796dc8f8cd473d9c940))
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/utils@10.9.0...@videojs/utils@10.10.0) (2026-12-17)
 
 
