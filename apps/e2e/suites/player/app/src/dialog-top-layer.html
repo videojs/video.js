@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dialog top layer</title>
+    <style id="dialog-styles">
+      body {
+        margin: 0;
+      }
+
+      /* A slider track: the transform makes it the containing block of fixed descendants, and the frame clips them. */
+      .frame {
+        width: 240px;
+        height: 120px;
+        margin: 40px;
+        overflow: hidden;
+      }
+
+      .track {
+        transform: translate3d(-20px, 0, 0);
+      }
+
+      media-dialog-backdrop,
+      .settings-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 0.5);
+      }
+
+      media-dialog-popup,
+      .settings-popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        width: 200px;
+        padding: 16px;
+        background: white;
+      }
+
+      .settings-popup {
+        display: grid;
+        place-items: center;
+        height: 160px;
+        border: 1px solid #888;
+      }
+
+      media-dialog-backdrop:not([data-open]),
+      media-dialog-popup:not([data-open]) {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="track">
+        <button type="button" commandfor="dialog">Open</button>
+        <media-dialog id="dialog">
+          <media-dialog-backdrop></media-dialog-backdrop>
+          <media-dialog-popup>
+            <media-dialog-title>Title</media-dialog-title>
+            <media-dialog-close>Close</media-dialog-close>
+          </media-dialog-popup>
+        </media-dialog>
+      </div>
+    </div>
+    <script type="module" src="/dialog-top-layer.tsx"></script>
+  </body>
+</html>

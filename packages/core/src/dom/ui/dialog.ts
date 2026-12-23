@@ -1,5 +1,18 @@
 import { createState, type State } from '@videojs/store';
-import { containsComposed, getDeepActiveElement, getTabbableElements, listen, walkAncestors } from '@videojs/utils/dom';
+import {
+  containsComposed,
+  ensureGlobalStyle,
+  forEachOpenPopover,
+  getDeepActiveElement,
+  getTabbableElements,
+  isOpenPopover,
+  isShadowRoot,
+  listen,
+  tryHidePopover,
+  tryShowPopover,
+  walkAncestors,
+} from '@videojs/utils/dom';
+import { isFunction } from '@videojs/utils/predicate';
 
 import type { DialogInput } from '../../core/ui/dialog/core';
 import { createDismissLayer } from './dismiss-layer';
@@ -39,6 +52,8 @@ export interface DialogApi {
   setTriggerElement(el: HTMLElement | null): void;
   /** Register the popup for focus management and transitions. */
   setPopupElement(el: HTMLElement | null): void;
+  /** Register the backdrop so a document-modal dialog can show it in the top layer beneath the popup. */
+  setBackdropElement(el: HTMLElement | null): void;
   /** Limit modal interaction to this root. Pass `null` for document-wide modality. */
   setInteractionRoot(el: HTMLElement | null): void;
   /** Tear down all listeners and subscriptions. */
@@ -50,13 +65,37 @@ export interface DialogModality {
   documentModal: boolean;
 }
 
+const TOP_LAYER_STYLE_ID = '__media-dialog-styles';
+
+// Clears the browser's `[popover]` styles from parts in the top layer, such as `inset: 0` with `margin: auto` and
+// `width: fit-content`, so styles written for a dialog in the page still apply. The selector has no specificity and the
+// layer is declared before any other, so every page, skin, and layer rule overrides it.
+const TOP_LAYER_CSS = `@layer {
+  :where([popover][data-scope="document"]) {
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+}`;
+
 /**
  * Manages modal dialog transitions, dismissal, initial focus, focus trapping, and focus restoration.
+ *
+ * A document-modal dialog shows its backdrop and popup in the top layer when they carry a `popover` attribute, so a
+ * transformed or clipping ancestor cannot confine them. A dialog confined to an interaction root stays in the page.
  *
  * @internal
  */
 export function createDialog(options: DialogOptions): DialogApi {
   let popupElement: HTMLElement | null = null;
+  let backdropElement: HTMLElement | null = null;
+  let removeToggle: (() => void) | null = null;
   let triggerElement: HTMLElement | null = null;
   let previousFocus: HTMLElement | null = null;
   let requestedInteractionRoot: HTMLElement | null = null;
@@ -93,6 +132,7 @@ export function createDialog(options: DialogOptions): DialogApi {
     resolveInteractionRoot();
     isolateBackground();
     options.onOpenChange(true);
+    queueMicrotask(syncTopLayer);
     scheduleInitialFocus();
 
     opening.then(() => {
@@ -117,6 +157,7 @@ export function createDialog(options: DialogOptions): DialogApi {
       const focusLeftScope =
         activeInteractionRoot && active instanceof Element && !containsComposed(activeInteractionRoot, active);
 
+      hideTopLayer();
       restoreBackground();
       const restoreTarget = triggerElement?.isConnected ? triggerElement : previousFocus;
 
@@ -189,18 +230,35 @@ export function createDialog(options: DialogOptions): DialogApi {
   }
 
   function setPopupElement(el: HTMLElement | null): void {
-    if (popupElement !== el) restoreBackground();
+    if (popupElement !== el) {
+      restoreBackground();
+      hideReplaced(popupElement);
+      removeToggle?.();
+      removeToggle = null;
+    }
 
     popupElement = el;
     resolveInteractionRoot();
 
-    if (el && state.current.active) isolateBackground();
+    if (el && state.current.active) {
+      isolateBackground();
+      queueMicrotask(syncTopLayer);
+    }
 
     const active = getDeepActiveElement();
 
     if (el && state.current.active && (!active || !containsComposed(el, active))) {
       scheduleInitialFocus();
     }
+  }
+
+  function setBackdropElement(el: HTMLElement | null): void {
+    if (backdropElement === el) return;
+
+    hideReplaced(backdropElement);
+    backdropElement = el;
+
+    if (el && state.current.active) queueMicrotask(syncTopLayer);
   }
 
   function setInteractionRoot(el: HTMLElement | null): void {
@@ -210,14 +268,94 @@ export function createDialog(options: DialogOptions): DialogApi {
     requestedInteractionRoot = el;
     resolveInteractionRoot();
 
-    if (popupElement && state.current.active) isolateBackground();
+    if (popupElement && state.current.active) {
+      isolateBackground();
+
+      // A scope change propagates through the root and its parts before they update their popover attributes.
+      requestAnimationFrame(syncTopLayer);
+    }
+  }
+
+  function syncTopLayer(): void {
+    if (layer.signal.aborted || !state.current.active || state.current.status === 'ending') return;
+
+    if (!modality.current.documentModal) {
+      hideTopLayer();
+      return;
+    }
+
+    const backdrop = canOpenInTopLayer(backdropElement) ? backdropElement : null;
+    const popup = canOpenInTopLayer(popupElement) ? popupElement : null;
+    let restoreFocus: HTMLElement | null = null;
+
+    if (backdrop && !isOpenPopover(backdrop)) {
+      // A late backdrop would cover an open popup. Reopen the popup above it and preserve focus.
+      if (popup && isOpenPopover(popup)) {
+        const active = getDeepActiveElement();
+
+        if (active instanceof HTMLElement && containsComposed(popup, active)) restoreFocus = active;
+
+        tryHidePopover(popup);
+      }
+
+      showInTopLayer(backdrop);
+    }
+
+    if (!popup) return;
+
+    removeToggle ??= listen(popup, 'toggle', handlePopupToggle);
+
+    if (isOpenPopover(popup)) return;
+
+    showInTopLayer(popup);
+
+    // A cancelled beforetoggle leaves the popup hidden without firing a closing toggle.
+    if (!isOpenPopover(popup)) return applyClose();
+
+    // A nested menu can open before the dialog or stay open while a late backdrop mounts.
+    forEachOpenPopover(popup, (child) => {
+      if (child.popover !== 'manual') return;
+
+      tryHidePopover(child);
+      tryShowPopover(child);
+    });
+    restoreFocus?.focus();
+  }
+
+  function hideTopLayer(): void {
+    if (canOpenInTopLayer(popupElement)) tryHidePopover(popupElement);
+
+    if (canOpenInTopLayer(backdropElement)) tryHidePopover(backdropElement);
+  }
+
+  // React can detach and reattach refs in one commit. Reopening the same part would cover nested menus.
+  function hideReplaced(el: HTMLElement | null): void {
+    if (!canOpenInTopLayer(el)) return;
+
+    queueMicrotask(() => {
+      if (el !== popupElement && el !== backdropElement && isOpenPopover(el)) tryHidePopover(el);
+    });
+  }
+
+  // Something outside the dialog hid the popup, so close rather than stay open with nothing on screen. `toggle` fires
+  // a task later, so skip it when the dialog has since closed, left the top layer, or shown the popup again.
+  function handlePopupToggle(event: ToggleEvent): void {
+    if (event.newState !== 'closed' || !state.current.active || !modality.current.documentModal) return;
+
+    if (!popupElement || event.target !== popupElement || isOpenPopover(popupElement)) return;
+
+    applyClose();
   }
 
   layer.signal.addEventListener('abort', () => {
     cancelAnimationFrame(focusFrame);
     focusFrame = 0;
     restoreBackground();
+    hideTopLayer();
+    removeToggle?.();
+    removeToggle = null;
     popupElement = null;
+    backdropElement = null;
     triggerElement = null;
     previousFocus = null;
     requestedInteractionRoot = null;
@@ -236,6 +374,7 @@ export function createDialog(options: DialogOptions): DialogApi {
     close: applyClose,
     setTriggerElement,
     setPopupElement,
+    setBackdropElement,
     setInteractionRoot,
     destroy: layer.destroy,
   };
@@ -314,4 +453,18 @@ export function createDialog(options: DialogOptions): DialogApi {
 
     return target instanceof Element && containsComposed(activeInteractionRoot, target);
   }
+}
+
+function canOpenInTopLayer(el: HTMLElement | null): el is HTMLElement {
+  return Boolean(el?.isConnected && el.hasAttribute('popover') && isFunction(el.showPopover));
+}
+
+function showInTopLayer(el: HTMLElement): void {
+  const root = el.getRootNode();
+
+  ensureGlobalStyle(TOP_LAYER_STYLE_ID, TOP_LAYER_CSS, {
+    root: isShadowRoot(root) ? root : el.ownerDocument,
+    prepend: true,
+  });
+  tryShowPopover(el);
 }

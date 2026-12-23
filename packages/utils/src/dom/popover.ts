@@ -88,16 +88,22 @@ export function tryHidePopover(el: HTMLElement | null): void {
  * @internal
  */
 export function hideOpenPopovers(root: Element | ShadowRoot): void {
-  if (root instanceof Element && root.shadowRoot) hideOpenPopovers(root.shadowRoot);
+  forEachOpenPopover(root, tryHidePopover);
+}
+
+/** @internal */
+export function forEachOpenPopover(root: Element | ShadowRoot, visit: (el: HTMLElement) => void): void {
+  if (root instanceof Element && root.shadowRoot) forEachOpenPopover(root.shadowRoot, visit);
 
   for (const el of root.querySelectorAll<HTMLElement>('*')) {
-    if (isOpenPopover(el)) tryHidePopover(el);
+    if (isOpenPopover(el)) visit(el);
 
-    if (el.shadowRoot) hideOpenPopovers(el.shadowRoot);
+    if (el.shadowRoot) forEachOpenPopover(el.shadowRoot, visit);
   }
 }
 
-function isOpenPopover(el: Element): boolean {
+/** @internal */
+export function isOpenPopover(el: Element): boolean {
   try {
     return el.matches(':popover-open');
   } catch {

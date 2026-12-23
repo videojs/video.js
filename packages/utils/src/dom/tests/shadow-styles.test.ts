@@ -144,6 +144,14 @@ describe('ensureGlobalStyle', () => {
     expect(document.getElementById('test-dedup')!.textContent).toBe('a { color: red; }');
   });
 
+  it('inserts before the existing head children when prepended', () => {
+    document.head.append(document.createElement('style'));
+
+    ensureGlobalStyle('test-first', 'a { color: red; }', { prepend: true });
+
+    expect(document.head.firstElementChild!.id).toBe('test-first');
+  });
+
   it('does nothing when document is unavailable', () => {
     vi.stubGlobal('document', undefined);
     expect(() => ensureGlobalStyle('ssr', 'body {}')).not.toThrow();

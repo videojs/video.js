@@ -4,6 +4,7 @@ import type { DialogState } from '@videojs/core';
 import { forwardRef } from 'react';
 
 import type { UIComponentProps } from '../../utils/types';
+import { useComposedRefs } from '../../utils/use-composed-refs';
 import { renderElement } from '../../utils/use-render';
 import { useDialogContext } from './context';
 
@@ -14,7 +15,10 @@ export const DialogBackdrop = forwardRef<HTMLDivElement, DialogBackdropProps>(fu
   { render, className, style, ...elementProps },
   forwardedRef
 ) {
-  const { state, stateAttrMap } = useDialogContext();
+  const { core, dialog, state, stateAttrMap } = useDialogContext();
+
+  const ref = useComposedRefs(forwardedRef, dialog.setBackdropElement);
+
   if (!state.open) return null;
 
   return renderElement(
@@ -23,8 +27,8 @@ export const DialogBackdrop = forwardRef<HTMLDivElement, DialogBackdropProps>(fu
     {
       state,
       stateAttrMap,
-      ref: [forwardedRef],
-      props: [{ role: 'presentation', 'aria-hidden': true }, elementProps],
+      ref,
+      props: [core.getBackdropAttrs(), elementProps],
     }
   );
 });

@@ -1,9 +1,10 @@
 'use client';
 
 import type { DialogState } from '@videojs/core';
-import { forwardRef, useCallback } from 'react';
+import { forwardRef } from 'react';
 
 import type { UIComponentProps } from '../../utils/types';
+import { useComposedRefs } from '../../utils/use-composed-refs';
 import { renderElement } from '../../utils/use-render';
 import { useDialogContext } from './context';
 
@@ -16,7 +17,7 @@ export const DialogPopup = forwardRef<HTMLDivElement, DialogPopupProps>(function
 ) {
   const { core, dialog, state, stateAttrMap, popupId } = useDialogContext();
 
-  const popupRef = useCallback((element: HTMLDivElement | null) => dialog.setPopupElement(element), [dialog]);
+  const ref = useComposedRefs(forwardedRef, dialog.setPopupElement);
 
   if (!state.open) return null;
 
@@ -26,7 +27,7 @@ export const DialogPopup = forwardRef<HTMLDivElement, DialogPopupProps>(function
     {
       state,
       stateAttrMap,
-      ref: [forwardedRef, popupRef],
+      ref,
       props: [{ id: popupId, tabIndex: -1, ...core.getPopupAttrs(state) }, elementProps],
     }
   );
