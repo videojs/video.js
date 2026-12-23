@@ -449,13 +449,13 @@ describe('createDialog', () => {
       const { dialog } = createTestDialog();
       const { popup } = createParts();
 
-      document.getElementById('vjs-dialog-top-layer')?.remove();
+      document.getElementById('__media-dialog-styles')?.remove();
       document.head.append(document.createElement('style'));
       dialog.setPopupElement(popup);
       dialog.open();
       await Promise.resolve();
 
-      expect(document.head.firstElementChild!.id).toBe('vjs-dialog-top-layer');
+      expect(document.head.firstElementChild!.id).toBe('__media-dialog-styles');
     });
 
     it('keeps the popup above a backdrop registered after it', async () => {
