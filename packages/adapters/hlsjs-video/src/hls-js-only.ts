@@ -18,7 +18,6 @@ import { setupDrm } from './drm';
 import { HlsJsErrorsMixin } from './errors';
 import { HlsJsLiveMixin } from './live';
 import { HlsJsMediaTracksMixin } from './media-tracks';
-import { HlsJsMetadataTracksMixin } from './metadata-tracks';
 import { HlsJsPreloadMixin } from './preload';
 import { withRequestCredentials } from './request-credentials';
 import { HlsJsStreamTypeMixin } from './stream-type';
@@ -177,9 +176,7 @@ const HlsJsOnlyAdapterComposed = HlsJsAirPlayMixin(
     HlsJsLiveMixin(
       HlsJsStreamTypeMixin(
         HlsJsMediaTracksMixin(
-          HlsJsChaptersMixin(
-            HlsJsMetadataTracksMixin(HlsJsTextTracksMixin(HlsJsErrorsMixin(MediaTracksMixin(HlsJsOnlyAdapterCore))))
-          )
+          HlsJsChaptersMixin(HlsJsTextTracksMixin(HlsJsErrorsMixin(MediaTracksMixin(HlsJsOnlyAdapterCore))))
         )
       )
     )
