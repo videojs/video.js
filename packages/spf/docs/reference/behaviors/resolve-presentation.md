@@ -17,11 +17,13 @@ Source-identity-driven, expressed as a 4-state machine:
 
     'preconditions-unmet' → 'idle' → 'resolving' → 'resolved'
 
-- `'preconditions-unmet'`: no presentation, or presentation has no URL.
+- `'preconditions-unmet'`: no presentation, presentation has no URL, or no media element is attached. Nothing is
+  fetched for an engine that has a source but nowhere to play it — it may never get one.
 - `'idle'`: URL present, unresolved, gate unmet (blocking preload + no load-activation). Waits for the gate to open.
 - `'resolving'`: URL present, unresolved, gate met. A presentation-tracking effect starts the fetch and returns the
   AbortController — the reactor calls `.abort()` on presentation replacement or state exit, so source change /
-  gate-close / destroy all cancel cleanly. Late results commit only while the input presentation is still current.
+  gate-close / detach / destroy all cancel cleanly. Late results commit only while the input presentation is still
+  current.
 - `'resolved'`: `state.presentation` holds a resolved `Presentation`.
 
 Gate semantics: `state.preload` (or `config.defaultPreload`, default `'metadata'`, when state.preload is unset)
@@ -51,6 +53,12 @@ The setup declares `config` as required.
 | `preload` | reads | yes | `"metadata" \| "auto" \| "none" \| undefined` | `PresentationState` | The preload hint the engine honors. `syncPreload` keeps it in step with the element's authored `preload` attribute (both ways) and backfills its `defaultPreload` when nothing supplied one; `resolvePresentation` holds manifest resolution while it is `'none'` unless `loadActivated`, and the `loadXSegments` dispatchers choose their load mode from it. |
 | `presentation` | writes | yes | `MaybeResolvedPresentation \| undefined` | `PresentationState` | The presentation being played. A caller writes `{ url }`; `resolvePresentation` parses the manifest and populates the rest. |
 
+### Context
+
+| Key | Access | Declared | Type | Owner | Doc |
+| --- | --- | --- | --- | --- | --- |
+| `mediaElement` | reads | yes | `MediaElementLike \| undefined` | `ResolvePresentationContextMap` | The media element the engine drives. No behavior writes it: an adapter attaches one with `engine.context.mediaElement.set(element)` and detaches with `set(undefined)`, as SPF's adapters do. (documented on [setupMediaSource](dom/setup-mediasource.md#setupmediasource)) |
+
 ## Types
 
 | Name | Kind | Description | Source |
@@ -58,4 +66,4 @@ The setup declares `config` as required.
 | `ParsePresentation` | type | Parses a manifest body into a resolved `Presentation`. | [src/playback/behaviors/resolve-presentation.ts](../../../src/playback/behaviors/resolve-presentation.ts) |
 | `PresentationState` | interface | State of [resolvePresentation](resolve-presentation.md#resolvepresentation), [syncPreload](sync-preload.md#syncpreload). | [src/playback/behaviors/resolve-presentation.ts](../../../src/playback/behaviors/resolve-presentation.ts) |
 | `ResolvePresentationConfig` | interface | Config of [resolvePresentation](resolve-presentation.md#resolvepresentation). | [src/playback/behaviors/resolve-presentation.ts](../../../src/playback/behaviors/resolve-presentation.ts) |
-| `ResolvePresentationState` | type | The resolver's phase, derived from state: `'preconditions-unmet'` until `presentation.url` is set; `'idle'` while the preload hint holds resolution back and nothing has activated loading; `'resolving'` while the manifest is fetched and parsed; `'resolved'` once `presentation` carries the parsed result. | [src/playback/behaviors/resolve-presentation.ts](../../../src/playback/behaviors/resolve-presentation.ts) |
+| `ResolvePresentationState` | type | The resolver's phase, derived from state: `'preconditions-unmet'` until `presentation.url` is set and a media element is attached; `'idle'` while the preload hint holds resolution back and nothing has activated loading; `'resolving'` while the manifest is fetched and parsed; `'resolved'` once `presentation` carries the parsed result. | [src/playback/behaviors/resolve-presentation.ts](../../../src/playback/behaviors/resolve-presentation.ts) |

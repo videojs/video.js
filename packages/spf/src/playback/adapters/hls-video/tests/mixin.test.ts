@@ -51,6 +51,21 @@ describe.each([
     vi.unstubAllGlobals();
   });
 
+  it('does not request the manifest until a media element is attached', async () => {
+    const media = new Adapter();
+
+    media.src = 'https://example.com/v.m3u8';
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fetch).not.toHaveBeenCalled();
+
+    media.attach(document.createElement('video'));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    // SAFETY: the engine always passes a Request to fetch.
+    expect((vi.mocked(fetch).mock.calls[0]![0] as Request).url).toBe('https://example.com/v.m3u8');
+
+    media.destroy();
+  });
+
   it.each(['replacement', 'detach', 'destroy', 'src change'] as const)(
     'does not retry play after immediate %s',
     async (action) => {
@@ -358,6 +373,21 @@ describe('HlsVideoAdapterCore', () => {
       media.attach(document.createElement('video'));
       expect(media.engine.state.presentation.get()?.url).toBe('https://example.com/v.m3u8');
     });
+
+    it('honors preload="none" on an element attached after src', async () => {
+      const media = new HlsVideoAdapterCore();
+      const video = document.createElement('video');
+
+      video.preload = 'none';
+      media.src = 'https://example.com/v.m3u8';
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      media.attach(video);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(fetch).not.toHaveBeenCalled();
+
+      media.destroy();
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -581,6 +611,7 @@ https://example.com/video-360p.m3u8`;
         return url.endsWith('master.m3u8') ? Promise.resolve(new Response(MANIFEST)) : new Promise<Response>(() => {});
       });
 
+      media.attach(document.createElement('video'));
       media.preload = 'auto';
       media.src = 'https://example.com/master.m3u8';
 
@@ -639,6 +670,8 @@ https://example.com/video-360p.m3u8`;
     it('is null before any crossOrigin is set, leaving requests at the platform default', async () => {
       const media = new HlsVideoAdapterCore();
 
+      media.attach(document.createElement('video'));
+
       expect(media.crossOrigin).toBeNull();
       expect(await manifestCredentials(media)).toBe('same-origin');
     });
@@ -652,6 +685,8 @@ https://example.com/video-360p.m3u8`;
 
     it('sends the manifest request with credentials for use-credentials', async () => {
       const media = new HlsVideoAdapterCore();
+
+      media.attach(document.createElement('video'));
 
       media.crossOrigin = 'use-credentials';
       expect(await manifestCredentials(media)).toBe('include');
@@ -675,6 +710,8 @@ https://example.com/video-360p.m3u8`;
     it('reads an unknown keyword as anonymous, as the element does', async () => {
       const media = new HlsVideoAdapterCore();
 
+      media.attach(document.createElement('video'));
+
       media.crossOrigin = 'bogus' as MediaCrossOriginType;
 
       expect(media.crossOrigin).toBe('anonymous');
@@ -684,6 +721,8 @@ https://example.com/video-360p.m3u8`;
     it('follows the attribute as it changes, on the same engine, without rebuilding it', async () => {
       const media = new HlsVideoAdapterCore();
       const engine = media.engine;
+
+      media.attach(document.createElement('video'));
 
       media.crossOrigin = 'use-credentials';
       expect(await manifestCredentials(media, 'https://cdn.example.com/a.m3u8')).toBe('include');
@@ -723,6 +762,8 @@ https://example.com/video-360p.m3u8`;
 
     it('defers to a consumer-supplied requestCredentials policy', async () => {
       const media = new HlsVideoAdapterCore({ config: { requestCredentials: 'omit' } });
+
+      media.attach(document.createElement('video'));
 
       media.crossOrigin = 'use-credentials';
       expect(await manifestCredentials(media)).toBe('omit');
