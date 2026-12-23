@@ -32,6 +32,11 @@ export default {
     show: 'Mostra els controls',
     hide: 'Amaga els controls',
   },
+  stats: {
+    title: 'Estadístiques avançades',
+    show: 'Mostra les estadístiques avançades',
+    hide: 'Amaga les estadístiques avançades',
+  },
   live: {
     playing: 'Reproducció en directe',
     seekToEdge: 'Vés al directe',

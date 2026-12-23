@@ -32,6 +32,11 @@ export default {
     show: 'Vis kontroller',
     hide: 'Skjul kontroller',
   },
+  stats: {
+    title: 'Statistikk for nerder',
+    show: 'Vis statistikk for nerder',
+    hide: 'Skjul statistikk for nerder',
+  },
   live: {
     playing: 'Spiller direkte',
     seekToEdge: 'Gå til direktesendingen',

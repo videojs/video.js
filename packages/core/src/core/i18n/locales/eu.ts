@@ -32,6 +32,11 @@ export default {
     show: 'Erakutsi kontrolak',
     hide: 'Ezkutatu kontrolak',
   },
+  stats: {
+    title: 'Estatistika aurreratuak',
+    show: 'Erakutsi estatistika aurreratuak',
+    hide: 'Ezkutatu estatistika aurreratuak',
+  },
   live: {
     playing: 'Zuzenean erreproduzitzen',
     seekToEdge: 'Zuzeneko ertzeraino joan',

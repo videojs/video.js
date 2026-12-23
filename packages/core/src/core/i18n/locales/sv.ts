@@ -32,6 +32,11 @@ export default {
     show: 'Visa kontroller',
     hide: 'Dölj kontroller',
   },
+  stats: {
+    title: 'Statistik för nördar',
+    show: 'Visa statistik för nördar',
+    hide: 'Dölj statistik för nördar',
+  },
   live: {
     playing: 'Sänds live',
     seekToEdge: 'Gå till live',
