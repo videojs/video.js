@@ -66,8 +66,10 @@ export {
 } from './observe-elements';
 export { isMacOS } from './platform';
 export {
+  forEachOpenPopover,
   getPositionedSide,
   hideOpenPopovers,
+  isOpenPopover,
   type PositionSide,
   type PositionSideOffsets,
   type PositionSideOptions,
@@ -84,7 +86,13 @@ export {
 } from './predicates';
 export { type RafThrottled, rafThrottle } from './raf-throttle';
 export { loadScript } from './script';
-export { applyShadowStyles, createShadowStyle, ensureGlobalStyle, type ShadowStyle } from './shadow-styles';
+export {
+  applyShadowStyles,
+  createShadowStyle,
+  type EnsureGlobalStyleOptions,
+  ensureGlobalStyle,
+  type ShadowStyle,
+} from './shadow-styles';
 export { getSlottedElement, querySlot } from './slotted';
 export {
   addAnchorName,

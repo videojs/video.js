@@ -101,6 +101,21 @@ describe('DialogElement', () => {
     expect(popup.getAttribute('data-scope')).toBe('document');
   });
 
+  it('opens a document-modal dialog in the top layer', async () => {
+    const dialog = createElement(DialogElement);
+    const backdrop = createElement(DialogBackdropElement);
+    const popup = createElement(DialogPopupElement);
+
+    dialog.append(backdrop, popup);
+    document.body.append(dialog);
+    await dialog.updateComplete;
+
+    await vi.waitFor(() => {
+      expect(backdrop.getAttribute('popover')).toBe('manual');
+      expect(popup.getAttribute('popover')).toBe('manual');
+    });
+  });
+
   it('connects parts defined before the dialog', async () => {
     const popup = createElement(DialogPopupElement);
     const dialogTag = `test-dialog-${tagCounter++}`;
@@ -128,6 +143,8 @@ describe('DialogElement', () => {
       expect(popup.hasAttribute('aria-modal')).toBe(false);
       expect(popup.getAttribute('data-scope')).toBe('player');
       expect(backdrop.getAttribute('data-scope')).toBe('player');
+      expect(popup.hasAttribute('popover')).toBe(false);
+      expect(backdrop.hasAttribute('popover')).toBe(false);
     });
   });
 

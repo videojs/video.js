@@ -98,6 +98,15 @@ export class DialogCore {
       'aria-modal': this.#documentModal ? ('true' as const) : undefined,
       'aria-labelledby': state.titleId,
       'aria-describedby': state.descriptionId,
+      popover: this.#documentModal ? ('manual' as const) : undefined,
+    };
+  }
+
+  getBackdropAttrs() {
+    return {
+      role: 'presentation' as const,
+      'aria-hidden': 'true' as const,
+      popover: this.#documentModal ? ('manual' as const) : undefined,
     };
   }
 }

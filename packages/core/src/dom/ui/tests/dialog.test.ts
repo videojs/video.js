@@ -186,6 +186,8 @@ describe('createDialog', () => {
     const sibling = document.createElement('button');
     const popup = document.createElement('div');
 
+    popup.showPopover = vi.fn();
+    popup.hidePopover = vi.fn();
     root.append(sibling, popup);
     document.body.append(outside, root);
 
@@ -194,6 +196,7 @@ describe('createDialog', () => {
     dialog.setPopupElement(popup);
     dialog.setInteractionRoot(root);
     dialog.open();
+    await Promise.resolve();
 
     expect(dialog.modality.current.documentModal).toBe(false);
     expect(sibling.hasAttribute('inert')).toBe(true);
@@ -205,6 +208,8 @@ describe('createDialog', () => {
 
     expect(sibling.hasAttribute('inert')).toBe(false);
     expect(isInteractionLocked(root)).toBe(false);
+    expect(popup.showPopover).not.toHaveBeenCalled();
+    expect(popup.hidePopover).not.toHaveBeenCalled();
   });
 
   it('falls back to document modality when the interaction root does not contain the popup', () => {
@@ -389,5 +394,176 @@ describe('createDialog', () => {
     dialog.destroy();
 
     expect(background.hasAttribute('inert')).toBe(false);
+  });
+
+  describe('top layer', () => {
+    function createParts() {
+      const topLayer = new Set<HTMLElement>();
+      const backdrop = document.createElement('div');
+      const popup = document.createElement('div');
+
+      // Jsdom lacks the Popover API. Track stacking order and deliver toggle events in a later task.
+      for (const el of [backdrop, popup]) {
+        const matches = el.matches.bind(el);
+        const toggle = (newState: string) => {
+          setTimeout(() => el.dispatchEvent(Object.assign(new Event('toggle'), { newState })));
+        };
+
+        el.setAttribute('popover', 'manual');
+        vi.spyOn(el, 'matches').mockImplementation((selector) =>
+          selector === ':popover-open' ? topLayer.has(el) : matches(selector)
+        );
+        el.showPopover = () => {
+          if (topLayer.has(el)) return;
+
+          topLayer.add(el);
+          toggle('open');
+        };
+        el.hidePopover = () => {
+          if (topLayer.delete(el)) toggle('closed');
+        };
+      }
+
+      popup.tabIndex = -1;
+      document.body.append(backdrop, popup);
+
+      return { backdrop, popup, topLayer };
+    }
+
+    it('shows the backdrop and then the popup once the open is committed', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+
+      expect([...topLayer]).toEqual([]);
+
+      await Promise.resolve();
+
+      expect([...topLayer]).toEqual([backdrop, popup]);
+    });
+
+    it('clears the browser popover styles before the first show', async () => {
+      const { dialog } = createTestDialog();
+      const { popup } = createParts();
+
+      document.getElementById('vjs-dialog-top-layer')?.remove();
+      document.head.append(document.createElement('style'));
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      expect(document.head.firstElementChild!.id).toBe('vjs-dialog-top-layer');
+    });
+
+    it('keeps the popup above a backdrop registered after it', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+      expect([...topLayer]).toEqual([popup]);
+
+      dialog.setBackdropElement(backdrop);
+      await Promise.resolve();
+
+      expect([...topLayer]).toEqual([backdrop, popup]);
+    });
+
+    it('keeps a nested menu on top when refs reattach to the same parts', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+      const menu = document.createElement('div');
+
+      popup.append(menu);
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+      topLayer.add(menu);
+
+      dialog.setBackdropElement(null);
+      dialog.setPopupElement(null);
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      await Promise.resolve();
+
+      expect([...topLayer]).toEqual([backdrop, popup, menu]);
+    });
+
+    it('leaves the top layer once the close completes', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      dialog.close();
+      expect([...topLayer]).toEqual([backdrop, popup]);
+
+      await vi.waitFor(() => expect(dialog.input.current.active).toBe(false));
+      expect([...topLayer]).toEqual([]);
+    });
+
+    it('stays in the page when scoped to an interaction root', async () => {
+      const root = document.createElement('div');
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      root.append(backdrop, popup);
+      document.body.append(root);
+      dialog.setInteractionRoot(root);
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      expect([...topLayer]).toEqual([]);
+    });
+
+    it('skips parts without a popover attribute', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      popup.removeAttribute('popover');
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      expect([...topLayer]).toEqual([backdrop]);
+    });
+
+    it('closes when something else hides the popup', async () => {
+      const { dialog, onOpenChange } = createTestDialog();
+      const { popup } = createParts();
+
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      popup.hidePopover();
+
+      await vi.waitFor(() => expect(onOpenChange).toHaveBeenLastCalledWith(false));
+    });
+
+    it('leaves the top layer when destroyed', async () => {
+      const { dialog } = createTestDialog();
+      const { backdrop, popup, topLayer } = createParts();
+
+      dialog.setBackdropElement(backdrop);
+      dialog.setPopupElement(popup);
+      dialog.open();
+      await Promise.resolve();
+
+      dialog.destroy();
+
+      expect([...topLayer]).toEqual([]);
+    });
   });
 });

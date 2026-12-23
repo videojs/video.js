@@ -1,22 +1,34 @@
+import { isDocument } from './predicates';
 import { supportsConstructableStyleSheets } from './supports';
 
 /** @internal */
 export type ShadowStyle = CSSStyleSheet | string;
 
+/** @internal */
+export interface EnsureGlobalStyleOptions {
+  /** The tree whose styles apply to the element. Defaults to the current document. */
+  root?: Document | ShadowRoot;
+  /** Insert first so later cascade layers take precedence. */
+  prepend?: boolean;
+}
+
 /**
- * Inject a `<style>` tag into `document.head` once (idempotent by `id`).
+ * Inject a `<style>` tag once per document or shadow root, keyed by `id`.
  *
  * @internal
  */
-export function ensureGlobalStyle(id: string, css: string): void {
-  const doc = globalThis.document;
-  if (!doc || doc.getElementById(id)) return;
+export function ensureGlobalStyle(id: string, css: string, options?: EnsureGlobalStyleOptions): void {
+  const root = options?.root ?? globalThis.document;
+  if (!root || root.getElementById(id)) return;
 
-  const style = doc.createElement('style');
+  const target = isDocument(root) ? root.head : root;
+  const style = target.ownerDocument.createElement('style');
 
   style.id = id;
   style.textContent = css;
-  doc.head.appendChild(style);
+
+  if (options?.prepend) target.prepend(style);
+  else target.append(style);
 }
 
 function isConstructableStyleSheet(value: ShadowStyle): value is CSSStyleSheet {

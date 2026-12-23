@@ -34,13 +34,16 @@ describe('Dialog', () => {
   });
 
   it('reports document scope outside a player', () => {
-    const { getByRole } = render(
+    const { getByRole, getByTestId } = render(
       <Dialog.Root defaultOpen>
+        <Dialog.Backdrop data-testid="backdrop" />
         <Dialog.Popup>Content</Dialog.Popup>
       </Dialog.Root>
     );
 
     expect(getByRole('dialog').getAttribute('data-scope')).toBe('document');
+    expect(getByRole('dialog').getAttribute('popover')).toBe('manual');
+    expect(getByTestId('backdrop').getAttribute('popover')).toBe('manual');
   });
 
   it('confines a dialog to its player', async () => {
@@ -64,7 +67,9 @@ describe('Dialog', () => {
 
     await waitFor(() => expect(popup.getAttribute('data-scope')).toBe('player'));
     expect(popup.hasAttribute('aria-modal')).toBe(false);
+    expect(popup.hasAttribute('popover')).toBe(false);
     expect(getByTestId('backdrop').getAttribute('data-scope')).toBe('player');
+    expect(getByTestId('backdrop').hasAttribute('popover')).toBe(false);
 
     container.remove();
   });
@@ -99,6 +104,26 @@ describe('Dialog', () => {
     const popup = getByRole('dialog');
 
     expect(popup.getAttribute('aria-describedby')).toBe(getByRole('paragraph').id);
+  });
+
+  it('keeps the popup and backdrop attached across rerenders with forwarded refs', () => {
+    const popup = vi.fn();
+    const backdrop = vi.fn();
+    const dialog = (text: string) => (
+      <Dialog.Root defaultOpen>
+        <Dialog.Backdrop ref={backdrop} />
+        <Dialog.Popup ref={popup}>{text}</Dialog.Popup>
+      </Dialog.Root>
+    );
+
+    const { rerender } = render(dialog('First'));
+
+    rerender(dialog('Second'));
+
+    expect(popup).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    expect(backdrop).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    expect(popup).not.toHaveBeenCalledWith(null);
+    expect(backdrop).not.toHaveBeenCalledWith(null);
   });
 
   it('forwards popup and trigger refs', () => {

@@ -58,6 +58,7 @@ describe('DialogCore', () => {
       'aria-modal': 'true',
       'aria-labelledby': 'title-1',
       'aria-describedby': 'description-1',
+      popover: 'manual',
     });
   });
 
@@ -68,6 +69,18 @@ describe('DialogCore', () => {
     core.setDocumentModal(false);
 
     expect(core.getPopupAttrs(core.getState())['aria-modal']).toBeUndefined();
+  });
+
+  it('opens only a document-modal dialog in the top layer', () => {
+    const core = new DialogCore();
+
+    core.setInput(OPEN);
+    expect(core.getPopupAttrs(core.getState()).popover).toBe('manual');
+    expect(core.getBackdropAttrs()).toEqual({ role: 'presentation', 'aria-hidden': 'true', popover: 'manual' });
+
+    core.setDocumentModal(false);
+    expect(core.getPopupAttrs(core.getState()).popover).toBeUndefined();
+    expect(core.getBackdropAttrs().popover).toBeUndefined();
   });
 
   it('reports the scope in effect', () => {
