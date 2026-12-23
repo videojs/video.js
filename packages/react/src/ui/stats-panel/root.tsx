@@ -14,7 +14,7 @@ import { renderElement } from '../../utils/use-render';
 import { StatsContext } from '../stats/context';
 import { useStatsReading } from '../stats/use-stats-reading';
 
-/** @internal */
+/** @experimental */
 export interface StatsPanelRootProps extends UIComponentProps<'div', StatsPanelState> {}
 
 /**
@@ -23,7 +23,7 @@ export interface StatsPanelRootProps extends UIComponentProps<'div', StatsPanelS
  * and their order. Where the browser supports anchor positioning, the open panel is a manual popover anchored to the
  * player container; elsewhere it stays in the player. Escape closes it while it has focus.
  *
- * @internal
+ * @experimental
  */
 export const StatsPanelRoot = forwardRef(function StatsPanelRoot(
   componentProps: StatsPanelRootProps,
@@ -88,7 +88,7 @@ export const StatsPanelRoot = forwardRef(function StatsPanelRoot(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsPanelRoot {
   export type Props = StatsPanelRootProps;
   export type State = StatsPanelState;

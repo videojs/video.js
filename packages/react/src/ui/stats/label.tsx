@@ -8,13 +8,13 @@ import type { UIComponentProps } from '../../utils/types';
 import { renderElement } from '../../utils/use-render';
 import { useStatsItem } from './context';
 
-/** @internal */
+/** @experimental */
 export interface StatsLabelProps extends UIComponentProps<'span', Partial<StatsRow>> {}
 
 /**
  * Shows its stats item's label, such as "Buffer health".
  *
- * @internal
+ * @experimental
  */
 export const StatsLabel = forwardRef(function StatsLabel(
   componentProps: StatsLabelProps,
@@ -34,7 +34,7 @@ export const StatsLabel = forwardRef(function StatsLabel(
   );
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsLabel {
   export type Props = StatsLabelProps;
 }

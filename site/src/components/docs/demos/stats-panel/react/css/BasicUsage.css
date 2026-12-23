@@ -1,0 +1,103 @@
+.react-stats-panel-basic media-container,
+.react-stats-panel-basic {
+  position: relative;
+}
+
+.react-stats-panel-basic video {
+  width: 100%;
+}
+
+.react-stats-panel-basic__button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding-block: 8px;
+  padding-inline: 20px;
+  color: black;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+/* In the player where anchor positioning isn't supported */
+.react-stats-panel-basic__panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  color: white;
+  background: rgba(0, 0, 0, 0.75);
+  border: 0;
+  border-radius: 8px;
+}
+
+/* A popover anchored to the player's corner where it is */
+@supports (top: anchor(top)) {
+  .react-stats-panel-basic__panel[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(anchor(top) + 10px);
+    left: calc(anchor(left) + 10px);
+  }
+}
+
+.react-stats-panel-basic__panel[hidden] {
+  display: none;
+}
+
+.react-stats-panel-basic__item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.react-stats-panel-basic__panel {
+  grid-template-columns: auto minmax(0, 12rem) auto;
+}
+
+.react-stats-panel-basic__close {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.react-stats-panel-basic__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.react-stats-panel-basic__graph {
+  display: block;
+  box-sizing: border-box;
+  width: 80px;
+  height: 24px;
+  padding: 3px;
+  color: #4ade80;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.react-stats-panel-basic__copy {
+  color: inherit;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.15);
+  border: 0;
+  border-radius: 4px;
+}
+
+.react-stats-panel-basic__copy[data-copied] {
+  background: rgba(74, 222, 128, 0.4);
+}

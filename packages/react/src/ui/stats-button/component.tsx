@@ -11,13 +11,13 @@ import { selectStats } from '@videojs/core/dom';
 import type { UIComponentProps } from '../../utils/types';
 import { createMediaButton } from '../create-media-button';
 
-/** @internal */
+/** @experimental */
 export interface StatsButtonProps extends UIComponentProps<'button', StatsButtonState>, CoreStatsButtonProps {}
 
 /**
  * A button that opens and closes the stats panel, like a "Stats for nerds" menu item. Inside the panel, it closes it.
  *
- * @internal
+ * @experimental
  */
 export const StatsButton = createMediaButton<StatsButtonCore, StatsButtonProps>({
   displayName: 'StatsButton',
@@ -28,7 +28,7 @@ export const StatsButton = createMediaButton<StatsButtonCore, StatsButtonProps>(
   checkedState: 'open',
 });
 
-/** @internal */
+/** @experimental */
 export namespace StatsButton {
   export type Props = StatsButtonProps;
   export type State = StatsButtonState;

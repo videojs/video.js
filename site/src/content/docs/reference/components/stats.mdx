@@ -1,0 +1,160 @@
+---
+title: Stats
+frameworkTitle:
+  html: media-stats
+description: Playback diagnostics shown as figures you place anywhere in the player, such as a buffer health graph
+stability: unstable
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/stats/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/stats/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/stats/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/stats/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/stats/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/stats/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/stats/html/css/BasicUsage.ts?raw";
+
+## Import
+
+<ComponentImports component="Stats" html={["stats", "stats-item", "stats-label", "stats-value", "stats-graph", "stats-copy"]} />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<Stats.Root>
+  <Stats.Item stat="buffer">
+    <Stats.Label />
+    <Stats.Value />
+    <Stats.Graph />
+  </Stats.Item>
+  <Stats.Item stat="url">
+    <Stats.Label />
+    <Stats.Value />
+    <Stats.Copy />
+  </Stats.Item>
+</Stats.Root>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-stats>
+  <media-stats-item stat="buffer">
+    <media-stats-label></media-stats-label>
+    <media-stats-value></media-stats-value>
+    <media-stats-graph></media-stats-graph>
+  </media-stats-item>
+  <media-stats-item stat="url">
+    <media-stats-label></media-stats-label>
+    <media-stats-value></media-stats-value>
+    <media-stats-copy></media-stats-copy>
+  </media-stats-item>
+</media-stats>
+```
+</FrameworkCase>
+
+## Behavior
+
+The root reads the stats every second while it's in the page, and each item inside it shows one figure. For a panel that only reads while the viewer has it open, use <DocsLink slug="reference/components/stats-panel">StatsPanel</DocsLink>, which takes the same parts.
+
+An item's `stat` names its figure:
+
+| `stat` | Label | Graph |
+|--------|-------|-------|
+| `engine` | Engine | |
+| `url` | Source | |
+| `viewport` | Viewport | |
+| `resolution` | Resolution | |
+| `frames` | Frames | |
+| `rendition` | Rendition | |
+| `codecs` | Codecs | |
+| `bandwidth` | Connection speed | Yes |
+| `downloaded` | Downloaded | Yes |
+| `buffer` | Buffer health | Yes |
+| `latency` | Live latency | |
+| `startup` | Startup time | |
+| `stalls` | Stalls | |
+
+An item is hidden while the player doesn't have its figure, which depends on the media and its playback engine. A graph covers the last minute and shows while its figure has history to draw. Of the figures, only `url` has a value to copy: the full source URL, where the value leaves out the query. The copy button is also hidden where the page can't write to the clipboard, such as a page served over plain HTTP.
+
+The labels and values are diagnostic terms, and stay in English like other players' stats.
+
+## Styling
+
+A graph draws an `<svg>` line in `currentColor`, stretched to the graph's size like an icon. Set its `color`, `width`, and `height`:
+
+<FrameworkCase frameworks={["html"]}>
+```css
+media-stats-graph {
+  display: block;
+  width: 60px;
+  height: 16px;
+  color: limegreen;
+}
+
+media-stats-copy[data-copied] {
+  background: limegreen;
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+Add a `className` to each part to style it:
+
+```css
+.stats-graph {
+  display: block;
+  width: 60px;
+  height: 16px;
+  color: limegreen;
+}
+
+.stats-copy[data-copied] {
+  background: limegreen;
+}
+```
+</FrameworkCase>
+
+## Accessibility
+
+Each label has `role="term"` and each value `role="definition"`, so assistive technology reads them as pairs. Graphs are hidden from assistive technology, since the value beside them states the current figure. The copy button reads "Copy", then "Copied" for two seconds after copying.
+
+## Examples
+
+### Basic Usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<ComponentReference component="Stats" />
