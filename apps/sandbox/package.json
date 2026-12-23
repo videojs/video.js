@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev:https": "vp dev --host --config vite.config.https.ts",
+    "live:mux": "scripts/live/mux-live.sh",
     "preview": "vp preview",
     "reset": "tsx scripts/reset.ts",
     "sync": "tsx scripts/sync.ts",

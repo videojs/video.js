@@ -163,6 +163,28 @@ function cdnSandboxI18nPlugin(): Plugin {
   };
 }
 
+const SPF_MUX_SIZES_ID = 'virtual:spf-mux-sizes';
+
+/**
+ * Serve `virtual:spf-mux-sizes`, the `/spf-mux-demo/` page's size measurements, taken from the built packages when the
+ * page first imports it. A failed measurement (packages not built yet) is served as an error for the page to show.
+ */
+function spfMuxSizesPlugin(): Plugin {
+  return {
+    name: 'sandbox-spf-mux-sizes',
+    resolveId(id) {
+      return id === SPF_MUX_SIZES_ID ? `\0${SPF_MUX_SIZES_ID}` : undefined;
+    },
+    async load(id) {
+      if (id !== `\0${SPF_MUX_SIZES_ID}`) return undefined;
+
+      const { readSpfMuxSizes } = await import('./scripts/spf-mux-sizes');
+
+      return `export default ${JSON.stringify(await readSpfMuxSizes())};`;
+    },
+  };
+}
+
 /** Keep gitignored `src/` aligned with `templates/` so CDN i18n markup is never stale. */
 /**
  * Tells the page which docs site its feedback links should open. The dev server opens the local docs site
@@ -499,6 +521,7 @@ export function createSandboxConfig(skinsSource?: SkinsSource) {
       sandboxHeadPlugin(),
       sandboxEntriesPlugin(),
       chunkPackagesPlugin(),
+      spfMuxSizesPlugin(),
     ],
     resolve: {
       alias: [
