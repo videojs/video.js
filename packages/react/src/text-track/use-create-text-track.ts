@@ -16,8 +16,9 @@ import { useLatestRef } from '../utils/use-latest-ref';
 
 /**
  * Add a track defined with `defineTextTrack()` while the component is mounted, and remove it when it unmounts. Its cues
- * are checked against the definition's type. The track stays through source changes. Keep `cues` the same array, and
- * `format` the same function, across renders; a new one replaces the track.
+ * are checked against the definition's type. The track stays through source changes. Keep `cues` the same array across
+ * renders; a new one replaces the track. `format` can change between renders; the latest one is used when the track
+ * next loads.
  *
  * ```tsx
  * useCreateTextTrack(quizTrack, { cues });
@@ -33,7 +34,8 @@ export function useCreateTextTrack<Cue extends MediaTextCue>(
 ): TextTrackHandle<InferCueValue<Cue>> | null;
 /**
  * Add a text track while the component is mounted, and remove it when it unmounts. The track stays through source
- * changes. Keep `cues` the same array, and `format` the same function, across renders; a new one replaces the track.
+ * changes. Keep `cues` the same array across renders; a new one replaces the track. `format` can change between
+ * renders; the latest one is used when the track next loads.
  *
  * ```tsx
  * useCreateTextTrack({ kind: 'metadata', label: 'quiz', cues });
@@ -49,7 +51,6 @@ export function useCreateTextTrack(init: TextTrackInit, content?: TextTrackConte
   const latest = useLatestRef({ init, content });
   const cues = content?.cues ?? init.cues;
   const src = content?.src ?? init.src;
-  const format = content?.format ?? init.format;
   const key = JSON.stringify([init.kind, init.label, init.language]);
 
   useEffect(() => {
@@ -64,9 +65,9 @@ export function useCreateTextTrack(init: TextTrackInit, content?: TextTrackConte
       track.remove();
       setAdded(null);
     };
-    // `latest` is a ref; `key`, `cues`, `src`, and `format` stand in for the description so an inline object doesn't
-    // re-add each render.
-  }, [store, key, cues, src, format, latest]);
+    // `latest` is a ref; `key`, `cues`, and `src` stand in for the description so an inline object doesn't re-add each
+    // render. `format` is read from `latest` when the track is added, so an inline function doesn't re-add it either.
+  }, [store, key, cues, src, latest]);
 
   return added;
 }
