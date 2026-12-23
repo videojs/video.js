@@ -1,5 +1,22 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.10.0...@videojs/mux-audio@10.11.0) (2026-12-23)
+
+
+### Miscellaneous Chores
+
+* **@videojs/mux-audio:** Synchronize videojs versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/media bumped to 10.11.0
+    * @videojs/mux-video bumped to 10.11.0
+    * @videojs/spf bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/mux-audio@10.9.0...@videojs/mux-audio@10.10.0) (2026-12-17)
 
 

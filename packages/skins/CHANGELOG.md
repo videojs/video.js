@@ -1,5 +1,28 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.10.0...@videojs/skins@10.11.0) (2026-12-23)
+
+
+### Features
+
+* **skin:** add a send feedback item to the context menu ([#10030](https://github.com/videojs/video.js/issues/10030)) ([82af76f](https://github.com/videojs/video.js/commit/82af76f886e36ef260bfd653049060bc6fffa282))
+
+
+### Bug Fixes
+
+* **skin:** hide the audio play icon behind the buffering spinner ([#10059](https://github.com/videojs/video.js/issues/10059)) ([2f6c322](https://github.com/videojs/video.js/commit/2f6c32298adad1bb28ff7a8cb37a1b42bcad7593))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @videojs/core bumped to 10.11.0
+    * @videojs/element bumped to 10.11.0
+    * @videojs/icons bumped to 10.11.0
+    * @videojs/installation bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/skins@10.9.0...@videojs/skins@10.10.0) (2026-12-17)
 
 

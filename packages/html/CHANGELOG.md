@@ -1,5 +1,79 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/html@10.10.0...@videojs/html@10.11.0) (2026-12-23)
+
+
+### Features
+
+* **skin:** add a send feedback item to the context menu ([#10030](https://github.com/videojs/video.js/issues/10030)) ([82af76f](https://github.com/videojs/video.js/commit/82af76f886e36ef260bfd653049060bc6fffa282))
+
+
+### Bug Fixes
+
+* **core:** open document-scoped dialogs in the top layer ([#10066](https://github.com/videojs/video.js/issues/10066)) ([48c929d](https://github.com/videojs/video.js/commit/48c929df49cb044780c3e427abe2a56e44cc834d))
+* **html:** register every skin's elements from ui and remove neutral-ui ([#10036](https://github.com/videojs/video.js/issues/10036)) ([c3f6899](https://github.com/videojs/video.js/commit/c3f6899dbdd58b059057ecec18fd27d9a3772f86))
+* **media:** compare sources by value so an equal object does not fire sourcechange ([#10063](https://github.com/videojs/video.js/issues/10063)) ([f3fda60](https://github.com/videojs/video.js/commit/f3fda60e8c6083347b23af3d93eda3f313273a1d))
+* **packages:** pause time slider updates while the slider is hidden ([#10060](https://github.com/videojs/video.js/issues/10060)) ([d56fe13](https://github.com/videojs/video.js/commit/d56fe13a13842f803720c796dc8f8cd473d9c940))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.11.0
+    * @videojs/element bumped to 10.11.0
+    * @videojs/media bumped to 10.11.0
+    * @videojs/native-hls-video bumped to 10.11.0
+    * @videojs/spf bumped to 10.11.0
+    * @videojs/store bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+  * devDependencies
+    * @videojs/cloudflare-video bumped to 10.11.0
+    * @videojs/dailymotion-video bumped to 10.11.0
+    * @videojs/dash-video bumped to 10.11.0
+    * @videojs/google-analytics bumped to 10.11.0
+    * @videojs/google-cast bumped to 10.11.0
+    * @videojs/hlsjs-video bumped to 10.11.0
+    * @videojs/hyperframes-video bumped to 10.11.0
+    * @videojs/icons bumped to 10.11.0
+    * @videojs/mixcloud-audio bumped to 10.11.0
+    * @videojs/mux-audio bumped to 10.11.0
+    * @videojs/mux-data bumped to 10.11.0
+    * @videojs/mux-video bumped to 10.11.0
+    * @videojs/playerjs-video bumped to 10.11.0
+    * @videojs/shaka-video bumped to 10.11.0
+    * @videojs/skins bumped to 10.11.0
+    * @videojs/soundcloud-audio bumped to 10.11.0
+    * @videojs/spotify-audio bumped to 10.11.0
+    * @videojs/tiktok-video bumped to 10.11.0
+    * @videojs/twitch-video bumped to 10.11.0
+    * @videojs/vidyard-video bumped to 10.11.0
+    * @videojs/vimeo-video bumped to 10.11.0
+    * @videojs/wistia-video bumped to 10.11.0
+    * @videojs/youtube-video bumped to 10.11.0
+  * peerDependencies
+    * @videojs/cloudflare-video bumped to 10.11.0
+    * @videojs/dailymotion-video bumped to 10.11.0
+    * @videojs/dash-video bumped to 10.11.0
+    * @videojs/google-analytics bumped to 10.11.0
+    * @videojs/google-cast bumped to 10.11.0
+    * @videojs/hlsjs-video bumped to 10.11.0
+    * @videojs/hyperframes-video bumped to 10.11.0
+    * @videojs/mixcloud-audio bumped to 10.11.0
+    * @videojs/mux-audio bumped to 10.11.0
+    * @videojs/mux-data bumped to 10.11.0
+    * @videojs/mux-video bumped to 10.11.0
+    * @videojs/playerjs-video bumped to 10.11.0
+    * @videojs/shaka-video bumped to 10.11.0
+    * @videojs/soundcloud-audio bumped to 10.11.0
+    * @videojs/spotify-audio bumped to 10.11.0
+    * @videojs/tiktok-video bumped to 10.11.0
+    * @videojs/twitch-video bumped to 10.11.0
+    * @videojs/vidyard-video bumped to 10.11.0
+    * @videojs/vimeo-video bumped to 10.11.0
+    * @videojs/wistia-video bumped to 10.11.0
+    * @videojs/youtube-video bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/html@10.9.0...@videojs/html@10.10.0) (2026-12-17)
 
 

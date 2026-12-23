@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.11.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.10.0...@videojs/mux-data@10.11.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* **packages:** bump shaka-player and dashjs so relative sources work ([#10057](https://github.com/videojs/video.js/issues/10057)) ([d42e064](https://github.com/videojs/video.js/commit/d42e064f4326f72478a575cbcf599de12ad40df3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @videojs/core bumped to 10.11.0
+    * @videojs/media bumped to 10.11.0
+    * @videojs/utils bumped to 10.11.0
+
 ## [10.10.0](https://github.com/videojs/video.js/compare/@videojs/mux-data@10.9.0...@videojs/mux-data@10.10.0) (2026-12-17)
 
 
