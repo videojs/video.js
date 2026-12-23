@@ -62,6 +62,7 @@ const ZERO_OFFSETS: PositioningOffsets = { sideOffset: 0, alignOffset: 0, bounda
 // Properties the anchor path sets that the manual path does not. `applyStyles()` never removes properties, so the
 // manual path clears them when it replaces an earlier anchor position.
 const ANCHOR_ONLY_RESETS: PopoverPositionStyle = {
+  positionAnchor: 'none',
   justifySelf: 'normal',
   alignSelf: 'normal',
   marginInlineStart: '0',

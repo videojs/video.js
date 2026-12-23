@@ -183,7 +183,7 @@ export class PopupPositioner {
     const measure = () => offsetRect(getPopupPositionRect(options.popup!, preferredPosition.side), origin);
     const getPosition = (popupRect: DOMRect) => {
       const side = getPositionedSide(triggerRect, popupRect, boundaryRect, preferredPosition, offsets);
-      const { positionAnchor: _, ...style } = getAnchorPositionStyle(
+      const style = getAnchorPositionStyle(
         options.anchorName,
         { ...preferredPosition, side, direction: isRTL(trigger) ? 'rtl' : 'ltr' },
         triggerRect,
@@ -262,7 +262,6 @@ export class PopupPositioner {
     if (this.#triggerAnchorAdded) names.push(generatedName);
 
     trigger.style.setProperty('anchor-name', names.join(', '), triggerAnchor.priority);
-    popup.style.setProperty('position-anchor', generatedName);
   }
 
   #restoreAnchorStyles(): void {
