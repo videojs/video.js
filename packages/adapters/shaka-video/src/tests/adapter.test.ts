@@ -603,6 +603,19 @@ describe('ShakaAdapter', () => {
       expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true]);
     });
 
+    it('marks the reported track when its segments also carry audio', async () => {
+      const { media, engine } = setup();
+
+      loadTracks(engine);
+      await flush();
+
+      const quality = mediaQuality(VIDEO_TRACKS[1]!);
+
+      engine.emit('mediaqualitychanged', { mediaQuality: { ...quality, codecs: `${quality.codecs},mp4a.40.2` } });
+
+      expect([...media.videoRenditions].map((rendition) => rendition.active)).toEqual([false, true]);
+    });
+
     it('marks none when a quality report matches several tracks', async () => {
       const { media, engine } = setup();
       const tracks = [

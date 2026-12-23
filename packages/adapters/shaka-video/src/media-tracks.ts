@@ -318,11 +318,13 @@ export function ShakaMediaTracksMixin<Base extends Constructor<MediaTracksHost>>
 
 /**
  * Index of the video track a quality report describes, or -1 when none or several match. A quality report carries no
- * track id, and its bandwidth is 0 when the manifest gives none per stream, so bandwidth only breaks ties.
+ * track id, and its bandwidth is 0 when the manifest gives none per stream, so bandwidth only breaks ties. Its codecs
+ * include the audio codec when segments carry both, while a video track lists only its own.
  */
 function findRenderedTrack(tracks: shaka.extern.VideoTrack[], quality: shaka.extern.MediaQualityInfo) {
+  const codecs = quality.codecs.split(',').map((codec) => codec.trim());
   const matches = tracks.filter(
-    (track) => track.width === quality.width && track.height === quality.height && track.codecs === quality.codecs
+    (track) => track.width === quality.width && track.height === quality.height && codecs.includes(track.codecs ?? '')
   );
   const narrowed = matches.length > 1 ? matches.filter((track) => track.bandwidth === quality.bandwidth) : matches;
 
