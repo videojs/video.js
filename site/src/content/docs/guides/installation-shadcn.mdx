@@ -16,6 +16,7 @@ import InstallationMethodNav from '@/components/installation/InstallationMethodN
 import InstallationOverview from '@/components/installation/InstallationOverview.astro';
 import InstallationPreview from '@/components/installation/InstallationPreview';
 import MediaSourcePicker from '@/components/installation/MediaSourcePicker';
+import MediaSourceNotes from '@/components/installation/MediaSourceNotes.astro';
 import ExtensionPicker from '@/components/installation/ExtensionPicker';
 import ShadcnNextSteps from '@/components/installation/ShadcnNextSteps.astro';
 import SkinPickerSection from '@/components/installation/SkinPickerSection.astro';
@@ -84,6 +85,8 @@ Choose what the player will play. If that source needs a playback adapter, the i
 <ContentWidth margins="lg">
   <MediaSourcePicker client:idle skinRequired />
 </ContentWidth>
+
+<MediaSourceNotes />
 
 ## Choose your extensions
 
