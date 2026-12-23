@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useAppTheme } from '../app-theme';
 import { usePlayerOptions, useSetPlayerOptions } from '../player-options/context';
@@ -11,8 +11,8 @@ import { Touchable } from './touchable';
 
 export function ThemeOptions(): ReactNode {
   const { colors, radii, type, segmentedCheckmark } = useAppTheme();
-  const { accentColor, accentTextColor, fontId } = usePlayerOptions();
-  const { setAccentColor, setAccentTextColor, setFont, resetTheme } = useSetPlayerOptions();
+  const { accentColor, accentTextColor, fontId, controlsBeforeStart } = usePlayerOptions();
+  const { setAccentColor, setAccentTextColor, setFont, setControlsBeforeStart, resetTheme } = useSetPlayerOptions();
 
   return (
     <Section title="Theme" action={<AppButton label="Reset" variant="text" onPress={resetTheme} />}>
@@ -63,6 +63,16 @@ export function ThemeOptions(): ReactNode {
             })}
           </View>
         </View>
+
+        <View style={styles.switchRow}>
+          <Text style={[type.body, styles.switchLabel, { color: colors.onSurface }]}>Controls before start</Text>
+          <Switch
+            value={controlsBeforeStart}
+            onValueChange={setControlsBeforeStart}
+            trackColor={{ true: colors.primary }}
+            accessibilityLabel="Controls before start"
+          />
+        </View>
       </View>
     </Section>
   );
@@ -80,6 +90,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderWidth: 1,
     overflow: 'hidden',
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  switchLabel: {
+    flex: 1,
   },
   segment: {
     flex: 1,
