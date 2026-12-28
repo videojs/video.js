@@ -43,7 +43,7 @@ import basicUsageHtmlTs from "@/components/docs/demos/cast-button/html/css/Basic
 
 ## Behavior
 
-Toggles a Google Cast session. Clicking the button while `disconnected` opens the Cast device picker; clicking while `connected` ends the session.
+Toggles a casting session. Clicking the button while `disconnected` opens the Cast device picker; clicking while `connected` ends the session.
 
 The button derives its presentation from `availability`:
 
@@ -59,7 +59,7 @@ The button derives its presentation from `availability`:
 - **`"available"`** — the button is fully interactive unless the `disabled` prop is set.
 </FrameworkCase>
 
-Configurable Cast sessions come from the <DocsLink slug="reference/components/google-cast">Google Cast extension</DocsLink>. Add it to the player next to your media component; without it the button drives the browser's native Remote Playback API instead, which offers no receiver or load-request configuration. See <DocsLink slug="guides/casting">Cast to AirPlay and Chromecast</DocsLink> for the complete setup.
+Use the <DocsLink slug="reference/components/google-cast">Google Cast extension</DocsLink> for Chromecast or the <DocsLink slug="reference/components/fcast">FCast extension</DocsLink> for FCast v4. Without an extension, the button uses the browser’s native Remote Playback API on Chromium.
 
 ## Styling
 

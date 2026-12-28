@@ -467,6 +467,8 @@ export interface MediaErrorState {
 export type RemotePlaybackConnectionState = 'disconnected' | 'connecting' | 'connected';
 
 export interface MediaRemotePlaybackState {
+  /** The cross-browser Cast provider. Undefined when the browser determines which Cast or AirPlay control to use. */
+  remotePlaybackProvider?: 'fcast' | undefined;
   /**
    * Current remote playback connection state.
    *

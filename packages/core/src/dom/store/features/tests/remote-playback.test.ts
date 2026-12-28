@@ -23,6 +23,30 @@ interface RemotePlaybackLike {
 }
 
 describe('remotePlaybackFeature', () => {
+  it('uses an FCast remote even when WebKit also exposes AirPlay', () => {
+    vi.stubGlobal('WebKitPlaybackTargetAvailabilityEvent', class {});
+
+    try {
+      const remote = Object.assign(createRemote(), { provider: 'fcast' });
+      const media = Object.assign(createMockVideo(), { remote, webkitCurrentPlaybackTargetIsWireless: true });
+      const store = createStore<PlayerTarget>()(remotePlaybackFeature);
+      const detach = store.attach({ media, container: null });
+
+      expect(store.state.remotePlaybackProvider).toBe('fcast');
+      expect(store.state.remotePlaybackState).toBe('disconnected');
+      expect(remote.watchAvailability).toHaveBeenCalledOnce();
+      remote.state = 'connected';
+      remote.dispatchEvent(new Event('connect'));
+      expect(store.state.remotePlaybackState).toBe('connected');
+
+      Object.assign(media, { remote: createRemote() });
+      detach();
+      expect(remote.cancelWatchAvailability).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('reports remote playback unsupported when the media disables it', async () => {
     const remote = createRemote();
     const media = Object.assign(createMockVideo(), { remote, disableRemotePlayback: true });

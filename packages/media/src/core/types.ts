@@ -570,6 +570,8 @@ export interface RemotePlaybackEvents {
 }
 
 export interface RemotePlaybackLike extends EventTargetLike<RemotePlaybackEvents> {
+  /** @internal An extension can supply casting independently of the browser's native remote playback. */
+  readonly provider?: 'fcast' | undefined;
   readonly state: 'connecting' | 'connected' | 'disconnected';
   prompt(): Promise<void>;
   watchAvailability(callback: (available: boolean) => void): Promise<number>;
