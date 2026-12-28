@@ -17,11 +17,15 @@ export const bufferFeature = definePlayerFeature({
     const { media } = target;
     if (!isMediaBufferCapable(media)) return;
 
-    const sync = () =>
+    const sync = () => {
+      // An adapter has no time ranges once it detaches from its element.
+      const ranges = isMediaBufferCapable(media) ? media : null;
+
       set({
-        buffered: serializeTimeRanges(media.buffered),
-        seekable: serializeTimeRanges(media.seekable),
+        buffered: ranges ? serializeTimeRanges(ranges.buffered) : [],
+        seekable: ranges ? serializeTimeRanges(ranges.seekable) : [],
       });
+    };
 
     sync();
 

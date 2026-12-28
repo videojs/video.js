@@ -1,3 +1,4 @@
+import { HTMLVideoAdapter } from '@videojs/media/dom';
 import { combine, createStore } from '@videojs/store';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
@@ -61,6 +62,23 @@ describe('textCuesFeature', () => {
     ]);
 
     expect(store.state.textCues[0]!.cues.map(({ text }) => text)).toEqual(['a', 'b']);
+  });
+
+  it('has no media cues after its media detaches from the element', () => {
+    const video = document.createElement('video');
+    const media = new HTMLVideoAdapter();
+    const store = createStore<PlayerTarget>()(textCuesFeature);
+
+    setTracks(video, [createTrack('metadata', { label: 'ads' })]);
+    media.attach(video);
+    store.attach({ media, container: null });
+
+    expect(store.state.textCues).toHaveLength(1);
+
+    media.detach();
+    store.watchTextCues({ kind: 'captions' });
+
+    expect(store.state.textCues).toEqual([]);
   });
 
   describe('activeCues', () => {

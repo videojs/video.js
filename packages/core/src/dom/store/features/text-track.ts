@@ -439,8 +439,9 @@ export const textTrackFeature = definePlayerFeature({
 
       const appRecords = get()[APP_TEXT_TRACKS];
 
-      if (!textTracks) {
-        // Media without text tracks of its own, such as an embed, still lists the tracks and chapters apps add.
+      if (!textTracks || !isMediaTextTrackCapable(media)) {
+        // Media without text tracks of its own, such as an embed or an adapter detached from its element, still lists
+        // the tracks and chapters apps add.
         set({
           textTrackList: appRecords.map(({ track }) => track),
           chaptersCues: findAppChaptersCues(appRecords, isMediaSeekCapable(media) ? media.duration : NaN),

@@ -1,4 +1,5 @@
 import { getTimeRangeEnd, hasTimeRange } from '@videojs/media';
+import { HTMLVideoAdapter } from '@videojs/media/dom';
 import { combine, createStore } from '@videojs/store';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -97,6 +98,26 @@ describe('bufferFeature', () => {
       });
 
       video.dispatchEvent(new Event('emptied'));
+
+      expect(store.state.buffered).toEqual([]);
+      expect(store.state.seekable).toEqual([]);
+    });
+
+    it('clears its ranges when media events arrive after the media detaches from the element', () => {
+      const video = createMockVideo({
+        buffered: createTimeRanges([[0, 50]]),
+        seekable: createTimeRanges([[0, 100]]),
+      });
+      const media = new HTMLVideoAdapter();
+      const store = createStore<PlayerTarget>()(bufferFeature);
+
+      media.attach(video);
+      store.attach({ media, container: null });
+
+      expect(store.state.buffered).toEqual([[0, 50]]);
+
+      media.detach();
+      media.dispatchEvent(new Event('progress'));
 
       expect(store.state.buffered).toEqual([]);
       expect(store.state.seekable).toEqual([]);

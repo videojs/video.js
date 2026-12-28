@@ -617,6 +617,32 @@ describe('textTrackFeature', () => {
       expect(store.state.textCues[0]!.activeCues.map(({ value }) => value)).toEqual([{ question: 'Point?' }]);
     });
 
+    it('updates app tracks after its media detaches from the element', () => {
+      const video = createVideo();
+      const media = new HTMLVideoAdapter();
+      const store = createStore<PlayerTarget>()(combine(textTrackFeature, textCuesFeature));
+
+      setTracks(video, [createTrack('metadata', { label: 'ads' })]);
+      media.attach(video);
+      store.attach({ media, container: null });
+
+      const chapters = store.addTextTrack({
+        kind: 'chapters',
+        label: 'Intro',
+        cues: [{ startTime: 0, text: 'Intro' }],
+      });
+
+      expect(store.state.textTrackList.map(({ label }) => label)).toEqual(['ads', 'Intro']);
+
+      // A React media component detaches its adapter when it unmounts, before the player gets the next media.
+      media.detach();
+      chapters.remove();
+
+      expect(store.state.textTrackList).toEqual([]);
+      expect(store.state.chaptersCues).toEqual([]);
+      expect(store.state.textCues).toEqual([]);
+    });
+
     it('keeps a point as a cue that ends where it starts', () => {
       const { store } = setupWithCues([]);
 
