@@ -217,8 +217,8 @@ sudo pnpm test:e2e:install
 **Running tests:**
 
 ```sh
-pnpm test:e2e                    # player, skin parity, and sandbox suites
-pnpm test:e2e:vite               # player suite only
+pnpm test:e2e                    # player (Chromium, WebKit, Firefox), skin parity and sandbox (Chromium)
+pnpm test:e2e:vite               # player only (Chromium, WebKit, Firefox)
 ```
 
 **Visual snapshot tests** verify that skin CSS and layout aren't broken. If a snapshot test fails, it means the rendered skin looks different from the baseline. This could mean:
