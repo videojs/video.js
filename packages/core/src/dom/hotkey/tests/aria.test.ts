@@ -32,6 +32,11 @@ describe('toAriaKeyShortcut', () => {
     expect(toAriaKeyShortcut(parseHotkeyPattern('ArrowRight'))).toBe('ArrowRight');
   });
 
+  it('names the plus key, since + separates keys', () => {
+    expect(toAriaKeyShortcut(parseHotkeyPattern('+'))).toBe('Plus');
+    expect(toAriaKeyShortcut(parseHotkeyPattern('Ctrl++'))).toBe('Control+Plus');
+  });
+
   it('handles digit range bindings', () => {
     const bindings = parseHotkeyPattern('0-9');
     const result = toAriaKeyShortcut(bindings);
@@ -45,5 +50,9 @@ describe('toDisplayKeyShortcut', () => {
     const binding = parseHotkeyPattern('Ctrl+Shift+k')[0]!;
 
     expect(toDisplayKeyShortcut(binding)).toBe('Ctrl+Shift+K');
+  });
+
+  it('shows the plus key as typed', () => {
+    expect(toDisplayKeyShortcut(parseHotkeyPattern('+')[0]!)).toBe('+');
   });
 });
