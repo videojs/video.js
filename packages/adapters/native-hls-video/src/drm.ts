@@ -43,8 +43,8 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
   class NativeHlsDrm extends (BaseClass as Constructor<NativeHlsDrmHost>) {
     #disconnect: AbortController | null = null;
     #active: { keySystem: FairPlayKeySystem; disconnect: AbortController } | null = null;
-    #useWebKit = false;
-    #fallbackReload: AbortController | null = null;
+    /** Set while the legacy WebKit API is in charge. */
+    #fallback: AbortController | null = null;
     #isReloading = false;
 
     attach(target: HTMLVideoElement): void {
@@ -70,10 +70,9 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
     }
 
     #endFallback(): void {
-      this.#fallbackReload?.abort();
-      this.#fallbackReload = null;
+      this.#fallback?.abort();
+      this.#fallback = null;
       this.#isReloading = false;
-      this.#useWebKit = false;
     }
 
     #init(target: HTMLVideoElement): void {
@@ -113,7 +112,7 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
     }
 
     #serve(event: MediaEncryptedEvent, fromWebKit: boolean): void {
-      if (fromWebKit !== this.#useWebKit) return;
+      if (fromWebKit !== !!this.#fallback) return;
 
       const media = this.target as HTMLVideoElement | null;
       const drmSystems = this.#drmSystems();
@@ -171,7 +170,7 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
         reportError: (error) => this.setError(error),
       };
 
-      const keySystem = this.#useWebKit
+      const keySystem = this.#fallback
         ? createFairPlayWebKit(context)
         : createFairPlayEme(context, { onUnsupported: () => void this.#fallBackToWebKit(media) });
 
@@ -189,11 +188,10 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
     }
 
     async #fallBackToWebKit(media: HTMLVideoElement): Promise<void> {
-      if (this.#useWebKit) return;
+      if (this.#fallback) return;
 
-      this.#useWebKit = true;
-      this.#fallbackReload = new AbortController();
-      const { signal } = this.#fallbackReload;
+      this.#fallback = new AbortController();
+      const { signal } = this.#fallback;
       const position = media.currentTime;
       const playing = !media.paused;
 

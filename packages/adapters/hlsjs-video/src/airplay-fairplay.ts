@@ -1,5 +1,5 @@
 import { type DrmSystemConfig, KeySystems, type MediaError } from '@videojs/media';
-import { createFairPlayWebKit, restorePlayback, supportsWebKitFairPlay } from '@videojs/native-hls-video';
+import { createFairPlayWebKit, restorePlayback } from '@videojs/native-hls-video';
 import type { WebKitVideoElement } from '@videojs/utils/dom';
 import type { Constructor, MixinReturn } from '@videojs/utils/types';
 import Hls from 'hls.js';
@@ -78,10 +78,7 @@ export function HlsJsAirPlayFairPlayMixin<Base extends Constructor<HlsEngineHost
       const media = this.target as HTMLVideoElement | null;
       const url = this.engine?.url;
       const config = this.engine?.config.drmSystems?.[KeySystems.FAIRPLAY];
-
-      if (this.#attachment || !this.#wasWireless || !media || !url) return;
-
-      if (!config?.licenseUrl || !supportsWebKitFairPlay(media)) return;
+      if (this.#attachment || !this.#wasWireless || !media || !url || !config?.licenseUrl) return;
 
       void this.#serveReceiver(media, url, config);
     }
@@ -100,12 +97,7 @@ export function HlsJsAirPlayFairPlayMixin<Base extends Constructor<HlsEngineHost
         this.dispatchEvent(new ErrorEvent('error', { error, message: error.message }));
       };
 
-      const keySystem = createFairPlayWebKit({
-        media,
-        config,
-        signal,
-        reportError,
-      });
+      const keySystem = createFairPlayWebKit({ media, config, signal, reportError });
 
       signal.addEventListener('abort', () => void keySystem.close(), { once: true });
 

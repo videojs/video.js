@@ -39,11 +39,7 @@ interface WebKitKeyMessageEvent extends Event {
   readonly message: ArrayBuffer;
 }
 
-/**
- * Whether this realm still exposes the legacy WebKit key API for `media`.
- *
- * @internal
- */
+/** Whether this realm still exposes the legacy WebKit key API for `media`. */
 export function supportsWebKitFairPlay(media: HTMLMediaElement): boolean {
   return 'WebKitMediaKeys' in globalThis && 'webkitSetMediaKeys' in media;
 }
