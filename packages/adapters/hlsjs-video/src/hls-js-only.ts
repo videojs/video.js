@@ -12,6 +12,7 @@ import type { MixinReturn } from '@videojs/utils/types';
 import Hls, { type HlsConfig } from 'hls.js';
 
 import { HlsJsAirPlayMixin } from './airplay-bridge';
+import { HlsJsAirPlayFairPlayMixin } from './airplay-fairplay';
 import { createCapLevelController, DEFAULT_MIN_AUTO_RESOLUTION, type RenditionCapPolicy } from './cap-level';
 import { HlsJsChaptersMixin } from './chapters';
 import { setupDrm } from './drm';
@@ -184,13 +185,15 @@ interface HlsJsMediaCapabilities
   readonly error: MediaError | null;
 }
 
-const HlsJsOnlyAdapterComposed = HlsJsAirPlayMixin(
-  HlsJsPreloadMixin(
-    HlsJsLiveMixin(
-      HlsJsStreamTypeMixin(
-        HlsJsMediaTracksMixin(
-          HlsJsChaptersMixin(
-            HlsJsMetadataTracksMixin(HlsJsTextTracksMixin(HlsJsErrorsMixin(MediaTracksMixin(HlsJsOnlyAdapterCore))))
+const HlsJsOnlyAdapterComposed = HlsJsAirPlayFairPlayMixin(
+  HlsJsAirPlayMixin(
+    HlsJsPreloadMixin(
+      HlsJsLiveMixin(
+        HlsJsStreamTypeMixin(
+          HlsJsMediaTracksMixin(
+            HlsJsChaptersMixin(
+              HlsJsMetadataTracksMixin(HlsJsTextTracksMixin(HlsJsErrorsMixin(MediaTracksMixin(HlsJsOnlyAdapterCore))))
+            )
           )
         )
       )

@@ -1,5 +1,4 @@
 import { type DrmSystemConfig, type DrmSystemsConfig, KeySystems, MediaError } from '@videojs/media';
-import { isWebKitAirPlayCapable } from '@videojs/utils/dom';
 import type { Constructor } from '@videojs/utils/types';
 
 import type { NativeHlsHost } from './errors';
@@ -11,7 +10,7 @@ import {
   NativeHlsDrmMessages,
 } from './fairplay';
 import { createFairPlayEme } from './fairplay-eme';
-import { createFairPlayWebKit } from './fairplay-webkit';
+import { createFairPlayWebKit, restorePlayback } from './fairplay-webkit';
 
 /**
  * What the mixin needs from whatever it is composed onto: the DRM half of the source, and somewhere to put an error the
@@ -45,6 +44,8 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
     #disconnect: AbortController | null = null;
     #active: { keySystem: FairPlayKeySystem; disconnect: AbortController } | null = null;
     #useWebKit = false;
+    #fallbackReload: AbortController | null = null;
+    #isReloading = false;
 
     attach(target: HTMLVideoElement): void {
       super.attach(target);
@@ -64,8 +65,15 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
     #destroy(): void {
       this.#disconnect?.abort();
       this.#disconnect = null;
-      this.#useWebKit = false;
+      this.#endFallback();
       void this.#reset();
+    }
+
+    #endFallback(): void {
+      this.#fallbackReload?.abort();
+      this.#fallbackReload = null;
+      this.#isReloading = false;
+      this.#useWebKit = false;
     }
 
     #init(target: HTMLVideoElement): void {
@@ -81,20 +89,17 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
 
       // Fired when the element starts on a new resource, so the keys and
       // sessions held for the previous one are no longer good for anything.
-      target.addEventListener('emptied', () => void this.#reset(), { signal });
+      target.addEventListener(
+        'emptied',
+        () => {
+          // The legacy API stays in charge through the reload that hands over to it.
+          if (this.#isReloading) this.#isReloading = false;
+          else this.#endFallback();
 
-      if (isWebKitAirPlayCapable(target)) {
-        // A new receiver needs a new session, and EME is worth preferring
-        // again the moment playback comes back to this device.
-        target.addEventListener(
-          'webkitcurrentplaybacktargetiswirelesschanged',
-          () => {
-            this.#useWebKit = false;
-            void this.#reset();
-          },
-          { signal }
-        );
-      }
+          void this.#reset();
+        },
+        { signal }
+      );
     }
 
     /**
@@ -187,17 +192,21 @@ export function NativeHlsDrmMixin<Base extends Constructor<NativeHlsDrmHost>>(Ba
       if (this.#useWebKit) return;
 
       this.#useWebKit = true;
+      this.#fallbackReload = new AbortController();
+      const { signal } = this.#fallbackReload;
+      const position = media.currentTime;
+      const playing = !media.paused;
 
       // EME has to release the element's media keys before the legacy API can
       // claim them, so the switch waits for teardown to finish.
       await this.#reset();
 
-      if (!this.#disconnect || this.#disconnect.signal.aborted) return;
+      if (signal.aborted) return;
 
       // WebKit does not re-issue the key request the EME session failed on, so
       // the resource is reloaded to have it delivered to the legacy listener.
-      // Playback restarts; the AirPlay handoff that got us here is already an
-      // interruption.
+      restorePlayback(media, { position, playing, signal });
+      this.#isReloading = true;
       media.load();
     }
   }
