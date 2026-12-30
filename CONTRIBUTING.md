@@ -484,9 +484,9 @@ Before you open a PR that changes code, run these checks in order:
 pnpm lint && pnpm check:workspace && pnpm build:packages && pnpm typecheck && pnpm test
 ```
 
-`pnpm test` covers `packages/` only. If you change the site, also run `pnpm exec vp run site#test:ci`. If you change only Markdown files, `pnpm check:workspace` is enough.
+`pnpm test` covers `packages/` only. If you change the site, also run `pnpm exec vp run site#test:ci`.
 
-Browser tests are separate. See [Testing](#-testing) for more information.
+See [Testing](#-testing) for more information.
 
 ### Step 6: Review Documentation
 
