@@ -199,7 +199,7 @@ pnpm typecheck
 We use [Vitest](https://vitest.dev) for unit testing.
 
 ```sh
-pnpm test                    # all workspace tests
+pnpm test                    # all package tests
 pnpm -F core test            # just core package
 pnpm -F core test:watch      # watch core package
 ```
@@ -217,8 +217,8 @@ sudo pnpm test:e2e:install
 **Running tests:**
 
 ```sh
-pnpm test:e2e                    # Chromium + WebKit (all engines)
-pnpm test:e2e:vite               # Chromium only (fast feedback)
+pnpm test:e2e                    # player (Chromium, WebKit, Firefox), skin parity and sandbox (Chromium)
+pnpm test:e2e:vite               # player only (Chromium, WebKit, Firefox)
 ```
 
 **Visual snapshot tests** verify that skin CSS and layout aren't broken. If a snapshot test fails, it means the rendered skin looks different from the baseline. This could mean:
@@ -227,12 +227,14 @@ pnpm test:e2e:vite               # Chromium only (fast feedback)
    ```sh
    pnpm test:e2e:update
    ```
-   Review the updated PNGs in `apps/e2e/tests/visual/` to confirm they look correct, then commit them.
+   Review the updated PNGs in `apps/e2e/suites/player/tests/visual/` to confirm they look correct, then commit them.
 
 2. **You didn't intend to change the skin** — the failure caught a real regression. Inspect the diff in the Playwright HTML report:
    ```sh
-   pnpm --dir apps/e2e report
+   pnpm --dir apps/e2e report playwright-report/player
    ```
+   For the other suites, replace `player` with `skin-parity` or `sandbox`.
+
    The report shows expected vs. actual vs. diff images side-by-side.
 
 > [!TIP]
@@ -476,9 +478,13 @@ Examples:
 Any code change should come with corresponding test changes. Especially bug fixes.
 Tests attached to bug fixes should fail before the change and succeed with it.
 
+Before you open a PR that changes code, run these checks in order:
+
 ```sh
-pnpm test
+pnpm lint && pnpm check:workspace && pnpm build:packages && pnpm typecheck && pnpm test
 ```
+
+`pnpm test` covers `packages/` only. If you change the site, also run `pnpm exec vp run site#test:ci`.
 
 See [Testing](#-testing) for more information.
 
