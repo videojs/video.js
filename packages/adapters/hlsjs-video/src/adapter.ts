@@ -236,6 +236,47 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
     return getMediaEngineName(this.#delegate);
   }
 
+  /**
+   * Hls.js's estimate of download bandwidth, in bits per second, while it plays the source.
+   *
+   * @internal
+   */
+  get bandwidthEstimate(): number | undefined {
+    return this.#hlsJs?.bandwidthEstimate;
+  }
+
+  /**
+   * Bytes of media hls.js downloaded for the current source, while it plays the source.
+   *
+   * @internal
+   */
+  get bytesLoaded(): number | undefined {
+    return this.#hlsJs?.bytesLoaded;
+  }
+
+  /**
+   * Seconds behind the live edge, while hls.js plays a live stream.
+   *
+   * @internal
+   */
+  get liveLatency(): number | undefined {
+    return this.#hlsJs?.liveLatency;
+  }
+
+  /**
+   * Seconds behind the live edge hls.js aims for, while it plays a live stream.
+   *
+   * @internal
+   */
+  get targetLiveLatency(): number | undefined {
+    return this.#hlsJs?.targetLiveLatency;
+  }
+
+  /** The hls.js delegate, while hls.js rather than the browser plays the source. */
+  get #hlsJs(): HlsJsOnlyAdapter | undefined {
+    return this.#delegate instanceof HlsJsOnlyAdapter ? this.#delegate : undefined;
+  }
+
   get error() {
     return this.#delegate?.error ?? null;
   }
