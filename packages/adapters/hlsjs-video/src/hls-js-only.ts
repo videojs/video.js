@@ -147,7 +147,7 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
   set src(src: string) {
     // Attaching, detaching, and loading a source each reset every text track on
     // the element, sideloaded ones included. See `withPreservedTextTracks`.
-    withPreservedTextTracks(this.target as HTMLVideoElement | null, () => this.#engine?.loadSource(src));
+    withPreservedTextTracks(this.target as HTMLVideoElement | null, () => this.#loadSource(src));
   }
 
   attach(target: HTMLVideoElement) {
@@ -164,6 +164,18 @@ class HlsJsOnlyAdapterCore extends HTMLVideoAdapter implements EngineAdapter<Hls
     this.detach();
     this.#engine?.destroy();
     this.#engine = null;
+  }
+
+  #loadSource(src: string) {
+    const engine = this.#engine;
+    if (!engine) return;
+
+    engine.loadSource(src);
+
+    // hls.js detaches itself when AirPlay starts, and `loadSource()` does not re-attach.
+    const target = this.target as HTMLVideoElement | null;
+
+    if (target && !engine.media) engine.attachMedia(target);
   }
 }
 

@@ -16,7 +16,8 @@ import type { HlsEngineHost } from './types';
  */
 export function HlsJsAirPlayMixin<Base extends Constructor<HlsEngineHost>>(BaseClass: Base) {
   class HlsJsAirPlay extends (BaseClass as Constructor<HlsEngineHost>) {
-    #sourceEl: HTMLSourceElement | null = null;
+    #mseSourceEl: HTMLSourceElement | null = null;
+    #airPlaySourceEl: HTMLSourceElement | null = null;
     #disconnect: AbortController | null = null;
     /**
      * The author's `disableRemotePlayback`, not the element's current value. Tracked because engines (hls.js or SPF)
@@ -28,11 +29,15 @@ export function HlsJsAirPlayMixin<Base extends Constructor<HlsEngineHost>>(BaseC
     constructor(...args: any[]) {
       super(...args);
 
+      this.engine?.on(Hls.Events.MEDIA_ATTACHING, (_event, { media }) => this.#addMseSource(media));
       this.engine?.on(Hls.Events.MEDIA_ATTACHED, () => this.#init());
-      this.engine?.on(Hls.Events.MEDIA_DETACHED, () => this.#destroy());
+      this.engine?.on(Hls.Events.MEDIA_DETACHED, () => {
+        this.#destroy();
+        this.#removeMseSource();
+      });
       this.engine?.on(Hls.Events.DESTROYING, () => this.#destroy());
       this.engine?.on(Hls.Events.MANIFEST_LOADING, (_event, data) => {
-        if (this.#sourceEl) this.#sourceEl.src = data.url;
+        if (this.#airPlaySourceEl) this.#airPlaySourceEl.src = data.url;
       });
     }
 
@@ -47,7 +52,7 @@ export function HlsJsAirPlayMixin<Base extends Constructor<HlsEngineHost>>(BaseC
       super.disableRemotePlayback = value;
 
       // We need to re initialize with the new value so WebKit reconsiders the source.
-      if (changed && this.#sourceEl) this.#init();
+      if (changed && this.#airPlaySourceEl) this.#init();
     }
 
     #init(): void {
@@ -61,15 +66,41 @@ export function HlsJsAirPlayMixin<Base extends Constructor<HlsEngineHost>>(BaseC
         target.disableRemotePlayback = false;
       }
 
-      this.#attachSource(target);
+      this.#addAirPlaySource(target);
       this.#setupLoadControl(target);
     }
 
-    #attachSource(target: WebKitVideoElement) {
-      this.#sourceEl = document.createElement('source');
-      this.#sourceEl.type = 'application/x-mpegURL';
-      this.#sourceEl.src = this.engine?.url ?? '';
-      target.append(this.#sourceEl);
+    #addAirPlaySource(target: WebKitVideoElement) {
+      this.#airPlaySourceEl = document.createElement('source');
+      this.#airPlaySourceEl.type = 'application/x-mpegURL';
+      this.#airPlaySourceEl.src = this.engine?.url ?? '';
+      target.append(this.#airPlaySourceEl);
+    }
+
+    #removeAirplaySource(): void {
+      this.#airPlaySourceEl?.remove();
+      this.#airPlaySourceEl = null;
+    }
+
+    /** Safari ignores the fallback `<source>` while `src` is set. hls.js expects its own source to be the first. */
+    #addMseSource(media: HTMLMediaElement): void {
+      if (!isWebKitAirPlayCapable(media)) return;
+
+      const url = media.getAttribute('src');
+      if (!url?.startsWith('blob:')) return;
+
+      this.#mseSourceEl = document.createElement('source');
+      this.#mseSourceEl.type = 'video/mp4';
+      this.#mseSourceEl.src = url;
+
+      media.removeAttribute('src');
+      media.prepend(this.#mseSourceEl);
+      media.load();
+    }
+
+    #removeMseSource(): void {
+      this.#mseSourceEl?.remove();
+      this.#mseSourceEl = null;
     }
 
     #setupLoadControl(target: WebKitVideoElement) {
@@ -98,8 +129,7 @@ export function HlsJsAirPlayMixin<Base extends Constructor<HlsEngineHost>>(BaseC
     #destroy(): void {
       this.#disconnect?.abort();
       this.#disconnect = null;
-      this.#sourceEl?.remove();
-      this.#sourceEl = null;
+      this.#removeAirplaySource();
     }
   }
 
