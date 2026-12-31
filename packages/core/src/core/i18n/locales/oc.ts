@@ -32,6 +32,11 @@ export default {
     show: 'Afichar los contraròtles',
     hide: 'Amagar los contraròtles',
   },
+  stats: {
+    title: 'Estatisticas avançadas',
+    show: 'Afichar las estatisticas avançadas',
+    hide: 'Amagar las estatisticas avançadas',
+  },
   live: {
     playing: 'Lectura dirècta',
     seekToEdge: 'Anar al dirècte',

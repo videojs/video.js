@@ -32,6 +32,11 @@ export default {
     show: '显示控制界面',
     hide: '隐藏控制界面',
   },
+  stats: {
+    title: '详细统计信息',
+    show: '显示详细统计信息',
+    hide: '隐藏详细统计信息',
+  },
   live: {
     playing: '正在直播',
     seekToEdge: '跳转到直播',

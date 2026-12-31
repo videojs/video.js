@@ -32,6 +32,11 @@ export default {
     show: 'Mostrar controlos',
     hide: 'Ocultar controlos',
   },
+  stats: {
+    title: 'Estatísticas para nerds',
+    show: 'Mostrar estatísticas para nerds',
+    hide: 'Ocultar estatísticas para nerds',
+  },
   live: {
     playing: 'A reproduzir em direto',
     seekToEdge: 'Ir para a emissão em direto',

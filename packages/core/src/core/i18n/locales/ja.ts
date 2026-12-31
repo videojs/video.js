@@ -32,6 +32,11 @@ export default {
     show: 'コントロールを表示',
     hide: 'コントロールを非表示',
   },
+  stats: {
+    title: '詳細統計情報',
+    show: '詳細統計情報を表示',
+    hide: '詳細統計情報を非表示',
+  },
   live: {
     playing: 'ライブ再生中',
     seekToEdge: 'ライブ位置へ移動',

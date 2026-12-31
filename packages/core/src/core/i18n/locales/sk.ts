@@ -32,6 +32,11 @@ export default {
     show: 'Zobraziť ovládače',
     hide: 'Skryť ovládače',
   },
+  stats: {
+    title: 'Štatistiky pre nerdov',
+    show: 'Zobraziť štatistiky pre nerdov',
+    hide: 'Skryť štatistiky pre nerdov',
+  },
   live: {
     playing: 'Prehráva sa naživo',
     seekToEdge: 'Prejsť na živé vysielanie',

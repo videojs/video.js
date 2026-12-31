@@ -265,6 +265,7 @@ export type {
   MediaStreamType,
   MediaStreamTypeCapability,
   MediaStreamTypeEvents,
+  MediaStatsState,
   MediaStreamTypeState,
   MediaTargetLike,
   MediaTextCue,

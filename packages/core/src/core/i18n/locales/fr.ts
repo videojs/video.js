@@ -32,6 +32,11 @@ export default {
     show: 'Afficher les contrôles',
     hide: 'Masquer les contrôles',
   },
+  stats: {
+    title: 'Statistiques avancées',
+    show: 'Afficher les statistiques avancées',
+    hide: 'Masquer les statistiques avancées',
+  },
   live: {
     playing: 'Lecture en direct',
     seekToEdge: 'Aller au direct',

@@ -32,6 +32,11 @@ export default {
     show: 'Rodyti mygtukus',
     hide: 'Slėpti mygtukus',
   },
+  stats: {
+    title: 'Išsami statistika',
+    show: 'Rodyti išsamią statistiką',
+    hide: 'Slėpti išsamią statistiką',
+  },
   live: {
     playing: 'Rodoma tiesiogiai',
     seekToEdge: 'Pereiti prie tiesioginės transliacijos',

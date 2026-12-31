@@ -32,6 +32,11 @@ export default {
     show: 'Dangos rheolydd',
     hide: 'Cuddio rheolydd',
   },
+  stats: {
+    title: 'Ystadegau manwl',
+    show: 'Dangos ystadegau manwl',
+    hide: 'Cuddio ystadegau manwl',
+  },
   live: {
     playing: 'Yn chwarae’n fyw',
     seekToEdge: 'Mynd i’r darllediad byw',
