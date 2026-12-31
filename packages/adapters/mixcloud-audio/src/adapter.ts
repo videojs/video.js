@@ -394,6 +394,9 @@ export class MixcloudAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
     const srcChanged = this.#src !== src;
     const engineChanged = !deepEqual(this.#source?.engine?.mixcloud ?? null, source?.engine?.mixcloud ?? null);
 
+    // A widget adopted before the host had a source is kept as this load, so only replacing a source starts over.
+    if (srcChanged && this.#src) this.#abortPlayback();
+
     this.#source = source;
     this.#src = src;
 
@@ -1007,6 +1010,19 @@ export class MixcloudAdapter extends MediaPlayedRangesMixin(EventTarget) impleme
 
   #snapshotProps(): Partial<MixcloudAdapterProps> {
     return { source: this.#source };
+  }
+
+  // A new source stops the old one before the setter returns, as the load algorithm does for a media element, so
+  // nothing reads the new `src` alongside the old source's playback. The full reset, and `emptied`, follow with the
+  // deferred load; like the load algorithm, this dispatches no `pause`.
+  #abortPlayback() {
+    if (this.#ready && !this.#paused) this.#post('pause');
+
+    this.#paused = true;
+    this.#ended = false;
+    this.#seeking = false;
+    this.#currentTime = 0;
+    this.#readyState = READY_STATE_HAVE_NOTHING;
   }
 
   #resetState() {

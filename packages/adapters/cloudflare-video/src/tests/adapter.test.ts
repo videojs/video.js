@@ -371,9 +371,12 @@ describe('CloudflareAdapter preload', () => {
     media.preload = 'none';
     media.src = VIDEO_ID;
     media.attach(iframe);
-    void media.play();
+
+    const pending = media.play();
 
     media.src = OTHER_VIDEO_ID;
+    // The new source aborts the play that built the embed, as it would on a media element.
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     await waitForEngine(media);
     await flushDeferredEmbed();
 
@@ -1154,7 +1157,7 @@ describe('CloudflareAdapter', () => {
     media.detach();
   });
 
-  it('unblocks waiters from a superseded load when a reload starts first', async () => {
+  it('rejects a play waiting on a load that a different src replaces', async () => {
     const media = new CloudflareAdapter();
 
     media.src = VIDEO_ID;
@@ -1164,12 +1167,103 @@ describe('CloudflareAdapter', () => {
     media.src = OTHER_VIDEO_ID;
     const pending = media.play();
 
-    // A third load takes over; the waiter above must not be stranded on the
-    // barrier it already captured.
+    // A third source takes over, and aborts the play waiting on the second, as the load algorithm does.
     media.src = SIGNED_TOKEN;
 
-    await expect(pending).resolves.toBeUndefined();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     expect(player.src).toBe(SIGNED_TOKEN);
+    expect(player.play).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('resets playback before the src setter returns, without a pause event', async () => {
+    const media = new CloudflareAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('play');
+    player.emit('playing');
+    player.currentTime = 5;
+    player.emit('timeupdate');
+    expect(media.paused).toBe(false);
+    expect(media.readyState).toBe(3);
+
+    const pause = vi.fn();
+
+    media.addEventListener('pause', pause);
+    media.src = OTHER_VIDEO_ID;
+
+    expect(media.paused).toBe(true);
+    expect(media.readyState).toBe(0);
+    expect(media.currentTime).toBe(0);
+    expect(media.ended).toBe(false);
+    expect(media.seeking).toBe(false);
+
+    // The swapped-out video's own pause is not a change the host has not already reported.
+    player.emit('pause');
+    await flushDeferredEmbed();
+    expect(pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('resets playback before the src setter returns while the SDK is still loading', async () => {
+    const media = new CloudflareAdapter();
+
+    media.src = VIDEO_ID;
+    media.attach(createIframe());
+    media.currentTime = 30;
+
+    const pending = media.play();
+
+    media.src = OTHER_VIDEO_ID;
+
+    expect(media.paused).toBe(true);
+    expect(media.currentTime).toBe(0);
+    expect(media.readyState).toBe(0);
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    media.detach();
+  });
+
+  it('keeps playback when the same src is assigned again', async () => {
+    const media = new CloudflareAdapter();
+    const { player } = await attachAndLoad(media);
+
+    player.emit('play');
+    player.emit('playing');
+    player.currentTime = 5;
+    player.emit('timeupdate');
+
+    media.src = VIDEO_ID;
+    media.source = { src: VIDEO_ID };
+
+    expect(media.paused).toBe(false);
+    expect(media.currentTime).toBe(5);
+    expect(media.readyState).toBe(3);
+    expect(player.pause).not.toHaveBeenCalled();
+    media.detach();
+  });
+
+  it('stays paused under autoplay after a src change until the embed reports playback', async () => {
+    const media = new CloudflareAdapter();
+
+    media.autoplay = true;
+    const { player } = await attachAndLoad(media);
+
+    player.emit('play');
+    expect(media.paused).toBe(false);
+
+    media.src = OTHER_VIDEO_ID;
+    expect(media.paused).toBe(true);
+
+    await flushDeferredEmbed();
+    player.emit('loadedmetadata');
+    expect(media.paused).toBe(true);
+
+    const play = vi.fn();
+
+    media.addEventListener('play', play);
+    player.emit('play');
+    expect(media.paused).toBe(false);
+    expect(play).toHaveBeenCalledTimes(1);
     media.detach();
   });
 

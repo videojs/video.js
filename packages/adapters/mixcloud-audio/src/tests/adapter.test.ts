@@ -628,6 +628,70 @@ describe('MixcloudAdapter', () => {
       expect(events).toEqual(['play', 'playing']);
     });
 
+    it('pauses and starts over before the setter returns when src changes during playback', async () => {
+      const { media, widget } = await createReadyMedia();
+
+      await startPlaying(media, widget);
+      widget.clear();
+
+      const events = recordEvents(media, ['pause', 'emptied']);
+
+      media.src = OTHER_SHOW;
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+      expect(media.ended).toBe(false);
+      expect(media.seeking).toBe(false);
+      expect(widget.methods()).toEqual(['pause']);
+      expect(events).toEqual([]);
+
+      await flush();
+
+      expect(events).toEqual(['emptied']);
+    });
+
+    it('changes nothing when the same src is assigned again', async () => {
+      const { media, widget } = await createReadyMedia();
+
+      await startPlaying(media, widget);
+      widget.clear();
+
+      const events = recordEvents(media, ['pause', 'emptied']);
+
+      media.src = SHOW;
+      await flush();
+
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(4);
+      expect(media.currentTime).toBe(1);
+      expect(widget.methods()).toEqual([]);
+      expect(events).toEqual([]);
+    });
+
+    it('stays paused with autoplay after a src change until the widget plays', async () => {
+      const { media, widget } = await createReadyMedia(SHOW, (media) => {
+        media.autoplay = true;
+      });
+
+      await startPlaying(media, widget);
+      media.src = OTHER_SHOW;
+
+      expect(media.paused).toBe(true);
+
+      await flush();
+      widget.start();
+      widget.answer(SHOW_ANSWERS);
+      await flush();
+
+      expect(widget.methods()).toContain('play');
+      expect(media.paused).toBe(true);
+
+      widget.emit('play');
+
+      expect(media.paused).toBe(false);
+    });
+
     it('reports the end, then plays an ended show from the start', async () => {
       const { media, widget } = await createReadyMedia();
 

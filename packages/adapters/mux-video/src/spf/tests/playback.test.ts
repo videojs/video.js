@@ -100,6 +100,32 @@ describe('SpfVideoAdapter', () => {
     expect(media.engineName).toBe('spf-hls-video-mpeg-ts');
   });
 
+  it.each([
+    { name: 'within SPF', from: HLS_URL, to: 'https://stream.mux.com/def456.m3u8' },
+    { name: 'from native playback to SPF', from: MP4_URL, to: HLS_URL },
+  ])('pauses before the setter returns when the source changes $name', ({ from, to }) => {
+    stubMediaSource();
+    const media = new SpfVideoAdapter();
+    const video = document.createElement('video');
+    let paused = false;
+
+    media.attach(video);
+    media.src = from;
+
+    // Jsdom reports `paused` as true and implements no `pause()`.
+    Object.defineProperty(video, 'paused', { get: () => paused, configurable: true });
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {
+      paused = true;
+    });
+
+    media.src = to;
+
+    expect(pause).toHaveBeenCalledOnce();
+    expect(media.paused).toBe(true);
+
+    media.destroy();
+  });
+
   it('hands remote playback back to the author when the next source plays natively', () => {
     stubMediaSource();
     const media = new SpfVideoAdapter();

@@ -389,6 +389,86 @@ describe('HyperFramesAdapter', () => {
       expect(media.duration).toBeNaN();
       expect(iframe.srcdoc).toContain('<p>2</p>');
     });
+    it('resets playback before the source setter returns, without a pause event', async () => {
+      const { iframe, media, controls } = await createReadyMedia({ id: 'intro', content: '<p>1</p>' });
+
+      await startPlaying(iframe, media, 2);
+      expect(media.paused).toBe(false);
+      expect(media.readyState).toBe(4);
+
+      const events = recordEvents(media);
+
+      controls.clear();
+      media.source = { id: 'outro', content: '<p>2</p>' };
+
+      expect(media.paused).toBe(true);
+      expect(media.readyState).toBe(0);
+      expect(media.currentTime).toBe(0);
+      expect(media.ended).toBe(false);
+      expect(media.seeking).toBe(false);
+      // The old runtime keeps running until the frame is rewritten, so it is told to stop.
+      expect(controls.named('pause')).toHaveLength(1);
+
+      await flush();
+      expect(events).not.toContain('pause');
+    });
+
+    it('keeps playback when the same source is assigned again', async () => {
+      const source = { id: 'intro', content: '<p>1</p>' };
+      const { iframe, media, controls } = await createReadyMedia(source);
+
+      await startPlaying(iframe, media, 2);
+      controls.clear();
+
+      media.source = source;
+      media.source = { ...source };
+
+      expect(media.paused).toBe(false);
+      expect(media.currentTime).toBe(2);
+      expect(media.readyState).toBe(4);
+      expect(controls.named('pause')).toHaveLength(0);
+    });
+
+    it('drops a play asked of the old composition when the source changes', async () => {
+      const iframe = createFrame();
+      const media = new HyperFramesAdapter();
+
+      media.source = { id: 'intro', content: '<p>1</p>' };
+      media.attach(iframe);
+      await flush();
+      await loadFrame(iframe);
+      await media.play();
+
+      media.source = { id: 'outro', content: '<p>2</p>' };
+      await flush();
+      await loadFrame(iframe);
+
+      const controls = watchControls(iframe);
+
+      report(iframe, 'ready');
+      expect(controls.named('play')).toHaveLength(0);
+      expect(media.paused).toBe(true);
+    });
+
+    it('stays paused under autoplay after a source change until the runtime starts', async () => {
+      const { iframe, media } = await createReadyMedia({ id: 'intro', content: '<p>1</p>' });
+
+      media.autoplay = true;
+      await startPlaying(iframe, media, 2);
+
+      media.source = { id: 'outro', content: '<p>2</p>' };
+      expect(media.paused).toBe(true);
+
+      await flush();
+      await loadFrame(iframe);
+      expect(media.paused).toBe(true);
+
+      const events = recordEvents(media);
+
+      report(iframe, 'ready');
+      expect(media.paused).toBe(false);
+      expect(events).toContain('play');
+    });
   });
 
   describe('playback', () => {

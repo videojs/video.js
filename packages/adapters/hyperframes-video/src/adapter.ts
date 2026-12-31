@@ -187,6 +187,7 @@ export class HyperFramesAdapter extends MediaPlayedRangesMixin(EventTarget) impl
 
     if (same) return;
 
+    this.#abortPlayback();
     void this.load();
     this.dispatchEvent(new Event('sourcechange'));
   }
@@ -875,6 +876,16 @@ export class HyperFramesAdapter extends MediaPlayedRangesMixin(EventTarget) impl
     if (!frame || !this.#runtimeReady) return;
 
     tryCall(() => frame.postMessage(createRuntimeControl(action, this.#fps, extra), '*'));
+  }
+
+  // A new composition stops the old one before the setter returns, as the load algorithm does for a media element. The
+  // load resets what the host reports straight away, but rewrites the frame only after a microtask or a fetch, so the
+  // old runtime is told to pause meanwhile. Like the load algorithm, this dispatches no `pause`.
+  #abortPlayback() {
+    if (!this.#paused) this.#post('pause');
+
+    // A play asked of the old composition is not one asked of the new.
+    this.#playRequested = false;
   }
 
   #resetState() {

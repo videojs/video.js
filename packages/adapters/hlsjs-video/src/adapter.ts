@@ -317,6 +317,11 @@ export class HlsJsAdapter extends HTMLVideoAdapter implements HlsJsAdapterProps 
     // already running.
     this.#applyRenditionCaps();
 
+    // A new `src` stops the old one at once, as the load algorithm does for a media element, so nothing reads the new
+    // `src` alongside the old source's playback. The reload below is deferred, and its load algorithm drops the
+    // `pause` event this queues.
+    if (srcChanged && this.#mediaElement && !this.#mediaElement.paused) this.#mediaElement.pause();
+
     this.dispatchEvent(new Event('sourcechange'));
 
     // Only reload for something playback depends on. Subclasses add params that
