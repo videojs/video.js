@@ -24,6 +24,7 @@ Icons are grouped into visual sets. Each set contains the same icon names with d
 | `cast-exit` | `CastExitIcon` | `castExitIcon` |
 | `check` | `CheckIcon` | `checkIcon` |
 | `chevron` | `ChevronIcon` | `chevronIcon` |
+| `close` | `CloseIcon` | `closeIcon` |
 | `controls` | `ControlsIcon` | `controlsIcon` |
 | `error` | `ErrorIcon` | `errorIcon` |
 | `fullscreen-enter` | `FullscreenEnterIcon` | `fullscreenEnterIcon` |
@@ -41,6 +42,7 @@ Icons are grouped into visual sets. Each set contains the same icon names with d
 | `speech` | `SpeechIcon` | `speechIcon` |
 | `speed` | `SpeedIcon` | `speedIcon` |
 | `spinner` | `SpinnerIcon` | `spinnerIcon` |
+| `stats` | `StatsIcon` | `statsIcon` |
 | `switches` | `SwitchesIcon` | `switchesIcon` |
 | `volume-high` | `VolumeHighIcon` | `volumeHighIcon` |
 | `volume-low` | `VolumeLowIcon` | `volumeLowIcon` |

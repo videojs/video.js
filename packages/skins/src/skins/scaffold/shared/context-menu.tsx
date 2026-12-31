@@ -1,6 +1,7 @@
 import { muteText, pauseText, playText } from '@videojs/core/i18n/text/buttons';
 import { showText as showControlsText } from '@videojs/core/i18n/text/controls';
 import { feedbackText, loopText } from '@videojs/core/i18n/text/menu';
+import { titleText as statsText } from '@videojs/core/i18n/text/stats';
 import { fullscreenText, pipText } from '@videojs/core/i18n/text/status';
 import * as $ from '@videojs/core/vjsc';
 import {
@@ -13,6 +14,7 @@ import {
   PauseIcon,
   PipEnterIcon,
   PlayIcon,
+  StatsIcon,
   VolumeOffIcon,
 } from '@videojs/icons/vjsc';
 import { Link, Text } from 'vjsc/components';
@@ -77,6 +79,10 @@ export function ContextMenu() {
               <MinusIcon className={[menuStyles.radioIcon, styles.mixedIcon]} />
             </$.ContextMenu.ItemIndicator>
           </$.ShowControlsButton>
+          <$.StatsButton action="open" role="menuitem" className={[menuStyles.item, styles.item]}>
+            <StatsIcon className={menuStyles.triggerIcon} />
+            <Text token={statsText.key}>{statsText.text}</Text>
+          </$.StatsButton>
           <$.FeedbackButton role="menuitem" className={[menuStyles.item, styles.item]}>
             <FeedbackIcon className={menuStyles.triggerIcon} />
             <Text token={feedbackText.key}>{feedbackText.text}</Text>

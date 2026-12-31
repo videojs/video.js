@@ -78,6 +78,11 @@ export const vars = {
     kind: 'internal',
     description: 'Audio control bar padding, also read by the audio error dialog to leave the bar out.',
   },
+  '--media-stats-panel-gutter': {
+    kind: 'internal',
+    description:
+      'Stats panel inset from the player edge, matching the controls, and subtracted from its corner radius.',
+  },
   '--media-control-corner-shape': {
     kind: 'internal',
     description: 'Theme control corner treatment.',
@@ -548,7 +553,8 @@ export const vars = {
   },
   '--media-video-border-radius': {
     kind: 'runtime',
-    description: 'Resolved radius supplied by the Skin and consumed by light- and shadow-DOM media.',
+    description:
+      'Resolved radius supplied by the Skin and consumed by light- and shadow-DOM media. A length, such as `0px` rather than `0`, as the Skin calculates other radii from it.',
   },
   '--media-volume-fill': {
     kind: 'runtime',
