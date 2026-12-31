@@ -10,6 +10,7 @@ import { defineFeature } from '../../core/composition/define-feature';
 import { canPlayTrack } from '../../media/dom/capabilities';
 import { loadVideoSegments } from '../behaviors/dom/load-segments';
 import { setupVideoBufferActors } from '../behaviors/dom/setup-buffer-actors';
+import { trackPlayingVideoTrack } from '../behaviors/dom/track-playing-video-track';
 import { resolveVideoTrack } from '../behaviors/resolve-track';
 import { switchVideoTrack, type UserTrackSelectionState } from '../behaviors/track-switching';
 import { coveringSegmentLoadStart } from '../primitives/load-start';
@@ -21,6 +22,7 @@ export const behaviors = [
   switchVideoTrack,
   setupVideoBufferActors,
   loadVideoSegments,
+  trackPlayingVideoTrack,
   defineExternalSignals<UserTrackSelectionState<'video'>>()({ state: ['userVideoTrackSelection'] }),
 ] as const;
 
@@ -53,7 +55,8 @@ export const initialState = {
 
 /**
  * Plays video with adaptive bitrate: resolves the selected rendition's playlist, switches renditions as bandwidth
- * changes, and buffers and loads its segments. Honors the user's `userVideoTrackSelection`.
+ * changes, buffers and loads its segments, and reports the rendition at the playhead. Honors the user's
+ * `userVideoTrackSelection`.
  *
  * Requires, from this or other features:
  *

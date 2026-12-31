@@ -43,6 +43,7 @@ type HlsVideoEngineHost = {
     readonly state: Pick<
       StateSignals<EngineState>,
       | 'presentation'
+      | 'playingVideoTrackId'
       | 'selectedVideoTrackId'
       | 'userVideoTrackSelection'
       | 'selectedAudioTrackId'
@@ -86,10 +87,18 @@ export function HlsVideoMediaTracksMixin<Base extends Constructor<MediaTracksHos
 
       const renditionsSignal = computed(() => dedupedVideoTracks(state.presentation.get()), { equals: sameIds });
       const audioTracksSignal = computed(() => dedupedAudioTracks(state.presentation.get()), { equals: sameIds });
+      // `active` is the track at the playhead. The selection loads ahead of the
+      // picture, so it stands in only until the first segment reaches the
+      // playhead.
+      const activeVideoTrackSignal = computed(() =>
+        findVideoTrackById(
+          state.presentation.get(),
+          state.playingVideoTrackId.get() ?? state.selectedVideoTrackId.get()
+        )
+      );
 
-      // Rebuild video renditions when the set changes; seed `active` from the
-      // current resolved selection (read untracked — `active` deltas are the
-      // reflection effect's job).
+      // Rebuild video renditions when the set changes; seed `active` (read
+      // untracked — `active` deltas are the reflection effect's job).
       const reflectRenditions = () => {
         const renditions = renditionsSignal.get();
 
@@ -112,7 +121,7 @@ export function HlsVideoMediaTracksMixin<Base extends Constructor<MediaTracksHos
 
         videoTrack.selected = true;
 
-        const resolved = untrack(() => findVideoTrackById(state.presentation.get(), state.selectedVideoTrackId.get()));
+        const resolved = untrack(() => activeVideoTrackSignal.get());
 
         for (const rendition of renditions) {
           const domRendition = videoTrack.addRendition(
@@ -129,8 +138,8 @@ export function HlsVideoMediaTracksMixin<Base extends Constructor<MediaTracksHos
         }
       };
 
-      const reflectSelectedVideo = () => {
-        const resolved = findVideoTrackById(state.presentation.get(), state.selectedVideoTrackId.get());
+      const reflectActiveVideo = () => {
+        const resolved = activeVideoTrackSignal.get();
 
         for (const rendition of this.videoRenditions) {
           rendition.active = isSameVideoTrack(toVideoKey(rendition), resolved);
@@ -178,7 +187,7 @@ export function HlsVideoMediaTracksMixin<Base extends Constructor<MediaTracksHos
 
       const effectCleanups = [
         effect(reflectRenditions),
-        effect(reflectSelectedVideo),
+        effect(reflectActiveVideo),
         effect(reflectAudioTracks),
         effect(reflectSelectedAudio),
         effect(resetSelectionOnSourceChange),

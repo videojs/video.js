@@ -136,6 +136,29 @@ export function segmentStartForTime(
   )?.startTime;
 }
 
+/**
+ * The buffered segment whose time range contains `time`, or `undefined` in a gap. Expects `segments` in append order,
+ * as the source buffer records them: renditions with misaligned segment boundaries can leave overlapping entries, and
+ * the one appended last is what the buffer plays.
+ */
+export function segmentAtTime<S extends Pick<Segment, 'startTime' | 'duration'>>(
+  segments: readonly S[],
+  time: number
+): S | undefined {
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const segment = segments[i]!;
+
+    if (
+      time >= segment.startTime - SEGMENT_TIME_EPSILON &&
+      time < segment.startTime + segment.duration - SEGMENT_TIME_EPSILON
+    ) {
+      return segment;
+    }
+  }
+
+  return undefined;
+}
+
 export function getSegmentsToLoad(
   segments: readonly Segment[],
   bufferedSegments: readonly Pick<Segment, 'startTime' | 'duration'>[],

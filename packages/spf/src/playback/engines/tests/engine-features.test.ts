@@ -33,6 +33,7 @@ describe('features', () => {
       'mediaContainerData',
       'negotiatedKeySystem',
       'playerResolution',
+      'playingVideoTrackId',
       'preload',
       'presentation',
       'segmentLoadingBlocked',
