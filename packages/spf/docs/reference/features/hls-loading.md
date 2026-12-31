@@ -30,6 +30,12 @@ Feature default is the value a feature's `defaultConfig` supplies. A behavior's 
 | `preload` | `"metadata" \| "auto" \| "none" \| undefined` | — | [resolvePresentation](../behaviors/resolve-presentation.md#resolvepresentation) | The preload hint the engine honors. `syncPreload` keeps it in step with the element's authored `preload` attribute (both ways) and backfills its `defaultPreload` when nothing supplied one; `resolvePresentation` holds manifest resolution while it is `'none'` unless `loadActivated`, and the `loadXSegments` dispatchers choose their load mode from it. (documented on [syncPreload](../behaviors/sync-preload.md#syncpreload)) |
 | `presentation` | `MaybeResolvedPresentation \| undefined` | — | [resolvePresentation](../behaviors/resolve-presentation.md#resolvepresentation) | The presentation being played. A caller writes `{ url }`; `resolvePresentation` parses the manifest and populates the rest. |
 
+### Context
+
+| Key | Type | Declared by | Doc |
+| --- | --- | --- | --- |
+| `mediaElement` | `MediaElementLike \| undefined` | [resolvePresentation](../behaviors/resolve-presentation.md#resolvepresentation) | The media element the engine drives. No behavior writes it: an adapter attaches one with `engine.context.mediaElement.set(element)` and detaches with `set(undefined)`, as SPF's adapters do. (documented on [setupMediaSource](../behaviors/dom/setup-mediasource.md#setupmediasource)) |
+
 ### Composed by
 
 - [@videojs/spf/engines/hls-video](../engines/hls-video.md)
@@ -53,5 +59,5 @@ Feature default is the value a feature's `defaultConfig` supplies. A behavior's 
 | --- | --- | --- | --- |
 | `Behaviors` | type | The type of `behaviors`. | [src/playback/features/hls-loading.ts](../../../src/playback/features/hls-loading.ts) |
 | `Config` | type | Every config key the behaviors read. Listed under [Config](#config). | [src/playback/features/hls-loading.ts](../../../src/playback/features/hls-loading.ts) |
-| `Context` | type | Every context key the behaviors declare. | [src/playback/features/hls-loading.ts](../../../src/playback/features/hls-loading.ts) |
+| `Context` | type | Every context key the behaviors declare. Listed under [Context](#context). | [src/playback/features/hls-loading.ts](../../../src/playback/features/hls-loading.ts) |
 | `State` | type | Every state key the behaviors and external signals declare. Listed under [State](#state). | [src/playback/features/hls-loading.ts](../../../src/playback/features/hls-loading.ts) |

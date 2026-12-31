@@ -4,7 +4,7 @@ import type { StateSignals } from '../../../core/composition/define-behavior';
 import { signal } from '../../../core/signals/primitives';
 import { SVTA_PRIMARY_MANIFEST_LOAD_ERROR, type SvtaError } from '../../../media/errors';
 import { parseMultivariantPlaylist } from '../../../media/hls/parse-multivariant';
-import type { MaybeResolvedPresentation, Presentation } from '../../../media/types';
+import type { MaybeResolvedPresentation, MediaElementLike, Presentation } from '../../../media/types';
 import { type PresentationState, resolvePresentation } from '../resolve-presentation';
 
 function makeState(initial: PresentationState = {}): StateSignals<PresentationState> {
@@ -14,6 +14,12 @@ function makeState(initial: PresentationState = {}): StateSignals<PresentationSt
     loadActivated: signal<boolean | undefined>(initial.loadActivated),
   };
 }
+
+function makeContext(mediaElement?: MediaElementLike) {
+  return { mediaElement: signal<MediaElementLike | undefined>(mediaElement) };
+}
+
+const element: MediaElementLike = { preload: '' };
 
 const baseConfig = { parsePresentation: parseMultivariantPlaylist };
 
@@ -33,7 +39,7 @@ variant1.m3u8
 variant2.m3u8`)
     );
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     state.presentation.set({ url: 'http://example.com/playlist.m3u8' });
 
@@ -63,9 +69,13 @@ variant2.m3u8`)
   it('fetches once after an earlier reactor is destroyed', async () => {
     const body = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nvariant1.m3u8';
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(body));
-    const first = resolvePresentation.setup({ state: makeState({ preload: 'auto' }), config: baseConfig });
+    const first = resolvePresentation.setup({
+      state: makeState({ preload: 'auto' }),
+      context: makeContext(element),
+      config: baseConfig,
+    });
     const state = makeState({ preload: 'auto' });
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     // Disposing earlier effects reorders the shared watcher's pending queue.
     first.destroy();
@@ -91,7 +101,7 @@ variant2.m3u8`)
 variant1.m3u8`)
     );
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     // No URL yet — flipping preload shouldn't trigger fetch.
     state.preload.set('metadata');
@@ -127,7 +137,7 @@ variant1.m3u8`)
       preload: 'auto',
     });
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     await vi.waitFor(() => {
       const pres = state.presentation.get();
@@ -177,7 +187,7 @@ variant1.m3u8`)
 
     const state = makeState({ presentation: resolvedPresentation, preload: 'auto' });
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -204,7 +214,7 @@ variant1.m3u8`;
       presentation: { url: 'http://example.com/first.m3u8' },
       preload: 'auto',
     });
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     try {
       // SAFETY: fetchResolvable always passes a Request to fetch.
@@ -237,7 +247,7 @@ variant1.m3u8`;
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(cause);
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     state.presentation.set({ url: 'https://cdn.example.com/stream.m3u8' });
     await vi.waitFor(() => expect(state.errors.get()).toHaveLength(1));
@@ -257,7 +267,7 @@ variant1.m3u8`;
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Not Found', { status: 404 }));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const reactor = resolvePresentation.setup({ state, config: baseConfig });
+    const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
     state.presentation.set({ url: 'https://cdn.example.com/stream.m3u8' });
     await vi.waitFor(() => expect(state.errors.get()).toHaveLength(1));
@@ -281,7 +291,7 @@ variant1.m3u8`)
         preload: 'metadata',
       });
 
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       await vi.waitFor(() => {
         expect(state.presentation.get()).toHaveProperty('id');
@@ -298,7 +308,7 @@ variant1.m3u8`)
         preload: 'none',
       });
 
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -321,7 +331,7 @@ variant1.m3u8`)
         presentation: { url: 'http://example.com/playlist.m3u8' },
       });
 
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       await vi.waitFor(() => {
         expect(state.presentation.get()).toHaveProperty('id');
@@ -339,7 +349,11 @@ variant1.m3u8`)
         presentation: { url: 'http://example.com/playlist.m3u8' },
       });
 
-      const reactor = resolvePresentation.setup({ state, config: { ...baseConfig, defaultPreload: 'none' } });
+      const reactor = resolvePresentation.setup({
+        state,
+        context: makeContext(element),
+        config: { ...baseConfig, defaultPreload: 'none' },
+      });
 
       await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -361,7 +375,11 @@ variant1.m3u8`)
         presentation: { url: 'http://example.com/playlist.m3u8' },
       });
 
-      const reactor = resolvePresentation.setup({ state, config: { ...baseConfig, defaultPreload: 'auto' } });
+      const reactor = resolvePresentation.setup({
+        state,
+        context: makeContext(element),
+        config: { ...baseConfig, defaultPreload: 'auto' },
+      });
 
       await vi.waitFor(() => {
         expect(state.presentation.get()).toHaveProperty('id');
@@ -379,7 +397,11 @@ variant1.m3u8`)
         preload: 'none',
       });
 
-      const reactor = resolvePresentation.setup({ state, config: { ...baseConfig, defaultPreload: 'auto' } });
+      const reactor = resolvePresentation.setup({
+        state,
+        context: makeContext(element),
+        config: { ...baseConfig, defaultPreload: 'auto' },
+      });
 
       await new Promise((resolve) => setTimeout(resolve, 50));
 
@@ -402,7 +424,7 @@ variant1.m3u8`)
         preload: 'none',
       });
 
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       expect(fetchSpy).not.toHaveBeenCalled();
 
@@ -429,7 +451,7 @@ variant1.m3u8`)
         presentation: { url: 'http://example.com/playlist.m3u8' },
         preload: 'auto',
       });
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       try {
         expect(fetchSpy).toHaveBeenCalledOnce();
@@ -465,7 +487,7 @@ variant1.m3u8`)
         preload: 'auto',
       });
 
-      const reactor = resolvePresentation.setup({ state, config: baseConfig });
+      const reactor = resolvePresentation.setup({ state, context: makeContext(element), config: baseConfig });
 
       await vi.waitFor(() => {
         expect(state.presentation.get()).toHaveProperty('id');
@@ -483,6 +505,93 @@ variant1.m3u8`)
       });
 
       expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+      reactor.destroy();
+    });
+  });
+
+  describe('media element', () => {
+    const manifest = `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1000000
+variant1.m3u8`;
+
+    it('does not fetch until a media element is attached', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(manifest));
+      const state = makeState({ presentation: { url: 'http://example.com/playlist.m3u8' }, preload: 'auto' });
+      const context = makeContext();
+      const reactor = resolvePresentation.setup({ state, context, config: baseConfig });
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      context.mediaElement.set(element);
+      await vi.waitFor(() => expect(state.presentation.get()).toHaveProperty('id'));
+      expect(fetchSpy).toHaveBeenCalledOnce();
+
+      reactor.destroy();
+    });
+
+    it('aborts an unresolved request on detach and fetches again on reattach', async () => {
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockReturnValueOnce(new Promise<Response>(() => {}))
+        .mockResolvedValue(new Response(manifest));
+      const state = makeState({ presentation: { url: 'http://example.com/playlist.m3u8' }, preload: 'auto' });
+      const context = makeContext(element);
+      const reactor = resolvePresentation.setup({ state, context, config: baseConfig });
+      // SAFETY: fetchResolvable always passes a Request to fetch.
+      const request = fetchSpy.mock.calls[0]![0] as Request;
+
+      context.mediaElement.set(undefined);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(request.signal.aborted).toBe(true);
+
+      context.mediaElement.set(element);
+      await vi.waitFor(() => expect(state.presentation.get()).toHaveProperty('id'));
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+      reactor.destroy();
+    });
+
+    it('keeps the request in flight when another element replaces the attached one', async () => {
+      let release!: (response: Response) => void;
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        })
+      );
+      const state = makeState({ presentation: { url: 'http://example.com/playlist.m3u8' }, preload: 'auto' });
+      const context = makeContext(element);
+      const reactor = resolvePresentation.setup({ state, context, config: baseConfig });
+      // SAFETY: fetchResolvable always passes a Request to fetch.
+      const request = fetchSpy.mock.calls[0]![0] as Request;
+
+      context.mediaElement.set({ preload: '' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(request.signal.aborted).toBe(false);
+
+      release(new Response(manifest));
+      await vi.waitFor(() => expect(state.presentation.get()).toHaveProperty('id'));
+      expect(fetchSpy).toHaveBeenCalledOnce();
+
+      reactor.destroy();
+    });
+
+    it('does not fetch a resolved presentation again after a detach and reattach', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(manifest));
+      const state = makeState({ presentation: { url: 'http://example.com/playlist.m3u8' }, preload: 'auto' });
+      const context = makeContext(element);
+      const reactor = resolvePresentation.setup({ state, context, config: baseConfig });
+
+      await vi.waitFor(() => expect(state.presentation.get()).toHaveProperty('id'));
+
+      context.mediaElement.set(undefined);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      context.mediaElement.set(element);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(state.presentation.get()).toHaveProperty('id');
+      expect(fetchSpy).toHaveBeenCalledOnce();
 
       reactor.destroy();
     });
