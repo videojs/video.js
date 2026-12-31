@@ -14,7 +14,7 @@ const readersByAction = new WeakMap<MediaStatsReader['readStats'], Reader>();
  * Whether the stats panel is open, and a reader for playback diagnostics: what the media reports, the viewport, and
  * startup time and stalls observed this session.
  *
- * @internal
+ * @experimental
  */
 export const statsFeature = definePlayerFeature({
   name: 'stats',

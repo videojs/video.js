@@ -18,8 +18,6 @@ const customizationOnlyComponents = new Set([
   'quality-menu',
   'radio-item',
   'settings-menu',
-  // Experimental, with no reference page yet.
-  'stats-panel',
 ]);
 
 export function componentItem(

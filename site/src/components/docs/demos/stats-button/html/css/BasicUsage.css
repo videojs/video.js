@@ -1,0 +1,71 @@
+.html-stats-button-basic media-container,
+.html-stats-button-basic {
+  position: relative;
+}
+
+.html-stats-button-basic video {
+  width: 100%;
+}
+
+.html-stats-button-basic__button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding-block: 8px;
+  padding-inline: 20px;
+  color: black;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+  backdrop-filter: blur(10px);
+}
+
+/* In the player where anchor positioning isn't supported */
+.html-stats-button-basic__panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  color: white;
+  background: rgba(0, 0, 0, 0.75);
+  border: 0;
+  border-radius: 8px;
+}
+
+/* A popover anchored to the player's corner where it is */
+@supports (top: anchor(top)) {
+  .html-stats-button-basic__panel[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(anchor(top) + 10px);
+    left: calc(anchor(left) + 10px);
+  }
+}
+
+.html-stats-button-basic__panel[hidden] {
+  display: none;
+}
+
+.html-stats-button-basic__item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.html-stats-button-basic__button[data-open] .html-stats-button-basic__show,
+.html-stats-button-basic__button:not([data-open]) .html-stats-button-basic__hide {
+  display: none;
+}
+
+/* Items hide themselves while the player doesn't have their figure */
+.html-stats-button-basic__item[hidden] {
+  display: none;
+}

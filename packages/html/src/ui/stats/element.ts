@@ -13,7 +13,7 @@ import { StatsReader } from './reader';
  * it, which show one figure each. Use it to show stats outside the stats panel, such as a buffer health graph in the
  * controls.
  *
- * @internal
+ * @experimental
  */
 export class StatsElement extends UIElement {
   static readonly tagName: string = 'media-stats';

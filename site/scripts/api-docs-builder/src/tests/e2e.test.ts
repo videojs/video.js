@@ -15,8 +15,9 @@
  * elements, React-only parts (no platforms.html), sub-part data-attr inheritance (stateAttrMap heuristic), non-boolean
  * type inference (number, string literal union via type alias), extra @parts-tagged data-attrs files attaching to the
  * listed parts (label.ts). slider/ — Base multi-part component. Exercises: base component whose parts are re-exported
- * by domain variants. volume-slider/ — Domain variant. Exercises: re-exported parts from slider, origin-based element +
- * data-attr resolution, re-exported parts are never primary, always multi-part (no fallback).
+ * by domain variants, and a @parts-tagged data-attrs file (thumb.ts) that follows its part into them. volume-slider/ —
+ * Domain variant. Exercises: re-exported parts from slider, origin-based element + data-attr resolution, re-exported
+ * parts are never primary, always multi-part (no fallback).
  *
  * React Native components (packages/react-native/src/ui/): toggle-button.tsx — Flat layout. Exercises: discovery by
  * kebab name, core props scoped to the ones the native props interface declares, a native-only prop. gauge/ — Folder
@@ -629,6 +630,15 @@ describe('Component pipeline (end-to-end)', () => {
       expect(Object.keys(thumb.dataAttributes).length).toBeGreaterThan(0);
       expect(thumb.dataAttributes['data-value']).toBeDefined();
       expect(thumb.dataAttributes['data-dragging']).toBeDefined();
+    });
+
+    it('re-exported sub-part (Thumb) keeps the origin @parts-tagged data-attrs', () => {
+      const parts = findComponent('VolumeSlider')!.reference.parts!;
+
+      expect(parts.thumb!.dataAttributes['data-focused']).toMatchObject({
+        description: 'Present while the thumb has keyboard focus.',
+      });
+      expect(parts.track!.dataAttributes['data-focused']).toBeUndefined();
     });
 
     it('re-exported sub-part (Track) with no stateAttrMap gets empty data-attrs', () => {

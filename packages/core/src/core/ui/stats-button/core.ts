@@ -12,11 +12,11 @@ import { resolveLabel } from '../utils/resolve-label';
  * What activating the stats button does: `toggle` opens a closed panel and closes an open one, `open` and `close` only
  * ever do the one.
  *
- * @internal
+ * @experimental
  */
 export type StatsButtonAction = 'toggle' | 'open' | 'close';
 
-/** @internal */
+/** @experimental */
 export interface StatsButtonProps {
   /**
    * What activating the button does. A menu item that shows the panel uses `open`, so choosing it again leaves the
@@ -32,11 +32,11 @@ export interface StatsButtonProps {
 /**
  * The player state the stats button reads.
  *
- * @internal
+ * @experimental
  */
 export type StatsButtonMediaState = Pick<MediaStatsState, 'statsOpen' | 'setStatsOpen'>;
 
-/** @internal */
+/** @experimental */
 export interface StatsButtonState extends ButtonState {
   /** Whether the stats panel is open. */
   open: boolean;

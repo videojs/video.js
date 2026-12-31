@@ -12,7 +12,7 @@ import { statsItemContext } from './context';
  * reads "Copy", then "Copied" with `data-copied` for a moment after copying. It's hidden while its figure has nothing
  * to copy, and where the page can't write to the clipboard, as outside a secure context.
  *
- * @internal
+ * @experimental
  */
 export class StatsCopyElement extends UIElement {
   static readonly tagName: string = 'media-stats-copy';

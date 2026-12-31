@@ -61,6 +61,8 @@ export interface PartSource {
   dataAttrsPath?: string;
   /** PascalCase component name for the data attribute export lookup (e.g., "Slider"). */
   dataAttrsComponentName?: string;
+  /** Part-scoped data-attrs files from the component a re-exported part comes from. */
+  extraDataAttrs?: ExtraDataAttrsSource[];
 }
 
 /** A React Native component that renders a core component or one of its parts. */

@@ -60,7 +60,7 @@ export const selectStreamType = createSelector(streamTypeFeature);
 /**
  * Select the playback stats state (statsOpen, setStatsOpen).
  *
- * @internal
+ * @experimental
  */
 export const selectStats = createSelector(statsFeature);
 /** Select the text cues state (textCues, watchTextCues). */

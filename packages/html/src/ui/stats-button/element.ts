@@ -15,7 +15,7 @@ import { MediaButtonElement } from '../media-button-element';
 /**
  * A button that opens and closes the stats panel, like a "Stats for nerds" menu item. Inside the panel, it closes it.
  *
- * @internal
+ * @experimental
  */
 export class StatsButtonElement extends MediaButtonElement<StatsButtonState, StatsButtonMediaState> {
   static readonly tagName = 'media-stats-button';

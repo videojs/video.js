@@ -1,0 +1,110 @@
+---
+title: StatsButton
+frameworkTitle:
+  html: media-stats-button
+description: Accessible button that opens and closes the stats panel, like a "Stats for nerds" menu item
+stability: unstable
+---
+
+import ComponentReference from "@/components/docs/api-reference/ComponentReference.astro";
+import ComponentImports from "@/components/docs/api-reference/ComponentImports.astro";
+import DocsLink from "@/components/docs/DocsLink.astro";
+import FrameworkCase from "@/components/docs/FrameworkCase.astro";
+import StyleCase from "@/components/docs/StyleCase.astro";
+import Demo from "@/components/docs/demos/Demo.astro";
+
+{/* React demos */}
+import BasicUsageDemoReact from "@/components/docs/demos/stats-button/react/css/BasicUsage";
+import basicUsageReactTsx from "@/components/docs/demos/stats-button/react/css/BasicUsage.tsx?raw";
+import basicUsageReactCss from "@/components/docs/demos/stats-button/react/css/BasicUsage.css?raw";
+
+{/* HTML demos */}
+import BasicUsageDemoHtml from "@/components/docs/demos/stats-button/html/css/BasicUsage.astro";
+import basicUsageHtml from "@/components/docs/demos/stats-button/html/css/BasicUsage.html?raw";
+import basicUsageHtmlCss from "@/components/docs/demos/stats-button/html/css/BasicUsage.css?raw";
+import basicUsageHtmlTs from "@/components/docs/demos/stats-button/html/css/BasicUsage.ts?raw";
+
+## Import
+
+<ComponentImports component="StatsButton" html="stats-button" />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<StatsButton />
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<media-stats-button></media-stats-button>
+```
+</FrameworkCase>
+
+## Behavior
+
+Opens and closes the player's <DocsLink slug="reference/components/stats-panel">stats panel</DocsLink>. The `action` prop sets what activating it does:
+
+| Action | Effect |
+|--------|--------|
+| `toggle` | Opens a closed panel and closes an open one. The default. |
+| `open` | Opens the panel, and leaves it open when it already is. Suits a menu item. |
+| `close` | Closes the panel. Suits a close button inside it. |
+
+The button fits best in a <DocsLink slug="reference/components/context-menu">ContextMenu</DocsLink>, as a "Stats for nerds" item. In a menu, give it `role="menuitem"`.
+
+## Styling
+
+<FrameworkCase frameworks={["html"]}>
+```css
+/* Panel open */
+media-stats-button[data-open] {
+  background: red;
+}
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["react"]}>
+React renders a `<button>` element. Add a `className` to style it:
+
+```css
+/* Panel open */
+.stats-button[data-open] {
+  background: red;
+}
+```
+</FrameworkCase>
+
+## Accessibility
+
+The default English `aria-label` is "Show stats for nerds", or "Hide stats for nerds" when activating the button closes the panel. The `label` prop overrides it. The button supports keyboard activation with <kbd>Enter</kbd> or <kbd>Space</kbd>.
+
+## Examples
+
+### Basic Usage
+
+<FrameworkCase frameworks={["react"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "App.tsx", code: basicUsageReactTsx, lang: "tsx" },
+      { title: "App.css", code: basicUsageReactCss, lang: "css" },
+    ]}>
+      <BasicUsageDemoReact client:idle />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+  <StyleCase styles={["css"]}>
+    <Demo files={[
+      { title: "index.html", code: basicUsageHtml, lang: "html" },
+      { title: "index.css", code: basicUsageHtmlCss, lang: "css" },
+      { title: "index.ts", code: basicUsageHtmlTs, lang: "ts" },
+    ]}>
+      <BasicUsageDemoHtml />
+    </Demo>
+  </StyleCase>
+</FrameworkCase>
+
+<ComponentReference component="StatsButton" />
