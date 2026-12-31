@@ -41,7 +41,8 @@ export function toAriaKeyShortcut(bindings: ParsedHotkeyBinding[]): string {
         }
       }
 
-      parts.push(b.originalKey);
+      // ARIA separates keys with `+`, so the plus key goes by name.
+      parts.push(b.originalKey === '+' ? 'Plus' : b.originalKey);
       return parts.join('+');
     })
     .join(' ');

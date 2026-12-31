@@ -52,7 +52,8 @@ export function parseHotkeyPattern(pattern: string): ParsedHotkeyBinding[] {
     }));
   }
 
-  const segments = pattern.split('+');
+  // `+` also separates keys, so split on it only when another key follows: "Ctrl++" → "Ctrl", "+".
+  const segments = pattern.split(/\+(?=.)/);
   const rawKey = segments.pop()!;
   const modifiers = new Set<HotkeyModifierKey>();
 

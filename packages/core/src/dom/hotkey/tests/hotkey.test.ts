@@ -56,6 +56,19 @@ describe('parseHotkeyPattern', () => {
     expect(result[0]!.originalKey).toBe('Space');
   });
 
+  it.each([
+    ['+', []],
+    ['Ctrl++', ['ctrl']],
+    ['Ctrl+Shift++', ['ctrl', 'shift']],
+  ])('parses the plus key in %s', (pattern, modifiers) => {
+    const result = parseHotkeyPattern(pattern);
+
+    expect(result).toHaveLength(1);
+    expect(result[0]!.key).toBe('+');
+    expect(result[0]!.originalKey).toBe('+');
+    expect([...result[0]!.modifiers]).toEqual(modifiers);
+  });
+
   it('warns on unknown modifier in __DEV__', () => {
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -230,6 +243,46 @@ describe('createHotkey', () => {
     document.body.appendChild(container);
     return container;
   }
+
+  it('fires for the plus key with or without Shift held', () => {
+    const el = setup();
+    const onActivate = vi.fn();
+
+    createHotkey(el, { keys: '+', onActivate });
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true, bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+
+    expect(onActivate).toHaveBeenCalledTimes(2);
+    expect(onActivate).toHaveBeenLastCalledWith(expect.any(KeyboardEvent), '+');
+  });
+
+  it('fires for Ctrl++ only with Ctrl held', () => {
+    const el = setup();
+    const onActivate = vi.fn();
+
+    createHotkey(el, { keys: 'Ctrl++', onActivate });
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true, bubbles: true }));
+    expect(onActivate).not.toHaveBeenCalled();
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', ctrlKey: true, shiftKey: true, bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', ctrlKey: true, bubbles: true }));
+    expect(onActivate).toHaveBeenCalledTimes(2);
+  });
+
+  it('fires for Shift++ only with Shift held', () => {
+    const el = setup();
+    const onActivate = vi.fn();
+
+    createHotkey(el, { keys: 'Shift++', onActivate });
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+    expect(onActivate).not.toHaveBeenCalled();
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true, bubbles: true }));
+    expect(onActivate).toHaveBeenCalledOnce();
+  });
 
   it('does not fire after cleanup', () => {
     const el = setup();
