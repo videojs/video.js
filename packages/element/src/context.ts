@@ -9,6 +9,7 @@ type PendingCallback = ContextCallback<unknown>;
 interface PendingRequest {
   element: WeakRef<Element>;
   callback: WeakRef<PendingCallback>;
+  subscribe: boolean;
 }
 
 /** `context-provider` event a Lit `ContextProvider` dispatches when it connects. */
@@ -21,9 +22,9 @@ const rootedDocuments = new WeakSet<Document>();
 /**
  * Context consumer that also works when its provider is defined or connected after it.
  *
- * Before its first request it attaches one shared root to the host's document, which buffers subscribing requests that
- * no provider answered and replays them when a matching provider connects. Custom elements can upgrade in any order, so
- * a consumer cannot rely on its provider existing when it connects.
+ * Before its first request it attaches one shared root to the host's document, which buffers requests that no provider
+ * answered and replays them when a matching provider connects. Custom elements can upgrade in any order, so a consumer
+ * cannot rely on its provider existing when it connects.
  *
  * @internal
  */
@@ -39,9 +40,12 @@ export class ContextConsumer<
 
 /**
  * Same buffering as Lit's `ContextRoot`, except replays skip consumers that left the document: a detached subtree can
- * still hold its old provider, and a consumer that reconnects requests again on its own.
+ * still hold its old provider, and a consumer that reconnects requests again on its own. Raw `context-request`
+ * dispatchers attach the root directly because they do not have a `ContextConsumer` lifecycle.
+ *
+ * @internal
  */
-function attachDocumentContextRoot(document: Document): void {
+export function attachDocumentContextRoot(document: Document): void {
   if (rootedDocuments.has(document)) return;
 
   rootedDocuments.add(document);
@@ -50,16 +54,33 @@ function attachDocumentContextRoot(document: Document): void {
 
   document.addEventListener('context-request', (event) => {
     const request = event as ContextEvent<Context<unknown, unknown>>;
-    if (request.subscribe !== true) return;
-
     const element = request.contextTarget ?? (request.composedPath()[0] as Element);
     const requests = pending.get(request.context) ?? [];
+    const subscribe = request.subscribe === true;
+    const entry = {
+      element: new WeakRef(element),
+      callback: new WeakRef(request.callback),
+      subscribe,
+    };
 
-    if (requests.some((entry) => entry.element.deref() === element && entry.callback.deref() === request.callback)) {
-      return;
+    if (subscribe) {
+      if (
+        requests.some((pending) => pending.element.deref() === element && pending.callback.deref() === request.callback)
+      ) {
+        return;
+      }
+
+      requests.push(entry);
+    } else {
+      const index = requests.findIndex((pending) => !pending.subscribe && pending.element.deref() === element);
+
+      if (index < 0) {
+        requests.push(entry);
+      } else {
+        requests[index] = entry;
+      }
     }
 
-    requests.push({ element: new WeakRef(element), callback: new WeakRef(request.callback) });
     pending.set(request.context, requests);
   });
 
@@ -76,7 +97,7 @@ function attachDocumentContextRoot(document: Document): void {
       const callback = entry.callback.deref();
 
       if (element?.isConnected && callback) {
-        element.dispatchEvent(new ContextEvent(context, element, callback, true));
+        element.dispatchEvent(new ContextEvent(context, element, callback, entry.subscribe));
       }
     }
   });
