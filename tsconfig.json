@@ -38,6 +38,7 @@
     { "path": "packages/adapters/youtube-video" },
 
     { "path": "packages/extensions/google-analytics" },
+    { "path": "packages/extensions/fcast" },
     { "path": "packages/extensions/google-cast" },
     { "path": "packages/extensions/mux-data" },
 

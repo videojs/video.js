@@ -1,4 +1,4 @@
-import type { MediaRemotePlaybackState, RemotePlaybackConnectionState } from '@videojs/media';
+import type { MediaRemotePlaybackState } from '@videojs/media';
 import { isMediaRemotePlaybackCapable } from '@videojs/media';
 import { isWebKitAirPlayCapable, listen, type WebkitAvailabilityEvent } from '@videojs/utils/dom';
 import { noop } from '@videojs/utils/function';
@@ -11,6 +11,7 @@ export const remotePlaybackFeature = definePlayerFeature({
   name: 'remotePlayback',
   state: ({ target }): MediaRemotePlaybackState => ({
     remotePlaybackState: 'disconnected',
+    remotePlaybackProvider: undefined,
     remotePlaybackAvailability: 'unsupported',
 
     async promptRemotePlayback() {
@@ -33,11 +34,15 @@ export const remotePlaybackFeature = definePlayerFeature({
     // `watchAvailability()`: a custom media may not.
     if (media.disableRemotePlayback === true) return;
 
+    const remote = media.remote;
+
+    set({ remotePlaybackProvider: remote.provider });
+
     // Safari's W3C `media.remote` events don't fire reliably for AirPlay
     // session changes. When WebKit's AirPlay APIs are available, drive both
     // state slices off the WebKit events and skip the W3C listeners entirely
     // so the two paths can't double-write or conflict.
-    if (isWebKitAirPlayCapable(media)) {
+    if (!remote.provider && isWebKitAirPlayCapable(media)) {
       const syncConnection = () => {
         set({
           remotePlaybackState: media.webkitCurrentPlaybackTargetIsWireless ? 'connected' : 'disconnected',
@@ -58,16 +63,16 @@ export const remotePlaybackFeature = definePlayerFeature({
       return;
     }
 
-    // W3C Remote Playback path (Chromium / Edge with the cast extension).
-    const syncState = () => set({ remotePlaybackState: media.remote.state as RemotePlaybackConnectionState });
+    // The same remote handles events, availability and cleanup even if an extension is removed.
+    const syncState = () => set({ remotePlaybackState: remote.state });
 
     syncState();
 
-    listen(media.remote, 'connect', syncState, { signal });
-    listen(media.remote, 'connecting', syncState, { signal });
-    listen(media.remote, 'disconnect', syncState, { signal });
+    listen(remote, 'connect', syncState, { signal });
+    listen(remote, 'connecting', syncState, { signal });
+    listen(remote, 'disconnect', syncState, { signal });
 
-    media.remote
+    remote
       .watchAvailability((available: boolean) => {
         set({ remotePlaybackAvailability: available ? 'available' : 'unavailable' });
       })
@@ -77,7 +82,7 @@ export const remotePlaybackFeature = definePlayerFeature({
 
     signal.addEventListener('abort', () => {
       // Some implementations return `void` rather than a promise.
-      media.remote?.cancelWatchAvailability?.()?.catch(noop);
+      remote.cancelWatchAvailability?.()?.catch(noop);
     });
   },
 });

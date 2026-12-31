@@ -46,6 +46,7 @@ export default {
         'native-hls-video',
         'dash-video',
         'google-analytics',
+        'fcast',
         'google-cast',
         'hlsjs-video',
         'mux-audio',

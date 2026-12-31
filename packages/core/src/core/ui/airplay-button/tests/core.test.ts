@@ -42,6 +42,14 @@ describe('AirPlayButtonCore', () => {
   afterEach(() => stubWebKit(false));
 
   describe('getState', () => {
+    it('uses the Cast button for FCast independently of browser support', () => {
+      const core = new AirPlayButtonCore();
+
+      core.setMedia(createMediaState({ remotePlaybackProvider: 'fcast' }));
+
+      expect(core.getState().hidden).toBe(true);
+    });
+
     it('projects state and availability', () => {
       const core = new AirPlayButtonCore();
       const media = createMediaState({ remotePlaybackState: 'connected' });

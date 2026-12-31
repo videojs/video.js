@@ -71,6 +71,7 @@
         "@videojs/dash-video",
         "@videojs/element",
         "@videojs/google-analytics",
+        "@videojs/fcast",
         "@videojs/google-cast",
         "@videojs/hlsjs-video",
         "@videojs/hyperframes-video",
@@ -126,6 +127,9 @@
     },
     "packages/extensions/google-analytics": {
       "component": "@videojs/google-analytics"
+    },
+    "packages/extensions/fcast": {
+      "component": "@videojs/fcast"
     },
     "packages/extensions/google-cast": {
       "component": "@videojs/google-cast"

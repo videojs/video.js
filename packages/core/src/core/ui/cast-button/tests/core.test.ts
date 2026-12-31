@@ -34,6 +34,14 @@ describe('CastButtonCore', () => {
   });
 
   describe('getState', () => {
+    it('uses the Cast button for FCast independently of browser support', () => {
+      const core = new CastButtonCore();
+
+      core.setMedia(createMediaState({ remotePlaybackProvider: 'fcast' }));
+
+      expect(core.getState().hidden).toBe(false);
+    });
+
     it('projects connection and availability', () => {
       stubCastSupport();
       const core = new CastButtonCore();

@@ -77,7 +77,7 @@ export class CastButtonCore {
 
   getState(): CastButtonState {
     const media = this.#media!;
-    const castSupported = !!(globalThis as any).chrome;
+    const castSupported = media.remotePlaybackProvider === 'fcast' || !!(globalThis as any).chrome;
     const availability = castSupported ? media.remotePlaybackAvailability : 'unsupported';
 
     this.state.patch({

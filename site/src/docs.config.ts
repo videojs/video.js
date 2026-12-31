@@ -312,6 +312,7 @@ export const sidebar: Sidebar = [
         llmsDescription: 'API reference for extensions that connect external services to the player.',
         contents: [
           { slug: 'reference/components/google-analytics', frameworks: WEB },
+          { slug: 'reference/components/fcast', frameworks: WEB },
           { slug: 'reference/components/google-cast', frameworks: WEB },
           { slug: 'reference/components/mux-data', frameworks: WEB },
         ],

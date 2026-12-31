@@ -222,6 +222,7 @@
     "@videojs/cloudflare-video": "workspace:*",
     "@videojs/dailymotion-video": "workspace:*",
     "@videojs/dash-video": "workspace:*",
+    "@videojs/fcast": "workspace:*",
     "@videojs/google-analytics": "workspace:*",
     "@videojs/google-cast": "workspace:*",
     "@videojs/hlsjs-video": "workspace:*",
@@ -249,6 +250,7 @@
     "@videojs/cloudflare-video": "workspace:*",
     "@videojs/dailymotion-video": "workspace:*",
     "@videojs/dash-video": "workspace:*",
+    "@videojs/fcast": "workspace:*",
     "@videojs/google-analytics": "workspace:*",
     "@videojs/google-cast": "workspace:*",
     "@videojs/hlsjs-video": "workspace:*",
@@ -279,6 +281,9 @@
       "optional": true
     },
     "@videojs/google-analytics": {
+      "optional": true
+    },
+    "@videojs/fcast": {
       "optional": true
     },
     "@videojs/google-cast": {

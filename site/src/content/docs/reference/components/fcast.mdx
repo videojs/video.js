@@ -1,0 +1,70 @@
+---
+title: FCast
+frameworkTitle:
+  html: fcast-extension
+description: Connect a Video.js player to an FCast v4 receiver through a native sender
+stability: unstable
+apis:
+  - FCastExtension
+  - FCastExtensionProps
+  - FCastSender
+  - FCastLoadRequest
+  - FCastSnapshot
+  - FCastProps
+---
+
+import FrameworkCase from '@/components/docs/FrameworkCase.astro';
+import DocsLink from '@/components/docs/DocsLink.astro';
+import ExtensionImports from '@/components/docs/api-reference/ExtensionImports.astro';
+
+The FCast extension connects the player's <DocsLink slug="reference/components/cast-button">Cast button</DocsLink> to an application-provided [FCast v4](https://docs.fcast.org/protocol/v4/) sender. It renders no UI. Use one remote playback extension per player.
+
+## Import
+
+<ExtensionImports extension="fcast" package="@videojs/fcast" react="FCast" />
+
+## Anatomy
+
+<FrameworkCase frameworks={["react"]}>
+```tsx
+<VideoPlayer>
+  <VideoSkin>
+    <Video src="https://example.com/movie.mp4" />
+  </VideoSkin>
+  <FCast sender={sender} />
+</VideoPlayer>
+```
+</FrameworkCase>
+
+<FrameworkCase frameworks={["html"]}>
+```html
+<video-player>
+  <video-skin>
+    <video src="https://example.com/movie.mp4"></video>
+  </video-skin>
+  <fcast-extension></fcast-extension>
+</video-player>
+```
+
+Set the sender as a JavaScript property.
+
+```js
+document.querySelector('fcast-extension').sender = sender;
+```
+</FrameworkCase>
+
+## Options
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `sender` | `FCastSender` | Application-owned sender that selects a receiver and supplies playback state |
+| `src` | `string` | HTTP or HTTPS URL reachable by the receiver. Defaults to the media URL. Required for embeds and blob URLs |
+| `contentType` | `string` | MIME type. Defaults to the selected source type or the type inferred from the URL. The HTML attribute is `content-type` |
+
+## Sender
+
+The native host handles discovery, TLS 1.3 with receiver fingerprint verification, and FCast messages. The browser cannot open the raw TCP connection. See the [standalone bridge example](https://github.com/videojs/video.js/tree/main/apps/sandbox/fcast-bridge).
+
+The sender publishes a new `FCastSnapshot` before each `change` event. A connected snapshot must report `protocolVersion: 4`. The extension sends the media URL, position, volume, playback rate, paused state and optional title in an `FCastLoadRequest`. Times use seconds. Volume ranges from zero (muted) to one.
+
+During casting, player controls operate on the receiver. Press Cast again to disconnect and return to local playback. Asynchronous sender failures dispatch a bubbling `fcasterror` event on the media with the error in `detail`.

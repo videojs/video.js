@@ -79,10 +79,8 @@ export class AirPlayButtonCore {
 
   getState(): AirPlayButtonState {
     const media = this.#media!;
-    // WebKit (Safari macOS/iOS) is the only platform that surfaces AirPlay.
-    // Mirrors the Chromium gate on CastButtonCore so each button only shows
-    // on its supported platform.
-    const airPlaySupported = supportsWebKitAirPlay();
+    // An explicit casting provider owns the picker even on WebKit.
+    const airPlaySupported = !media.remotePlaybackProvider && supportsWebKitAirPlay();
     const availability = airPlaySupported ? media.remotePlaybackAvailability : 'unsupported';
 
     this.state.patch({
