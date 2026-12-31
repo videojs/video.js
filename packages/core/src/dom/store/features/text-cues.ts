@@ -93,8 +93,11 @@ export const textCuesFeature = definePlayerFeature({
 
       tracked = new Map();
 
-      for (let i = 0; i < (textTracks?.textTracks.length ?? 0); i++) {
-        const track = textTracks!.textTracks[i]!;
+      // Read again on each sync: an adapter has no text tracks once it detaches from its element.
+      const trackList = isMediaTextTrackCapable(media) ? media.textTracks : null;
+
+      for (let i = 0; i < (trackList?.length ?? 0); i++) {
+        const track = trackList![i]!;
         // A copy of an app track is read through the app track.
         if (getAppTrackCopyId(track)) continue;
 

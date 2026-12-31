@@ -79,8 +79,9 @@ for (const target of PAGES) {
     await player.play();
     await player.waitForPlayback(0.5);
     await player.playButton.dispatchEvent('click');
-    // Poll the value directly: WebKit's pinned server lacks the newer attribute-value matcher.
-    await expect.poll(() => player.playButton.getAttribute('data-paused'), { timeout: 5_000 }).toBe('');
+    // Poll the value directly: WebKit's pinned server lacks the newer attribute-value matcher. One remote read can take
+    // up to the 15-second action timeout, so the poll allows at least that long.
+    await expect.poll(() => player.playButton.getAttribute('data-paused'), { timeout: 15_000 }).toBe('');
     await player.seekTo(25);
     expect(await player.getCurrentTime()).toBeGreaterThan(1);
 
