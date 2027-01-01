@@ -1,5 +1,7 @@
-import { BackgroundVideo } from '@videojs/react/media/background-video';
+import { BackgroundVideo, BackgroundVideoPlayer, BackgroundVideoSkin } from '@videojs/react/background';
 import { useEffect, useRef, useState } from 'react';
+
+import '@videojs/react/background/skin.css';
 
 export default function BasicUsage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -37,13 +39,21 @@ export default function BasicUsage() {
   return (
     <section className="add-background-video-react-demo" data-motion-enabled={motionEnabled ? '' : undefined}>
       <div className="add-background-video-react-demo__visual" aria-hidden="true">
-        <img className="add-background-video-react-demo__poster" src="{{VJS10_DEMO_BACKGROUND_VIDEO_POSTER}}" alt="" />
-        <BackgroundVideo
-          ref={videoRef}
-          className="add-background-video-react-demo__media"
-          src="{{VJS10_DEMO_BACKGROUND_VIDEO_MP4}}"
-          autoPlay={false}
-        />
+        <BackgroundVideoPlayer>
+          <BackgroundVideoSkin>
+            <img
+              className="add-background-video-react-demo__poster"
+              src="{{VJS10_DEMO_BACKGROUND_VIDEO_POSTER}}"
+              alt=""
+            />
+            <BackgroundVideo
+              ref={videoRef}
+              className="add-background-video-react-demo__media"
+              src="{{VJS10_DEMO_BACKGROUND_VIDEO_MP4}}"
+              autoPlay={false}
+            />
+          </BackgroundVideoSkin>
+        </BackgroundVideoPlayer>
       </div>
       <div className="add-background-video-react-demo__content">
         <h3>Build the next great video experience</h3>

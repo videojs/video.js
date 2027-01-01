@@ -1,4 +1,6 @@
-import '@videojs/html/media/background-video';
+import '@videojs/html/background/player';
+import '@videojs/html/background/skin';
+import '@videojs/html/background/video';
 
 const initializedDemos = new WeakSet<HTMLElement>();
 
