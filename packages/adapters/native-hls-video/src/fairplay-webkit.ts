@@ -54,6 +54,7 @@ export function supportsWebKitFairPlay(media: HTMLMediaElement): boolean {
  *
  * Remove this once the underlying WebKit issue is fixed.
  *
+ * @internal
  * @see https://developer.apple.com/streaming/fps/
  */
 export function createFairPlayWebKit(context: FairPlayContext): FairPlayKeySystem {
@@ -156,6 +157,26 @@ export function createFairPlayWebKit(context: FairPlayContext): FairPlayKeySyste
       } catch {}
     },
   };
+}
+
+/**
+ * Put back the position and playing state that the next load resets.
+ *
+ * @internal
+ */
+export function restorePlayback(
+  media: HTMLMediaElement,
+  { position, playing, signal }: { position: number; playing: boolean; signal: AbortSignal }
+): void {
+  media.addEventListener(
+    'loadedmetadata',
+    () => {
+      if (position > 0) media.currentTime = position;
+
+      if (playing) media.play().catch(() => {});
+    },
+    { signal, once: true }
+  );
 }
 
 /**

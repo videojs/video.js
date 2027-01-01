@@ -479,23 +479,45 @@ describe('NativeHlsDrmMixin', () => {
   });
 
   describe('legacy WebKit fallback', () => {
+    beforeEach(() => {
+      vi.stubGlobal('WebKitPlaybackTargetAvailabilityEvent', class {});
+      Object.defineProperty(HTMLMediaElement.prototype, 'webkitCurrentPlaybackTargetIsWireless', {
+        value: false,
+        configurable: true,
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLMediaElement.prototype, 'webkitCurrentPlaybackTargetIsWireless');
+    });
+
+    function setWireless(video: HTMLVideoElement, value: boolean) {
+      Object.defineProperty(video, 'webkitCurrentPlaybackTargetIsWireless', { value, configurable: true });
+      video.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'));
+    }
+
     /**
      * Drive the one handover the legacy path exists for: EME cannot generate a request while the playback target is an
      * AirPlay receiver.
      */
     async function setupFallback() {
       const eme = stubKeySystem();
-
-      eme.session.generateRequest.mockRejectedValue(new DOMException('nope', 'NotSupportedError'));
-
       const webkit = stubWebKitKeySystem();
       const { media, video, errors } = setup();
 
       video.setMediaKeys = vi.fn(async () => {});
-      video.load = vi.fn();
+      video.load = vi.fn(() => video.dispatchEvent(new Event('emptied')));
+      video.play = vi.fn(async () => {});
       webkit.install(video);
-      Object.defineProperty(video, 'webkitCurrentPlaybackTargetIsWireless', { value: true, configurable: true });
 
+      fireKeyRequest(video);
+      await settle();
+
+      video.currentTime = 12;
+      Object.defineProperty(video, 'paused', { value: false, configurable: true });
+
+      eme.session.generateRequest.mockRejectedValue(new DOMException('nope', 'NotSupportedError'));
+      setWireless(video, true);
       fireKeyRequest(video);
       await settle();
 
@@ -507,6 +529,69 @@ describe('NativeHlsDrmMixin', () => {
 
       expect(video.load).toHaveBeenCalled();
       // The handover is not a failure, so nothing is surfaced.
+      expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('restores the position and playback after the reload', async () => {
+      const { video } = await setupFallback();
+
+      video.currentTime = 0;
+      video.dispatchEvent(new Event('loadedmetadata'));
+
+      expect(video.currentTime).toBe(12);
+      expect(video.play).toHaveBeenCalledOnce();
+    });
+
+    it('stays in charge when the AirPlay state flips during the reload', async () => {
+      const { video, webkit } = await setupFallback();
+
+      setWireless(video, false);
+      setWireless(video, true);
+      fireKeyRequest(video, 'webkitneedkey');
+      await settle();
+
+      expect(webkit.createSession).toHaveBeenCalledOnce();
+    });
+
+    it('returns to EME, without the old position, for the next source', async () => {
+      const { video, eme, webkit } = await setupFallback();
+
+      setWireless(video, false);
+      video.dispatchEvent(new Event('emptied'));
+      video.currentTime = 0;
+      video.dispatchEvent(new Event('loadedmetadata'));
+      eme.mediaKeys.createSession.mockClear();
+      fireKeyRequest(video, 'webkitneedkey');
+      fireKeyRequest(video);
+      await settle();
+
+      expect(video.currentTime).toBe(0);
+      expect(webkit.createSession).not.toHaveBeenCalled();
+      expect(eme.mediaKeys.createSession).toHaveBeenCalledOnce();
+    });
+
+    it('tries EME first for a source that starts on a receiver', async () => {
+      const eme = stubKeySystem();
+      const webkit = stubWebKitKeySystem();
+      const { video, errors } = setup();
+
+      eme.session.generateRequest.mockRejectedValue(new DOMException('nope', 'NotSupportedError'));
+      video.setMediaKeys = vi.fn(async () => {});
+      video.load = vi.fn(() => video.dispatchEvent(new Event('emptied')));
+      webkit.install(video);
+      setWireless(video, true);
+
+      fireKeyRequest(video, 'webkitneedkey');
+      fireKeyRequest(video);
+      await settle();
+
+      expect(webkit.createSession).not.toHaveBeenCalled();
+      expect(video.load).toHaveBeenCalledOnce();
+
+      fireKeyRequest(video, 'webkitneedkey');
+      await settle();
+
+      expect(webkit.createSession).toHaveBeenCalledOnce();
       expect(errors).not.toHaveBeenCalled();
     });
 
