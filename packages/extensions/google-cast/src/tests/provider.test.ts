@@ -119,6 +119,7 @@ function createCastSdk() {
 
   class RemotePlayer {
     controller: RemotePlayerController | null = null;
+    isConnected = false;
     isMuted = false;
     isMediaLoaded = false;
     isPaused = true;
@@ -499,6 +500,49 @@ describe('GoogleCastProvider', () => {
       sdk.player.controller!.listeners.get('isConnectedChanged')!({ value: false });
 
       expect(setAvailable).toHaveBeenLastCalledWith(false);
+    });
+  });
+
+  describe('resumed sessions', () => {
+    const SRC = 'https://example.com/video.mp4';
+
+    it('reports connected state when the remote player is already connected on resume', async () => {
+      const sdk = installCastSdk();
+
+      sdk.context.sessionState = 'SESSION_RESUMED';
+      sdk.media.media = { contentId: SRC, tracks: [] };
+      sdk.media.activeTrackIds = [];
+
+      const provider = new GoogleCastProvider({ src: SRC });
+      const onConnect = vi.fn();
+
+      provider.attach(createTrackTarget().target);
+      provider.remote.addEventListener('connect', onConnect);
+      sdk.player.isConnected = true;
+
+      await sdk.context.emit('sessionstatechanged');
+
+      expect(provider.remote.state).toBe('connected');
+      expect(onConnect).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays disconnected on resume until isConnectedChanged reports true', async () => {
+      const sdk = installCastSdk();
+
+      sdk.context.sessionState = 'SESSION_RESUMED';
+      sdk.media.media = { contentId: SRC, tracks: [] };
+      sdk.media.activeTrackIds = [];
+
+      const provider = new GoogleCastProvider({ src: SRC });
+
+      provider.attach(createTrackTarget().target);
+      await sdk.context.emit('sessionstatechanged');
+
+      expect(provider.remote.state).toBe('disconnected');
+
+      sdk.player.controller!.listeners.get('isConnectedChanged')!({ value: true });
+
+      expect(provider.remote.state).toBe('connected');
     });
   });
 
