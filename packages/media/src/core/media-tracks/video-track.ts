@@ -1,5 +1,5 @@
 import { VideoRendition } from './video-rendition';
-import { addRendition, removeRendition } from './video-rendition-list';
+import { addRendition, removeRendition, selectedTrackChanged } from './video-rendition-list';
 import { selectedChanged } from './video-track-list';
 
 /** @internal */
@@ -46,6 +46,7 @@ export class VideoTrack {
     if (this.#selected === value) return;
 
     this.#selected = value;
+    selectedTrackChanged(this);
 
     if (value !== true) return;
 
