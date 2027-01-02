@@ -12,6 +12,7 @@ import InstallationMethodNav from '@/components/installation/InstallationMethodN
 import InstallationOverview from '@/components/installation/InstallationOverview.astro';
 import OwnTheUI from '@/components/installation/OwnTheUI.astro';
 import MediaSourcePicker from '@/components/installation/MediaSourcePicker';
+import MediaSourceNotes from '@/components/installation/MediaSourceNotes.astro';
 import ExtensionPicker from '@/components/installation/ExtensionPicker';
 import MediaSourceCase from '@/components/installation/MediaSourceCase';
 import SkinPickerSection from '@/components/installation/SkinPickerSection.astro';
@@ -94,6 +95,8 @@ Video.js plays plain files, adaptive streams, and embeds from hosting services, 
 <ContentWidth margins="lg">
   <MediaSourcePicker client:idle />
 </ContentWidth>
+
+<MediaSourceNotes />
 
 <MediaSourceCase client:idle renderers={["hls"]}>
 <Aside type="tip" title="Want a smaller HLS bundle?">

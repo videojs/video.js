@@ -1,0 +1,59 @@
+---
+/**
+ * Shows the selected media's installation notes from the `@videojs/installation` renderer catalog, the same notes the
+ * Markdown instructions and `agents init` print after the player code.
+ */
+import { getInstallationRenderer, getRendererNotes, RENDERERS } from '@videojs/installation';
+import type { BundledLanguage } from 'shiki';
+
+import Aside from '@/components/Aside.astro';
+import ServerCode from '@/components/Code/ServerCode.astro';
+import DocsLink from '@/components/docs/DocsLink.astro';
+import FrameworkCase from '@/components/docs/FrameworkCase.astro';
+import MediaSourceCase from '@/components/installation/MediaSourceCase';
+import ShadcnFrameworkCase from '@/components/registry/ShadcnFrameworkCase.astro';
+import CodeFrame from '@/components/typography/CodeFrame.astro';
+import P from '@/components/typography/P.astro';
+import { renderInlineMarkdown } from '@/utils/docs/renderInlineMarkdown';
+
+const owners = ['html', 'react'] as const;
+// The Shadcn route picks its framework on the client, so it keeps both branches.
+const shadcn = Astro.params.framework === 'shadcn';
+const rendererNotes = RENDERERS.flatMap((renderer) => {
+  const notes = getRendererNotes(renderer);
+
+  return notes ? [{ renderer, notes, label: getInstallationRenderer(renderer).label }] : [];
+});
+---
+
+{
+  rendererNotes.map(({ renderer, notes, label }) => (
+    <MediaSourceCase client:idle renderers={[renderer]}>
+      <Aside type="note" title={`Using ${label}`}>
+        {owners.map((owner) => {
+          const content = notes[owner].map(({ text, examples = [] }) => (
+            <>
+              <P set:html={renderInlineMarkdown(text)} />
+              {examples.map(({ language, code }) => (
+                <CodeFrame lang={language}>
+                  <ServerCode code={code} lang={language as BundledLanguage} />
+                </CodeFrame>
+              ))}
+            </>
+          ));
+
+          return shadcn ? (
+            <ShadcnFrameworkCase framework={owner} llmsHeading={false}>
+              {content}
+            </ShadcnFrameworkCase>
+          ) : (
+            <FrameworkCase frameworks={[owner]}>{content}</FrameworkCase>
+          );
+        })}
+        <P>
+          See the <DocsLink slug={notes.reference}>{label} reference</DocsLink> for the full API and behavior.
+        </P>
+      </Aside>
+    </MediaSourceCase>
+  ))
+}
