@@ -24,12 +24,16 @@ export interface ThemeProviderProps {
 /** Resolves `theme` against the system accessibility settings and provides it to the controls beneath. */
 export function ThemeProvider({ theme, children }: ThemeProviderProps): ReactNode {
   const reduceTransparency = useReduceTransparency();
-  const { accentColor, accentTextColor, fontFamily } = theme ?? {};
+  const { accentColor, accentTextColor, fontFamily, controlsBeforeStart } = theme ?? {};
 
   // Keyed on the fields rather than the object, so an inline `theme={{ … }}` does not re-render every control.
   const value = useMemo(
-    () => resolveTheme({ accentColor, accentTextColor, fontFamily }, { reduceTransparency, parseColor }),
-    [accentColor, accentTextColor, fontFamily, reduceTransparency]
+    () =>
+      resolveTheme(
+        { accentColor, accentTextColor, fontFamily, controlsBeforeStart },
+        { reduceTransparency, parseColor }
+      ),
+    [accentColor, accentTextColor, fontFamily, controlsBeforeStart, reduceTransparency]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
