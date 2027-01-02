@@ -126,6 +126,13 @@ async function fetchText(url: string | URL) {
   return (await fetch(url)).text();
 }
 
+/** Whether a MIME type (parameters such as `charset` allowed) names an HLS playlist. */
+export function isHlsContentType(contentType: string | null | undefined): boolean {
+  if (!contentType) return false;
+
+  return HLS_CONTENT_TYPES.includes(contentType.split(';', 1)[0]!.trim().toLowerCase());
+}
+
 export async function isHls(url: string) {
   if (!url) return false;
 
@@ -134,11 +141,12 @@ export async function isHls(url: string) {
   if (url.startsWith('blob:')) return false;
 
   try {
-    const response = await fetch(url, { method: 'HEAD' });
-    const contentType = response.headers.get('Content-Type');
-    if (!contentType) return false;
+    // Bypass the HTTP cache: if the page is already downloading the same URL for local
+    // playback (e.g. a large MP4), Chrome's cache lock holds this request until that
+    // download finishes.
+    const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
 
-    return HLS_CONTENT_TYPES.includes(contentType.toLowerCase().split(';')[0]!.trim());
+    return isHlsContentType(response.headers.get('Content-Type'));
   } catch (err) {
     console.error('Error while trying to get the Content-Type of the manifest', err);
     return false;
