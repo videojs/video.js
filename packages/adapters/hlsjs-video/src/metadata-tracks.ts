@@ -4,10 +4,11 @@ import Hls from 'hls.js';
 import type { HlsEngineHost } from './types';
 
 /**
- * Ensures user-authored metadata and chapters `<track>` elements stay loaded when hls.js is active.
+ * Ensures user-authored default metadata and chapters `<track>` elements stay hidden so browsers load their cues when
+ * hls.js is active.
  *
- * Hls.js forcibly clears all cues from text tracks on manifest loads and media attaches. This mixin re-enables those
- * tracks by forcing `mode = 'hidden'` and reloading the track source when cues have been wiped.
+ * Track elements are left in place rather than replaced, so React and `CustomMediaElement` keep valid references to the
+ * nodes they render. Cues on sideloaded tracks are preserved in place by `withPreservedTextTracks`.
  */
 export function HlsJsMetadataTracksMixin<Base extends Constructor<HlsEngineHost>>(BaseClass: Base) {
   class HlsJsMetadataTracks extends (BaseClass as Constructor<HlsEngineHost>) {
@@ -24,35 +25,14 @@ export function HlsJsMetadataTracksMixin<Base extends Constructor<HlsEngineHost>
       const target = this.target as HTMLVideoElement | null;
       if (!target) return;
 
-      [...target.textTracks].forEach((track) => {
-        if (!(track.kind === 'metadata' || track.kind === 'chapters')) return;
+      for (const trackEl of target.querySelectorAll('track')) {
+        const { track } = trackEl;
+        if (!track || !(track.kind === 'metadata' || track.kind === 'chapters')) continue;
 
-        let selector = 'track';
-
-        if (track.kind) selector += `[kind="${track.kind}"]`;
-
-        if (track.label) selector += `[label="${track.label}"]`;
-
-        const trackEl = target.querySelector(selector) as HTMLTrackElement | null;
-        if (!trackEl) return;
-
-        const src = trackEl.getAttribute('src') ?? '';
-        const TRACK_LOADED = 2;
-
-        // Only reset the track if it was loaded before and had no cues.
-        if (src && trackEl.readyState === TRACK_LOADED && !track.cues?.length) {
-          const clonedTrackEl = trackEl.cloneNode() as HTMLTrackElement;
-
-          target.replaceChild(clonedTrackEl, trackEl);
+        if (trackEl.default && track.mode !== 'hidden') {
+          track.mode = 'hidden';
         }
-
-        // Force mode to 'hidden' for default tracks (independent of replacement).
-        const currentTrackEl = target.querySelector(selector) as HTMLTrackElement | null;
-
-        if (currentTrackEl?.default && currentTrackEl.track.mode !== 'hidden') {
-          currentTrackEl.track.mode = 'hidden';
-        }
-      });
+      }
     }
   }
 
